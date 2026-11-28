@@ -148,8 +148,8 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
                     else:
                         tensors[name] = np.zeros(tuple(meta["shape"]), dtype=np.float32)
             write_safetensors(root / "model.safetensors", tensors)
-            with self.assertRaisesRegex(ExportError, "tied embeddings differ"):
-                export_model(
+            with self.assertRaisesRegex(self.ExportError, "tied embeddings differ"):
+                self.export_model(
                     root, Path(tmp) / "bad.asmbin", max_seq_len=32,
                     chunk_rows=8, max_rss_gib=1.0, eos_1=1, eos_2=2,
                 )
