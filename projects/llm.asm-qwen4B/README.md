@@ -213,3 +213,8 @@ python3 projects/llm.asm-qwen4B/tools/qwen3_resource_estimate.py /ruta/config.js
 ```
 
 La salida etiqueta el tamaño ASMBIN como límite inferior porque no conoce los bytes de tokens del tokenizer; tampoco estima RSS pico del exportador. El límite de memoria runtime excluye activaciones y otros buffers no modelados. No debe interpretarse como garantía de que un modelo quepa en RAM ni como prueba de compatibilidad. El exportador incremental sigue pendiente.
+
+
+## Diseño de exportación incremental
+
+El diseño previo a implementación está en [DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md](docs/DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md). Define acceso por shards, cuantización por chunks con paridad byte a byte frente al exportador upstream, publicación atómica, límites de RSS y pruebas de interrupción. Todavía no es una implementación y no autoriza exportar checkpoints grandes.
