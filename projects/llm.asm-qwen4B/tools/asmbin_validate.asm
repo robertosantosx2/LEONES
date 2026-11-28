@@ -351,10 +351,10 @@ asmbin_validate:
     mov     rax, ERR_FILE_END
     ret
 
-; Validate the canonical tokenizer section layout without parsing BPE entries.
+; Validate the canonical tokenizer layout and bounded BPE invariants.
 ; Input: RDI = ASMBIN base. Output: zero or ERR_TOKENIZER.
-; Checks sub-offsets, reserved bytes, byte IDs, monotonic token offsets,
-; token-byte extent, and the complete fixed-size merge-table region.
+; Checks sub-offsets, reserved bytes, distinct byte IDs, monotonic token
+; offsets, BPE IDs/ranks, rank uniqueness/continuity, and probe reachability.
 asmbin_validate_tokenizer:
     ; 64 KiB rank bitmap (524288 bits) plus preserved callee-saved state.
     ; Stack scratch is private to this call; the mapped ASMBIN stays read-only.
