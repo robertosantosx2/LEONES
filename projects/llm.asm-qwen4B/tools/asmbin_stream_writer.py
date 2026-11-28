@@ -103,10 +103,13 @@ def _verify_tied_embeddings(
     right = reader.iter_rows("lm_head.weight", chunk_rows)
     try:
         for index, (a, b) in enumerate(zip(left, right)):
-            _check_rss(limit_bytes, f"tied-embedding comparison chunk {index}")
-            if not np.array_equal(a, b):
+            try:
+                _check_rss(limit_bytes, f"tied-embedding comparison chunk {index}")
+                equal = np.array_equal(a, b)
+            finally:
+                del a, b
+            if not equal:
                 raise ExportError(f"tied embeddings differ in row chunk {index}")
-            del a, b
     finally:
         left.close()
         right.close()
@@ -123,12 +126,19 @@ def _write_matrix(
 ) -> int:
     _tensor_shape(reader, name, expected)
     total_rows = 0
-    for chunk_index, chunk in enumerate(reader.iter_rows(name, chunk_rows)):
-        _check_rss(limit_bytes, f"{name} chunk {chunk_index}")
-        packed = quantize_q8_rows_chunk(chunk, scale_dtype=scale_dtype)
-        stream.write(packed)
-        total_rows += chunk.shape[0]
-        del packed, chunk
+    iterator = reader.iter_rows(name, chunk_rows)
+    try:
+        for chunk_index, chunk in enumerate(iterator):
+            try:
+                _check_rss(limit_bytes, f"{name} chunk {chunk_index}")
+                packed = quantize_q8_rows_chunk(chunk, scale_dtype=scale_dtype)
+                stream.write(packed)
+                total_rows += chunk.shape[0]
+                del packed
+            finally:
+                del chunk
+    finally:
+        iterator.close()
     if total_rows != expected[0]:
         raise ExportError(f"{name}: streamed {total_rows} rows, expected {expected[0]}")
     return total_rows
