@@ -126,5 +126,24 @@ class SafetensorsStreamReaderTests(unittest.TestCase):
 
 
 
+    def test_release_defers_unmap_while_caller_holds_f32_view(self):
+        np = self.np
+        matrix = np.arange(32, dtype=np.float32).reshape(4, 8)
+        write_safetensors(
+            self.root / "model.safetensors",
+            {"matrix": ("F32", matrix.shape, matrix.astype("<f4").tobytes())},
+        )
+        with self.reader.SafetensorsStreamReader(self.root) as stream:
+            rows = stream.iter_rows("matrix", chunk_rows=2)
+            chunk = next(rows)
+            rows.close()
+            stream.release_tensor("matrix")
+            np.testing.assert_array_equal(chunk, matrix[:2])
+            self.assertEqual(stream._maps, {})
+            self.assertEqual(stream._files, {})
+            del chunk
+
+
+
 if __name__ == "__main__":
     unittest.main()
