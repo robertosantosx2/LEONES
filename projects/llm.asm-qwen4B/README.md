@@ -153,20 +153,20 @@ Seguimiento: [Issue #289 — validador ASMBIN v1/v2](https://github.com/robertos
 ## 12. Validación runtime en MSI
 
 El patch aislado compila y enlaza en CI, pero la primera validación de carga/generación requiere el MSI. El script
-[`run_asmbin_guard_msi.sh`](https://github.com/robertosantosx2/LEONES/blob/74750f3e6b97871396ec070258daf6e8704a59c0/projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh)
+[`run_asmbin_guard_msi.sh`](https://github.com/robertosantosx2/LEONES/blob/ab6b8fc39445d98f6b79c21666e7a593b7145bd6/projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh)
 está diseñado para:
 
 - comprobar upstream, PR code commit, blobs y SHA-256 del modelo/tokenizer;
 - crear snapshots temporales sin modificar el clone upstream de referencia;
 - aplicar el patch, compilar Linux con `FAST_Q8=1` y ejecutar Qwen3-0.6B;
-- comprobar rechazo de un ASMBIN truncado;
+- comprobar rechazo de un ASMBIN truncado y de un rank BPE duplicado;
 - verificar que modelo y tokenizer conservan sus hashes;
 - ejecutar detached con `nice`/`ionice` y dejar log/estado en `$HOME`.
 
 Cuando la CI del script esté verde, se podrá lanzar desde MSI con:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/robertosantosx2/LEONES/74750f3e6b97871396ec070258daf6e8704a59c0/projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh" \
+curl -fsSL "https://raw.githubusercontent.com/robertosantosx2/LEONES/ab6b8fc39445d98f6b79c21666e7a593b7145bd6/projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh" \
   -o "$HOME/run_asmbin_guard_msi.sh"
 chmod 700 "$HOME/run_asmbin_guard_msi.sh"
 bash "$HOME/run_asmbin_guard_msi.sh"
