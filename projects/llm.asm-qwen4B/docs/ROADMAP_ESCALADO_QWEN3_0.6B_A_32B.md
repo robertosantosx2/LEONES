@@ -158,8 +158,13 @@ Estados permitidos: `planned`, `audited`, `exportable`, `validated`, `supported`
 - [ ] Añadir estimador de tamaños por tensor, pesos, KV-cache y presupuesto de ejecución.
 - [ ] Diseñar exportador incremental con memoria pico acotada.
 - [ ] Revisar el límite Q8_MAX_K y decidir entre capacidad configurable, kernel por bloques o límite explícito.
-- [ ] Rediseñar el scratch de 64 KiB del guard ASMBIN: la pila bare-metal actual es también de 64 KiB, por lo que el guard no puede integrarse tal cual en `model_init`; preferir scratch externo proporcionado por el llamador y probar canarios/stack.
-- [ ] Integrar el guard en `model_init` solo después de cerrar BPE, scratch, cleanup Linux/BARE_METAL y pruebas de fallo sin estado parcial.
+- [x] Cerrar invariantes BPE: ranks únicos/contiguos, byte-to-token distintos y frontera exacta 1.024 acepta / 1.025 rechaza en Python y NASM.
+- [x] Mover el bitmap BPE de 64 KiB a BSS con lock atómico fail-fast; probar canarios y lock ocupado.
+- [x] Preparar patch aislado para validar en `model_init` antes de leer el header y antes de cambiar el modo FP16.
+- [x] Aplicar el patch en clone upstream desechable y compilar/enlazar Linux y kernel BARE_METAL con `FAST_Q8=1/0` en CI [46192893106](https://github.com/robertosantosx2/LEONES/actions/runs/46192893106).
+- [ ] Ejecutar en MSI la ruta Linux integrada con Qwen3-0.6B real: carga, generación, hash intacto y fallo limpio para ASMBIN truncado/corrupto.
+- [ ] Probar runtime BARE_METAL en QEMU o hardware; la compilación no equivale a arranque.
+- [ ] Auditar otros tokenizers oficiales y documentar su `max_probe`.
 - [ ] Cerrar y validar Qwen3-4B antes de iniciar descarga de Qwen3-8B.
 - [ ] Repetir el ciclo de evidencia para 8B, 14B y 32B, sin saltarse escalones.
 
