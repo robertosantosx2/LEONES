@@ -154,6 +154,18 @@ class SafetensorsMetadataAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(audit.MetadataError, "escapes model directory"):
             audit.inspect_model(self.root)
 
+    def test_qwen3_head_dim_is_independent_of_hidden_size_over_heads(self):
+        config = tiny_config()
+        config.update({
+            "hidden_size": 2560, "intermediate_size": 9728,
+            "num_hidden_layers": 36, "num_attention_heads": 32,
+            "num_key_value_heads": 8, "head_dim": 128, "vocab_size": 151936,
+        })
+        shapes, warnings = audit.expected_qwen3_shapes(config)
+        self.assertEqual(warnings, [])
+        self.assertEqual(shapes["model.layers.0.self_attn.q_proj.weight"], [4096, 2560])
+        self.assertEqual(shapes["model.layers.0.self_attn.o_proj.weight"], [2560, 4096])
+
     def test_rejects_pathological_qwen3_layer_count(self):
         config = tiny_config()
         config["num_hidden_layers"] = audit.MAX_QWEN_LAYERS + 1
