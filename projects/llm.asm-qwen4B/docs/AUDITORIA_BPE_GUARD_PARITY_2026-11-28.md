@@ -40,7 +40,7 @@ El artefacto Qwen3-0.6B ya probado en MSI fue aceptado por ambos guards, pero es
 
 **Cobertura añadida:** fixture Python y NASM con 130 entradas que comparten el mismo slot inicial; la última necesita 129 sondeos desplazados y se acepta. En el commit `36708d5` se añadió una prueba de frontera escalada: Python acepta con cap=129 y rechaza con cap=128; NASM se compila con `BPE_MAX_PROBE=128` y el harness verifica el rechazo esperado (exit 107), mientras la compilación normal conserva el cap de producción 1.024. CI [run 46191129470](https://github.com/robertosantosx2/LEONES/actions/runs/46191129470) pasa: pruebas Python, harness NASM, prueba nativa de rechazo, CLI y compilaciones upstream `FAST_Q8=1/0`. El comparador externo también rechaza una tabla cuyo `merged_id` no coincide con el resultado del merge fuente.
 
-**Acción pendiente:** la prueba escalada verifica la semántica del off-by-one, pero todavía no construye una cadena real de 1.024 desplazamientos aceptada ni de 1.025 rechazada. Medir `max_probe` en tokenizers oficiales soportados y añadir esos dos fixtures exactos antes de considerar cerrado el límite de producción. Si un tokenizer supera 1.024, el checker debe detectarlo antes de publicar el ASMBIN; no se debe elevar el límite sin medir el coste de peor caso.
+**Cobertura exacta completada:** se añadió un fixture determinista de 1.026 claves con el mismo slot inicial. Python acepta el archivo de 1.025 entradas (última entrada a 1.024 desplazamientos) y rechaza el de 1.026 entradas (última a 1.025). El CLI NASM reproduce exactamente ambos resultados: `ASMBIN_VALID` para 1.024 y `ASMBIN_INVALID code=-7` para 1.025. CI [run 46191984272](https://github.com/robertosantosx2/LEONES/actions/runs/46191984272) pasa ambos jobs. Sigue pendiente medir `max_probe` en otros tokenizers oficiales soportados. Si un tokenizer supera 1.024, el checker debe detectarlo antes de publicar el ASMBIN; no se debe elevar el límite sin medir el coste de peor caso.
 
 ### BPE-02 — ranks globales en NASM
 
@@ -73,7 +73,7 @@ En `tests/test_asmbin_validate.py` se han añadido casos para:
 ## 5. Criterio de salida antes de integrar en model_init
 
 1. Medir `max_probe` en tokenizers oficiales y validar la política común de 1.024 sondeos; el comparador rechaza explícitamente fuentes que superen ese límite.
-2. La cadena de 130 colisiones (129 sondeos desplazados) está cubierta en Python y NASM. La prueba escalada 129/128 verifica aceptación/rechazo en ambos guards; siguen pendientes las cadenas exactas de 1.024/1.025 desplazamientos.
+2. Las cadenas exactas de 1.024/1.025 desplazamientos están cubiertas en Python y en el CLI NASM; la prueba escalada 129/128 permanece como regresión adicional del off-by-one.
 3. Las invariantes de byte IDs y ranks tienen fixtures Python/NASM; la equivalencia completa de tokenizer tiene pruebas sintéticas Python.
 4. Ejecutar el comparador contra tokenizers oficiales reales y archivar los SHA-256 de fuente y ASMBIN.
 5. Mantener el guard fuera de `model_init` hasta cerrar estos puntos y la auditoría de rangos del loader.
@@ -83,7 +83,7 @@ En `tests/test_asmbin_validate.py` se han añadido casos para:
 - Python y NASM comprueban IDs byte-to-token distintos, ranks únicos/contiguos, claves duplicadas y cadenas de sondeo sin huecos. La fixture de 130 colisiones supera el antiguo umbral de 128.
 - `asmbin_tokenizer_check.py` reconstruye y compara byte a byte byte-to-token, offsets, bytes de tokens y tabla BPE; guarda los hashes SHA-256 de ambos artefactos.
 - CI anterior [run 46188062988](https://github.com/robertosantosx2/LEONES/actions/runs/46188062988) pasa con 27 pruebas Python, harness NASM, CLI y builds upstream `FAST_Q8=1/0`. La CI actual [run 46191129470](https://github.com/robertosantosx2/LEONES/actions/runs/46191129470) también pasa e incluye la prueba escalada de rechazo nativo con cap=128.
-- No se declara paridad oficial completa hasta ejecutar el comparador sobre tokenizer.json y ASMBIN de checkpoints reales y medir `max_probe` en los tokenizers oficiales.
+- La paridad semántica real Qwen3-0.6B está comprobada. No se generaliza esa evidencia a otros checkpoints: sigue pendiente medir `max_probe` en otros tokenizers oficiales.
 - No se ha modificado el exportador upstream.
 - No se ha solicitado ninguna prueba adicional en el MSI.
 
@@ -112,3 +112,15 @@ Esta evidencia confirma el par oficial concreto Qwen3-0.6B y sitúa su cadena m�
 La CI [46191129470](https://github.com/robertosantosx2/LEONES/actions/runs/46191129470) finalizó con conclusión `success` en ambos jobs. El job nativo confirma explícitamente `Expected harness rejection status: 107; actual: 107` al ensamblar el guard con `BPE_MAX_PROBE=128` contra la cadena de 129 desplazamientos. La compilación normal usa el límite de producción 1.024 y acepta el fixture de 129 desplazamientos. El job Python compila también `asmbin_tokenizer_check.py` y pasa toda la suite.
 
 Esta prueba es deliberadamente una comprobación escalada del comportamiento de frontera, no una prueba exacta del límite 1.024. El límite de producción queda probado indirectamente por el caso aceptado de 129; la aceptación de 1.024 y el rechazo de 1.025 desplazamientos siguen abiertos. No presentar esta fase como cierre total de BPE-01.
+
+
+## 9. Cierre exacto del límite 1.024 — CI 46191984272
+
+El fixture se genera desde 1.026 pares de IDs distintos que comparten el home slot Fibonacci 288.614 en una tabla de 524.288 entradas. El vocabulario sintético es 32.768 y los ranks se asignan consecutivamente desde cero.
+
+- `bpe_1024_displaced.asmbin`: 1.025 entradas en el cluster; la última necesita 1.024 desplazamientos. El CLI NASM devuelve `ASMBIN_VALID version=2 bytes=9643328`.
+- `bpe_1025_displaced.asmbin`: 1.026 entradas; la última necesita 1.025 desplazamientos. El CLI NASM devuelve `ASMBIN_INVALID code=-7 bytes=9643328`.
+- La suite Python construye y comprueba los mismos dos artefactos: acepta el primero y lanza `ValidationError: BPE probe chain exceeds safety limit` para el segundo.
+- CI [46191984272](https://github.com/robertosantosx2/LEONES/actions/runs/46191984272) terminó con conclusión `success` en ambos jobs; también pasan BARE_METAL assembly/BSS, harness, CLI y builds upstream `FAST_Q8=1/0`.
+
+El límite de producción 1.024 queda cubierto en ambos guards. La medición de tokenizers adicionales y la política para checkpoints que excedan ese límite siguen siendo trabajo futuro.
