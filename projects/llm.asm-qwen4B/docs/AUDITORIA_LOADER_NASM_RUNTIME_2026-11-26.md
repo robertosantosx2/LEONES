@@ -162,33 +162,38 @@ El validador Python independiente sigue siendo una defensa y herramienta de diag
 **Conclusión:** existe ahora un guard ASMBIN NASM aislado con cobertura sintética amplia y CI verde, pero todavía no está conectado a `model_init`. El siguiente cambio debe ser una integración controlada solo después de cerrar las lagunas documentadas y añadir pruebas de `model_init` en Linux y BARE_METAL. El runtime bare-metal requiere una segunda línea de endurecimiento independiente. No debe iniciarse todavía la exportación de Qwen3-4B.
 
 
-## 11. Validador NASM aislado y cobertura actual (27-11-2026)
+## 11. Validador NASM aislado y cobertura actual (actualizado 28-11-2026)
 
-Se ha añadido una primera implementación independiente en:
+Implementación independiente en:
 
 - `projects/llm.asm-qwen4B/tools/asmbin_validate.asm`
 - `projects/llm.asm-qwen4B/tests/test_asmbin_validate.asm`
+- `projects/llm.asm-qwen4B/tools/asmbin_validate_cli.c`
 
-ABI: `int64 asmbin_validate(const void *base, uint64 actual_size)`, SysV x86-64 (`RDI=base`, `RSI=actual_size)). Devuelve cero o un error negativo; rechaza base nula y cabeceras truncadas antes de leer. El harness comprueba preservación de registros callee-saved y equilibrio de la pila.
+ABI actual del guard: `int64 asmbin_validate(const void *base, uint64 actual_size)`, SysV x86-64 (`RDI=base`, `RSI=actual_size)). Devuelve cero o un error negativo; rechaza base nula y cabeceras truncadas. El harness comprueba preservación de registros callee-saved y equilibrio de pila.
 
-La rutina comprueba:
-
+Cobertura estructural:
 - Magic, versiones v1/v2, flags conocidos y coherencia de escalas FP32/FP16.
-- Tamaño declarado frente al tamaño real, bytes reservados de la cabecera y escalares FP32 positivos/finito.
+- Tamaño declarado frente al real, reserved bytes y escalares FP32 positivos/finito.
 - Dimensiones, GQA, EOS, límites Q8 y relaciones dimensionales.
-- Alineación de 64 bytes, orden y extensiones de secciones, stride exacto de capa y final alineado del archivo.
-- Layout canónico del tokenizer, offsets monótonos, límites de byte-to-token y tabla BPE.
-- IDs/ranks BPE dentro del vocabulario, ranuras vacías canónicas, slot Fibonacci, cadenas de sondeo lineal sin huecos y claves duplicadas en la cadena.
+- Alineación de 64 bytes, orden/extensiones de secciones, stride exacto de capa y final alineado del archivo.
+- Layout canónico del tokenizer, offsets monótonos, límites byte-to-token y tabla BPE.
+- IDs BPE dentro del vocabulario, ranuras vacías canónicas, slot Fibonacci, cadenas de sondeo sin huecos ni claves duplicadas.
+- IDs byte-to-token distintos y ranks globales únicos/contiguos mediante bitmap temporal de 64 KiB.
 
-El `layer_stride` se recalcula desde los cuatro vectores de normas y las siete matrices Q8 en el orden del exportador, con row-bytes específicos de v1/v2. La cadena de sondeo BPE se limita a 128 posiciones para acotar el coste.
+El límite de sondeo común Python/NASM es 1.024. La cadena sintética actual tiene 130 claves con el mismo slot inicial y 129 desplazamientos; se acepta con el cap de producción. La CI añade una prueba escalada: con cap 128, el mismo fixture debe rechazarse y el harness devuelve el código esperado 107. Esto comprueba la semántica de frontera, pero no sustituye un fixture exacto de 1.024 aceptados y 1.025 rechazados.
 
-El harness genera un fixture sintético de aproximadamente 9,7 MB, con layouts canónicos v1/v2 y un cluster BPE de colisión válido. Incluye casos negativos de puntero nulo, escalares no finitos/no positivos, cabecera truncada, offsets fuera de rango, secciones desalineadas, stride incorrecto, tokenizer no canónico, byte IDs inválidos, offsets no monótonos, BPE IDs/ranks inválidos, clave duplicada y cadena de sondeo rota.
+El comparador `asmbin_tokenizer_check.py` verifica igualdad byte a byte entre las secciones tokenizer del ASMBIN y el `tokenizer.json` fuente, y registra SHA-256 por bloques. En MSI se ejecutó sobre Qwen3-0.6B real: 151.387 merges, vocabulario 151.936, `max_displaced_probes=12`, resultado `valid=true`. ASMBIN SHA-256 `14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796`; tokenizer SHA-256 `aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4`. El guard NASM/CLI también aceptó el ASMBIN real sin modificarlo.
 
-Se ha añadido `tools/asmbin_validate_cli.c`: CLI Linux de solo lectura que mapea un archivo con `mmap(PROT_READ)` y llama al guard NASM. CI compila y enlaza el CLI, y comprueba que rechaza un archivo truncado con estado de salida 1. La validación sobre el ASMBIN real Qwen3-0.6B todavía está pendiente en el MSI.
+CI:
+- [Run 46191129470](https://github.com/robertosantosx2/LEONES/actions/runs/46191129470): ambos jobs PASS; compila validador/comparador, ejecuta tests Python, harness NASM normal, prueba nativa de rechazo con cap 128, CLI de solo lectura y builds upstream `FAST_Q8=1/0`.
+- El código del guard y el workflow quedan validados en el commit `36708d5f7b5f59a60e6bbf0d3b3afc82659104dc`; los commits posteriores actualizan documentación y el cuerpo del PR.
 
-**CI confirmada:** [run 45980051650](https://github.com/robertosantosx2/LEONES/actions/runs/45980051650). Los 20 tests Python pasan; el harness NASM se ensambla, enlaza y ejecuta con exit code 0; el upstream fijado compila con `FAST_Q8=1` y `FAST_Q8=0`. También pasan los gates V1 [45980688272](https://github.com/robertosantosx2/LEONES/actions/runs/45980688272), runtime-v1.1 [45980688265](https://github.com/robertosantosx2/LEONES/actions/runs/45980688265), RC4 [45980688385](https://github.com/robertosantosx2/LEONES/actions/runs/45980688385) y regresión general [45980688389](https://github.com/robertosantosx2/LEONES/actions/runs/45980688389).
-
-**Limitaciones explícitas:** no se comprueba unicidad/continuidad global de ranks, semántica de merges respecto al tokenizer original, ni todos los valores y subrangos de cada tensor. El límite de 128 probes es una política de esta implementación, no una propiedad universal del formato. No se ha integrado en `model_init`, no se ha compilado un loader upstream modificado y no se ha ejecutado ningún modelo adicional.
+Limitaciones:
+- No se ha medido todavía `max_probe` en otros tokenizers oficiales ni probado la frontera exacta 1.024/1.025.
+- El guard aislado no sustituye la auditoría de rangos de cada tensor ni las precondiciones del loader.
+- La comparación semántica con tokenizer.json es una herramienta externa, no parte del guard NASM.
+- El guard no está integrado en `model_init`. Además, su bitmap de 65.568 bytes en stack no cabe en la pila BSP bare-metal de 65.536 bytes; ver §13. No integrar hasta rediseñar el scratch.
 
 ## 12. Punto de integración recomendado en model_init
 
