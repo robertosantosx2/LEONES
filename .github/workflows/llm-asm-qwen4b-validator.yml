@@ -70,6 +70,14 @@ jobs:
           ld -static -o /tmp/test_asmbin_validate \
             /tmp/test_asmbin_validate.o /tmp/asmbin_validate.o
           /tmp/test_asmbin_validate
+      - name: Assemble guard for bare-metal and verify bounded BSS scratch
+        run: |
+          nasm -f elf64 -DBARE_METAL -I upstream/shared/ \
+            projects/llm.asm-qwen4B/tools/asmbin_validate.asm \
+            -o /tmp/asmbin_validate_baremetal.o
+          size -A /tmp/asmbin_validate_baremetal.o | tee /tmp/asmbin_validate_baremetal.size
+          awk '$1 == ".bss" && $2 >= 65540 { found=1 } END { exit !found }' \
+            /tmp/asmbin_validate_baremetal.size
       - name: Verify native probe-limit rejection boundary
         run: |
           nasm -f elf64 -DBPE_MAX_PROBE=128 -I upstream/shared/ \
