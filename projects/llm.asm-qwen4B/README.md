@@ -174,3 +174,20 @@ bash "$HOME/run_asmbin_guard_msi.sh"
 
 El script no toca el clone upstream ni el ASMBIN original. PID, log y estado quedan en `$HOME/llm-asm-qwen3-0.6b-guard-msi-20261128.*`.
 
+
+
+## Estado consolidado — integración Linux validada en MSI (28-11-2026)
+
+Esta sección prevalece sobre las notas históricas anteriores que describían la integración en `model_init` como pendiente de ejecución local.
+
+- El patch aislado `patches/upstream-model-init-guard.patch` se aplicó en un snapshot temporal del upstream fijado `48feccbfd57cb669440f31ff64958d95bb8b848e`.
+- En MSI, el build Linux `FAST_Q8=1` terminó correctamente y Qwen3-0.6B real cargó y generó la salida solicitada `ASMBIN guard accepted.`
+- Pruebas negativas: ASMBIN truncado rechazado con exit 2; tabla BPE con rank duplicado rechazada con exit 2.
+- Resultado del worker: `PASS`; `VALID_MODEL_EXIT=0`, `TRUNCATED_MODEL_EXIT=2`, `DUPLICATE_RANK_EXIT=2`.
+- Rendimiento observado en esta ejecución: prefill 84.44 tok/s y decode 53.19 tok/s con cuatro hilos. Es una medición puntual, no una caracterización estadística.
+- SHA-256 del ASMBIN original: `14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796`; tokenizer: `aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4`. Coinciden con los valores fijados por el script.
+- El commit del script probado es `809a3dfbf0857df69f8df982d4334ac4492cc206`; sus seis workflows asociados terminaron en `success`.
+
+**Alcance:** se ha demostrado la ruta Linux integrada con el modelo real y el rechazo de los dos artefactos corruptos ensayados. No se ha demostrado arranque QEMU/hardware bare-metal, paridad de logits frente a Hugging Face, validación exhaustiva de cada tensor ni soporte Qwen3-4B. El guard sigue siendo una barrera estructural parcial.
+
+El upstream y el clone de referencia permanecen inmutables. Qwen3-0.6B continúa siendo la regresión funcional obligatoria. Qwen3-4B es el siguiente escalón, pero su descarga/exportación queda condicionada a cerrar el diseño de exportación incremental, el presupuesto de memoria y la inspección de tensores oficiales.
