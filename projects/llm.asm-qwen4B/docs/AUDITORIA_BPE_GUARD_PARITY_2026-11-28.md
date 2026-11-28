@@ -3,7 +3,7 @@
 **Fecha:** 28 de noviembre de 2026  
 **Rama:** `research/llm-asm-qwen4b-2026-11-26`  
 **Referencia upstream:** `alesha-pro/llm.asm@48feccbfd57cb669440f31ff64958d95bb8b848e`  
-**Alcance:** inspección del exportador fijado, validadores Python/NASM y comparador externo tokenizer.json ↔ ASMBIN. No se ha modificado upstream ni se ha ejecutado el MSI en esta fase.
+**Alcance:** inspección del exportador fijado, validadores Python/NASM y comparador externo tokenizer.json ↔ ASMBIN. No se ha modificado upstream. La fase inicial fue estática/CI; posteriormente se ejecutó en MSI la comparación real Qwen3-0.6B descrita en la sección 7.
 
 ## 1. Cómo construye la tabla el exportador
 
@@ -86,3 +86,22 @@ En `tests/test_asmbin_validate.py` se han añadido casos para:
 - No se declara paridad oficial completa hasta ejecutar el comparador sobre tokenizer.json y ASMBIN de checkpoints reales y medir `max_probe` en los tokenizers oficiales.
 - No se ha modificado el exportador upstream.
 - No se ha solicitado ninguna prueba adicional en el MSI.
+
+
+## 7. Validación semántica real en MSI — Qwen3-0.6B (28-11-2026)
+
+Se ejecutó `tools/asmbin_tokenizer_check.py` sobre el par real:
+
+- ASMBIN: `qwen3-0.6b-q8_0.asmbin`
+- Tokenizer fuente: `qwen3-0.6b-bf16/tokenizer.json`
+- ASMBIN SHA-256: `14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796`
+- tokenizer.json SHA-256: `aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4`
+- Resultado: `valid: true`
+- Vocabulario: 151.936; merges: 151.387.
+- Máximo observado: 12 probes desplazados.
+
+El checker reconstruyó byte-to-token, offsets, bytes concatenados de tokens y la tabla BPE Fibonacci desde el JSON fuente y obtuvo igualdad byte a byte con las secciones correspondientes del ASMBIN. El guard NASM/CLI también devolvió `ASMBIN_VALID version=2 bytes=643469504`.
+
+Los hashes impresos antes y después en la terminal fueron idénticos para ambos ficheros. La primera prueba MSI separada también verificó mediante comparación programática el SHA-256 del ASMBIN antes/después de ejecutar el guard NASM. En el segundo script combinado, la comprobación automática final volvió a calcular ambos hashes después de las operaciones; por tanto, la igualdad antes/después del tokenizer se conserva como evidencia visual de salida, no como una aserción de ese script.
+
+Esta evidencia confirma el par oficial concreto Qwen3-0.6B y sitúa su cadena máxima observada muy por debajo del límite 1.024. No demuestra el máximo de otros tokenizers oficiales ni los casos exactos de frontera 1.024. Esas comprobaciones siguen pendientes antes de ampliar el soporte o integrar el guard en `model_init`.
