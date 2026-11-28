@@ -9,7 +9,7 @@ diff --git a/Makefile b/Makefile
  	$(OS_BUILD)/tokenizer.o \
 +	$(OS_BUILD)/asmbin_validate.o \
  	$(OS_BUILD)/transformer.o
-@@ -132,1 +133,4 @@
+@@ -132,1 +132,4 @@
   	$(NASM) $(OS_AFLAGS) $< -o $@
 +
 +$(OS_BUILD)/asmbin_validate.o: $(SHARED_DIR)/asmbin_validate.asm $(SHARED_DIR)/constants.inc | $(OS_BUILD)
@@ -20,8 +20,7 @@ diff --git a/shared/transformer.asm b/shared/transformer.asm
 @@ -38,1 +38,2 @@
   extern matmul_set_fp16
 +extern asmbin_validate
-@@ -114,1 +115,8 @@
-     ; Verify header magic and version (v1 fp32 scales or v2 fp16 scales)
+@@ -114,1 +114,8 @@
 +    ; Validate the complete mapped/module ASMBIN before any header-dependent
 +    ; reads, global FP16 mode changes, context writes, or pointer resolution.
 +    mov     rdi, r15
@@ -29,9 +28,8 @@ diff --git a/shared/transformer.asm b/shared/transformer.asm
 +    call    asmbin_validate
 +    test    rax, rax
 +    js      .err_asmbin
-+    ; Verify header magic and version (v1 fp32 scales or v2 fp16 scales)
+     ; Verify header magic and version (v1 fp32 scales or v2 fp16 scales)
 @@ -315,1 +322,9 @@
-  .err_arena:
 +.err_asmbin:
 +    ; Preserve the validator's specific error while releasing the model map.
 +    mov     r12, rax
@@ -40,4 +38,4 @@ diff --git a/shared/transformer.asm b/shared/transformer.asm
 +    call    sys_munmap
 +    mov     rax, r12
 +    jmp     .ret
-+ .err_arena:
+ .err_arena:
