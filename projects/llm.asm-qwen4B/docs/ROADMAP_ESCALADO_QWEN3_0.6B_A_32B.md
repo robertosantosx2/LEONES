@@ -162,8 +162,8 @@ Estados permitidos: `planned`, `audited`, `exportable`, `validated`, `supported`
 - [x] Mover el bitmap BPE de 64 KiB a BSS con lock atómico fail-fast; probar canarios y lock ocupado.
 - [x] Preparar patch aislado para validar en `model_init` antes de leer el header y antes de cambiar el modo FP16.
 - [x] Aplicar el patch en clone upstream desechable y compilar/enlazar Linux y kernel BARE_METAL con `FAST_Q8=1/0` en CI [46192893106](https://github.com/robertosantosx2/LEONES/actions/runs/46192893106).
-- [ ] Ejecutar en MSI la ruta Linux integrada con Qwen3-0.6B real: carga, generación, hash intacto y fallo limpio para ASMBIN truncado/corrupto.
-- [ ] Probar runtime BARE_METAL en QEMU o hardware; la compilación no equivale a arranque.
+- [x] Ejecutar en MSI la ruta Linux integrada con Qwen3-0.6B real: carga/generación correctas, rechazo de ASMBIN truncado y rank BPE duplicado, hashes esperados y worker PASS (28-11-2026).
+- [ ] Probar runtime BARE_METAL en QEMU o hardware; la compilación no equivale a arranque (pendiente y separado de la validación Linux).
 - [ ] Auditar otros tokenizers oficiales y documentar su `max_probe`.
 - [ ] Cerrar y validar Qwen3-4B antes de iniciar descarga de Qwen3-8B.
 - [ ] Repetir el ciclo de evidencia para 8B, 14B y 32B, sin saltarse escalones.
@@ -176,3 +176,19 @@ Estados permitidos: `planned`, `audited`, `exportable`, `validated`, `supported`
 - No tocar el checkout principal de LEONES ni sus cambios ajenos a este subproyecto.
 - Mantener todos los datos y artefactos históricos.
 - No afirmar que 32B cabe en el MSI ni que el motor actual soporta ejecución out-of-core.
+
+
+## 12. Actualización del gate de integración — 28-11-2026
+
+La tarea de ejecución Linux integrada en MSI queda marcada como completada en la secuencia inmediata: Qwen3-0.6B carga y genera con el patch de `model_init`; los artefactos truncado y con rank BPE duplicado se rechazan con exit 2; el worker termina en `PASS`. La CI del commit probado también pasa.
+
+Esto no cambia el estado de los perfiles: Qwen3-4B continúa como `audited`, no `validated`; 8B/14B/32B siguen `planned`. No se ha descargado ni exportado un checkpoint 4B.
+
+La próxima etapa debe seguir siendo preparatoria y reproducible en GitHub:
+1. Inspección de metadatos Safetensors sin cargar tensores.
+2. Estimador de tamaño de pesos, KV-cache, activaciones y memoria pico de exportación/inferencia.
+3. Exportación incremental con fixtures y pruebas de interrupción/publicación atómica.
+4. Auditoría de compatibilidad de cada tensor con el exportador y el kernel Q8.
+5. Solo después, fijar un checkpoint Qwen3-4B por revisión y hashes y solicitar una prueba local acotada.
+
+La ruta BARE_METAL continúa pendiente de ejecución en QEMU/hardware. No confundir compilación/enlace con arranque ni la validación del guard con soporte de modelos mayores.
