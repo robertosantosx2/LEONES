@@ -112,6 +112,19 @@ class SafetensorsMetadataAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(audit.MetadataError, "overlapping tensors"):
             audit.inspect_model(self.root)
 
+    def test_rejects_duplicate_json_tensor_keys(self):
+        raw = b'{"x":{"dtype":"F32","shape":[1],"data_offsets":[0,4]},"x":{"dtype":"F32","shape":[1],"data_offsets":[0,4]}}'
+        (self.root / "model.safetensors").write_bytes(struct.pack("<Q", len(raw)) + raw + b"1234")
+        with self.assertRaisesRegex(audit.MetadataError, "duplicate JSON key"):
+            audit.inspect_model(self.root)
+
+    def test_rejects_non_string_shard_index_values(self):
+        (self.root / "model.safetensors.index.json").write_text(
+            json.dumps({"weight_map": {"x": ["not", "a", "path"]}})
+        )
+        with self.assertRaisesRegex(audit.MetadataError, "map tensor names to shard paths"):
+            audit.inspect_model(self.root)
+
     def test_rejects_shape_dtype_size_mismatch(self):
         header = {"x": {"dtype": "F32", "shape": [2], "data_offsets": [0, 4]}}
         encoded = json.dumps(header).encode()
