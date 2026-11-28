@@ -115,6 +115,50 @@ cat "$TMP/truncated.log"
 [[ $BAD_RC -eq 2 ]] || { echo "ERROR: se esperaba exit 2 para ASMBIN truncado; recibido $BAD_RC"; exit 5; }
 grep -q "error: failed to load .asmbin model" "$TMP/truncated.log"
 
+echo "===== RECHAZO DE RANK BPE DUPLICADO ====="
+cp --reflink=auto "$MODEL" "$TMP/duplicate-rank.asmbin"
+python3 - "$TMP/duplicate-rank.asmbin" <<'PY'
+import mmap
+import struct
+import sys
+
+path = sys.argv[1]
+off_tokenizer = 128
+hash_slots = 524288
+entry_size = 16
+empty_rank = 0xFFFFFFFF
+
+with open(path, "r+b") as stream:
+    with mmap.mmap(stream.fileno(), 0) as data:
+        off_hash = struct.unpack_from("<4Q", data, off_tokenizer)[3]
+        table = off_tokenizer + off_hash
+        first_rank = None
+        changed_slot = None
+        for slot in range(hash_slots):
+            rank = struct.unpack_from("<I", data, table + slot * entry_size + 12)[0]
+            if rank == empty_rank:
+                continue
+            if first_rank is None:
+                first_rank = rank
+            else:
+                struct.pack_into("<I", data, table + slot * entry_size + 12, first_rank)
+                changed_slot = slot
+                break
+        if changed_slot is None:
+            raise SystemExit("could not find two occupied BPE slots")
+        data.flush()
+        print(f"DUPLICATE_RANK_SLOT={changed_slot} DUPLICATE_RANK={first_rank}")
+
+set +e
+timeout 30 "$TMP/upstream/build/asm-llm" \
+    -m "$TMP/duplicate-rank.asmbin" -p "x" -n 1 -c 64 -t 1 \
+    > "$TMP/duplicate-rank.log" 2>&1
+DUP_RC=$?
+set -e
+cat "$TMP/duplicate-rank.log"
+[[ $DUP_RC -eq 2 ]] || { echo "ERROR: se esperaba exit 2 para rank duplicado; recibido $DUP_RC"; exit 7; }
+grep -q "error: failed to load .asmbin model" "$TMP/duplicate-rank.log"
+
 MODEL_SHA_AFTER="$(sha256sum "$MODEL" | cut -d' ' -f1)"
 TOKENIZER_SHA_AFTER="$(sha256sum "$TOKENIZER" | cut -d' ' -f1)"
 [[ "$MODEL_SHA_BEFORE" == "$MODEL_SHA_AFTER" && "$MODEL_SHA_AFTER" == "$EXPECTED_MODEL_SHA" ]] || {
@@ -126,6 +170,7 @@ TOKENIZER_SHA_AFTER="$(sha256sum "$TOKENIZER" | cut -d' ' -f1)"
 
 echo "VALID_MODEL_EXIT=$VALID_RC"
 echo "TRUNCATED_MODEL_EXIT=$BAD_RC"
+echo "DUPLICATE_RANK_EXIT=$DUP_RC"
 echo "ASMBIN_SHA256=$MODEL_SHA_AFTER"
 echo "TOKENIZER_SHA256=$TOKENIZER_SHA_AFTER"
 echo "RESULT=PASS"
