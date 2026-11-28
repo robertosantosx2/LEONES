@@ -147,6 +147,7 @@ with open(path, "r+b") as stream:
             raise SystemExit("could not find two occupied BPE slots")
         data.flush()
         print(f"DUPLICATE_RANK_SLOT={changed_slot} DUPLICATE_RANK={first_rank}")
+PY
 
 set +e
 timeout 30 "$TMP/upstream/build/asm-llm" \
