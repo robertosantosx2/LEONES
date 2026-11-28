@@ -89,6 +89,9 @@ def write_tokenizer_section(
     if not isinstance(vocab, dict) or not isinstance(merges, list):
         raise TokenizerExportError("tokenizer model vocab/merges have invalid types")
 
+    if len(merges) >= HT_SIZE:
+        raise TokenizerExportError("merge count must leave at least one empty hash slot")
+
     ids: set[int] = set()
     for piece, token_id in vocab.items():
         if not isinstance(piece, str) or isinstance(token_id, bool) or not isinstance(token_id, int):
@@ -141,7 +144,6 @@ def write_tokenizer_section(
         offsets.append(token_bytes_size)
 
     table = bytearray(struct.pack("<QII", 0, 0, EMPTY_RANK) * HT_SIZE)
-    seen_keys: set[int] = set()
     max_probe = 0
     for rank, merge in enumerate(merges):
         if isinstance(merge, list):
@@ -163,12 +165,15 @@ def write_tokenizer_section(
         except KeyError as exc:
             raise TokenizerExportError(f"merge rank {rank} references missing token {exc.args[0]!r}") from exc
         key = (left_id << 32) | right_id
-        if key in seen_keys:
-            raise TokenizerExportError(f"duplicate BPE key at rank {rank}")
-        seen_keys.add(key)
         slot = ((key * FIB_MULT) & U64_MASK) >> (64 - HT_BITS)
         probes = 1
-        while struct.unpack_from("<I", table, slot * 16 + 12)[0] != EMPTY_RANK:
+        while True:
+            occupied_rank = struct.unpack_from("<I", table, slot * 16 + 12)[0]
+            if occupied_rank == EMPTY_RANK:
+                break
+            occupied_key = struct.unpack_from("<Q", table, slot * 16)[0]
+            if occupied_key == key:
+                raise TokenizerExportError(f"duplicate BPE key at rank {rank}")
             slot = (slot + 1) & HT_MASK
             probes += 1
             if probes > max_probe_limit + 1:
