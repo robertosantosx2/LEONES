@@ -191,3 +191,14 @@ Esta sección prevalece sobre las notas históricas anteriores que describían l
 **Alcance:** se ha demostrado la ruta Linux integrada con el modelo real y el rechazo de los dos artefactos corruptos ensayados. No se ha demostrado arranque QEMU/hardware bare-metal, paridad de logits frente a Hugging Face, validación exhaustiva de cada tensor ni soporte Qwen3-4B. El guard sigue siendo una barrera estructural parcial.
 
 El upstream y el clone de referencia permanecen inmutables. Qwen3-0.6B continúa siendo la regresión funcional obligatoria. Qwen3-4B es el siguiente escalón, pero su descarga/exportación queda condicionada a cerrar el diseño de exportación incremental, el presupuesto de memoria y la inspección de tensores oficiales.
+
+
+## Inspección previa de checkpoints Safetensors
+
+La herramienta `tools/safetensors_metadata_audit.py` inspecciona `config.json`, el índice de shards y las cabeceras Safetensors sin leer ni mapear el payload de pesos. Comprueba límites de cabecera, dtype, dimensiones, tamaño esperado por tensor, rangos y solapamientos, coherencia del índice y formas de los tensores estándar Qwen3 cuando la configuración aporta todos los campos necesarios.
+
+```bash
+python3 projects/llm.asm-qwen4B/tools/safetensors_metadata_audit.py /ruta/al/checkpoint --json
+```
+
+La salida identifica explícitamente `metadata_only=true`: no cuantiza ni carga el modelo y no demuestra compatibilidad del exportador o del runtime. Los casos sintéticos cubren archivos monolíticos y fragmentados, rangos inválidos, solapamientos, discrepancias de tamaño, índices inconsistentes, traversal de rutas y formas Qwen3 incorrectas. Esta herramienta es una puerta de inspección previa; todavía no autoriza la descarga/exportación de un checkpoint grande.
