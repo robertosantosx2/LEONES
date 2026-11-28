@@ -18,7 +18,7 @@ diff --git a/shared/transformer.asm b/shared/transformer.asm
 --- a/shared/transformer.asm
 +++ b/shared/transformer.asm
 @@ -38,1 +38,2 @@
-  extern matmul_set_fp16
+ extern matmul_set_fp16
 +extern asmbin_validate
 @@ -114,1 +114,8 @@
 +    ; Validate the complete mapped/module ASMBIN before any header-dependent
