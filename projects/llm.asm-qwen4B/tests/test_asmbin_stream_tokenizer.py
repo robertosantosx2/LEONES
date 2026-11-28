@@ -75,10 +75,19 @@ class StreamingTokenizerWriterTests(unittest.TestCase):
 
     def test_rejects_probe_displacement_above_limit(self):
         byte_map = _bytes_to_unicode()
+        vocab = {byte_map[value]: value for value in range(256)}
+        pair_tokens = []
+        next_id = 256
+        for first in range(256):
+            for second in range(3):
+                piece = byte_map[first] + byte_map[second]
+                vocab[piece] = next_id
+                pair_tokens.append(piece)
+                next_id += 1
         by_slot = {}
         collision = None
-        for left_id in range(256):
-            for right_id in range(256):
+        for left_id in range(256, next_id):
+            for right_id in range(256, next_id):
                 key = (left_id << 32) | right_id
                 slot = ((key * 0x9E3779B97F4A7C15) & ((1 << 64) - 1)) >> (64 - 19)
                 pair = (left_id, right_id)
@@ -90,22 +99,24 @@ class StreamingTokenizerWriterTests(unittest.TestCase):
                 break
         self.assertIsNotNone(collision)
         first, second = collision
-        vocab = {byte_map[value]: value for value in range(256)}
-        left_a, right_a = byte_map[first[0]], byte_map[first[1]]
-        left_b, right_b = byte_map[second[0]], byte_map[second[1]]
-        vocab[left_a + right_a] = 256
-        vocab[left_b + right_b] = 257
+        first_piece = pair_tokens[first[0] - 256] + pair_tokens[first[1] - 256]
+        second_piece = pair_tokens[second[0] - 256] + pair_tokens[second[1] - 256]
+        vocab[first_piece] = next_id
+        vocab[second_piece] = next_id + 1
+        merges = [
+            [pair_tokens[first[0] - 256], pair_tokens[first[1] - 256]],
+            [pair_tokens[second[0] - 256], pair_tokens[second[1] - 256]],
+        ]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "tokenizer.json"
             path.write_text(json.dumps({
-                "model": {
-                    "vocab": vocab,
-                    "merges": [[left_a, right_a], [left_b, right_b]],
-                },
+                "model": {"vocab": vocab, "merges": merges},
                 "added_tokens": [],
             }), encoding="utf-8")
             with self.assertRaisesRegex(TokenizerExportError, "displacement 1 exceeds limit 0"):
-                write_tokenizer_section(io.BytesIO(b"\x00" * 128), path, 258, max_probe_limit=0)
+                write_tokenizer_section(
+                    io.BytesIO(b"\x00" * 128), path, next_id + 2, max_probe_limit=0
+                )
 
 
 if __name__ == "__main__":
