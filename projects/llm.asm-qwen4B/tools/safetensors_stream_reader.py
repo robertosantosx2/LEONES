@@ -57,6 +57,20 @@ class SafetensorsStreamReader:
             stream.close()
         self._files.clear()
 
+    def release_tensor(self, name: str) -> None:
+        """Unmap the shard backing one tensor after its yielded views are released."""
+        try:
+            path = self.shard_paths[name]
+        except KeyError as exc:
+            raise MetadataError(f"tensor not found: {name}") from exc
+        mapping = self._maps.get(path)
+        if mapping is not None:
+            mapping.close()
+            self._maps.pop(path, None)
+        stream = self._files.pop(path, None)
+        if stream is not None:
+            stream.close()
+
     def _mapping(self, path: Path) -> mmap.mmap:
         if path not in self._maps:
             stream = path.open("rb")
