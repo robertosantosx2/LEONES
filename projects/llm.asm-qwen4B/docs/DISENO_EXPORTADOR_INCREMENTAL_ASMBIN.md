@@ -157,3 +157,53 @@ Se añadió `tools/asmbin_stream_tokenizer.py`. La función `write_tokenizer_sec
 La prueba `tests/test_asmbin_stream_tokenizer.py` compara byte a byte los cuatro subbloques emitidos con el constructor independiente `asmbin_tokenizer_check.build_expected`, además de probar rechazo de offsets iniciales desalineados, byte tokens ausentes y colisiones BPE que superan un límite de desplazamiento configurado. La CI [46203078464](https://github.com/robertosantosx2/LEONES/actions/runs/46203078464) termina con ambos jobs PASS: 53 tests sintéticos (2 skips esperados), tres pruebas de paridad del cuantizador upstream, tres pruebas del lector Safetensors, harness/CLI NASM y builds Linux/BARE_METAL `FAST_Q8=1/0`.
 
 **No es todavía el exportador ASMBIN completo:** embeddings, matrices de capas, normas, transacción temporal/atómica, manifiesto y RSS deben integrarse después sobre este primitivo.
+
+
+## 13. Escritor secuencial ASMBIN integrado
+
+Se implementó `tools/asmbin_stream_writer.py` como primera versión funcional del exportador para Qwen3 denso. Conecta el reader Safetensors, el cuantizador Q8 por chunks y el escritor de tokenizer. El orden de salida es:
+1. cabecera ASMBIN reservada de 128 bytes;
+2. sección tokenizer canónica;
+3. embeddings Q8;
+4. capas en orden, con cuatro vectores RMSNorm FP32 y las siete matrices Q8 alineadas a 64 bytes;
+5. RMSNorm final y tamaño total alineado;
+6. cabecera final completada al principio del temporal.
+
+Antes de escribir comprueba arquitectura/configuración Qwen3, shapes e inventario exacto de tensores, compatibilidad Q8, tied embeddings y rango de contexto. Si `lm_head.weight` existe, compara por chunks con embeddings y exige igualdad exacta en FP32. Rechaza dtypes distintos de BF16/F16/F32, pesos no ligados y dimensiones fuera del contrato actual.
+
+La escritura usa un temporal exclusivo en el mismo directorio del destino. Completa el fichero, hace `flush/fsync`, valida el temporal con el validador Python, compara tokenizer JSON ↔ ASMBIN y, si se proporciona `--native-validator`, exige también exit 0 del CLI NASM. Después calcula SHA-256 por bloques para config, tokenizer, índice Safetensors cuando existe, shards y ASMBIN; escribe un manifiesto lateral; publica el ASMBIN con `os.replace` y sincroniza el directorio. Un fallo previo a la publicación elimina el temporal y conserva el artefacto final anterior.
+
+El reader añade `release_tensor(name)`: el escritor cierra cada mmap de shard al terminar el tensor, evitando acumular vistas residentes al recorrer checkpoints sharded. Si una excepción conserva temporalmente una vista F32 en su traceback, la liberación se difiere sin enmascarar el error original; el descriptor del shard se cierra y la vista gobierna la vida restante del mmap.
+
+**Control de memoria:** `--max-rss-gib` (por defecto 8 GiB) compara el high-water RSS del proceso con el límite antes de chunks y al terminar fases de exportación/validación. No es un límite impuesto por el kernel ni una garantía absoluta entre dos comprobaciones. El tokenizer JSON aún se carga completo con `json.load`, y la tabla BPE de 8 MiB se construye en RAM. La lectura de tensores sí es por chunks y las mappings se liberan por tensor.
+
+### Pruebas y estado de validación
+
+El fixture Qwen3 sintético cubre exportación v2 FP16, validación Python, comparación exacta del tokenizer, manifiesto, validación NASM real mediante CLI y preservación del destino ante abortos inyectados durante tokenizer, embeddings y matrices de capa. También cubre límite RSS y rechazo de embeddings ligados distintos. El reader prueba lectura monolítica/sharded, vectores, cierre normal y liberación diferida de mmap con vistas F32 vivas.
+
+La CI [46203803333](https://github.com/robertosantosx2/LEONES/actions/runs/46203803333) termina con ambos jobs PASS:
+- suite sintética: 53 tests, 2 skips esperados;
+- cuantizador: 3 pruebas de paridad byte a byte frente al exportador upstream fijado;
+- reader: 5 pruebas de chunks, shards y ciclo de vida mmap;
+- writer: 6 pruebas de exportación, validadores Python/NASM, tied embeddings, RSS y abortos por fase;
+- harness NASM, CLI, frontera BPE y builds Linux/BARE_METAL `FAST_Q8=1/0`.
+
+### Límites antes de Qwen3-4B real
+
+Esta CI usa un checkpoint sintético pequeño en F32. No demuestra todavía paridad de bytes de todas las matrices Q8 frente a un exportador upstream completo sobre un checkpoint oficial, ni logits, inferencia o consumo RSS real con Qwen3-4B. El writer no se debe usar aún para exportar un checkpoint grande. Próximas puertas:
+1. auditar un checkpoint oficial Qwen3-4B sin descargarlo en MSI si la metadata puede obtenerse en GitHub/Hugging Face;
+2. comparar el layout completo y cuantización tensor por tensor contra el exportador upstream fijado;
+3. validar shards, tied embeddings y nombres reales de tensores del checkpoint;
+4. hacer una exportación controlada y medida solo cuando las puertas anteriores estén verdes;
+5. ejecutar Python + NASM y revisar manifiesto, hashes, RSS pico y preservación del destino.
+
+Comando de referencia (requiere checkpoint ya disponible y CLI NASM compilado):
+
+```bash
+python3 projects/llm.asm-qwen4B/tools/asmbin_stream_writer.py /ruta/checkpoint \
+  --out /ruta/salida/model.asmbin \
+  --max-seq-len 4096 --chunk-rows 64 --max-rss-gib 8 \
+  --native-validator /ruta/asmbin_validate_cli
+```
+
+No descarga pesos, no modifica el checkpoint de entrada y rechaza destinos dentro del directorio del checkpoint. No modifica el clone upstream de referencia.
