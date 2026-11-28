@@ -7,13 +7,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:
+    np = None
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
 from asmbin_stream_tokenizer import _bytes_to_unicode
-from asmbin_stream_writer import ExportError, export_model
 from asmbin_validate import validate_file
 
 
@@ -82,13 +84,21 @@ def tiny_checkpoint(root: Path, *, tied_head: bool = False) -> None:
 
 
 class StreamingAsmbinWriterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if np is None:
+            raise unittest.SkipTest("NumPy exporter tests run in upstream CI job")
+        from asmbin_stream_writer import ExportError, export_model
+        cls.ExportError = ExportError
+        cls.export_model = staticmethod(export_model)
+
     def test_exports_tiny_qwen3_transactionally_and_validates(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "model"
             root.mkdir()
             tiny_checkpoint(root)
             output = Path(tmp) / "tiny.asmbin"
-            report = export_model(
+            report = self.export_model(
                 root, output, max_seq_len=32, chunk_rows=7,
                 max_rss_gib=1.0, eos_1=1, eos_2=2,
             )
@@ -106,8 +116,8 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
             tiny_checkpoint(root)
             output = Path(tmp) / "existing.asmbin"
             output.write_bytes(b"previous-good-artifact")
-            with self.assertRaisesRegex(ExportError, "RSS limit exceeded"):
-                export_model(
+            with self.assertRaisesRegex(self.ExportError, "RSS limit exceeded"):
+                self.export_model(
                     root, output, max_seq_len=32, chunk_rows=4,
                     max_rss_gib=0.0001, eos_1=1, eos_2=2,
                 )
