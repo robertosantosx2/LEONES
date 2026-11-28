@@ -233,3 +233,10 @@ La herramienta no lee pesos ni metadatos Safetensors, no estima el pico de RAM d
 Se añadió `docs/DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md`. El diseño define lectura de Safetensors por shard y rango, cuantización por chunks, equivalencia byte a byte con el cuantizador upstream, layout ASMBIN sin cambios, publicación temporal/atómica, medición RSS y pruebas de interrupción.
 
 **No es implementación:** aún no se ha escrito el exportador streaming ni se ha medido RSS. El siguiente paso de código será extraer y probar el cuantizador por chunks frente al cuantizador upstream en fixtures sintéticos. Después se añadirá el escritor secuencial y los tests de atomicidad. No descargar Qwen3-4B hasta superar esos gates.
+
+
+### Paridad inicial del cuantizador por chunks
+
+Se implementó `tools/q8_stream_quantize.py` y se comparó byte a byte con `quantize_matrix_q8_0_row_split` del upstream fijado para FP16/FP32, matrices con filas de ceros y concatenación de chunks. CI [46196779827](https://github.com/robertosantosx2/LEONES/actions/runs/46196779827) pasa las tres pruebas específicas.
+
+Sigue pendiente conectar el cuantizador a un lector Safetensors por rangos/shards, construir el escritor ASMBIN secuencial, probar publicación atómica/interrupciones y medir RSS pico. No es aún un exportador completo.
