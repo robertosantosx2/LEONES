@@ -660,8 +660,17 @@ asmbin_expected_layer_stride:
 
 section .bss
 alignb 64
+asmbin_rank_scratch_before: resq 1
+alignb 64
 asmbin_rank_scratch: resb 65536
+asmbin_rank_scratch_after: resq 1
 alignb 4
 asmbin_scratch_lock: resd 1
+
+%ifdef ASMBIN_TESTING
+global asmbin_rank_scratch_before
+global asmbin_rank_scratch_after
+global asmbin_scratch_lock
+%endif
 
 section .note.GNU-stack noalloc noexec nowrite progbits
