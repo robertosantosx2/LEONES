@@ -1,0 +1,118 @@
+# Diseño del exportador incremental Safetensors → ASMBIN
+
+**Estado:** diseño previo a implementación; no exporta modelos todavía.  
+**Upstream auditado:** `alesha-pro/llm.asm@48feccbfd57cb669440f31ff64958d95bb8b848e`.  
+**Objetivo:** eliminar las asignaciones de memoria proporcionales al tamaño completo de cada tensor del exportador actual y admitir checkpoints Safetensors fragmentados.
+
+## 1. Problema observado
+
+El exportador upstream actual:
+- abre exclusivamente `model.safetensors`; no resuelve `model.safetensors.index.json`;
+- lee cada tensor completo con `read()`;
+- convierte BF16 a FP32 mediante arrays intermedios;
+- cuantiza matrices completas y concatena los pesos y escalas de todas las filas antes de escribir;
+- construye el tokenizer completo en memoria.
+
+En embeddings grandes, el pico puede multiplicar el tamaño del tensor y no se puede deducir con rigor a partir del tamaño final del ASMBIN. No se debe ejecutar este exportador sin medir primero RSS y disponer de margen.
+
+## 2. Contratos de entrada
+
+La implementación nueva debe consumir:
+1. `config.json` fijado por SHA-256.
+2. `model.safetensors` o `model.safetensors.index.json` con todos sus shards.
+3. `tokenizer.json` fijado por SHA-256.
+4. Inventario producido por `safetensors_metadata_audit.py`.
+
+No debe descargar archivos ni resolver revisiones mutables. El caller proporciona un directorio ya disponible. Los ficheros de entrada son de solo lectura y nunca se modifican.
+
+Antes de escribir:
+- validar todos los headers, rangos, dtypes, shapes e índice;
+- verificar que las formas requeridas coinciden con el perfil Qwen3 soportado;
+- rechazar pesos no tied, tensores ausentes, capas no estándar, dtypes no soportados o K fuera de `Q8_MAX_K`;
+- estimar bytes de salida y espacio libre requerido con margen explícito.
+
+## 3. Acceso acotado a Safetensors
+
+- Parsear los headers una vez y construir un mapa tensor → shard, offset, dtype y shape.
+- Abrir shards en modo solo lectura y usar `mmap.ACCESS_READ` o lecturas por rango.
+- Convertir solo un bloque de filas por iteración; no crear un ndarray FP32 del tensor completo.
+- No mantener simultáneamente vistas/temporales de tensores de capas diferentes.
+- Cerrar mappings y descriptores al terminar cada fase; no conservar referencias a vistas después de cerrar el mapping.
+
+El índice debe ser exacto: cada tensor aparece una vez y su shard coincide con `weight_map`.
+
+## 4. Cuantización Q8_0 por bloques
+
+Para una matriz [M,K], procesar un número configurable de filas por chunk:
+1. Leer las filas desde el shard.
+2. Convertir solo ese chunk a FP32; BF16 se convierte preservando el bit pattern actual del exportador.
+3. Reorganizar en bloques de 32 elementos por fila.
+4. Calcular `amax`, escala `amax/127` y cuantizar con redondeo ties-to-even equivalente a `numpy.rint`.
+5. Para ASMBIN v2, redondear primero la escala a FP16 y usar esa escala FP16 expandida a FP32 para calcular los int8, igual que el exportador actual.
+6. Escribir inmediatamente el chunk empaquetado como [K bytes int8][K/32 escalas] por fila.
+7. Liberar los temporales antes del siguiente chunk.
+
+La prueba de paridad debe comparar byte a byte la salida de esta cuantización con `quantize_matrix_q8_0_row_split` del exportador upstream para fixtures BF16/F16/F32, filas parciales y valores de borde (cero, máximos, negativos, empates de redondeo y escalas subnormales FP16).
+
+## 5. Escritura ASMBIN
+
+Mantener exactamente el layout upstream:
+- cabecera de 128 bytes reservada al principio;
+- tokenizer v1/v2 en su posición canónica;
+- embeddings Q8_0;
+- capas con cuatro vectores RMSNorm FP32 y siete matrices Q8_0 en el orden existente;
+- norma final FP32;
+- alineación de 64 bytes y strides iguales entre capas.
+
+La escritura es secuencial. Los offsets y tamaños se calculan con aritmética comprobada antes de escribir cada región. No introducir cambios de formato en este paso.
+
+## 6. Tokenizer
+
+En la primera versión, reutilizar la semántica exacta de `build_tokenizer_blob`, pero evitar copias innecesarias:
+- validar el JSON y la correspondencia vocabulario/IDs;
+- reconstruir byte-to-token, offsets, bytes y tabla BPE;
+- medir y limitar memoria del tokenizer;
+- exigir `max_probe <= 1024` antes de publicar;
+- ejecutar `asmbin_tokenizer_check.py` contra el JSON original tras exportar.
+
+La medición de otros tokenizers oficiales queda como tarea independiente; no elevar el límite por conveniencia.
+
+## 7. Publicación transaccional
+
+- Crear un temporal exclusivo en el mismo filesystem que el destino.
+- Escribir cabecera provisional y todas las secciones.
+- Hacer flush + fsync.
+- Completar la cabecera con offsets/tamaños definitivos.
+- Validar el temporal con el validador Python y CLI NASM.
+- Comparar tokenizer semánticamente con el JSON fuente.
+- Calcular SHA-256 por bloques y guardar manifiesto con hashes de entradas/salida, revisión, perfil, parámetros, tiempo y RSS pico.
+- Hacer fsync del directorio y `os.replace` atómico solo tras todos los gates.
+- Ante cualquier error, conservar el destino anterior y borrar el temporal; nunca dejar un parcial con nombre final.
+
+La reanudación tras interrupción queda fuera de la primera versión; el comportamiento inicial será abortar limpiamente y permitir reiniciar.
+
+## 8. Presupuesto de memoria y observabilidad
+
+El parámetro `--chunk-rows` determina el máximo de filas convertidas por iteración. El presupuesto debe incluir:
+- chunk fuente y conversión FP32;
+- arrays de amax/escalas;
+- pesos int8 y escalas empaquetadas;
+- buffers de escritura y tokenizer;
+- runtime Python/NumPy y margen de seguridad.
+
+Registrar RSS máximo real, memoria disponible antes/después, swap, bytes leídos/escritos, duración por tensor y espacio libre. No inferir RSS a partir de VMS ni del tamaño de archivo.
+
+La herramienta debe admitir un límite `--max-rss-gib` y abortar antes de iniciar el siguiente chunk si se supera. El límite no sustituye al margen de seguridad del sistema.
+
+## 9. Pruebas y criterios de aceptación
+
+1. Paridad byte a byte con el cuantizador upstream para fixtures pequeños.
+2. Salida ASMBIN idéntica entre lectura monolítica y sharded.
+3. Rechazo de shard ausente, índice inconsistente, dtype/shape no soportado, overflow, rango inválido y tensor ausente.
+4. Abortos simulados durante tokenizer, embeddings y capas: no publicar el archivo final ni modificar uno previo.
+5. Validación Python + NASM del artefacto producido.
+6. Comparación semántica tokenizer JSON ↔ ASMBIN.
+7. Prueba de memoria con chunks de tamaño acotado; documentar RSS máximo observado.
+8. Regresión de Qwen3-0.6B preservada antes de cualquier modelo grande.
+
+**No se solicita todavía el MSI ni se descarga Qwen3-4B.** Primero se implementan fixtures, paridad de cuantización, publicación atómica y límites de memoria. El primer checkpoint real se elige y fija solo después de que esos tests pasen.
