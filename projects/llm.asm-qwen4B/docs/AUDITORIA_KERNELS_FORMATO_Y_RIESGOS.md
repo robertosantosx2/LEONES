@@ -274,3 +274,35 @@ Este problema no afecta por sí mismo a la ruta Linux x86-64.
 - Lista cerrada de comandos de compilación y prueba local, por fases.
 
 **Criterio para pasar a pruebas locales:** no pedir el MSI hasta que la especificación, el validador y las pruebas sintéticas estén preparados y revisados. La primera intervención local debe ser pequeña, reversible y con logs completos.
+
+
+---
+
+## 10. Actualización de estado — 28-11-2026
+
+Esta actualización prevalece sobre los criterios y estados anteriores de este informe que quedaron obsoletos tras implementar el guard y completar la validación MSI.
+
+### Integración del guard
+
+El guard ASMBIN ya está integrado mediante un patch aislado sobre el upstream fijado, sin modificar el repositorio ni el clone de referencia. CI [46192893106](https://github.com/robertosantosx2/LEONES/actions/runs/46192893106) aplica el patch en un clone desechable y compila/enlaza Linux y BARE_METAL con `FAST_Q8=1/0`.
+
+La ruta Linux integrada se ejecutó en MSI con Qwen3-0.6B real:
+- Modelo válido: carga y generación correctas, exit 0.
+- ASMBIN truncado: rechazo esperado, exit 2.
+- Rank BPE duplicado: rechazo esperado, exit 2.
+- Estado final del worker: `PASS`.
+- Rendimiento observado: prefill 84.44 tok/s; decode 53.19 tok/s, cuatro hilos.
+- Hashes del ASMBIN y tokenizer coincidentes con los valores esperados.
+
+Esto demuestra la ruta Linux concreta y los casos negativos probados. No demuestra el arranque bare-metal, paridad numérica frente a una implementación externa ni validación exhaustiva de todos los tensores.
+
+### Riesgos que siguen abiertos antes de Qwen3-4B
+
+1. **Formas reales de tensores:** el perfil 4B sigue siendo auditoría estática; no se ha inspeccionado un checkpoint descargado ni verificado su inventario completo de tensores.
+2. **Exportador:** falta diseñar y probar exportación incremental/por bloques con memoria pico acotada, escritura temporal, validación y publicación atómica.
+3. **Paridad:** falta comparar token IDs y logits frente a una implementación de referencia para un checkpoint Qwen3-4B concreto.
+4. **Presupuesto MSI:** calcular previamente pesos, KV-cache, activaciones, logits, tokenizer, temporales, RSS pico y espacio en disco. No asumir que el MSI puede cargar el modelo completo.
+5. **Bare-metal:** el patch compila en ambas variantes, pero no se ha arrancado el kernel en QEMU o hardware. El límite de direccionamiento/Multiboot descrito en §7 sigue siendo un bloqueo separado para modelos grandes.
+6. **Cobertura del guard:** sigue siendo una barrera estructural parcial; no sustituye la validación de cada tensor ni todas las precondiciones y estados del loader.
+
+Por tanto, el siguiente trabajo debe permanecer en GitHub: auditar exportador, construir estimador de recursos y especificar la inspección de metadatos Safetensors. No descargar todavía Qwen3-4B hasta que esas herramientas tengan fixtures y criterios de parada.
