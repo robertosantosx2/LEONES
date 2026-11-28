@@ -153,7 +153,7 @@ jobs:
           printf '%s' "$output" | grep -q "ASMBIN_INVALID code="
       - name: Verify transactional exporter with Python and NASM validators
         run: |
-          ASMBIN_NATIVE_VALIDATOR=/tmp/asmbin_validate_cli python -m unittest discover -s projects/llm.asm-qwen4B/tests -p "test_asmbin_stream_writer.py" -v
+          ASMBIN_NATIVE_VALIDATOR=/tmp/asmbin_validate_cli LLM_ASM_UPSTREAM_DIR="$GITHUB_WORKSPACE/upstream" python -m unittest discover -s projects/llm.asm-qwen4B/tests -p "test_asmbin_stream_writer.py" -v
       - name: Verify exact 1024/1025 BPE probe boundary with native CLI
         run: |
           python projects/llm.asm-qwen4B/tests/generate_bpe_probe_boundary_fixtures.py /tmp/bpe-boundary
