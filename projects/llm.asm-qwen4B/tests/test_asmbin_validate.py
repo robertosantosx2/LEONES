@@ -9,6 +9,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 import asmbin_validate as av
+import asmbin_tokenizer_check as tc
 
 
 def make_fixture(version=2, vocab=256):
@@ -63,6 +64,47 @@ def rewrite_header(data, **changes):
 
 
 class AsmbinValidatorTests(unittest.TestCase):
+    def make_tokenizer_check_pair(self):
+        data = make_fixture(vocab=257)
+        byte_map = tc.bytes_to_unicode()
+        vocab = {byte_map[byte]: byte for byte in range(256)}
+        vocab["xy"] = 256
+        tokenizer = {
+            "model": {"vocab": vocab, "merges": ["x y"]},
+            "added_tokens": [{"id": token_id, "content": ""} for token_id in range(257)],
+        }
+        off_tok = av.HEADER.unpack_from(data, 0)[16]
+        off_ht = struct.unpack_from("<4Q", data, off_tok)[3]
+        key = (vocab["x"] << 32) | vocab["y"]
+        slot = ((key * av.FIB_MULT) & av.U64_MAX) >> (64 - av.HASH_BITS)
+        struct.pack_into("<QII", data, off_tok + off_ht + slot * 16, key, 256, 0)
+        return data, tokenizer, off_tok, off_ht, slot
+
+    def test_tokenizer_json_checker_accepts_exact_export(self):
+        data, tokenizer, _off_tok, _off_ht, _slot = self.make_tokenizer_check_pair()
+        with tempfile.TemporaryDirectory() as tmp:
+            asmbin_path = Path(tmp) / "fixture.asmbin"
+            tokenizer_path = Path(tmp) / "tokenizer.json"
+            asmbin_path.write_bytes(data)
+            tokenizer_path.write_text(json.dumps(tokenizer), encoding="utf-8")
+            report = tc.check(str(asmbin_path), str(tokenizer_path))
+        self.assertTrue(report["valid"])
+        self.assertEqual(report["merge_entries"], 1)
+        self.assertEqual(report["max_displaced_probes"], 0)
+        self.assertEqual(len(report["asmbin_sha256"]), 64)
+        self.assertEqual(len(report["tokenizer_sha256"]), 64)
+
+    def test_tokenizer_json_checker_rejects_wrong_merged_token(self):
+        data, tokenizer, off_tok, off_ht, slot = self.make_tokenizer_check_pair()
+        struct.pack_into("<I", data, off_tok + off_ht + slot * 16 + 8, 255)
+        with tempfile.TemporaryDirectory() as tmp:
+            asmbin_path = Path(tmp) / "fixture.asmbin"
+            tokenizer_path = Path(tmp) / "tokenizer.json"
+            asmbin_path.write_bytes(data)
+            tokenizer_path.write_text(json.dumps(tokenizer), encoding="utf-8")
+            with self.assertRaisesRegex(av.ValidationError, "BPE merge table differs"):
+                tc.check(str(asmbin_path), str(tokenizer_path))
+
     def test_read_only_mmap_file_path(self):
         data = make_fixture()
         with tempfile.NamedTemporaryFile() as tmp:
