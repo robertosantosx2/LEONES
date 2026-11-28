@@ -112,6 +112,13 @@ class SafetensorsMetadataAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(audit.MetadataError, "overlapping tensors"):
             audit.inspect_model(self.root)
 
+    def test_accepts_float8_dtype_metadata(self):
+        header = {"tensor": {"dtype": "F8_E4M3FN", "shape": [4], "data_offsets": [0, 4]}}
+        encoded = json.dumps(header).encode()
+        (self.root / "model.safetensors").write_bytes(struct.pack("<Q", len(encoded)) + encoded + b"1234")
+        report = audit.inspect_model(self.root)
+        self.assertEqual(report["tensor_payload_bytes"], 4)
+
     def test_rejects_duplicate_json_tensor_keys(self):
         raw = b'{"x":{"dtype":"F32","shape":[1],"data_offsets":[0,4]},"x":{"dtype":"F32","shape":[1],"data_offsets":[0,4]}}'
         (self.root / "model.safetensors").write_bytes(struct.pack("<Q", len(raw)) + raw + b"1234")
