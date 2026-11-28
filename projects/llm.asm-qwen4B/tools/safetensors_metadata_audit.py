@@ -27,6 +27,15 @@ class MetadataError(ValueError):
     """Malformed or inconsistent model metadata."""
 
 
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise MetadataError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def _integer(value: Any, label: str, minimum: int = 0) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
         raise MetadataError(f"{label}: expected integer >= {minimum}")
@@ -64,7 +73,7 @@ def read_safetensors_header(path: Path) -> dict[str, dict[str, Any]]:
         if len(raw) != header_len:
             raise MetadataError(f"{path.name}: incomplete header")
     try:
-        header = json.loads(raw)
+        header = json.loads(raw, object_pairs_hook=_unique_object)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise MetadataError(f"{path.name}: invalid header JSON: {exc}") from exc
     if not isinstance(header, dict):
@@ -83,7 +92,7 @@ def read_safetensors_header(path: Path) -> dict[str, dict[str, Any]]:
         if not isinstance(name, str) or not name or not isinstance(meta, dict):
             raise MetadataError(f"{path.name}: malformed tensor entry")
         dtype = meta.get("dtype")
-        if dtype not in DTYPE_BYTES:
+        if not isinstance(dtype, str) or dtype not in DTYPE_BYTES:
             raise MetadataError(f"{path.name}:{name}: unsupported dtype {dtype!r}")
         shape = meta.get("shape")
         if not isinstance(shape, list):
@@ -125,7 +134,7 @@ def load_config(root: Path) -> dict[str, Any]:
     if not path.is_file():
         raise MetadataError("missing config.json")
     try:
-        config = json.loads(path.read_text(encoding="utf-8"))
+        config = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise MetadataError(f"invalid config.json: {exc}") from exc
     if not isinstance(config, dict):
@@ -183,7 +192,7 @@ def inspect_model(model_dir: str | Path) -> dict[str, Any]:
     index_path = root / "model.safetensors.index.json"
     if index_path.is_file():
         try:
-            index = json.loads(index_path.read_text(encoding="utf-8"))
+            index = json.loads(index_path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise MetadataError(f"invalid shard index: {exc}") from exc
         weight_map = index.get("weight_map") if isinstance(index, dict) else None
