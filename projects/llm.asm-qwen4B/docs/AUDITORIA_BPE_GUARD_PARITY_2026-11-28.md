@@ -38,7 +38,7 @@ Python y NASM aplican ahora el mismo límite de 1.024 posiciones por cadena. El 
 
 El artefacto Qwen3-0.6B ya probado en MSI fue aceptado por ambos guards, pero eso no demuestra que todos los tokenizers de checkpoints futuros respeten el límite de 1.024.
 
-**Cobertura añadida:** fixture Python y NASM con 130 entradas que comparten el mismo slot inicial; la última necesita 129 sondeos desplazados y se acepta. La CI del código nativo [run 46187849424](https://github.com/robertosantosx2/LEONES/actions/runs/46187849424) pasa. El comparador externo también rechaza una tabla cuyo `merged_id` no coincide con el resultado del merge fuente.
+**Cobertura añadida:** fixture Python y NASM con 130 entradas que comparten el mismo slot inicial; la última necesita 129 sondeos desplazados y se acepta. La CI completa [run 46188062988](https://github.com/robertosantosx2/LEONES/actions/runs/46188062988) pasa: 27 pruebas Python, harness NASM con la misma cadena de 130 colisiones, CLI y compilaciones upstream `FAST_Q8=1/0`. El comparador externo también rechaza una tabla cuyo `merged_id` no coincide con el resultado del merge fuente.
 
 **Acción pendiente:** medir `max_probe` en tokenizers oficiales soportados y añadir fixtures cerca del límite 1.024 (incluidos los casos exactos de aceptación/rechazo). Si un tokenizer supera 1.024, el checker debe detectarlo antes de publicar el ASMBIN; no se debe elevar el límite sin medir el coste de peor caso.
 
@@ -82,7 +82,7 @@ En `tests/test_asmbin_validate.py` se han añadido casos para:
 
 - Python y NASM comprueban IDs byte-to-token distintos, ranks únicos/contiguos, claves duplicadas y cadenas de sondeo sin huecos. La fixture de 130 colisiones supera el antiguo umbral de 128.
 - `asmbin_tokenizer_check.py` reconstruye y compara byte a byte byte-to-token, offsets, bytes de tokens y tabla BPE; guarda los hashes SHA-256 de ambos artefactos.
-- CI [run 46188062988](https://github.com/robertosantosx2/LEONES/actions/runs/46188062988): 27 pruebas Python aprobadas; el job nativo sigue en curso al redactar esta revisión.
+- CI [run 46188062988](https://github.com/robertosantosx2/LEONES/actions/runs/46188062988) pasa íntegramente: 27 pruebas Python, harness NASM, CLI y builds upstream `FAST_Q8=1/0`.
 - No se declara paridad oficial completa hasta ejecutar el comparador sobre tokenizer.json y ASMBIN de checkpoints reales y medir `max_probe` en los tokenizers oficiales.
 - No se ha modificado el exportador upstream.
 - No se ha solicitado ninguna prueba adicional en el MSI.
