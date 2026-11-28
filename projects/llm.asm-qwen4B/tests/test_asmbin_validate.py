@@ -1,3 +1,4 @@
+import base64
 import json
 import struct
 import sys
@@ -10,8 +11,8 @@ sys.path.insert(0, str(TOOLS))
 import asmbin_validate as av
 
 
-def make_fixture(version=2):
-    vocab, dim, hidden, layers = 256, 32, 32, 1
+def make_fixture(version=2, vocab=256):
+    dim, hidden, layers = 32, 32, 1
     heads = kv_heads = 1
     head_dim = 32
     flags = av.FLAG_TIED_EMB | av.FLAG_QK_NORM | (av.FLAG_FP16_SCALES if version == 2 else 0)
@@ -166,6 +167,25 @@ class AsmbinValidatorTests(unittest.TestCase):
         struct.pack_into("<III", data, off_tok + off_offsets, 0, 1, 0)
         with self.assertRaisesRegex(av.ValidationError, "not monotonic"):
             av.validate_buffer(data)
+
+    def test_valid_bpe_probe_chain_above_128(self):
+        # 130 distinct (left,right) IDs deliberately share one Fibonacci
+        # home slot. The final entry requires 129 displaced probes.
+        encoded = "+VvXOmV16UwXDPchtUUdRD40TjpmGm4Q5BWTbOgldDdTZv9rnFDRW2oWvD4EVVFFPkzVIc5XoXFzb0EFagCvfChCWiXkL5R5WyKxGCwhcA5XQt4cSS9CapRcKUr6ARkRynFgBZEIlxfKWdkduQ4mawttO0HOba4zKSFPc5d3CAU+NQtNgnyQJTsx9mb9PSRc/R8vBPJ4rGskeg4RSGpOKbEwixttNY9EJQsAOI1F/GDAOqMDbHCbA4on5m1Bb5xyYlYWR9YWilYMGC51py6NRgwv+Ek+Tk9HVCTIKTM5WgryQXMZ1jFIdvMI4X8TLCQmKEMXOD42yF9bJqVjahg2ZF86enl4ScduIglld8pyHRjDdq5OtSpfJNkYJRcAWsApylgcCy8/hgHyeWl+lECuFx4MWja4R7gEkSQSSl52Q0vyRiR3MyKQNXtkpimqZ2FZMB84YixYqWAXKux5Ey6eS+d7Pha/flRronE/IixAInlaevUcXl95dh4mW0PkROQoaVZ5W+8+G0Yke8sjlFqvJBotRE2xe1cKkT1WRARvUlIsPetAGmCJVJ9u507kYF9bE0lca3dPFAEBUTxfvA5HBh4k4R3ufF49+jhSY8NAMg+fcGF05BTWWXsWowKqF+QMoBgdcMs4zmsFGMtgTEveN8AmEGc6VThRWnk4CnwPmV2qMCgHLAdvAQ=="
+        pairs = struct.unpack("<260H", base64.b64decode(encoded))
+        data = make_fixture(vocab=32768)
+        off_tok = av.HEADER.unpack_from(data, 0)[16]
+        off_ht = struct.unpack_from("<4Q", data, off_tok)[3]
+        table = off_tok + off_ht
+        for rank in range(130):
+            left, right = pairs[rank * 2:rank * 2 + 2]
+            key = (left << 32) | right
+            slot = ((key * av.FIB_MULT) & av.U64_MAX) >> (64 - av.HASH_BITS)
+            while struct.unpack_from("<I", data, table + slot * 16 + 12)[0] != av.EMPTY_RANK:
+                slot = (slot + 1) & av.HASH_MASK
+            struct.pack_into("<QII", data, table + slot * 16, key, 256 + rank, rank)
+        report = av.validate_buffer(data)
+        self.assertEqual(report["layout"]["merge_entries"], 130)
 
     def test_valid_bpe_entry_and_broken_probe_chain(self):
         data = make_fixture()
