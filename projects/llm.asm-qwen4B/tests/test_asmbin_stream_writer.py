@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import importlib.util
 import os
 import struct
 import sys
@@ -83,6 +84,7 @@ def tiny_checkpoint(root: Path, *, tied_head: bool = False) -> None:
     if tied_head:
         tensors["lm_head.weight"] = tensors["model.embed_tokens.weight"].copy()
     write_safetensors(root / "model.safetensors", tensors)
+    return tensors
 
 
 class StreamingAsmbinWriterTests(unittest.TestCase):
@@ -96,12 +98,72 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
         cls.ExportError = ExportError
         cls.export_model = staticmethod(export_model)
         cls.native_validator = os.environ.get("ASMBIN_NATIVE_VALIDATOR")
+        cls.upstream_exporter = None
+        upstream_dir = os.environ.get("LLM_ASM_UPSTREAM_DIR")
+        if upstream_dir:
+            exporter_path = Path(upstream_dir) / "scripts" / "export_weights.py"
+            spec = importlib.util.spec_from_file_location("pinned_export_weights", exporter_path)
+            if spec is None or spec.loader is None:
+                raise RuntimeError(f"cannot import pinned exporter at {exporter_path}")
+            exporter = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(exporter)
+            cls.upstream_exporter = exporter
+
+
+    def _assert_upstream_layout_parity(self, output: Path, tensors: dict[str, np.ndarray]) -> None:
+        exporter = self.upstream_exporter
+        if exporter is None:
+            self.skipTest("upstream exporter parity runs in upstream CI job")
+        raw = output.read_bytes()
+        header = struct.unpack_from("<4sIIIIIIIIIffIIIIQQQQQQ16s", raw, 0)
+        self.assertEqual(header[0], b"ASML")
+        self.assertEqual(header[1], 2)
+        off_embed, off_layers, layer_stride = header[17], header[18], header[19]
+        off_final_norm, file_size = header[20], header[21]
+        self.assertEqual(file_size, len(raw))
+
+        expected = exporter.quantize_matrix_q8_0_row_split(
+            tensors["model.embed_tokens.weight"], scale_dtype="fp16"
+        )
+        self.assertEqual(raw[off_embed:off_embed + len(expected)], expected)
+
+        norm_names = (
+            "model.layers.0.input_layernorm.weight",
+            "model.layers.0.self_attn.q_norm.weight",
+            "model.layers.0.self_attn.k_norm.weight",
+            "model.layers.0.post_attention_layernorm.weight",
+        )
+        norm_blob = b"".join(
+            np.asarray(tensors[name], dtype="<f4").tobytes() for name in norm_names
+        )
+        self.assertEqual(raw[off_layers:off_layers + len(norm_blob)], norm_blob)
+        cursor = off_layers + len(norm_blob)
+        matrix_specs = (
+            ("model.layers.0.self_attn.q_proj.weight", (32, 32)),
+            ("model.layers.0.self_attn.k_proj.weight", (32, 32)),
+            ("model.layers.0.self_attn.v_proj.weight", (32, 32)),
+            ("model.layers.0.self_attn.o_proj.weight", (32, 32)),
+            ("model.layers.0.mlp.gate_proj.weight", (64, 32)),
+            ("model.layers.0.mlp.up_proj.weight", (64, 32)),
+            ("model.layers.0.mlp.down_proj.weight", (32, 64)),
+        )
+        for name, _shape in matrix_specs:
+            cursor = (cursor + 63) & ~63
+            expected = exporter.quantize_matrix_q8_0_row_split(
+                tensors[name], scale_dtype="fp16"
+            )
+            self.assertEqual(raw[cursor:cursor + len(expected)], expected, name)
+            cursor += len(expected)
+        layer_end = (cursor + 63) & ~63
+        self.assertEqual(layer_end, off_layers + layer_stride)
+        final_norm = np.asarray(tensors["model.norm.weight"], dtype="<f4").tobytes()
+        self.assertEqual(raw[off_final_norm:off_final_norm + len(final_norm)], final_norm)
 
     def test_exports_tiny_qwen3_transactionally_and_validates(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "model"
             root.mkdir()
-            tiny_checkpoint(root)
+            tensors = tiny_checkpoint(root)
             output = Path(tmp) / "tiny.asmbin"
             report = self.export_model(
                 root, output, max_seq_len=32, chunk_rows=7,
@@ -114,6 +176,8 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
             self.assertEqual(report["format"], "ASMBIN v2")
             self.assertEqual(report["tokenizer_check"]["merge_entries"], 1)
             self.assertGreater(report["output"]["bytes"], 8 * 1024 * 1024)
+            if self.upstream_exporter is not None:
+                self._assert_upstream_layout_parity(output, tensors)
 
     def test_rss_abort_preserves_existing_destination_and_removes_temp(self):
         with tempfile.TemporaryDirectory() as tmp:
