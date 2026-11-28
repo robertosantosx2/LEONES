@@ -322,8 +322,8 @@ _start:
     jz      fail
     mov     dword [rel fixture + 6283724], 1
 
-    ; BPE ranks must be contiguous from zero (0,2 is invalid).
-    mov     dword [rel fixture + 6283724], 2
+    ; BPE ranks must be contiguous from zero (rank 1 is omitted).
+    mov     dword [rel fixture + 6283724], 130
     lea     rdi, [rel fixture]
     mov     rsi, FIXTURE_SIZE
     call    asmbin_validate
