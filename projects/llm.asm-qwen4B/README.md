@@ -148,3 +148,29 @@ El comparador `asmbin_tokenizer_check.py` reconstruye con Python estándar la ta
 **Auditoría NASM:** completada estáticamente para `model_init`, resolución de punteros, cálculo del arena y runtime Multiboot/bump allocator. El upstream permanece intacto; la rutina nueva vive en el subproyecto LEONES.
 
 Seguimiento: [Issue #289 — validador ASMBIN v1/v2](https://github.com/robertosantosx2/LEONES/issues/289).
+
+
+## 12. Validación runtime en MSI
+
+El patch aislado compila y enlaza en CI, pero la primera validación de carga/generación requiere el MSI. El script
+[`run_asmbin_guard_msi.sh`](https://github.com/robertosantosx2/LEONES/blob/74750f3e6b97871396ec070258daf6e8704a59c0/projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh)
+está diseñado para:
+
+- comprobar upstream, PR code commit, blobs y SHA-256 del modelo/tokenizer;
+- crear snapshots temporales sin modificar el clone upstream de referencia;
+- aplicar el patch, compilar Linux con `FAST_Q8=1` y ejecutar Qwen3-0.6B;
+- comprobar rechazo de un ASMBIN truncado;
+- verificar que modelo y tokenizer conservan sus hashes;
+- ejecutar detached con `nice`/`ionice` y dejar log/estado en `$HOME`.
+
+Cuando la CI del script esté verde, se podrá lanzar desde MSI con:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/robertosantosx2/LEONES/74750f3e6b97871396ec070258daf6e8704a59c0/projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh" \
+  -o "$HOME/run_asmbin_guard_msi.sh"
+chmod 700 "$HOME/run_asmbin_guard_msi.sh"
+bash "$HOME/run_asmbin_guard_msi.sh"
+```
+
+El script no toca el clone upstream ni el ASMBIN original. PID, log y estado quedan en `$HOME/llm-asm-qwen3-0.6b-guard-msi-20261128.*`.
+
