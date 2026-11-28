@@ -239,5 +239,21 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
 
 
 
+    def test_exports_fp32_scale_as_asmbin_v1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "model"
+            root.mkdir()
+            tiny_checkpoint(root)
+            output = Path(tmp) / "tiny-v1.asmbin"
+            report = self.export_model(
+                root, output, max_seq_len=32, chunk_rows=17,
+                scale_dtype="fp32", max_rss_gib=1.0,
+                eos_1=1, eos_2=2, native_validator=self.native_validator,
+            )
+            self.assertTrue(validate_file(str(output))["valid"])
+            self.assertEqual(report["format"], "ASMBIN v1")
+
+
+
 if __name__ == "__main__":
     unittest.main()
