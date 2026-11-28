@@ -104,16 +104,15 @@ python3 projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py modelo.asmbin to
 
 - Las dimensiones de Qwen3-4B caben en el límite estático Q8 del kernel
   inspeccionado (`Q8_MAX_K=16384`), pero falta paridad numérica.
-- El loader upstream actual no integra todavía el nuevo guard `asmbin_validate`; sus
-  comprobaciones de tamaño, offsets, solapamientos y relaciones dimensionales siguen
-  siendo insuficientes. El riesgo inicial de pila (65.568 bytes de scratch frente a una
-  BSP stack de 65.536 bytes) se corrigió moviendo el bitmap a BSS con lock atómico.
-  CI [run 46191581947](https://github.com/robertosantosx2/LEONES/actions/runs/46191581947)
-  ensambla el guard en modo `BARE_METAL` y comprueba el tamaño BSS. La frontera BPE
-  exacta 1.024/1.025 pasa en [run 46191984272](https://github.com/robertosantosx2/LEONES/actions/runs/46191984272); los canarios y el lock ocupado pasan en
-  [run 46192214580](https://github.com/robertosantosx2/LEONES/actions/runs/46192214580). Aún falta la
-  integración/ejecución del kernel, cleanup completo y pruebas de estado parcial antes
-  de integrar en `model_init`.
+- El loader upstream no se modifica directamente; la integración se entrega como
+  `patches/upstream-model-init-guard.patch`. CI [run 46192893106](https://github.com/robertosantosx2/LEONES/actions/runs/46192893106)
+  aplica el patch a un clone desechable del upstream fijado y compila/enlaza Linux y
+  BARE_METAL con `FAST_Q8=1/0`. La llamada al guard queda antes de leer el header y
+  antes de cambiar el modo global FP16. El bitmap BSS, canarios y lock pasan en
+  [run 46192214580](https://github.com/robertosantosx2/LEONES/actions/runs/46192214580);
+  la frontera exacta BPE 1.024/1.025 pasa en [run 46191984272](https://github.com/robertosantosx2/LEONES/actions/runs/46191984272).
+  Aún falta ejecutar inferencia real con el patch en MSI y probar cleanup/estado parcial
+  en runtime; el kernel bare-metal compila, pero todavía no se ha arrancado.
 - El tokenizer requiere comprobar los merges reales del checkpoint.
 - El exportador puede tener un pico de memoria superior al tamaño del
   archivo final; se necesita una estrategia de exportación monitorizada.
@@ -124,7 +123,7 @@ python3 projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py modelo.asmbin to
 
 **Validador Python y comparador de tokenizer:** implementados con mmap de solo lectura y fixtures sintéticos. CI [run 46191984272](https://github.com/robertosantosx2/LEONES/actions/runs/46191984272) pasa con la suite Python y el comparador exacto tokenizer.json ↔ ASMBIN. Incluye fixtures reales del límite: 1.024 desplazamientos aceptados y 1.025 rechazados tanto por Python como por el CLI NASM. El comparador calcula SHA-256 por bloques para no cargar el ASMBIN completo en RAM.
 
-**Validador NASM inicial:** añadidos `tools/asmbin_validate.asm` y `tests/test_asmbin_validate.asm`. La rutina `asmbin_validate(base, actual_size)` comprueba puntero no nulo, cabecera y tamaño declarado, magic/version/flags, dimensiones, límites Q8, GQA, escalares FP32 positivos y finitos, alineación de 64 bytes, layout canónico del tokenizer, offsets de tokens monótonos, continuidad exacta de capas y tamaño final alineado tras RMSNorm. Recalcula `layer_stride` a partir de las normas y las siete matrices Q8 en orden, con tamaños de fila v1/v2. Recorre las 524288 entradas BPE (8 MiB), valida IDs/ranks y ranuras vacías, y verifica slot Fibonacci y cadenas de sondeo lineal sin huecos ni claves duplicadas, con límite de 1.024 probes (alineado con Python; el exportador upstream aún no impone este límite). Comprueba además los 256 byte-to-token IDs distintos y la unicidad/continuidad global de ranks mediante un bitmap temporal de 64 KiB en la pila, sin modificar el ASMBIN. El harness comprueba además ABI SysV (callee-saved y stack), un cluster de 130 colisiones con 129 sondeos desplazados y casos negativos de puntero, escalares, layout, tokenizer, byte IDs duplicados, ranks duplicados y ranks con huecos. CI específica [run 46191984272](https://github.com/robertosantosx2/LEONES/actions/runs/46191984272) pasa: pruebas Python, ensamblado/enlace/ejecución del harness, ensamblado `BARE_METAL` con BSS verificado, frontera escalada y exacta 1.024/1.025 en el CLI NASM, smoke test del CLI y builds upstream `FAST_Q8=1/0`.
+**Validador NASM inicial:** añadidos `tools/asmbin_validate.asm` y `tests/test_asmbin_validate.asm`. La rutina `asmbin_validate(base, actual_size)` comprueba puntero no nulo, cabecera y tamaño declarado, magic/version/flags, dimensiones, límites Q8, GQA, escalares FP32 positivos y finitos, alineación de 64 bytes, layout canónico del tokenizer, offsets de tokens monótonos, continuidad exacta de capas y tamaño final alineado tras RMSNorm. Recalcula `layer_stride` a partir de las normas y las siete matrices Q8 en orden, con tamaños de fila v1/v2. Recorre las 524288 entradas BPE (8 MiB), valida IDs/ranks y ranuras vacías, y verifica slot Fibonacci y cadenas de sondeo lineal sin huecos ni claves duplicadas, con límite de 1.024 probes (alineado con Python; el exportador upstream aún no impone este límite). Comprueba además los 256 byte-to-token IDs distintos y la unicidad/continuidad global de ranks mediante un bitmap BSS de 64 KiB protegido por lock atómico fail-fast, sin modificar el ASMBIN. El harness comprueba además ABI SysV (callee-saved y stack), un cluster de 130 colisiones con 129 sondeos desplazados y casos negativos de puntero, escalares, layout, tokenizer, byte IDs duplicados, ranks duplicados y ranks con huecos. CI específica [run 46191984272](https://github.com/robertosantosx2/LEONES/actions/runs/46191984272) pasa: pruebas Python, ensamblado/enlace/ejecución del harness, ensamblado `BARE_METAL` con BSS verificado, frontera escalada y exacta 1.024/1.025 en el CLI NASM, smoke test del CLI y builds upstream `FAST_Q8=1/0`.
 
 **CLI para validar un ASMBIN real:** `tools/asmbin_validate_cli.c` abre el archivo en solo lectura, lo mapea con `mmap(PROT_READ)` y llama al guard NASM. Requiere NASM, GCC y el checkout upstream fijado para resolver `constants.inc`:
 
@@ -144,7 +143,7 @@ Salida esperada: `ASMBIN_VALID version=2 bytes=...` y exit code 0. Los errores i
 
 El comparador `asmbin_tokenizer_check.py` reconstruye con Python estándar la tabla byte-to-token, los offsets/bytes de tokens y la tabla BPE Fibonacci desde el `tokenizer.json` original; exige igualdad byte a byte con el ASMBIN y registra SHA-256 de ambos ficheros. Es una comprobación separada del guard NASM y no modifica ninguno de los dos artefactos.
 
-**Límite explícito:** el guard comprueba la estructura y las invariantes BPE acotadas; el comparador externo comprueba equivalencia byte a byte con `tokenizer.json` cuando se dispone de la fuente original. Ninguno demuestra todos los tamaños internos de cada tensor ni sustituye la auditoría de rangos del loader. El guard todavía no está integrado en `model_init` y no constituye por sí solo una barrera de seguridad completa ni soporte para modelos nuevos.
+**Límite explícito:** el guard comprueba la estructura y las invariantes BPE acotadas; el comparador externo comprueba equivalencia byte a byte con `tokenizer.json` cuando se dispone de la fuente original. Ninguno demuestra todos los tamaños internos de cada tensor ni sustituye la auditoría de rangos del loader. La integración en `model_init` está preparada en un patch aislado y compila en CI para Linux/BARE_METAL, pero aún no se ha validado en ejecución con un modelo real. El guard no constituye por sí solo una barrera de seguridad completa ni soporte para modelos nuevos.
 
 **Auditoría NASM:** completada estáticamente para `model_init`, resolución de punteros, cálculo del arena y runtime Multiboot/bump allocator. El upstream permanece intacto; la rutina nueva vive en el subproyecto LEONES.
 
