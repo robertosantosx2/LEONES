@@ -1,0 +1,78 @@
+diff --git a/Makefile b/Makefile
+index 4ae546d..0000000 100644
+--- a/Makefile
++++ b/Makefile
+@@ -30,6 +30,7 @@ P1_SHARED_OBJS := \
+ 	$(BUILD)/threads.o \
+ 	$(BUILD)/tokenizer.o \
++	$(BUILD)/asmbin_validate.o \
+ 	$(BUILD)/transformer.o
+ 
+ P1_OBJS := $(P1_SHARED_OBJS) $(BUILD)/main.o
+@@ -58,6 +59,7 @@ OS_OBJS := \
+ 	$(OS_BUILD)/math.o \
+ 	$(OS_BUILD)/matmul.o \
+ 	$(OS_BUILD)/tokenizer.o \
++	$(OS_BUILD)/asmbin_validate.o \
+ 	$(OS_BUILD)/transformer.o
+ 
+ # --- Phase 3: Pure x86-64 Mini-GPT Training & Inference Engine (32 KB ELF) ---
+@@ -128,6 +130,9 @@ $(OS_BUILD)/tokenizer.o: $(SHARED_DIR)/tokenizer.asm $(SHARED_DIR)/constants.inc
+ $(OS_BUILD)/transformer.o: $(SHARED_DIR)/transformer.asm $(SHARED_DIR)/constants.inc $(FAST_Q8_STAMP) | $(OS_BUILD)
+ 	$(NASM) $(OS_AFLAGS) $< -o $@
+ 
++$(OS_BUILD)/asmbin_validate.o: $(SHARED_DIR)/asmbin_validate.asm $(SHARED_DIR)/constants.inc | $(OS_BUILD)
++	$(NASM) $(OS_AFLAGS) $< -o $@
++
+ $(OS_ELF64): $(OS_OBJS) $(P2_DIR)/linker.ld
+ 	$(LD) $(OS_LDFLAGS) $(OS_OBJS) -o $@
+diff --git a/shared/transformer.asm b/shared/transformer.asm
+index ca37711..0000000 100644
+--- a/shared/transformer.asm
++++ b/shared/transformer.asm
+@@ -35,6 +35,7 @@ extern vec_add_avx2
+ 
+ extern matmul_set_fp16
++extern asmbin_validate
+ extern dequant_row_q8_0
+ extern dot_f32_avx2
+ extern saxpy_f32_avx2
+@@ -111,6 +112,13 @@ model_init:
+     test    r15, r15
+     js      .err_mmap
+ %endif
+ 
++    ; Validate the complete mapped/module ASMBIN before any header-dependent
++    ; reads, global FP16 mode changes, context writes, or pointer resolution.
++    mov     rdi, r15
++    mov     rsi, r14
++    call    asmbin_validate
++    test    rax, rax
++    js      .err_asmbin
++
+     ; Verify header magic and version (v1 fp32 scales or v2 fp16 scales)
+     cmp     dword [r15 + HDR_MAGIC], ASMBIN_MAGIC
+     jne     .err_bad_hdr
+@@ -369,6 +377,13 @@ model_init:
+     add     rsp, STAT_SIZE + 8
+     pop     r15
+     pop     r14
+     pop     r13
+     pop     r12
+     pop     rbp
+     pop     rbx
+     ret
+ 
++.err_asmbin:
++    ; Preserve the validator's specific error while releasing the model map.
++    mov     r12, rax
++    mov     rdi, r15
++    mov     rsi, r14
++    call    sys_munmap
++    mov     rax, r12
++    jmp     .ret
++
+ .err_arena:
+     mov     rdi, r15
+     mov     rsi, r14
+     call    sys_munmap
