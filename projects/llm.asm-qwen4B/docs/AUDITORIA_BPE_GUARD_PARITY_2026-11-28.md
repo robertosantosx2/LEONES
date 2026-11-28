@@ -3,7 +3,7 @@
 **Fecha:** 28 de noviembre de 2026  
 **Rama:** `research/llm-asm-qwen4b-2026-11-26`  
 **Referencia upstream:** `alesha-pro/llm.asm@48feccbfd57cb669440f31ff64958d95bb8b848e`  
-**Alcance:** inspección estática del exportador fijado y de los validadores Python/NASM del subproyecto. No se ha modificado upstream ni se ha ejecutado el MSI en esta fase.
+**Alcance:** inspección del exportador fijado, validadores Python/NASM y comparador externo tokenizer.json ↔ ASMBIN. No se ha modificado upstream ni se ha ejecutado el MSI en esta fase.
 
 ## 1. Cómo construye la tabla el exportador
 
@@ -38,7 +38,9 @@ Python y NASM aplican ahora el mismo límite de 1.024 posiciones por cadena. El 
 
 El artefacto Qwen3-0.6B ya probado en MSI fue aceptado por ambos guards, pero eso no demuestra que todos los tokenizers de checkpoints futuros respeten el límite de 1.024.
 
-**Acción pendiente:** medir `max_probe` en los tokenizers oficiales soportados y añadir fixtures nativos para una cadena válida superior a 128 (idealmente también próxima al límite de 1.024). Si un tokenizer supera 1.024, el exportador/checker deberá detectarlo y rechazarlo explícitamente antes de publicar el ASMBIN; no se debe elevar el límite sin medir el coste de peor caso.
+**Cobertura añadida:** fixture Python y NASM con 130 entradas que comparten el mismo slot inicial; la última necesita 129 sondeos desplazados y se acepta. La CI del código nativo [run 46187849424](https://github.com/robertosantosx2/LEONES/actions/runs/46187849424) pasa. El comparador externo también rechaza una tabla cuyo `merged_id` no coincide con el resultado del merge fuente.
+
+**Acción pendiente:** medir `max_probe` en tokenizers oficiales soportados y añadir fixtures cerca del límite 1.024 (incluidos los casos exactos de aceptación/rechazo). Si un tokenizer supera 1.024, el checker debe detectarlo antes de publicar el ASMBIN; no se debe elevar el límite sin medir el coste de peor caso.
 
 ### BPE-02 — ranks globales en NASM
 
@@ -52,11 +54,11 @@ Implementado en la rama: NASM comprueba que los 256 IDs estén dentro del vocabu
 
 Validado en CI remota [run 46181477431](https://github.com/robertosantosx2/LEONES/actions/runs/46181477431): harness NASM ensamblado, enlazado y ejecutado correctamente.
 
-### BPE-04 — semántica del tokenizer no verificable desde ASMBIN aislado
+### BPE-04 — verificación semántica externa
 
-Los guards no reciben el `tokenizer.json` original. Por ello no pueden demostrar que los IDs y resultados de cada merge correspondan al vocabulario original, ni que el orden/rank represente exactamente las reglas de merge del tokenizer de origen.
+Añadido `tools/asmbin_tokenizer_check.py`, separado de los guards. Reconstruye desde `tokenizer.json` los 256 byte-to-token IDs, los offsets y bytes concatenados de cada token, y los 524.288 slots de la tabla BPE (incluidos IDs, ranks y posiciones hash). Exige igualdad byte a byte con las secciones correspondientes del ASMBIN y registra SHA-256 de ambos ficheros. El SHA-256 del ASMBIN se calcula por bloques para no cargar el archivo completo en RAM.
 
-**Acción:** mantener una verificación de exportación separada que compare el ASMBIN con el tokenizer original antes de publicar el artefacto. Registrar hashes de ambos ficheros y resultados de la comparación.
+Las pruebas sintéticas cubren una exportación coincidente y un `merged_id` deliberadamente alterado que el guard estructural acepta pero el comparador semántico rechaza. Esto demuestra el propósito complementario del comparador, no una validación de un checkpoint oficial real.
 
 ## 4. Pruebas añadidas
 
@@ -65,21 +67,22 @@ En `tests/test_asmbin_validate.py` se han añadido casos para:
 - Rechazar IDs byte-to-token duplicados.
 - Rechazar ranks BPE duplicados.
 - Rechazar ranks con huecos, aunque cada rank individual esté dentro de rango.
-
-Estos casos fijan el comportamiento Python ya implementado. No deben confundirse con cobertura equivalente del guard NASM: esa paridad sigue pendiente.
+- Aceptar una cadena válida de 130 colisiones (129 sondeos desplazados) en Python y NASM.
+- Aceptar la equivalencia sintética tokenizer.json ↔ ASMBIN y rechazar un `merged_id` incorrecto.
 
 ## 5. Criterio de salida antes de integrar en model_init
 
-1. Medir `max_probe` en los tokenizers oficiales y validar la política común de 1.024 sondeos; exigir al exportador/checker que rechace tablas que superen ese límite.
-2. Ejecutar fixtures nativos para ranks duplicados, ranks no contiguos y byte IDs duplicados (añadidos en esta rama); queda pendiente una cadena válida superior a 128 y, preferiblemente, casos cercanos al límite 1.024.
-3. Ejecutar los mismos fixtures contra Python y NASM y comparar aceptación/rechazo.
-4. Añadir verificación externa de equivalencia entre tokenizer original y tabla exportada.
-5. Mantener el guard fuera de `model_init` hasta completar esta paridad y la auditoría de rangos del loader.
+1. Medir `max_probe` en tokenizers oficiales y validar la política común de 1.024 sondeos; el comparador rechaza explícitamente fuentes que superen ese límite.
+2. La cadena de 130 colisiones (129 sondeos desplazados) ya está cubierta en Python y NASM; quedan los casos exactos del límite 1.024.
+3. Las invariantes de byte IDs y ranks tienen fixtures Python/NASM; la equivalencia completa de tokenizer tiene pruebas sintéticas Python.
+4. Ejecutar el comparador contra tokenizers oficiales reales y archivar los SHA-256 de fuente y ASMBIN.
+5. Mantener el guard fuera de `model_init` hasta cerrar estos puntos y la auditoría de rangos del loader.
 
 ## 6. Estado
 
-- La validación Python de unicidad/continuidad de ranks ya existe y queda cubierta por pruebas adicionales.
-- Se implementó en NASM la unicidad/continuidad de ranks y la inyectividad byte-to-token. CI [46181477431](https://github.com/robertosantosx2/LEONES/actions/runs/46181477431) pasa: 24 tests Python, harness NASM y CLI; faltan fixtures de probing >128 y verificación semántica contra tokenizer.json.
-- El guard NASM continúa siendo una barrera parcial; no se declara paridad completa.
+- Python y NASM comprueban IDs byte-to-token distintos, ranks únicos/contiguos, claves duplicadas y cadenas de sondeo sin huecos. La fixture de 130 colisiones supera el antiguo umbral de 128.
+- `asmbin_tokenizer_check.py` reconstruye y compara byte a byte byte-to-token, offsets, bytes de tokens y tabla BPE; guarda los hashes SHA-256 de ambos artefactos.
+- CI [run 46188062988](https://github.com/robertosantosx2/LEONES/actions/runs/46188062988): 27 pruebas Python aprobadas; el job nativo sigue en curso al redactar esta revisión.
+- No se declara paridad oficial completa hasta ejecutar el comparador sobre tokenizer.json y ASMBIN de checkpoints reales y medir `max_probe` en los tokenizers oficiales.
 - No se ha modificado el exportador upstream.
 - No se ha solicitado ninguna prueba adicional en el MSI.
