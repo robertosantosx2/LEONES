@@ -319,5 +319,23 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
 
 
 
+    def test_rejects_non_finite_matrix_values_without_publishing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "model"
+            root.mkdir()
+            tensors = tiny_checkpoint(root)
+            tensors["model.layers.0.self_attn.q_proj.weight"][0, 0] = np.nan
+            write_safetensors(root / "model.safetensors", tensors)
+            output = Path(tmp) / "previous.asmbin"
+            output.write_bytes(b"previous-good-artifact")
+            with self.assertRaisesRegex(self.ExportError, "non-finite value"):
+                self.export_model(
+                    root, output, max_seq_len=32, chunk_rows=8,
+                    max_rss_gib=1.0, eos_1=1, eos_2=2,
+                )
+            self._assert_no_partial_publish(output, tmp)
+
+
+
 if __name__ == "__main__":
     unittest.main()
