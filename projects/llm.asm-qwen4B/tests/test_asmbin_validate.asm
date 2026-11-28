@@ -26,16 +26,20 @@ _start:
     mov     r14, 0x5555555555555555
     mov     r15, 0x6666666666666666
     mov     [rel saved_rsp], rsp
-    mov     qword [rel asmbin_rank_scratch_before], 0xA55A112233445566
-    mov     qword [rel asmbin_rank_scratch_after],  0x5AA5FFEEDDCCBBAA
+    mov     rax, 0xA55A112233445566
+    mov     [rel asmbin_rank_scratch_before], rax
+    mov     rax, 0x5AA5FFEEDDCCBBAA
+    mov     [rel asmbin_rank_scratch_after], rax
     lea     rdi, [rel fixture]
     mov     rsi, FIXTURE_SIZE
     call    asmbin_validate
     test    rax, rax
     jnz     fail
-    cmp     qword [rel asmbin_rank_scratch_before], 0xA55A112233445566
+    mov     rax, 0xA55A112233445566
+    cmp     [rel asmbin_rank_scratch_before], rax
     jne     fail
-    cmp     qword [rel asmbin_rank_scratch_after], 0x5AA5FFEEDDCCBBAA
+    mov     rax, 0x5AA5FFEEDDCCBBAA
+    cmp     [rel asmbin_rank_scratch_after], rax
     jne     fail
     cmp     dword [rel asmbin_scratch_lock], 0
     jne     fail
