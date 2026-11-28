@@ -35,7 +35,8 @@ jobs:
           python -m py_compile \
             projects/llm.asm-qwen4B/tools/asmbin_validate.py \
             projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py \
-            projects/llm.asm-qwen4B/tests/test_asmbin_validate.py
+            projects/llm.asm-qwen4B/tests/test_asmbin_validate.py \
+            projects/llm.asm-qwen4B/tests/generate_bpe_probe_boundary_fixtures.py
       - name: Run synthetic ASMBIN tests
         run: |
           python -m unittest discover \
@@ -103,6 +104,17 @@ jobs:
           truncate -s 127 /tmp/truncated.asmbin
           set +e
           output=$(/tmp/asmbin_validate_cli /tmp/truncated.asmbin 2>&1)
+          status=$?
+          set -e
+          echo "$output"
+          test "$status" -eq 1
+          printf '%s' "$output" | grep -q "ASMBIN_INVALID code="
+      - name: Verify exact 1024/1025 BPE probe boundary with native CLI
+        run: |
+          python projects/llm.asm-qwen4B/tests/generate_bpe_probe_boundary_fixtures.py /tmp/bpe-boundary
+          /tmp/asmbin_validate_cli /tmp/bpe-boundary/bpe_1024_displaced.asmbin
+          set +e
+          output=$(/tmp/asmbin_validate_cli /tmp/bpe-boundary/bpe_1025_displaced.asmbin 2>&1)
           status=$?
           set -e
           echo "$output"
