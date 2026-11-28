@@ -356,7 +356,22 @@ asmbin_validate:
 ; Checks sub-offsets, reserved bytes, byte IDs, monotonic token offsets,
 ; token-byte extent, and the complete fixed-size merge-table region.
 asmbin_validate_tokenizer:
-    push    r12                         ; preserve SysV callee-saved register
+    ; 64 KiB rank bitmap (524288 bits) plus preserved callee-saved state.
+    ; Stack scratch is private to this call; the mapped ASMBIN stays read-only.
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    push    rbp
+    mov     r15, rdi                    ; retain ASMBIN base across REP STOSQ
+    sub     rsp, 65568                  ; rank bitmap + 32-byte byte-ID scratch
+    mov     rdi, rsp
+    xor     eax, eax
+    mov     ecx, 8196
+    rep stosq
+    mov     rdi, r15
+    mov     r13, rsp                    ; rank bitmap base
+    lea     r14, [rsp + 65536]          ; byte-ID scratch (reserved for ABI clarity)
     mov     r8, [rdi + HDR_OFF_TOKENIZER]
     mov     r9, [rdi + HDR_OFF_EMBED]
     cmp     r9, r8
@@ -449,7 +464,7 @@ asmbin_validate_tokenizer:
     cmp     rax, rsi
     jne     .bad_tokenizer_layout
 
-    ; All 256 byte_to_tok IDs must be inside the vocabulary.
+    ; All 256 byte_to_tok IDs must be in-range and pairwise distinct.
     lea     rdx, [r10 + 64]
     mov     ecx, 256
     mov     r11d, [rdi + HDR_VOCAB_SIZE]
@@ -461,13 +476,33 @@ asmbin_validate_tokenizer:
     dec     ecx
     jnz     .byte_to_tok_loop
 
+    ; The 256 IDs are vocabulary indices, not byte values: compare each
+    ; against its predecessors instead of indexing a bounded scratch bitmap.
+    lea     rdx, [r10 + 64]
+    xor     r8d, r8d
+.byte_unique_outer:
+    mov     eax, [rdx + r8*4]
+    xor     ecx, ecx
+.byte_unique_inner:
+    cmp     ecx, r8d
+    jae     .byte_unique_next
+    cmp     eax, [rdx + rcx*4]
+    je      .bad_tokenizer_layout
+    inc     ecx
+    jmp     .byte_unique_inner
+.byte_unique_next:
+    inc     r8d
+    cmp     r8d, 256
+    jb      .byte_unique_outer
+
     ; Validate merge-entry IDs/ranks, canonical empty slots, and linear-probe
-    ; reachability. The 128-probe cap bounds worst-case validation work.
+    ; reachability. The 1024-probe cap bounds worst-case validation work.
     mov     rax, [r10 + TOKH_OFF_HT]
     lea     r10, [r10 + rax]          ; merge table base
     mov     esi, 524288               ; outer slot count
     xor     r8d, r8d                  ; current slot index
     xor     r9d, r9d                  ; count empty slots
+    xor     ebp, ebp                  ; count occupied entries
 .bpe_entry_loop:
     lea     rdx, [r10 + r8*8]
     lea     rdx, [rdx + r8*8]         ; current entry = table + slot*16
@@ -488,6 +523,15 @@ asmbin_validate_tokenizer:
     mov     eax, [rdx + 12]           ; merge rank
     cmp     eax, r11d
     jae     .bad_tokenizer_layout
+    cmp     eax, 524288
+    jae     .bad_tokenizer_layout
+    ; Mark rank exactly once in the bounded 524288-bit scratch bitmap.
+    mov     ecx, eax
+    shr     eax, 6
+    and     ecx, 63
+    bts     qword [r13 + rax*8], ecx
+    jc      .bad_tokenizer_layout
+    inc     ebp
 
     ; Home slot = low64(key * Fibonacci multiplier) >> 45.
     mov     r12, [rdx]
@@ -525,11 +569,37 @@ asmbin_validate_tokenizer:
     test    r9d, r9d
     jz      .bad_tokenizer_layout
 
+    ; With unique ranks in [0, HASH_SIZE), occupancy N is contiguous iff
+    ; every rank in [0, N) is present. This rejects gaps without sorting.
+    xor     r8d, r8d
+.rank_contiguous_loop:
+    cmp     r8d, ebp
+    jae     .tokenizer_valid
+    mov     eax, r8d
+    mov     ecx, r8d
+    shr     eax, 6
+    and     ecx, 63
+    bt      qword [r13 + rax*8], ecx
+    jnc     .bad_tokenizer_layout
+    inc     r8d
+    jmp     .rank_contiguous_loop
+
+.tokenizer_valid:
     xor     eax, eax
+    add     rsp, 65568
+    pop     rbp
+    pop     r15
+    pop     r14
+    pop     r13
     pop     r12
     ret
 .bad_tokenizer_layout:
     mov     rax, ERR_TOKENIZER
+    add     rsp, 65568
+    pop     rbp
+    pop     r15
+    pop     r14
+    pop     r13
     pop     r12
     ret
 
