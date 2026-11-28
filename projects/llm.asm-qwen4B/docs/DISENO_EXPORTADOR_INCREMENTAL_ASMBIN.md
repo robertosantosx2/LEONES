@@ -116,3 +116,15 @@ La herramienta debe admitir un límite `--max-rss-gib` y abortar antes de inicia
 8. Regresión de Qwen3-0.6B preservada antes de cualquier modelo grande.
 
 **No se solicita todavía el MSI ni se descarga Qwen3-4B.** Primero se implementan fixtures, paridad de cuantización, publicación atómica y límites de memoria. El primer checkpoint real se elige y fija solo después de que esos tests pasen.
+
+
+## 10. Primer componente implementado: cuantizador por chunks
+
+Se añadió `tools/q8_stream_quantize.py`, que cuantiza un bloque acotado de filas y devuelve el layout Q8_0 row-split. No lee Safetensors ni escribe ASMBIN; el llamador debe limitar explícitamente el número de filas.
+
+La prueba `tests/test_streaming_quantizer_parity.py` importa el exportador upstream fijado y compara:
+- cuantización FP16 y FP32 byte a byte;
+- concatenación de chunks de seis filas frente a cuantización del tensor fixture completo;
+- rechazo de dimensiones y K fuera de contrato.
+
+CI [46196779827](https://github.com/robertosantosx2/LEONES/actions/runs/46196779827): las tres pruebas de paridad con el exportador upstream pasan. Esto valida el primer bloque matemático, no el lector Safetensors por rangos, el escritor incremental ni la memoria pico total.
