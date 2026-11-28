@@ -79,7 +79,8 @@ Los perfiles futuros se mantienen sin dimensiones hasta inspeccionar y fijar sus
 
 ## Validador ASMBIN
 
-- [Validador independiente](tools/asmbin_validate.py)
+- [Validador estructural independiente](tools/asmbin_validate.py)
+- [Comparador semántico tokenizer.json ↔ ASMBIN](tools/asmbin_tokenizer_check.py)
 - [Pruebas sintéticas](tests/test_asmbin_validate.py)
 - [Workflow CI](../../.github/workflows/llm-asm-qwen4b-validator.yml)
 
@@ -88,6 +89,7 @@ Ejecución local desde la raíz de LEONES:
 ```bash
 python3 -m unittest discover -s projects/llm.asm-qwen4B/tests -p 'test_*.py' -v
 python3 projects/llm.asm-qwen4B/tools/asmbin_validate.py modelo.asmbin --json
+python3 projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py modelo.asmbin tokenizer.json --json
 ```
 
 ## Auditoría y especificaciones
@@ -133,7 +135,9 @@ gcc -std=c11 -O2 -Wall -Wextra -Werror -no-pie \
 
 Salida esperada: `ASMBIN_VALID version=2 bytes=...` y exit code 0. Los errores imprimen el código negativo y devuelven exit code 1. El CLI no modifica el archivo.
 
-**Límite explícito:** esta primera rutina no valida aún las estructuras internas completas del tokenizer/BPE, no demuestra todos los tamaños internos de cada tensor y todavía no está integrada en `model_init`. No debe considerarse una barrera de seguridad completa ni soporte para modelos nuevos.
+El comparador `asmbin_tokenizer_check.py` reconstruye con Python estándar la tabla byte-to-token, los offsets/bytes de tokens y la tabla BPE Fibonacci desde el `tokenizer.json` original; exige igualdad byte a byte con el ASMBIN y registra SHA-256 de ambos ficheros. Es una comprobación separada del guard NASM y no modifica ninguno de los dos artefactos.
+
+**Límite explícito:** el guard comprueba la estructura y las invariantes BPE acotadas; el comparador externo comprueba equivalencia byte a byte con `tokenizer.json` cuando se dispone de la fuente original. Ninguno demuestra todos los tamaños internos de cada tensor ni sustituye la auditoría de rangos del loader. El guard todavía no está integrado en `model_init` y no constituye por sí solo una barrera de seguridad completa ni soporte para modelos nuevos.
 
 **Auditoría NASM:** completada estáticamente para `model_init`, resolución de punteros, cálculo del arena y runtime Multiboot/bump allocator. El upstream permanece intacto; la rutina nueva vive en el subproyecto LEONES.
 
