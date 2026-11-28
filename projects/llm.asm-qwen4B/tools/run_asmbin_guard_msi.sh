@@ -19,7 +19,7 @@ LOG="$HOME/$TAG.log"
 STATE="$HOME/$TAG.state"
 PIDFILE="$HOME/$TAG.pid"
 
-for cmd in git tar make nasm gcc sha256sum timeout setsid nice ionice; do
+for cmd in git tar make nasm gcc python3 sha256sum timeout setsid nice ionice; do
     command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: falta $cmd"; exit 2; }
 done
 [[ -d "$UPSTREAM/.git" ]] || { echo "ERROR: falta upstream $UPSTREAM"; exit 2; }
