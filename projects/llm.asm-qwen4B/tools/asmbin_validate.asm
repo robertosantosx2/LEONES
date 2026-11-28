@@ -28,6 +28,7 @@ default rel
 %define ERR_FILE_END   -11
 %define ERR_NULL_BASE  -12
 %define ERR_NUMERIC    -13
+%define ERR_SCRATCH_BUSY -14
 %define BPE_HASH_MULT  0x9E3779B97F4A7C15
 %ifndef BPE_MAX_PROBE
 %define BPE_MAX_PROBE  1024
@@ -357,23 +358,22 @@ asmbin_validate:
 ; Checks sub-offsets, reserved bytes, distinct byte IDs, monotonic token
 ; offsets, BPE IDs/ranks, rank uniqueness/continuity, and probe reachability.
 asmbin_validate_tokenizer:
-    ; 64 KiB rank bitmap (524288 bits) plus preserved callee-saved state.
-    ; Stack scratch is private to this call; the mapped ASMBIN stays read-only.
+    ; Shared 64 KiB BSS bitmap avoids consuming the 64 KiB bare-metal BSP stack.
+    ; An atomic fail-fast lock makes concurrent calls safe (one returns busy).
+    lock bts dword [rel asmbin_scratch_lock], 0
+    jc      .scratch_busy
     push    r12
     push    r13
-    push    r14
     push    r15
     push    rbp
     push    rbx
     mov     r15, rdi                    ; retain ASMBIN base across REP STOSQ
-    sub     rsp, 65568                  ; rank bitmap + 32-byte byte-ID scratch
-    mov     rdi, rsp
+    lea     rdi, [rel asmbin_rank_scratch]
     xor     eax, eax
-    mov     ecx, 8196
+    mov     ecx, 8192                   ; 65536 bytes / 8
     rep stosq
     mov     rdi, r15
-    mov     r13, rsp                    ; rank bitmap base
-    lea     r14, [rsp + 65536]          ; byte-ID scratch (reserved for ABI clarity)
+    lea     r13, [rel asmbin_rank_scratch] ; rank bitmap base
     mov     r8, [rdi + HDR_OFF_TOKENIZER]
     mov     r9, [rdi + HDR_OFF_EMBED]
     cmp     r9, r8
@@ -595,23 +595,24 @@ asmbin_validate_tokenizer:
 
 .tokenizer_valid:
     xor     eax, eax
-    add     rsp, 65568
+    mov     dword [rel asmbin_scratch_lock], 0
     pop     rbx
     pop     rbp
     pop     r15
-    pop     r14
     pop     r13
     pop     r12
     ret
 .bad_tokenizer_layout:
     mov     rax, ERR_TOKENIZER
-    add     rsp, 65568
+    mov     dword [rel asmbin_scratch_lock], 0
     pop     rbx
     pop     rbp
     pop     r15
-    pop     r14
     pop     r13
     pop     r12
+    ret
+.scratch_busy:
+    mov     rax, ERR_SCRATCH_BUSY
     ret
 
 ; Return the canonical per-layer stride from the exporter layout.
@@ -656,5 +657,11 @@ asmbin_expected_layer_stride:
 .bad_layer_stride:
     mov     rax, ERR_RANGE
     ret
+
+section .bss
+alignb 64
+asmbin_rank_scratch: resb 65536
+alignb 4
+asmbin_scratch_lock: resd 1
 
 section .note.GNU-stack noalloc noexec nowrite progbits
