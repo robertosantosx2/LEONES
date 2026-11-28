@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any
 
 MAX_HEADER_BYTES = 128 * 1024 * 1024
+MAX_QWEN_LAYERS = 4096
+U32_MAX = (1 << 32) - 1
 DTYPE_BYTES = {
     "BOOL": 1, "U8": 1, "I8": 1, "F8_E4M3": 1, "F8_E5M2": 1,
     "F8_E4M3FN": 1, "F8_E4M3FNUZ": 1, "F8_E5M2FNUZ": 1, "F8_E8M0": 1,
@@ -152,8 +154,12 @@ def expected_qwen3_shapes(config: dict[str, Any]) -> tuple[dict[str, list[int]],
     if missing:
         return {}, [f"config missing required fields: {', '.join(missing)}"]
     values = {key: _integer(config[key], f"config.{key}", 1) for key in required}
+    if any(value > U32_MAX for value in values.values()):
+        raise MetadataError("Qwen3 config dimensions must fit uint32")
     dim, hidden = values["hidden_size"], values["intermediate_size"]
     layers, heads = values["num_hidden_layers"], values["num_attention_heads"]
+    if layers > MAX_QWEN_LAYERS:
+        raise MetadataError(f"config.num_hidden_layers exceeds audit cap {MAX_QWEN_LAYERS}")
     kv_heads, vocab, head_dim = (
         values["num_key_value_heads"], values["vocab_size"], values["head_dim"]
     )
