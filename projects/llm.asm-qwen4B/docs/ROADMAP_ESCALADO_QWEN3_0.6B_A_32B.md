@@ -157,7 +157,7 @@ Estados permitidos: `planned`, `audited`, `exportable`, `validated`, `supported`
 - [ ] Crear un esquema de perfiles de arquitectura versionado.
 - [x] Añadir auditor de metadatos Safetensors de solo lectura (shards, rangos, dtype, tamaños y formas Qwen3) con fixtures sintéticos y CI.
 - [x] Añadir estimador inicial de layout ASMBIN Q8, KV-cache FP32 y buffers conocidos; sigue pendiente ampliar el presupuesto con RSS pico medido y todos los buffers.
-- [ ] Diseñar exportador incremental con memoria pico acotada.
+- [x] Documentar diseño del exportador incremental con memoria pico acotada; implementación, paridad y medición RSS siguen pendientes.
 - [ ] Revisar el límite Q8_MAX_K y decidir entre capacidad configurable, kernel por bloques o límite explícito.
 - [x] Cerrar invariantes BPE: ranks únicos/contiguos, byte-to-token distintos y frontera exacta 1.024 acepta / 1.025 rechaza en Python y NASM.
 - [x] Mover el bitmap BPE de 64 KiB a BSS con lock atómico fail-fast; probar canarios y lock ocupado.
@@ -226,3 +226,10 @@ Se corrigió y cubrió expresamente la independencia de `head_dim`: Qwen3-4B usa
 La herramienta no lee pesos ni metadatos Safetensors, no estima el pico de RAM del exportador y no suma todos los buffers de runtime. Su resultado es una estimación aritmética parcial, no una garantía de capacidad. CI [46196373150](https://github.com/robertosantosx2/LEONES/actions/runs/46196373150) pasa: **49 tests Python** y builds Linux/BARE_METAL `FAST_Q8=1/0`.
 
 **Siguiente gate:** extender el inventario real de tensores al estimador cuando exista un checkpoint fijado; después diseñar exportación incremental y medir RSS pico con fixtures/pequeños modelos. No descargar aún Qwen3-4B.
+
+
+## 15. Diseño de exportador incremental documentado
+
+Se añadió `docs/DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md`. El diseño define lectura de Safetensors por shard y rango, cuantización por chunks, equivalencia byte a byte con el cuantizador upstream, layout ASMBIN sin cambios, publicación temporal/atómica, medición RSS y pruebas de interrupción.
+
+**No es implementación:** aún no se ha escrito el exportador streaming ni se ha medido RSS. El siguiente paso de código será extraer y probar el cuantizador por chunks frente al cuantizador upstream en fixtures sintéticos. Después se añadirá el escritor secuencial y los tests de atomicidad. No descargar Qwen3-4B hasta superar esos gates.
