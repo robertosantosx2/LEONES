@@ -229,6 +229,17 @@ class AsmbinValidatorTests(unittest.TestCase):
         report = av.validate_buffer(data)
         self.assertEqual(report["layout"]["merge_entries"], 130)
 
+        # Exercise the exact accept/reject boundary independently of the
+        # production cap: 129 displaced slots pass at 129 and fail at 128.
+        # The production constant remains 1024; a 1025-entry collision
+        # fixture is still required to exercise that exact production edge.
+        from unittest.mock import patch
+        with patch.object(av, "MAX_HASH_PROBES", 129):
+            self.assertTrue(av.validate_buffer(data)["valid"])
+        with patch.object(av, "MAX_HASH_PROBES", 128):
+            with self.assertRaisesRegex(av.ValidationError, "exceeds safety limit"):
+                av.validate_buffer(data)
+
     def test_valid_bpe_entry_and_broken_probe_chain(self):
         data = make_fixture()
         off_tok = av.HEADER.unpack_from(data, 0)[16]
