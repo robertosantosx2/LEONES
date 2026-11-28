@@ -220,7 +220,7 @@ Requisitos para una futura integración:
 4. Añadir pruebas de integración con fixtures válidos e inválidos a través de `model_init`, incluyendo que un fallo no deje `g_ctx` parcialmente inicializado ni cambie el modo FP16 global.
 5. Mantener el guard antes de cualquier efecto global o resolución de punteros.
 
-**No integrar todavía:** el guard actual sigue siendo parcial en ranks y semántica BPE. Primero cerrar esas limitaciones o documentar formalmente su aceptación, después ejecutar pruebas de loader Linux y BARE_METAL. No se necesita el MSI para preparar esta integración; será necesario para validar con el artefacto real Qwen3-0.6B y, más adelante, modelos mayores.
+**Estado actualizado:** las invariantes globales de ranks y la frontera exacta 1.024/1.025 ya están cubiertas por Python/NASM; la equivalencia semántica tokenizer.json ↔ ASMBIN está comprobada con fixtures y con el par real Qwen3-0.6B en MSI. Aun así, el guard sigue siendo una barrera estructural parcial, no sustituye la auditoría completa de todos los tensores ni la gestión de errores/estado del loader. Antes de integrar hay que probar el lock/scratch, canarios, limpieza Linux/BARE_METAL y fallos de `model_init`. La regresión real MSI del modelo 0.6B ya está disponible; se repetirá tras la integración.
 
 
 ## 13. Scratch BPE: corrección del riesgo de pila bare-metal (28-11-2026)
@@ -247,4 +247,4 @@ La auditoría detectó que la primera implementación reservaba `65.568` bytes e
 5. Verificar limpieza Linux y la reserva BSS permanente en bare-metal; asegurar que un fallo no deja `g_ctx` parcialmente inicializado ni altera el modo FP16 global.
 6. Ejecutar regresión real con Qwen3-0.6B antes de abordar Qwen3-4B.
 
-El riesgo de desbordamiento de la pila BSP por el bitmap se considera corregido en el guard aislado; la integración en el loader continúa bloqueada por las comprobaciones anteriores y por los casos BPE 1.024/1.025 pendientes.
+El riesgo de desbordamiento de la pila BSP por el bitmap se considera corregido en el guard aislado. La frontera BPE exacta 1.024/1.025 también está cerrada en CI; antes de integrar quedan pruebas de lock/canarios, cleanup y estado parcial de `model_init`, más la medición de `max_probe` en otros tokenizers oficiales.
