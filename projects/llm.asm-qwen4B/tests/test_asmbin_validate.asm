@@ -74,9 +74,11 @@ _start:
     jz      fail
     cmp     dword [rel asmbin_scratch_lock], 1
     jne     fail
-    cmp     qword [rel asmbin_rank_scratch_before], 0xA55A112233445566
+    mov     rax, 0xA55A112233445566
+    cmp     [rel asmbin_rank_scratch_before], rax
     jne     fail
-    cmp     qword [rel asmbin_rank_scratch_after], 0x5AA5FFEEDDCCBBAA
+    mov     rax, 0x5AA5FFEEDDCCBBAA
+    cmp     [rel asmbin_rank_scratch_after], rax
     jne     fail
     mov     dword [rel asmbin_scratch_lock], 0
     lea     rdi, [rel fixture]
