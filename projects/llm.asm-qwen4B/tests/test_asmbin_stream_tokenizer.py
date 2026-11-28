@@ -6,6 +6,10 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+
+TOOLS = Path(__file__).resolve().parents[1] / "tools"
+sys.path.insert(0, str(TOOLS))
 
 from asmbin_stream_tokenizer import (
     TOK_HEADER_SIZE,
