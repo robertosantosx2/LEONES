@@ -248,6 +248,15 @@ _start:
     jz      fail
     mov     dword [rel fixture + 192], 0
 
+    ; Byte-to-token IDs must also be pairwise distinct.
+    mov     dword [rel fixture + 196], 0
+    lea     rdi, [rel fixture]
+    mov     rsi, FIXTURE_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     dword [rel fixture + 196], 1
+
     ; Token offsets must be monotonic.
     mov     dword [rel fixture + 1220], 2
     mov     dword [rel fixture + 1224], 1
@@ -303,6 +312,24 @@ _start:
     test    rax, rax
     jz      fail
     mov     dword [rel fixture + 6283708], 0
+
+    ; BPE ranks must be globally unique.
+    mov     dword [rel fixture + 6283724], 0
+    lea     rdi, [rel fixture]
+    mov     rsi, FIXTURE_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     dword [rel fixture + 6283724], 1
+
+    ; BPE ranks must be contiguous from zero (0,2 is invalid).
+    mov     dword [rel fixture + 6283724], 2
+    lea     rdi, [rel fixture]
+    mov     rsi, FIXTURE_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     dword [rel fixture + 6283724], 1
 
     ; Empty BPE slots must have zero key and merged ID.
     mov     qword [rel fixture + 6283728], 1
@@ -448,7 +475,11 @@ fixture:
     times 128 - ($ - fixture) db 0
     dq 64, 1088, 132224, 132224  ; canonical tokenizer sub-offsets
     times 192 - ($ - fixture) db 0
-    times 1024 db 0              ; byte_to_tok[256]
+    %assign byte_id 0
+    %rep 256
+        dd byte_id
+        %assign byte_id byte_id + 1
+    %endrep                         ; byte_to_tok[256] = 0..255
     times 1216 - ($ - fixture) db 0
     times (32768 + 1) * 4 db 0   ; monotonic token_offsets[]
     times 132352 - ($ - fixture) db 0
