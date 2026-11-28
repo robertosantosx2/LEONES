@@ -58,6 +58,10 @@ jobs:
     steps:
       - name: Checkout LEONES sources
         uses: actions/checkout@v4
+      - name: Set up Python for upstream parity tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Install NASM and binutils
         run: |
           sudo apt-get update
