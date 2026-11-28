@@ -529,7 +529,7 @@ asmbin_validate_tokenizer:
     mov     ecx, eax
     shr     eax, 6
     and     ecx, 63
-    bts     qword [r13 + rax*8], ecx
+    bts     qword [r13 + rax*8], rcx
     jc      .bad_tokenizer_layout
     inc     ebp
 
@@ -579,7 +579,7 @@ asmbin_validate_tokenizer:
     mov     ecx, r8d
     shr     eax, 6
     and     ecx, 63
-    bt      qword [r13 + rax*8], ecx
+    bt      qword [r13 + rax*8], rcx
     jnc     .bad_tokenizer_layout
     inc     r8d
     jmp     .rank_contiguous_loop
