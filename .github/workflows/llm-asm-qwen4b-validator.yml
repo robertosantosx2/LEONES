@@ -39,9 +39,11 @@ jobs:
             projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py \
             projects/llm.asm-qwen4B/tools/safetensors_metadata_audit.py \
             projects/llm.asm-qwen4B/tools/qwen3_resource_estimate.py \
+            projects/llm.asm-qwen4B/tools/q8_stream_quantize.py \
             projects/llm.asm-qwen4B/tests/test_asmbin_validate.py \
             projects/llm.asm-qwen4B/tests/test_safetensors_metadata_audit.py \
             projects/llm.asm-qwen4B/tests/test_qwen3_resource_estimate.py \
+            projects/llm.asm-qwen4B/tests/test_streaming_quantizer_parity.py \
             projects/llm.asm-qwen4B/tests/generate_bpe_probe_boundary_fixtures.py
           bash -n projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh
       - name: Run synthetic ASMBIN tests
@@ -67,6 +69,14 @@ jobs:
           git remote add origin https://github.com/alesha-pro/llm.asm.git
           git fetch --depth 1 origin 48feccbfd57cb669440f31ff64958d95bb8b848e
           git checkout --detach FETCH_HEAD
+      - name: Verify chunk quantizer byte parity against pinned upstream exporter
+        run: |
+          python -m pip install --disable-pip-version-check numpy
+          LLM_ASM_UPSTREAM_DIR="$GITHUB_WORKSPACE/upstream" \
+            python -m unittest discover \
+              -s projects/llm.asm-qwen4B/tests \
+              -p "test_streaming_quantizer_parity.py" \
+              -v
       - name: Apply isolated model_init guard integration patch
         run: |
           cp projects/llm.asm-qwen4B/tools/asmbin_validate.asm upstream/shared/asmbin_validate.asm
