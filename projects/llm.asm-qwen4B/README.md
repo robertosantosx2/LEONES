@@ -224,3 +224,13 @@ El diseño previo a implementación está en [DISENO_EXPORTADOR_INCREMENTAL_ASMB
 
 
 **Segundo componente del diseño:** `tools/safetensors_stream_reader.py` valida el inventario y permite leer matrices por chunks BF16/F16/F32 desde shards en mmap de solo lectura, además de vectores de normas. CI cubre lectura monolítica, sharded y conversión. El consumidor debe liberar vistas F32 antes de cerrar el reader. El escritor ASMBIN aún no está implementado.
+
+
+## Exportación incremental: componentes disponibles
+
+- `tools/safetensors_stream_reader.py`: lectura por chunks de matrices desde Safetensors monolítico o sharded.
+- `tools/q8_stream_quantize.py`: cuantización Q8_0 row-split por bloques, con paridad byte a byte frente al exportador upstream.
+- `tools/asmbin_stream_tokenizer.py`: escritura secuencial de la sección tokenizer ASMBIN; evita materializar el blob completo de tokens y la sección completa.
+- [Diseño y límites actuales](docs/DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md).
+
+El escritor tokenizer es solo el primer componente: aún carga el JSON completo, conserva vocabulario y bytes individuales por token y mantiene la tabla BPE de 8 MiB en memoria. No es todavía un exportador de modelos, no ofrece un límite RSS total y no habilita exportar Qwen3-4B. El escritor de embeddings/capas, la transacción atómica y los abortos simulados siguen pendientes.
