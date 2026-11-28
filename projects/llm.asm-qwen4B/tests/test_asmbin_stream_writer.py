@@ -1,0 +1,149 @@
+from __future__ import annotations
+
+import json
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+TOOLS = Path(__file__).resolve().parents[1] / "tools"
+sys.path.insert(0, str(TOOLS))
+
+from asmbin_stream_tokenizer import _bytes_to_unicode
+from asmbin_stream_writer import ExportError, export_model
+from asmbin_validate import validate_file
+
+
+def write_safetensors(path: Path, tensors: dict[str, np.ndarray]) -> None:
+    header = {}
+    chunks = []
+    cursor = 0
+    for name, array in tensors.items():
+        raw = np.asarray(array, dtype="<f4").tobytes()
+        header[name] = {
+            "dtype": "F32",
+            "shape": list(array.shape),
+            "data_offsets": [cursor, cursor + len(raw)],
+        }
+        chunks.append(raw)
+        cursor += len(raw)
+    encoded = json.dumps(header, separators=(",", ":")).encode("utf-8")
+    path.write_bytes(struct.pack("<Q", len(encoded)) + encoded + b"".join(chunks))
+
+
+def tiny_checkpoint(root: Path, *, tied_head: bool = False) -> None:
+    config = {
+        "model_type": "qwen3",
+        "architectures": ["Qwen3ForCausalLM"],
+        "hidden_size": 32,
+        "intermediate_size": 64,
+        "num_hidden_layers": 1,
+        "num_attention_heads": 1,
+        "num_key_value_heads": 1,
+        "head_dim": 32,
+        "vocab_size": 257,
+        "tie_word_embeddings": True,
+        "max_position_embeddings": 64,
+        "rms_norm_eps": 1e-6,
+        "rope_theta": 10000.0,
+    }
+    (root / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    byte_map = _bytes_to_unicode()
+    vocab = {byte_map[value]: value for value in range(256)}
+    vocab["ab"] = 256
+    (root / "tokenizer.json").write_text(json.dumps({
+        "model": {"vocab": vocab, "merges": [["a", "b"]]},
+        "added_tokens": [],
+    }), encoding="utf-8")
+
+    rng = np.random.default_rng(20261129)
+    dim, hidden, vocab_size = 32, 64, 257
+    tensors = {
+        "model.embed_tokens.weight": rng.standard_normal((vocab_size, dim), dtype=np.float32),
+        "model.norm.weight": np.ones((dim,), dtype=np.float32),
+        "model.layers.0.input_layernorm.weight": np.ones((dim,), dtype=np.float32),
+        "model.layers.0.self_attn.q_norm.weight": np.ones((dim,), dtype=np.float32),
+        "model.layers.0.self_attn.k_norm.weight": np.ones((dim,), dtype=np.float32),
+        "model.layers.0.post_attention_layernorm.weight": np.ones((dim,), dtype=np.float32),
+        "model.layers.0.self_attn.q_proj.weight": rng.standard_normal((dim, dim), dtype=np.float32),
+        "model.layers.0.self_attn.k_proj.weight": rng.standard_normal((dim, dim), dtype=np.float32),
+        "model.layers.0.self_attn.v_proj.weight": rng.standard_normal((dim, dim), dtype=np.float32),
+        "model.layers.0.self_attn.o_proj.weight": rng.standard_normal((dim, dim), dtype=np.float32),
+        "model.layers.0.mlp.gate_proj.weight": rng.standard_normal((hidden, dim), dtype=np.float32),
+        "model.layers.0.mlp.up_proj.weight": rng.standard_normal((hidden, dim), dtype=np.float32),
+        "model.layers.0.mlp.down_proj.weight": rng.standard_normal((dim, hidden), dtype=np.float32),
+    }
+    if tied_head:
+        tensors["lm_head.weight"] = tensors["model.embed_tokens.weight"].copy()
+    write_safetensors(root / "model.safetensors", tensors)
+
+
+class StreamingAsmbinWriterTests(unittest.TestCase):
+    def test_exports_tiny_qwen3_transactionally_and_validates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "model"
+            root.mkdir()
+            tiny_checkpoint(root)
+            output = Path(tmp) / "tiny.asmbin"
+            report = export_model(
+                root, output, max_seq_len=32, chunk_rows=7,
+                max_rss_gib=1.0, eos_1=1, eos_2=2,
+            )
+            self.assertTrue(output.is_file())
+            self.assertTrue(Path(str(output) + ".manifest.json").is_file())
+            self.assertTrue(validate_file(str(output))["valid"])
+            self.assertEqual(report["format"], "ASMBIN v2")
+            self.assertEqual(report["tokenizer_check"]["merge_entries"], 1)
+            self.assertGreater(report["output"]["bytes"], 8 * 1024 * 1024)
+
+    def test_rss_abort_preserves_existing_destination_and_removes_temp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "model"
+            root.mkdir()
+            tiny_checkpoint(root)
+            output = Path(tmp) / "existing.asmbin"
+            output.write_bytes(b"previous-good-artifact")
+            with self.assertRaisesRegex(ExportError, "RSS limit exceeded"):
+                export_model(
+                    root, output, max_seq_len=32, chunk_rows=4,
+                    max_rss_gib=0.0001, eos_1=1, eos_2=2,
+                )
+            self.assertEqual(output.read_bytes(), b"previous-good-artifact")
+            self.assertFalse(Path(str(output) + ".manifest.json").exists())
+            self.assertEqual(list(Path(tmp).glob(".existing.asmbin.tmp.*")), [])
+
+    def test_rejects_mismatched_tied_lm_head(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "model"
+            root.mkdir()
+            tiny_checkpoint(root, tied_head=True)
+            # Replace the optional head with a same-shaped but different tensor.
+            from safetensors_stream_reader import SafetensorsStreamReader
+            import numpy as np
+            # Rebuild a minimal checkpoint with a mismatched tied head.
+            tensors = {
+                "model.embed_tokens.weight": np.zeros((257, 32), dtype=np.float32),
+                "lm_head.weight": np.ones((257, 32), dtype=np.float32),
+            }
+            # Preserve the remaining required tensors from the existing checkpoint.
+            with SafetensorsStreamReader(root) as reader:
+                for name, meta in reader.tensors.items():
+                    if name in tensors:
+                        continue
+                    if len(meta["shape"]) == 1:
+                        tensors[name] = np.ones(tuple(meta["shape"]), dtype=np.float32)
+                    else:
+                        tensors[name] = np.zeros(tuple(meta["shape"]), dtype=np.float32)
+            write_safetensors(root / "model.safetensors", tensors)
+            with self.assertRaisesRegex(ExportError, "tied embeddings differ"):
+                export_model(
+                    root, Path(tmp) / "bad.asmbin", max_seq_len=32,
+                    chunk_rows=8, max_rss_gib=1.0, eos_1=1, eos_2=2,
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
