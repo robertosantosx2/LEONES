@@ -10,6 +10,14 @@ Preparar llm.asm para que la adaptación no quede limitada a Qwen3-4B. El objeti
 
 Qwen3-0.6B seguirá siendo la regresión ligera y reproducible. Qwen3-4B será el primer perfil de ampliación. 8B, 14B y 32B son objetivos posteriores, sujetos a compatibilidad arquitectónica, límites del motor, memoria, direccionamiento y validación numérica.
 
+### Objetivo final del proyecto
+
+El objetivo no es simplemente convertir modelos ni conseguir que un tamaño concreto arranque. Es construir un motor de inferencia LLM optimizado de extremo a extremo para hardware altamente optimizado: kernels y formatos eficientes, planificación de memoria/KV-cache, carga y ejecución reproducibles, runtime mínimo y, como objetivo de plataforma, operación con un sistema operativo mínimo o sin sistema operativo cuando el hardware y el modelo de arranque lo permitan. La inferencia deberá exponerse mediante una API desacoplada compatible con el estilo OpenAI.
+
+La ruta Linux x86-64 es la primera plataforma de desarrollo y validación; bare-metal es una etapa posterior con requisitos propios de arranque, memoria física, direccionamiento y E/S. La API y el runtime no deben quedar acoplados a un único modelo, formato o backend. Qwen3-0.6B es la regresión preservada; 4B, 8B, 14B y 32B son escalones para generalizar y medir el motor, no el objetivo final en sí mismo.
+
+Cada fase debe producir evidencia verificable: corrección estructural, paridad numérica, generación funcional, rendimiento, consumo de memoria, reproducibilidad y límites explícitos. No declarar éxito por compilación, exportación o aceptación del formato solamente.
+
 No se declara soporte para ninguno de los tamaños futuros por el mero hecho de documentarlos.
 
 ## 2. Principio de diseño: separar arquitectura, formato y capacidad
