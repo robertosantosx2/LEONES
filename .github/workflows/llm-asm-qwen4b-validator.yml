@@ -38,12 +38,14 @@ jobs:
             projects/llm.asm-qwen4B/tools/asmbin_validate.py \
             projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py \
             projects/llm.asm-qwen4B/tools/safetensors_metadata_audit.py \
+            projects/llm.asm-qwen4B/tools/safetensors_stream_reader.py \
             projects/llm.asm-qwen4B/tools/qwen3_resource_estimate.py \
             projects/llm.asm-qwen4B/tools/q8_stream_quantize.py \
             projects/llm.asm-qwen4B/tests/test_asmbin_validate.py \
             projects/llm.asm-qwen4B/tests/test_safetensors_metadata_audit.py \
             projects/llm.asm-qwen4B/tests/test_qwen3_resource_estimate.py \
             projects/llm.asm-qwen4B/tests/test_streaming_quantizer_parity.py \
+            projects/llm.asm-qwen4B/tests/test_safetensors_stream_reader.py \
             projects/llm.asm-qwen4B/tests/generate_bpe_probe_boundary_fixtures.py
           bash -n projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh
       - name: Run synthetic ASMBIN tests
@@ -80,6 +82,11 @@ jobs:
             python -m unittest discover \
               -s projects/llm.asm-qwen4B/tests \
               -p "test_streaming_quantizer_parity.py" \
+              -v
+          LLM_ASM_RUN_NUMPY_TESTS=1 \
+            python -m unittest discover \
+              -s projects/llm.asm-qwen4B/tests \
+              -p "test_safetensors_stream_reader.py" \
               -v
       - name: Apply isolated model_init guard integration patch
         run: |
