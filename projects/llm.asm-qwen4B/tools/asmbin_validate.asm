@@ -363,6 +363,7 @@ asmbin_validate_tokenizer:
     push    r14
     push    r15
     push    rbp
+    push    rbx
     mov     r15, rdi                    ; retain ASMBIN base across REP STOSQ
     sub     rsp, 65568                  ; rank bitmap + 32-byte byte-ID scratch
     mov     rdi, rsp
@@ -527,10 +528,14 @@ asmbin_validate_tokenizer:
     jae     .bad_tokenizer_layout
     ; Mark rank exactly once in the bounded 524288-bit scratch bitmap.
     mov     ecx, eax
-    shr     eax, 6
-    and     ecx, 63
-    bts     qword [r13 + rax*8], rcx
-    jc      .bad_tokenizer_layout
+    mov     ebx, ecx
+    shr     ebx, 3
+    and     ecx, 7
+    mov     eax, 1
+    shl     eax, cl
+    test    byte [r13 + rbx], al
+    jnz     .bad_tokenizer_layout
+    or      byte [r13 + rbx], al
     inc     ebp
 
     ; Home slot = low64(key * Fibonacci multiplier) >> 45.
@@ -576,17 +581,20 @@ asmbin_validate_tokenizer:
     cmp     r8d, ebp
     jae     .tokenizer_valid
     mov     eax, r8d
-    mov     ecx, r8d
-    shr     eax, 6
-    and     ecx, 63
-    bt      qword [r13 + rax*8], rcx
-    jnc     .bad_tokenizer_layout
+    mov     ebx, eax
+    shr     ebx, 3
+    and     eax, 7
+    mov     ecx, 1
+    shl     ecx, al
+    test    byte [r13 + rbx], cl
+    jz      .bad_tokenizer_layout
     inc     r8d
     jmp     .rank_contiguous_loop
 
 .tokenizer_valid:
     xor     eax, eax
     add     rsp, 65568
+    pop     rbx
     pop     rbp
     pop     r15
     pop     r14
