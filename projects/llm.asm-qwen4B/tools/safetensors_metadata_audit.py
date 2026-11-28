@@ -165,8 +165,8 @@ def expected_qwen3_shapes(config: dict[str, Any]) -> tuple[dict[str, list[int]],
     )
     if heads % kv_heads:
         raise MetadataError("config.num_attention_heads must be divisible by num_key_value_heads")
-    if heads * head_dim != dim:
-        raise MetadataError("config hidden_size != num_attention_heads * head_dim")
+    # Qwen3 permits head_dim to be independent of hidden_size / num_attention_heads.
+    # q_proj and o_proj therefore use q_dim = num_attention_heads * head_dim.
     shapes: dict[str, list[int]] = {
         "model.embed_tokens.weight": [vocab, dim],
         "model.norm.weight": [dim],
