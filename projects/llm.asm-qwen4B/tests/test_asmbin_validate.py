@@ -51,6 +51,32 @@ def make_fixture(version=2, vocab=256):
     return data
 
 
+BPE_BOUNDARY_PAIRS_B64 = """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"""
+
+
+def make_bpe_probe_fixture(count):
+    """Build a collision cluster with exactly count-1 displaced probes."""
+    if count not in (1025, 1026):
+        raise ValueError("count must be 1025 or 1026")
+    pairs = struct.unpack("<2052H", base64.b64decode(BPE_BOUNDARY_PAIRS_B64))
+    data = make_fixture(vocab=32768)
+    off_tok = av.HEADER.unpack_from(data, 0)[16]
+    off_ht = struct.unpack_from("<4Q", data, off_tok)[3]
+    table = off_tok + off_ht
+    home = 288614
+    for rank in range(count):
+        left, right = pairs[rank * 2:rank * 2 + 2]
+        key = (left << 32) | right
+        calculated_home = ((key * av.FIB_MULT) & av.U64_MAX) >> (64 - av.HASH_BITS)
+        if calculated_home != home:
+            raise AssertionError(f"boundary fixture key {rank} has unexpected home slot")
+        slot = home
+        while struct.unpack_from("<I", data, table + slot * 16 + 12)[0] != av.EMPTY_RANK:
+            slot = (slot + 1) & av.HASH_MASK
+        struct.pack_into("<QII", data, table + slot * 16, key, 256 + rank, rank)
+    return data
+
+
 def rewrite_header(data, **changes):
     values = list(av.HEADER.unpack_from(data, 0))
     names = ["magic", "version", "dim", "hidden_dim", "n_layers", "n_heads",
@@ -239,6 +265,15 @@ class AsmbinValidatorTests(unittest.TestCase):
         with patch.object(av, "MAX_HASH_PROBES", 128):
             with self.assertRaisesRegex(av.ValidationError, "exceeds safety limit"):
                 av.validate_buffer(data)
+
+    def test_bpe_probe_limit_exact_1024_accept_1025_reject(self):
+        accepted = make_bpe_probe_fixture(1025)  # 1024 displaced probes
+        report = av.validate_buffer(accepted)
+        self.assertEqual(report["layout"]["merge_entries"], 1025)
+
+        rejected = make_bpe_probe_fixture(1026)  # 1025 displaced probes
+        with self.assertRaisesRegex(av.ValidationError, "exceeds safety limit"):
+            av.validate_buffer(rejected)
 
     def test_valid_bpe_entry_and_broken_probe_chain(self):
         data = make_fixture()
