@@ -584,11 +584,10 @@ asmbin_validate_tokenizer:
     mov     ebx, eax
     shr     ebx, 3
     and     eax, 7
-    mov     edx, eax
-    mov     ecx, 1
-    mov     cl, dl
-    shl     ecx, cl
-    test    byte [r13 + rbx], cl
+    mov     ecx, eax
+    mov     eax, 1
+    shl     eax, cl
+    test    byte [r13 + rbx], al
     jz      .bad_tokenizer_layout
     inc     r8d
     jmp     .rank_contiguous_loop
@@ -606,6 +605,7 @@ asmbin_validate_tokenizer:
 .bad_tokenizer_layout:
     mov     rax, ERR_TOKENIZER
     add     rsp, 65568
+    pop     rbx
     pop     rbp
     pop     r15
     pop     r14
