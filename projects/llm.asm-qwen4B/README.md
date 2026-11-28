@@ -202,3 +202,14 @@ python3 projects/llm.asm-qwen4B/tools/safetensors_metadata_audit.py /ruta/al/che
 ```
 
 La salida identifica explícitamente `metadata_only=true`: no cuantiza ni carga el modelo y no demuestra compatibilidad del exportador o del runtime. Los casos sintéticos cubren archivos monolíticos y fragmentados, rangos inválidos, solapamientos, discrepancias de tamaño, índices inconsistentes, traversal de rutas y formas Qwen3 incorrectas. Esta herramienta es una puerta de inspección previa; todavía no autoriza la descarga/exportación de un checkpoint grande.
+
+
+## Estimador de recursos Qwen3 / ASMBIN
+
+`tools/qwen3_resource_estimate.py` calcula, a partir de `config.json`, tamaños del layout Q8_0 v1/v2, stride de capa, límite `Q8_MAX_K`, KV-cache FP32 y algunos buffers conocidos. Respeta `head_dim` independiente de `hidden_size / num_attention_heads`, como en el perfil Qwen3-4B auditado.
+
+```bash
+python3 projects/llm.asm-qwen4B/tools/qwen3_resource_estimate.py /ruta/config.json --context 512 --scale-dtype fp16 --json
+```
+
+La salida etiqueta el tamaño ASMBIN como límite inferior porque no conoce los bytes de tokens del tokenizer; tampoco estima RSS pico del exportador. El límite de memoria runtime excluye activaciones y otros buffers no modelados. No debe interpretarse como garantía de que un modelo quepa en RAM ni como prueba de compatibilidad. El exportador incremental sigue pendiente.
