@@ -141,3 +141,19 @@ Se añadió `tools/safetensors_stream_reader.py`. Primero ejecuta la auditoría 
 CI [46197165319](https://github.com/robertosantosx2/LEONES/actions/runs/46197165319) pasa tres pruebas del lector: decodificación por chunks BF16/F16/F32, lectura sharded + vector y rechazo de iteración sobre tensores que no son matrices. La misma CI mantiene las tres pruebas de paridad del cuantizador y los builds/harness existentes.
 
 **Contrato de vida útil:** los arrays F32 entregados por `iter_rows` son vistas del mmap; el consumidor debe terminar de usarlos y liberar referencias antes de cerrar el reader. Los bloques BF16/F16 se convierten a arrays FP32 propios. El escritor ASMBIN, la publicación atómica y la medición RSS siguen pendientes.
+
+
+## 12. Primer escritor secuencial: tokenizer ASMBIN
+
+Se añadió `tools/asmbin_stream_tokenizer.py`. La función `write_tokenizer_section` escribe la sección canónica directamente sobre un flujo binario ya posicionado en un offset múltiplo de 64:
+- reserva y completa el encabezado interno de 64 bytes;
+- emite `byte_to_tok`, offsets little-endian, bytes de cada token y la tabla BPE Fibonacci de 524.288 entradas;
+- no crea el blob concatenado de bytes de tokens ni una copia completa de la sección;
+- impone el límite de 1.024 desplazamientos, deja al menos un slot hash vacío y rechaza claves BPE duplicadas;
+- informa tamaño de sección, bytes de tokens, merges y máximo desplazamiento observado.
+
+**Límite de memoria explícito:** esta primera pieza todavía carga el JSON completo con `json.load`, conserva el mapa de vocabulario y la lista de bytes individuales por token, y construye en RAM la tabla BPE fija (8 MiB). Por tanto, es escritura secuencial de salida, no un parser JSON incremental ni una garantía de RSS acotado. La medición y el límite RSS del proceso completo siguen pendientes.
+
+La prueba `tests/test_asmbin_stream_tokenizer.py` compara byte a byte los cuatro subbloques emitidos con el constructor independiente `asmbin_tokenizer_check.build_expected`, además de probar rechazo de offsets iniciales desalineados y byte tokens ausentes. En la CI [46202976364](https://github.com/robertosantosx2/LEONES/actions/runs/46202976364), el job de pruebas sintéticas pasa: 52 tests ejecutados, 2 skips esperados. La validación de paridad con upstream y los builds nativos siguen en curso en esa ejecución.
+
+**No es todavía el exportador ASMBIN completo:** embeddings, matrices de capas, normas, transacción temporal/atómica, manifiesto y RSS deben integrarse después sobre este primitivo.
