@@ -1,11 +1,12 @@
 import sys
+import json
 import unittest
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 import qwen3_resource_estimate as estimate
-from safetensors_metadata_audit import MetadataError
+from safetensors_metadata_audit import MetadataError, expected_qwen3_shapes
 
 
 def tiny_config():
@@ -69,6 +70,29 @@ class Qwen3ResourceEstimateTests(unittest.TestCase):
         report = estimate.estimate(config, context=512)
         self.assertTrue(report["q8_kernel"]["compatible_for_all_checked_k"])
         self.assertEqual(report["architecture"]["num_hidden_layers"], 36)
+
+
+    def test_official_qwen3_4b_config_is_compatible_with_current_q8_contract(self):
+        fixture = Path(__file__).parent / "fixtures" / "qwen3_4b_config.json"
+        config = json.loads(fixture.read_text(encoding="utf-8"))
+        shapes, warnings = expected_qwen3_shapes(config)
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(shapes), 398)  # 36 * 11 layer tensors + embedding + final norm
+        report = estimate.estimate(config, context=4096, scale_dtype="fp16")
+        self.assertTrue(report["q8_kernel"]["compatible_for_all_checked_k"])
+        self.assertEqual(report["q8_kernel"]["row_bytes"], {
+            "dim": 2720, "q_dim": 4352, "hidden_dim": 10336,
+        })
+        self.assertEqual(report["architecture"]["head_dim"], 128)
+        self.assertNotEqual(
+            report["architecture"]["head_dim"],
+            report["architecture"]["hidden_size"] // report["architecture"]["num_attention_heads"],
+        )
+        self.assertGreater(
+            report["asmbin_estimate"]["file_size_lower_bound_excluding_token_strings"],
+            4_000_000_000,
+        )
+        self.assertIsNone(report["asmbin_estimate"]["token_string_bytes"])
 
     def test_rejects_q8_k_above_engine_limit(self):
         config = tiny_config()
