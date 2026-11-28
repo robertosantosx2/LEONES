@@ -92,6 +92,10 @@ jobs:
               -s projects/llm.asm-qwen4B/tests \
               -p "test_safetensors_stream_reader.py" \
               -v
+          python -m unittest discover \\
+            -s projects/llm.asm-qwen4B/tests \\
+            -p "test_asmbin_stream_writer.py" \\
+            -v
       - name: Apply isolated model_init guard integration patch
         run: |
           cp projects/llm.asm-qwen4B/tools/asmbin_validate.asm upstream/shared/asmbin_validate.asm
