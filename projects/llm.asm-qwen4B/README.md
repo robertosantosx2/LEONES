@@ -109,9 +109,11 @@ python3 projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py modelo.asmbin to
   siendo insuficientes. El riesgo inicial de pila (65.568 bytes de scratch frente a una
   BSP stack de 65.536 bytes) se corrigió moviendo el bitmap a BSS con lock atómico.
   CI [run 46191581947](https://github.com/robertosantosx2/LEONES/actions/runs/46191581947)
-  ensambla el guard en modo `BARE_METAL` y comprueba el tamaño BSS, pero aún no prueba
-  la integración/ejecución del kernel. Faltan frontera BPE 1.024/1.025, canarios,
-  cleanup y pruebas de estado parcial antes de integrar en `model_init`.
+  ensambla el guard en modo `BARE_METAL` y comprueba el tamaño BSS. La frontera BPE
+  exacta 1.024/1.025 pasa en [run 46191984272](https://github.com/robertosantosx2/LEONES/actions/runs/46191984272); los canarios y el lock ocupado pasan en
+  [run 46192214580](https://github.com/robertosantosx2/LEONES/actions/runs/46192214580). Aún falta la
+  integración/ejecución del kernel, cleanup completo y pruebas de estado parcial antes
+  de integrar en `model_init`.
 - El tokenizer requiere comprobar los merges reales del checkpoint.
 - El exportador puede tener un pico de memoria superior al tamaño del
   archivo final; se necesita una estrategia de exportación monitorizada.
