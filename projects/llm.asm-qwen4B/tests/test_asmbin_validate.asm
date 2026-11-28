@@ -11,6 +11,9 @@ default rel
 %define FIXTURE_SIZE 9709312
 
 extern asmbin_validate
+extern asmbin_rank_scratch_before
+extern asmbin_rank_scratch_after
+extern asmbin_scratch_lock
 global _start
 
 section .text
@@ -23,11 +26,19 @@ _start:
     mov     r14, 0x5555555555555555
     mov     r15, 0x6666666666666666
     mov     [rel saved_rsp], rsp
+    mov     qword [rel asmbin_rank_scratch_before], 0xA55A112233445566
+    mov     qword [rel asmbin_rank_scratch_after],  0x5AA5FFEEDDCCBBAA
     lea     rdi, [rel fixture]
     mov     rsi, FIXTURE_SIZE
     call    asmbin_validate
     test    rax, rax
     jnz     fail
+    cmp     qword [rel asmbin_rank_scratch_before], 0xA55A112233445566
+    jne     fail
+    cmp     qword [rel asmbin_rank_scratch_after], 0x5AA5FFEEDDCCBBAA
+    jne     fail
+    cmp     dword [rel asmbin_scratch_lock], 0
+    jne     fail
     cmp     rsp, [rel saved_rsp]
     jne     fail
     mov     rax, 0x1111111111111111
@@ -47,6 +58,29 @@ _start:
     jne     fail
     mov     rax, 0x6666666666666666
     cmp     r15, rax
+    jne     fail
+
+    ; Simulate another validator holding the shared scratch lock. This call
+    ; must fail fast without clearing the lock or touching either canary.
+    mov     dword [rel asmbin_scratch_lock], 1
+    lea     rdi, [rel fixture]
+    mov     rsi, FIXTURE_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    cmp     dword [rel asmbin_scratch_lock], 1
+    jne     fail
+    cmp     qword [rel asmbin_rank_scratch_before], 0xA55A112233445566
+    jne     fail
+    cmp     qword [rel asmbin_rank_scratch_after], 0x5AA5FFEEDDCCBBAA
+    jne     fail
+    mov     dword [rel asmbin_scratch_lock], 0
+    lea     rdi, [rel fixture]
+    mov     rsi, FIXTURE_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jnz     fail
+    cmp     dword [rel asmbin_scratch_lock], 0
     jne     fail
 
     ; Null base pointers must be rejected.
