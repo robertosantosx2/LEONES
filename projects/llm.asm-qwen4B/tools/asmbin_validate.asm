@@ -1,13 +1,12 @@
 ; ============================================================================
-; asmbin_validate.asm — bounded ASMBIN v1/v2 header and section validator
+; asmbin_validate.asm — bounded ASMBIN v1/v2 structural validator
 ;
 ; ABI: int64 asmbin_validate(const void *base, uint64 actual_size)
-; Returns 0 when the fixed header and top-level section ranges are safe,
+; Returns 0 when the header, section layout and tokenizer/BPE invariants pass,
 ; otherwise a negative error code. Does not mutate the artifact.
 ;
-; This is deliberately a first-stage guard, not a complete tokenizer/BPE
-; validator and not yet wired into model_init. Keep the checks before any
-; data-dependent pointer construction.
+; This is a structural guard, not a source-tokenizer semantic checker, and is
+; not yet wired into model_init. Keep checks before data-dependent pointers.
 ; ============================================================================
 
 bits 64
