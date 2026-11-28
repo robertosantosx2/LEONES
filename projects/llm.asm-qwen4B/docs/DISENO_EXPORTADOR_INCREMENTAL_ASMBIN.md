@@ -181,11 +181,12 @@ El reader añade `release_tensor(name)`: el escritor cierra cada mmap de shard a
 
 El fixture Qwen3 sintético cubre exportación v2 FP16, validación Python, comparación exacta del tokenizer, manifiesto, validación NASM real mediante CLI y preservación del destino ante abortos inyectados durante tokenizer, embeddings y matrices de capa. También cubre límite RSS y rechazo de embeddings ligados distintos. El reader prueba lectura monolítica/sharded, vectores, cierre normal y liberación diferida de mmap con vistas F32 vivas.
 
-La CI [46203803333](https://github.com/robertosantosx2/LEONES/actions/runs/46203803333) termina con ambos jobs PASS:
+La CI [46203936584](https://github.com/robertosantosx2/LEONES/actions/runs/46203936584) termina con ambos jobs PASS:
 - suite sintética: 53 tests, 2 skips esperados;
 - cuantizador: 3 pruebas de paridad byte a byte frente al exportador upstream fijado;
 - reader: 5 pruebas de chunks, shards y ciclo de vida mmap;
-- writer: 6 pruebas de exportación, validadores Python/NASM, tied embeddings, RSS y abortos por fase;
+- writer: 8 pruebas, incluyendo exportación ASMBIN v1/v2, validadores Python/NASM, tied embeddings, rechazo de NaN/Inf, límite RSS y abortos simulados durante tokenizer, embeddings y capas;
+- prueba de layout completo: embeddings, cuatro normas, siete matrices y final norm del checkpoint sintético coinciden byte a byte con la salida de cuantización/layout del exportador upstream fijado;
 - harness NASM, CLI, frontera BPE y builds Linux/BARE_METAL `FAST_Q8=1/0`.
 
 ### Límites antes de Qwen3-4B real
