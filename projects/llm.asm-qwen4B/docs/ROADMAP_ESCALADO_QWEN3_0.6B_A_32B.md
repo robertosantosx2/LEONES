@@ -156,7 +156,7 @@ Estados permitidos: `planned`, `audited`, `exportable`, `validated`, `supported`
 - [ ] Ampliar fixtures para que no estén acoplados solo a 0.6B/4B.
 - [ ] Crear un esquema de perfiles de arquitectura versionado.
 - [x] Añadir auditor de metadatos Safetensors de solo lectura (shards, rangos, dtype, tamaños y formas Qwen3) con fixtures sintéticos y CI.
-- [ ] Añadir estimador de tamaños por tensor, pesos, KV-cache y presupuesto de ejecución.
+- [x] Añadir estimador inicial de layout ASMBIN Q8, KV-cache FP32 y buffers conocidos; sigue pendiente ampliar el presupuesto con RSS pico medido y todos los buffers.
 - [ ] Diseñar exportador incremental con memoria pico acotada.
 - [ ] Revisar el límite Q8_MAX_K y decidir entre capacidad configurable, kernel por bloques o límite explícito.
 - [x] Cerrar invariantes BPE: ranks únicos/contiguos, byte-to-token distintos y frontera exacta 1.024 acepta / 1.025 rechaza en Python y NASM.
@@ -210,3 +210,19 @@ Cobertura:
 La CI [46195721437](https://github.com/robertosantosx2/LEONES/actions/runs/46195721437) pasa con 39 tests; después se añadió una prueba adicional para el límite defensivo de capas y está ejecutándose la CI correspondiente al nuevo HEAD.
 
 **Alcance:** el auditor informa estructura y formas; no comprueba igualdad de valores de pesos, tied embeddings, cuantización, layout ASMBIN ni compatibilidad de kernels. Es un inventario previo, no un exportador. El siguiente gate pendiente es el estimador de recursos y luego el diseño de exportación incremental.
+
+
+## 14. Estimador inicial de recursos — primer modelo de cálculo
+
+Se añadió `tools/qwen3_resource_estimate.py`, que opera únicamente sobre `config.json` y calcula:
+- bytes de embeddings Q8_0 y matrices Q/K/V/O + MLP para ASMBIN v1/v2;
+- vectores de norma, alineación de matrices, stride por capa y tamaño total de capas;
+- límite de K del kernel actual (`Q8_MAX_K=16384`) para dim, q_dim y intermediate_size;
+- límite inferior del archivo ASMBIN, separando el mínimo del tokenizer de los bytes de cadenas de tokens aún desconocidos;
+- KV-cache FP32, scores de atención y logits para el contexto solicitado.
+
+Se corrigió y cubrió expresamente la independencia de `head_dim`: Qwen3-4B usa `hidden_size=2560`, `num_attention_heads=32`, `head_dim=128` y por tanto `q_dim=4096`; no se impone la relación falsa `hidden_size = heads * head_dim`.
+
+La herramienta no lee pesos ni metadatos Safetensors, no estima el pico de RAM del exportador y no suma todos los buffers de runtime. Su resultado es una estimación aritmética parcial, no una garantía de capacidad. CI [46196373150](https://github.com/robertosantosx2/LEONES/actions/runs/46196373150) pasa: **49 tests Python** y builds Linux/BARE_METAL `FAST_Q8=1/0`.
+
+**Siguiente gate:** extender el inventario real de tensores al estimador cuando exista un checkpoint fijado; después diseñar exportación incremental y medir RSS pico con fixtures/pequeños modelos. No descargar aún Qwen3-4B.
