@@ -118,9 +118,14 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
         header = struct.unpack_from("<4sIIIIIIIIIffIIIIQQQQQQ16s", raw, 0)
         self.assertEqual(header[0], b"ASML")
         self.assertEqual(header[1], 2)
-        off_embed, off_layers, layer_stride = header[17], header[18], header[19]
+        off_tokenizer, off_embed = header[16], header[17]
+        off_layers, layer_stride = header[18], header[19]
         off_final_norm, file_size = header[20], header[21]
         self.assertEqual(file_size, len(raw))
+        expected_tokenizer = exporter.build_tokenizer_blob(
+            str(output.parent / "model" / "tokenizer.json"), 257
+        )
+        self.assertEqual(raw[off_tokenizer:off_embed], expected_tokenizer)
 
         expected = exporter.quantize_matrix_q8_0_row_split(
             tensors["model.embed_tokens.weight"], scale_dtype="fp16"
