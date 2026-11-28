@@ -128,3 +128,16 @@ La prueba `tests/test_streaming_quantizer_parity.py` importa el exportador upstr
 - rechazo de dimensiones y K fuera de contrato.
 
 CI [46196779827](https://github.com/robertosantosx2/LEONES/actions/runs/46196779827): las tres pruebas de paridad con el exportador upstream pasan. Esto valida el primer bloque matemático, no el lector Safetensors por rangos, el escritor incremental ni la memoria pico total.
+
+
+## 11. Segundo componente implementado: lector Safetensors por filas
+
+Se añadió `tools/safetensors_stream_reader.py`. Primero ejecuta la auditoría completa de metadatos/índice; después abre shards en modo solo lectura y crea mappings `ACCESS_READ` bajo demanda. Expone:
+- `iter_rows(name, chunk_rows)` para matrices 2D BF16/F16/F32, entregando bloques FP32 acotados;
+- conversión BF16 por chunk preservando el bit pattern;
+- `read_vector_f32(name)` para vectores de normas pequeños;
+- soporte de `model.safetensors` y de múltiples shards con `weight_map`.
+
+CI [46197165319](https://github.com/robertosantosx2/LEONES/actions/runs/46197165319) pasa tres pruebas del lector: decodificación por chunks BF16/F16/F32, lectura sharded + vector y rechazo de iteración sobre tensores que no son matrices. La misma CI mantiene las tres pruebas de paridad del cuantizador y los builds/harness existentes.
+
+**Contrato de vida útil:** los arrays F32 entregados por `iter_rows` son vistas del mmap; el consumidor debe terminar de usarlos y liberar referencias antes de cerrar el reader. Los bloques BF16/F16 se convierten a arrays FP32 propios. El escritor ASMBIN, la publicación atómica y la medición RSS siguen pendientes.
