@@ -60,6 +60,13 @@ jobs:
           git remote add origin https://github.com/alesha-pro/llm.asm.git
           git fetch --depth 1 origin 48feccbfd57cb669440f31ff64958d95bb8b848e
           git checkout --detach FETCH_HEAD
+      - name: Apply isolated model_init guard integration patch
+        run: |
+          cp projects/llm.asm-qwen4B/tools/asmbin_validate.asm upstream/shared/asmbin_validate.asm
+          cd upstream
+          git apply --check ../projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch
+          git apply ../projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch
+          git diff --check
       - name: Assemble and run native validator harness
         run: |
           nasm -f elf64 -DASMBIN_TESTING -I upstream/shared/ \
@@ -123,9 +130,15 @@ jobs:
           echo "$output"
           test "$status" -eq 1
           printf '%s' "$output" | grep -q "ASMBIN_INVALID code="
-      - name: Build Linux inference with FAST_Q8=1
+      - name: Build patched Linux inference with FAST_Q8=1
         working-directory: upstream
         run: make inference FAST_Q8=1
-      - name: Build Linux inference with FAST_Q8=0
+      - name: Build patched Linux inference with FAST_Q8=0
         working-directory: upstream
         run: make inference FAST_Q8=0
+      - name: Build patched bare-metal kernel with FAST_Q8=1
+        working-directory: upstream
+        run: make os FAST_Q8=1
+      - name: Build patched bare-metal kernel with FAST_Q8=0
+        working-directory: upstream
+        run: make os FAST_Q8=0
