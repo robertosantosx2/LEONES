@@ -167,7 +167,7 @@ def check(asmbin_path: str, tokenizer_path: str) -> dict:
     with open(asmbin_path, "rb") as artifact:
         with mmap.mmap(artifact.fileno(), 0, access=mmap.ACCESS_READ) as mapped:
             start, end = h["off_tokenizer"], h["off_embed"]
-            section = memoryview(mapped)[start:end]
+            section = mapped[start:end]
             off_b2t, off_offsets, off_bytes, off_ht = struct.unpack_from("<4Q", section, 0)
             actual_b2t = bytes(section[off_b2t:off_b2t + 256 * 4])
             actual_offsets = bytes(section[off_offsets:off_offsets + (h["vocab_size"] + 1) * 4])
