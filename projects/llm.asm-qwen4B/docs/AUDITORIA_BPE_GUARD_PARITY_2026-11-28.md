@@ -15,7 +15,7 @@ La corrección semántica de `left_id`, `right_id` y `merged_id` depende del voc
 
 ## 2. Comparación observada
 
-| Invariante | Exportador | Python | NASM |
+| Invariante | Exportador | Python | NASM | Comparador externo |
 |---|---|---|---|
 | IDs de byte-to-token dentro de vocabulario | Construye desde vocabulario | Sí | Sí |
 | IDs byte-to-token distintos | No añade comprobación explícita | Sí | Sí (comparación por pares) |
@@ -26,7 +26,7 @@ La corrección semántica de `left_id`, `right_id` y `merged_id` depende del voc
 | Claves BPE duplicadas | La inserción por clave no se deduplica explícitamente | Sí | Detecta duplicados dentro de la cadena de sondeo |
 | Cadena de sondeo sin huecos | Construye mediante sondeo lineal | Sí | Sí |
 | Límite de sondeos | Sin límite explícito | 1.024 | 1.024 (alineado en este cambio) |
-| Merge semánticamente coherente con tokenizer.json | Fuente original | No | No |
+| Merge semánticamente coherente con tokenizer.json | Fuente original | No (aislado) | No (aislado) | Sí (comparación byte a byte) |
 
 La tabla resume lo que implementa cada pieza, no una garantía de que un checkpoint arbitrario sea válido.
 
@@ -46,13 +46,13 @@ El artefacto Qwen3-0.6B ya probado en MSI fue aceptado por ambos guards, pero es
 
 Implementado en la rama: NASM reserva 64 KiB de scratch temporal en su propia pila (524.288 bits), marca cada rank ocupado, rechaza duplicados y comprueba que los primeros `N` ranks están presentes para `N` entradas. La tabla ASMBIN permanece en solo lectura. El coste temporal adicional es lineal en los slots más la comprobación lineal de continuidad; el scratch se libera en todas las salidas de la función.
 
-El harness nativo incluye casos negativos para ranks duplicados y huecos. Validado en CI remota [run 46181477431](https://github.com/robertosantosx2/LEONES/actions/runs/46181477431): harness NASM ensamblado, enlazado y ejecutado correctamente.
+El harness nativo incluye casos negativos para ranks duplicados y huecos. Validado en CI [run 46188062988](https://github.com/robertosantosx2/LEONES/actions/runs/46188062988): 27 tests Python, harness NASM y CLI.
 
 ### BPE-03 — byte-to-token no inyectivo en NASM
 
 Implementado en la rama: NASM comprueba que los 256 IDs estén dentro del vocabulario y sean distintos mediante comparación con los IDs anteriores (máximo 32.640 comparaciones). El harness nativo incluye un caso negativo que duplica un ID.
 
-Validado en CI remota [run 46181477431](https://github.com/robertosantosx2/LEONES/actions/runs/46181477431): harness NASM ensamblado, enlazado y ejecutado correctamente.
+Validado en CI [run 46188062988](https://github.com/robertosantosx2/LEONES/actions/runs/46188062988): 27 tests Python, harness NASM y CLI.
 
 ### BPE-04 — verificación semántica externa
 
