@@ -18,11 +18,11 @@ La corrección semántica de `left_id`, `right_id` y `merged_id` depende del voc
 | Invariante | Exportador | Python | NASM |
 |---|---|---|---|
 | IDs de byte-to-token dentro de vocabulario | Construye desde vocabulario | Sí | Sí |
-| IDs byte-to-token distintos | No añade comprobación explícita | Sí | No |
+| IDs byte-to-token distintos | No añade comprobación explícita | Sí | Sí (comparación por pares) |
 | IDs BPE dentro de vocabulario | Los obtiene del vocabulario | Sí | Sí |
 | Rank dentro de rango | Genera por enumeración | Sí | Sí |
-| Ranks únicos | Garantizado por enumeración normal | Sí | No |
-| Ranks contiguos desde cero | Garantizado por enumeración normal | Sí | No |
+| Ranks únicos | Garantizado por enumeración normal | Sí | Sí (bitmap temporal) |
+| Ranks contiguos desde cero | Garantizado por enumeración normal | Sí | Sí (bitmap + recuento) |
 | Claves BPE duplicadas | La inserción por clave no se deduplica explícitamente | Sí | Detecta duplicados dentro de la cadena de sondeo |
 | Cadena de sondeo sin huecos | Construye mediante sondeo lineal | Sí | Sí |
 | Límite de sondeos | Sin límite explícito | 1.024 | 1.024 (alineado en este cambio) |
@@ -40,17 +40,17 @@ El artefacto Qwen3-0.6B ya probado en MSI fue aceptado por ambos guards, pero es
 
 **Acción pendiente:** medir `max_probe` en los tokenizers oficiales soportados y añadir fixtures nativos para una cadena válida superior a 128 (idealmente también próxima al límite de 1.024). Si un tokenizer supera 1.024, el exportador/checker deberá detectarlo y rechazarlo explícitamente antes de publicar el ASMBIN; no se debe elevar el límite sin medir el coste de peor caso.
 
-### BPE-02 — ranks globales incompletos en NASM
+### BPE-02 — ranks globales en NASM
 
-Python detecta ranks duplicados y exige que el conjunto sea exactamente `0..N-1`. NASM solo comprueba que cada rank individual sea menor que el vocabulario. Una tabla con ranks duplicados o huecos puede superar la comprobación nativa actual.
+Implementado en la rama: NASM reserva 64 KiB de scratch temporal en su propia pila (524.288 bits), marca cada rank ocupado, rechaza duplicados y comprueba que los primeros `N` ranks están presentes para `N` entradas. La tabla ASMBIN permanece en solo lectura. El coste temporal adicional es lineal en los slots más la comprobación lineal de continuidad; el scratch se libera en todas las salidas de la función.
 
-**Acción:** añadir pruebas negativas explícitas y diseñar una comprobación nativa de unicidad/continuidad que no modifique la tabla de entrada. No basta con comprobar el rango de cada rank.
+El harness nativo incluye casos negativos para ranks duplicados y huecos. La aceptación todavía queda pendiente de CI remota de este commit.
 
 ### BPE-03 — byte-to-token no inyectivo en NASM
 
-Python exige que los 256 IDs de byte-to-token sean distintos; NASM solo comprueba que cada uno esté dentro del vocabulario.
+Implementado en la rama: NASM comprueba que los 256 IDs estén dentro del vocabulario y sean distintos mediante comparación con los IDs anteriores (máximo 32.640 comparaciones). El harness nativo incluye un caso negativo que duplica un ID.
 
-**Acción:** añadir fixture nativo que duplique un ID y rechazarlo en el guard NASM.
+La aceptación todavía queda pendiente de CI remota de este commit.
 
 ### BPE-04 — semántica del tokenizer no verificable desde ASMBIN aislado
 
@@ -71,7 +71,7 @@ Estos casos fijan el comportamiento Python ya implementado. No deben confundirse
 ## 5. Criterio de salida antes de integrar en model_init
 
 1. Medir `max_probe` en los tokenizers oficiales y validar la política común de 1.024 sondeos; exigir al exportador/checker que rechace tablas que superen ese límite.
-2. Añadir fixtures nativos v1/v2 para ranks duplicados, ranks no contiguos, byte IDs duplicados y cadena válida superior a 128 y, preferiblemente, casos cercanos al límite 1.024.
+2. Ejecutar fixtures nativos para ranks duplicados, ranks no contiguos y byte IDs duplicados (añadidos en esta rama); queda pendiente una cadena válida superior a 128 y, preferiblemente, casos cercanos al límite 1.024.
 3. Ejecutar los mismos fixtures contra Python y NASM y comparar aceptación/rechazo.
 4. Añadir verificación externa de equivalencia entre tokenizer original y tabla exportada.
 5. Mantener el guard fuera de `model_init` hasta completar esta paridad y la auditoría de rangos del loader.
@@ -79,6 +79,7 @@ Estos casos fijan el comportamiento Python ya implementado. No deben confundirse
 ## 6. Estado
 
 - La validación Python de unicidad/continuidad de ranks ya existe y queda cubierta por pruebas adicionales.
+- Se implementó en NASM la unicidad/continuidad de ranks y la inyectividad byte-to-token; falta CI de los nuevos cambios, fixtures de probing >128 y verificación semántica contra tokenizer.json.
 - El guard NASM continúa siendo una barrera parcial; no se declara paridad completa.
 - No se ha modificado el exportador upstream.
 - No se ha solicitado ninguna prueba adicional en el MSI.
