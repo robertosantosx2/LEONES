@@ -216,3 +216,26 @@ Requisitos para una futura integración:
 5. Mantener el guard antes de cualquier efecto global o resolución de punteros.
 
 **No integrar todavía:** el guard actual sigue siendo parcial en ranks y semántica BPE. Primero cerrar esas limitaciones o documentar formalmente su aceptación, después ejecutar pruebas de loader Linux y BARE_METAL. No se necesita el MSI para preparar esta integración; será necesario para validar con el artefacto real Qwen3-0.6B y, más adelante, modelos mayores.
+
+
+## 13. Bloqueo de integración detectado: scratch BPE excede la pila bare-metal
+
+La implementación actual de `tools/asmbin_validate.asm` no puede integrarse todavía directamente en `model_init` para ambas plataformas:
+
+- `asmbin_validate_tokenizer` reserva `65.568` bytes con `sub rsp, 65568`, además de guardar seis registros callee-saved (48 bytes).
+- El arranque bare-metal fijado define `BSP_STACK_SIZE = 65.536` bytes en `02-baremetal-os/os_constants.inc`; la pila BSP completa es menor que el scratch solicitado por la rutina, incluso antes de contar el frame de `model_init`, direcciones de retorno y otras llamadas.
+- Por tanto, integrar el guard actual sin cambiar la gestión de scratch produciría un desbordamiento de pila en bare-metal. La CI Linux actual no detecta esta condición.
+
+Este hallazgo cambia el orden de integración: **no insertar todavía la llamada en `model_init`**. Antes hay que retirar el bitmap de la pila y definir una estrategia explícita de scratch. La opción preferida para conservar reentrancia es ampliar el contrato del guard para recibir un buffer scratch de al menos 65.536 bytes proporcionado por el llamador. El CLI Linux puede obtenerlo con mmap; `model_init` puede solicitarlo mediante el allocator de la plataforma, comprobar el resultado y liberarlo en Linux, mientras que en bare-metal se documentará el coste permanente del bump allocator o se reservará una región dedicada. Otra opción (bitmap estático BSS) requiere serialización explícita y un contrato no reentrante; no adoptarla sin documentar esa limitación.
+
+Pruebas necesarias antes de integración:
+
+1. Harness NASM con scratch externo, canarios alrededor del buffer y rechazo de scratch nulo/insuficiente.
+2. Prueba de que el guard no modifica ASMBIN ni memoria fuera del scratch.
+3. CI de ensamblado/enlace/CLI en Linux y compilación BARE_METAL.
+4. Prueba de pila bare-metal con el tamaño real de 64 KiB y margen para el frame de llamadas.
+5. Solo después, integración en `model_init` antes de la primera lectura del header y antes de `matmul_set_fp16`, con limpieza de mapping/scratch y sin dejar `g_ctx` parcialmente inicializado.
+
+La evidencia del tamaño de pila proviene del commit upstream fijado `48feccbfd57cb669440f31ff64958d95bb8b848e`: `02-baremetal-os/os_constants.inc` define 65.536 bytes y `02-baremetal-os/boot.asm` reserva exactamente `BSP_STACK_SIZE` para `bsp_stack`. El guard actual reserva 65.568 bytes dentro de `asmbin_validate_tokenizer`, además de sus registros preservados.
+
+Este bloqueo no afecta a las validaciones Linux ya completadas del ASMBIN Qwen3-0.6B; limita la futura integración del guard en la ruta bare-metal.
