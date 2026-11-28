@@ -85,8 +85,11 @@ def _tensor_shape(reader: SafetensorsStreamReader, name: str, expected: tuple[in
 
 
 def _write_norm(stream, reader: SafetensorsStreamReader, name: str, size: int) -> None:
-    meta = _tensor_shape(reader, name, (size,))
-    values = reader.read_vector_f32(name)
+    _tensor_shape(reader, name, (size,))
+    try:
+        values = reader.read_vector_f32(name)
+    finally:
+        reader.release_tensor(name)
     if values.shape != (size,) or not np.isfinite(values).all():
         raise ExportError(f"{name}: invalid norm vector")
     stream.write(values.astype("<f4", copy=False).tobytes())
@@ -111,8 +114,14 @@ def _verify_tied_embeddings(
             if not equal:
                 raise ExportError(f"tied embeddings differ in row chunk {index}")
     finally:
-        left.close()
-        right.close()
+        try:
+            left.close()
+        finally:
+            try:
+                right.close()
+            finally:
+                reader.release_tensor("model.embed_tokens.weight")
+                reader.release_tensor("lm_head.weight")
 
 
 def _write_matrix(
@@ -138,7 +147,10 @@ def _write_matrix(
             finally:
                 del chunk
     finally:
-        iterator.close()
+        try:
+            iterator.close()
+        finally:
+            reader.release_tensor(name)
     if total_rows != expected[0]:
         raise ExportError(f"{name}: streamed {total_rows} rows, expected {expected[0]}")
     return total_rows
