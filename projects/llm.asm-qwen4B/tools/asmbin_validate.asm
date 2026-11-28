@@ -584,8 +584,10 @@ asmbin_validate_tokenizer:
     mov     ebx, eax
     shr     ebx, 3
     and     eax, 7
+    mov     edx, eax
     mov     ecx, 1
-    shl     ecx, al
+    mov     cl, dl
+    shl     ecx, cl
     test    byte [r13 + rbx], cl
     jz      .bad_tokenizer_layout
     inc     r8d
