@@ -13,7 +13,6 @@ import json
 import mmap
 import struct
 import sys
-from pathlib import Path
 
 import asmbin_validate as av
 
@@ -144,6 +143,14 @@ def build_expected(tokenizer: dict, vocab_size: int) -> tuple[bytes, bytes, byte
     return byte_to_tok, token_offsets, token_bytes, bytes(table), len(merges), max_probe
 
 
+def sha256_file(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def check(asmbin_path: str, tokenizer_path: str) -> dict:
     report = av.validate_file(asmbin_path)
     with open(tokenizer_path, "rb") as source:
@@ -179,7 +186,7 @@ def check(asmbin_path: str, tokenizer_path: str) -> dict:
 
     return {
         "valid": True,
-        "asmbin_sha256": hashlib.sha256(Path(asmbin_path).read_bytes()).hexdigest(),
+        "asmbin_sha256": sha256_file(asmbin_path),
         "tokenizer_sha256": hashlib.sha256(tokenizer_raw).hexdigest(),
         "vocab_size": h["vocab_size"],
         "merge_entries": merges,
