@@ -45,7 +45,7 @@ cat > "$WORKER" <<'WORKER'
 set -Eeuo pipefail
 TMP="$1"
 STATE="$2"
-EXPECTED_PR_HEAD="ca80c2064619220c0600eaaf664bd528a2f92b46"
+EXPECTED_PR_HEAD="a795a1a7d94cce42e262752ace7c496c873b621b"
 EXPECTED_UPSTREAM="48feccbfd57cb669440f31ff64958d95bb8b848e"
 EXPECTED_ASM_BLOB="c946cb50b736609d91cc113a179f772e2eae731e"
 EXPECTED_PATCH_BLOB="f7140e7da4f476383a49ee69afad028d22f4267b"
@@ -84,11 +84,10 @@ git --git-dir="$TMP/leones.git" archive "$PR_HEAD" projects/llm.asm-qwen4B | tar
 
 cp "$TMP/leones/projects/llm.asm-qwen4B/tools/asmbin_validate.asm" \
    "$TMP/upstream/shared/asmbin_validate.asm"
-git -C "$TMP/upstream" apply --check \
+git -C "$TMP/upstream" apply --check --whitespace=error \
    "$TMP/leones/projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch"
-git -C "$TMP/upstream" apply \
+git -C "$TMP/upstream" apply --whitespace=error \
    "$TMP/leones/projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch"
-git -C "$TMP/upstream" diff --check
 
 echo "===== BUILD LINUX FAST_Q8=1 ====="
 make -C "$TMP/upstream" inference FAST_Q8=1
@@ -184,4 +183,3 @@ nohup setsid nice -n 10 ionice -c2 -n7 bash "$WORKER" "$TMP" "$STATE" \
 PID=$!
 printf '%s\n' "$PID" > "$PIDFILE"
 printf 'Iniciado PID=%s\nLOG=%s\nSTATE=%s\n' "$PID" "$LOG" "$STATE"
-WORKER
