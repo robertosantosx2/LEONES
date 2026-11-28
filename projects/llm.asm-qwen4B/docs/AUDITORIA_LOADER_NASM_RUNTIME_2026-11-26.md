@@ -236,15 +236,14 @@ La auditoría detectó que la primera implementación reservaba `65.568` bytes e
 - El frame de pila del helper vuelve a limitarse a los registros preservados; ya no reserva 65 KiB.
 - El BSS se inicializa a cero por el arranque ELF/Linux y por la rutina de limpieza BSS del boot bare-metal.
 
-**Validación:** CI [run 46191581947](https://github.com/robertosantosx2/LEONES/actions/runs/46191581947) finalizó con éxito en ambos jobs. Además del harness y CLI Linux, el workflow ensambla el guard con `-DBARE_METAL` y verifica que el objeto contiene al menos 65.540 bytes de BSS (bitmap + lock). Los builds upstream Linux `FAST_Q8=1/0` también pasan.
+**Validación:** CI [run 46191581947](https://github.com/robertosantosx2/LEONES/actions/runs/46191581947) finalizó con éxito en ambos jobs. La ampliación [run 46192214580](https://github.com/robertosantosx2/LEONES/actions/runs/46192214580) añade canarios antes/después del bitmap y prueba el lock ocupado: el guard falla rápido sin limpiar el lock ajeno ni tocar canarios; tras liberar el lock, una nueva validación válida vuelve a pasar. Ambos jobs pasan. El workflow ensambla el guard con `-DBARE_METAL` y verifica el BSS, y compila upstream Linux `FAST_Q8=1/0`.
 
 **Límites restantes:** esto demuestra ensamblado del guard en modo BARE_METAL y tamaño del scratch, no una integración o ejecución completa del kernel bare-metal. Antes de conectar el guard a `model_init` todavía se requiere:
 
 1. Añadir el objeto al build de Linux y BARE_METAL en una rama de integración separada del upstream fijado.
-2. Probar canarios del bitmap/lock y que el ASMBIN permanece de solo lectura.
-3. Probar el comportamiento de lock ocupado y la liberación tras cada salida de error.
-4. Integrar antes de la primera lectura de header y antes de `matmul_set_fp16`.
-5. Verificar limpieza Linux y la reserva BSS permanente en bare-metal; asegurar que un fallo no deja `g_ctx` parcialmente inicializado ni altera el modo FP16 global.
-6. Ejecutar regresión real con Qwen3-0.6B antes de abordar Qwen3-4B.
+2. Mantener la prueba de canarios y lock en CI; ampliar cobertura para comprobar liberación tras todas las rutas de error relevantes.
+3. Integrar antes de la primera lectura de header y antes de `matmul_set_fp16`.
+4. Verificar limpieza Linux y la reserva BSS permanente en bare-metal; asegurar que un fallo no deja `g_ctx` parcialmente inicializado ni altera el modo FP16 global.
+5. Ejecutar regresión real con Qwen3-0.6B después de integrar y antes de abordar Qwen3-4B.
 
 El riesgo de desbordamiento de la pila BSP por el bitmap se considera corregido en el guard aislado. La frontera BPE exacta 1.024/1.025 también está cerrada en CI; antes de integrar quedan pruebas de lock/canarios, cleanup y estado parcial de `model_init`, más la medición de `max_probe` en otros tokenizers oficiales.
