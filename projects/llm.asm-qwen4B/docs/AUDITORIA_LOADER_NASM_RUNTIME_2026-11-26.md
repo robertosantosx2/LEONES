@@ -264,3 +264,33 @@ El patch:
 - Build kernel bare-metal `make os FAST_Q8=1` y `FAST_Q8=0`, enlazando `build/os/asmbin_validate.o`.
 
 **Alcance exacto:** esto demuestra que el patch aplica y que las dos variantes Linux y las dos variantes bare-metal compilan y enlazan. No demuestra todavía carga de modelo, inferencia, comportamiento de error en ejecución ni arranque real/QEMU del kernel. El siguiente paso requiere MSI. Se preparó `tools/run_asmbin_guard_msi.sh`, validado sintácticamente en CI [run 46193213107](https://github.com/robertosantosx2/LEONES/actions/runs/46193213107). El script aplica el mismo patch en un snapshot temporal del upstream fijado, carga y genera con el ASMBIN Qwen3-0.6B real, prueba el rechazo de un ASMBIN truncado y de un rank BPE duplicado, y verifica hashes originales antes/después. El clone de referencia debe permanecer intacto.
+
+
+---
+
+## 15. Resultado final de la puerta runtime Linux en MSI — 28-11-2026
+
+Esta sección actualiza los apartados históricos que indicaban que la integración en `model_init` y la prueba real en MSI estaban pendientes.
+
+El patch `patches/upstream-model-init-guard.patch` fue aplicado por el script MSI sobre un snapshot temporal del upstream fijado `48feccbfd57cb669440f31ff64958d95bb8b848e`. El clone de referencia no se modificó.
+
+**Evidencia MSI del commit de script `809a3dfbf0857df69f8df982d4334ac4492cc206`:**
+- Build Linux `FAST_Q8=1`: correcto.
+- Qwen3-0.6B real: `ASMBIN guard accepted.`, exit 0.
+- ASMBIN truncado: mensaje de rechazo esperado, exit 2.
+- Rank BPE duplicado: detectado en slot 1 (rank 2672), mensaje de rechazo esperado, exit 2.
+- Worker: `PASS`.
+- Rendimiento de esa ejecución: prefill 84.44 tok/s; decode 53.19 tok/s, cuatro hilos.
+- SHA-256 ASMBIN: `14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796`.
+- SHA-256 tokenizer: `aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4`.
+- Los dos hashes coinciden con las expectativas incorporadas al script; el worker finalizó con estado `PASS`.
+
+La CI asociada al commit terminó con éxito en seis workflows: ASMBIN validator, V1 regression, LEONES V1 Complete Gate, runtime-v11-regression, RC4 release gate y Research Projects Observatory.
+
+**Qué queda demostrado:** build Linux parcheado, carga/generación del modelo real y rechazo de los dos artefactos corruptos específicos probados.
+
+**Qué no queda demostrado:** arranque o ejecución BARE_METAL/QEMU; paridad numérica frente a Hugging Face; validación exhaustiva de todos los tensores; ni prueba instrumentada de cada estado parcial interno de `g_ctx`. Los builds BARE_METAL siguen siendo evidencia de compilación/enlace, no de arranque.
+
+El guard mantiene el bitmap BPE en BSS con lock fail-fast; las pruebas CI de canarios/lock y la frontera exacta 1.024/1.025 continúan siendo válidas. La medición de `max_probe` en otros tokenizers oficiales sigue pendiente.
+
+**Siguiente fase:** trabajo GitHub-first para exportación incremental, estimación de memoria y verificación de metadatos Safetensors del checkpoint 4B. No solicitar MSI ni descargar el checkpoint hasta que esos gates estén diseñados y cubiertos con fixtures.
