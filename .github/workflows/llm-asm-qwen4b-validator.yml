@@ -34,6 +34,7 @@ jobs:
         run: |
           python -m py_compile \
             projects/llm.asm-qwen4B/tools/asmbin_validate.py \
+            projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py \
             projects/llm.asm-qwen4B/tests/test_asmbin_validate.py
       - name: Run synthetic ASMBIN tests
         run: |
@@ -69,6 +70,22 @@ jobs:
           ld -static -o /tmp/test_asmbin_validate \
             /tmp/test_asmbin_validate.o /tmp/asmbin_validate.o
           /tmp/test_asmbin_validate
+      - name: Verify native probe-limit rejection boundary
+        run: |
+          nasm -f elf64 -DBPE_MAX_PROBE=128 -I upstream/shared/ \
+            projects/llm.asm-qwen4B/tools/asmbin_validate.asm \
+            -o /tmp/asmbin_validate_limit128.o
+          nasm -f elf64 -I upstream/shared/ \
+            projects/llm.asm-qwen4B/tests/test_asmbin_validate.asm \
+            -o /tmp/test_asmbin_validate_limit128.o
+          ld -static -o /tmp/test_asmbin_validate_limit128 \
+            /tmp/test_asmbin_validate_limit128.o /tmp/asmbin_validate_limit128.o
+          set +e
+          /tmp/test_asmbin_validate_limit128
+          status=$?
+          set -e
+          echo "Expected harness rejection status: 107; actual: $status"
+          test "$status" -eq 107
       - name: Build and smoke-test read-only ASMBIN CLI
         run: |
           gcc -std=c11 -O2 -Wall -Wextra -Werror -no-pie \
