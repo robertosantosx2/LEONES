@@ -236,3 +236,10 @@ El diseño previo a implementación está en [DISENO_EXPORTADOR_INCREMENTAL_ASMB
 **Exportador secuencial disponible:** `tools/asmbin_stream_writer.py` conecta el reader, el cuantizador y el escritor tokenizer. Escribe embeddings, las siete matrices de cada capa y las normas en el orden canónico; valida el inventario/shapes Qwen3, verifica igualdad de `lm_head` cuando está presente, cierra cada mmap tras consumir el tensor y publica el ASMBIN mediante temporal exclusivo + `fsync` + `os.replace`. Genera un manifiesto con SHA-256 de config, tokenizer, índice/shards y artefacto. Antes de publicar ejecuta el validador Python y el comparador tokenizer; acepta además `--native-validator` para exigir el CLI NASM.
 
 Límites actuales: solo Qwen3 denso con embeddings ligados, dtypes BF16/F16/F32 y dimensiones compatibles con Q8_0 (`K <= 16384`, múltiplo de 32). El límite `--max-rss-gib` se comprueba entre fases/chunks, no es un límite impuesto por el kernel. El parser aún carga el JSON completo y mantiene la tabla BPE de 8 MiB en memoria. La CI valida un checkpoint sintético pequeño contra Python y NASM, pero todavía no se ha exportado ni validado un checkpoint real Qwen3-4B; no descargar ni exportar modelos grandes hasta completar la revisión de layout/paridad y una prueba real controlada.
+
+
+### Qwen3-4B: preflight oficial sin descargar pesos
+
+Se añadió `tests/fixtures/qwen3_4b_config.json` a partir de la configuración pública de [Qwen/Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B). El auditor espera 398 shapes y el estimador confirma que K=2560/4096/9728 cabe en el límite Q8 actual. El index público declara tres shards y 8.044.936.192 bytes; esta comprobación es solo metadata pública, no lectura de headers/payloads. Véase la sección 14 del [diseño incremental](docs/DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md).
+
+Última CI específica del código: [46204087223](https://github.com/robertosantosx2/LEONES/actions/runs/46204087223), ambos jobs PASS. Incluye paridad byte a byte del tokenizer y del layout completo sintético contra el exportador upstream fijado, más validación NASM y builds Linux/bare-metal.
