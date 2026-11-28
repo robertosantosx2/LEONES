@@ -218,3 +218,6 @@ La salida etiqueta el tamaño ASMBIN como límite inferior porque no conoce los 
 ## Diseño de exportación incremental
 
 El diseño previo a implementación está en [DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md](docs/DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md). Define acceso por shards, cuantización por chunks con paridad byte a byte frente al exportador upstream, publicación atómica, límites de RSS y pruebas de interrupción. Todavía no es una implementación y no autoriza exportar checkpoints grandes.
+
+
+**Primer componente del diseño:** `tools/q8_stream_quantize.py` ya cuantiza chunks acotados. CI compara su salida byte a byte con el exportador upstream fijado para escalas FP16/FP32 y chunks concatenados. No es todavía un exportador streaming completo.
