@@ -107,5 +107,24 @@ class SafetensorsStreamReaderTests(unittest.TestCase):
                 list(stream.iter_rows("norm", chunk_rows=1))
 
 
+    def test_release_tensor_unmaps_completed_shard(self):
+        np = self.np
+        matrix = np.arange(32, dtype=np.float32).reshape(4, 8)
+        write_safetensors(
+            self.root / "model.safetensors",
+            {"matrix": ("F32", matrix.shape, matrix.astype("<f4").tobytes())},
+        )
+        with self.reader.SafetensorsStreamReader(self.root) as stream:
+            rows = stream.iter_rows("matrix", chunk_rows=2)
+            chunk = next(rows)
+            np.testing.assert_array_equal(chunk, matrix[:2])
+            del chunk
+            rows.close()
+            stream.release_tensor("matrix")
+            self.assertEqual(stream._maps, {})
+            self.assertEqual(stream._files, {})
+
+
+
 if __name__ == "__main__":
     unittest.main()
