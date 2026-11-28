@@ -181,12 +181,12 @@ El reader añade `release_tensor(name)`: el escritor cierra cada mmap de shard a
 
 El fixture Qwen3 sintético cubre exportación v2 FP16, validación Python, comparación exacta del tokenizer, manifiesto, validación NASM real mediante CLI y preservación del destino ante abortos inyectados durante tokenizer, embeddings y matrices de capa. También cubre límite RSS y rechazo de embeddings ligados distintos. El reader prueba lectura monolítica/sharded, vectores, cierre normal y liberación diferida de mmap con vistas F32 vivas.
 
-La CI [46203936584](https://github.com/robertosantosx2/LEONES/actions/runs/46203936584) termina con ambos jobs PASS:
-- suite sintética: 53 tests, 2 skips esperados;
+La CI [46204087223](https://github.com/robertosantosx2/LEONES/actions/runs/46204087223) termina con ambos jobs PASS:
+- suite sintética: 54 tests, 2 skips esperados;
 - cuantizador: 3 pruebas de paridad byte a byte frente al exportador upstream fijado;
 - reader: 5 pruebas de chunks, shards y ciclo de vida mmap;
 - writer: 8 pruebas, incluyendo exportación ASMBIN v1/v2, validadores Python/NASM, tied embeddings, rechazo de NaN/Inf, límite RSS y abortos simulados durante tokenizer, embeddings y capas;
-- prueba de layout completo: embeddings, cuatro normas, siete matrices y final norm del checkpoint sintético coinciden byte a byte con la salida de cuantización/layout del exportador upstream fijado;
+- paridad completa: tokenizer blob, embeddings, cuatro normas, siete matrices y final norm del checkpoint sintético coinciden byte a byte con el exportador upstream fijado;
 - harness NASM, CLI, frontera BPE y builds Linux/BARE_METAL `FAST_Q8=1/0`.
 
 ### Límites antes de Qwen3-4B real
@@ -208,3 +208,23 @@ python3 projects/llm.asm-qwen4B/tools/asmbin_stream_writer.py /ruta/checkpoint \
 ```
 
 No descarga pesos, no modifica el checkpoint de entrada y rechaza destinos dentro del directorio del checkpoint. No modifica el clone upstream de referencia.
+
+
+## 14. Preflight metadata-only del Qwen3-4B oficial
+
+Se inspeccionó la metadata pública del repositorio [Qwen/Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B), sin descargar pesos. Su [config.json](https://huggingface.co/Qwen/Qwen3-4B/blob/main/config.json) declara:
+- `model_type=qwen3`, `Qwen3ForCausalLM`, BF16 y `tie_word_embeddings=true`;
+- `hidden_size=2560`, `intermediate_size=9728`, `num_hidden_layers=36`;
+- `num_attention_heads=32`, `num_key_value_heads=8`, `head_dim=128`;
+- `vocab_size=151936`, `max_position_embeddings=40960`, `rope_theta=1000000`.
+
+La [metadata index Safetensors](https://huggingface.co/Qwen/Qwen3-4B/blob/main/model.safetensors.index.json) declara tres shards y `total_size=8044936192` bytes. El inventario visible usa los nombres Qwen3 estándar (embedding, 11 tensores por capa y norma final); no aparece `lm_head.weight`, coherente con embeddings ligados. El lector ya admite este tipo de distribución sharded y el escritor acepta que el checkpoint tied no materialice una copia de `lm_head`.
+
+El fixture `tests/fixtures/qwen3_4b_config.json` reproduce la configuración oficial consultada. El test de recursos verifica 398 shapes esperados (36 × 11 + embedding + norma final), y el contrato Q8 actual acepta los K:
+- hidden 2560 → row stride 2720 bytes;
+- q_dim 4096 → row stride 4352 bytes;
+- intermediate 9728 → row stride 10336 bytes.
+
+Todos son múltiplos de 32 y no superan `Q8_MAX_K=16384`. La estimación v2 del archivo completo es un límite inferior de **4.283.446.016 bytes (~3,99 GiB)**, excluyendo los bytes reales de los strings del tokenizer. El checkpoint BF16 publicado ocupa 8.044.936.192 bytes (~7,49 GiB) antes de exportar.
+
+**Alcance de esta puerta:** solo se han validado config e index públicos y el mapa de shapes generado; no se han inspeccionado headers reales de los tres shards ni payloads, ni se ha exportado el modelo. El test fixture no sustituye la auditoría del index real y los headers. Siguiente paso: obtener metadata/header de los tres shards de forma remota o en un entorno temporal, sin descargar pesos en el MSI, y comparar el inventario real tensor por tensor antes de autorizar una exportación.
