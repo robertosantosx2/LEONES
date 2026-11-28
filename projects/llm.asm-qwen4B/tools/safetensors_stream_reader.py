@@ -49,24 +49,32 @@ class SafetensorsStreamReader:
         self.close()
 
     def close(self) -> None:
-        # Callers must release arrays yielded from F32 mmap views before closing.
+        # Outstanding F32 views keep their mmap alive until their last reference
+        # is released. Never mask the caller's original exception with BufferError.
         for mapping in self._maps.values():
-            mapping.close()
+            try:
+                mapping.close()
+            except BufferError:
+                pass
         self._maps.clear()
         for stream in self._files.values():
             stream.close()
         self._files.clear()
 
     def release_tensor(self, name: str) -> None:
-        """Unmap the shard backing one tensor after its yielded views are released."""
+        """Release a shard mapping; outstanding F32 views defer actual unmapping."""
         try:
             path = self.shard_paths[name]
         except KeyError as exc:
             raise MetadataError(f"tensor not found: {name}") from exc
-        mapping = self._maps.get(path)
+        mapping = self._maps.pop(path, None)
         if mapping is not None:
-            mapping.close()
-            self._maps.pop(path, None)
+            try:
+                mapping.close()
+            except BufferError:
+                # A caller or exception traceback still owns a NumPy view.
+                # Dropping our reference lets that view govern the mmap lifetime.
+                pass
         stream = self._files.pop(path, None)
         if stream is not None:
             stream.close()
