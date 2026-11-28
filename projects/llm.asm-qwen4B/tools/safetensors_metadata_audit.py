@@ -120,7 +120,7 @@ def read_safetensors_header(path: Path) -> dict[str, dict[str, Any]]:
             ranges.append((start, end, name))
         tensors[name] = {
             "dtype": dtype, "shape": shape, "data_offsets": [start, end],
-            "nbytes": expected, "shard": path.name,
+            "data_start": 8 + header_len, "nbytes": expected, "shard": path.name,
         }
 
     ranges.sort()
