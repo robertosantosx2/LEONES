@@ -240,10 +240,27 @@ La auditoría detectó que la primera implementación reservaba `65.568` bytes e
 
 **Límites restantes:** esto demuestra ensamblado del guard en modo BARE_METAL y tamaño del scratch, no una integración o ejecución completa del kernel bare-metal. Antes de conectar el guard a `model_init` todavía se requiere:
 
-1. Añadir el objeto al build de Linux y BARE_METAL en una rama de integración separada del upstream fijado.
+1. La integración de código y build Linux/BARE_METAL está ahora preparada mediante el patch aislado descrito en §14.
 2. Mantener la prueba de canarios y lock en CI; ampliar cobertura para comprobar liberación tras todas las rutas de error relevantes.
-3. Integrar antes de la primera lectura de header y antes de `matmul_set_fp16`.
-4. Verificar limpieza Linux y la reserva BSS permanente en bare-metal; asegurar que un fallo no deja `g_ctx` parcialmente inicializado ni altera el modo FP16 global.
-5. Ejecutar regresión real con Qwen3-0.6B después de integrar y antes de abordar Qwen3-4B.
+3. Verificar en ejecución la limpieza Linux y el comportamiento BARE_METAL; asegurar que un fallo no deja `g_ctx` parcialmente inicializado ni altera el modo FP16 global.
+4. Ejecutar regresión real con Qwen3-0.6B después de aplicar el patch en un snapshot MSI y antes de abordar Qwen3-4B.
 
 El riesgo de desbordamiento de la pila BSP por el bitmap se considera corregido en el guard aislado. La frontera BPE exacta 1.024/1.025 también está cerrada en CI; antes de integrar quedan pruebas de lock/canarios, cleanup y estado parcial de `model_init`, más la medición de `max_probe` en otros tokenizers oficiales.
+
+
+## 14. Patch aislado de integración en model_init — CI 46192893106
+
+Patch versionado en `projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch`. No modifica el clone upstream de referencia ni el commit fijado `48feccbfd57cb669440f31ff64958d95bb8b848e`. La CI clona ese commit en un directorio desechable, copia el guard a `shared/asmbin_validate.asm`, aplica `git apply --check` y luego aplica el patch.
+
+El patch:
+- Añade `asmbin_validate.o` a los objetos compartidos Linux y a `OS_OBJS`, con regla de ensamblado BARE_METAL.
+- Llama a `asmbin_validate(base,size)` inmediatamente después de obtener el mapping/módulo y antes de leer `HDR_MAGIC`, `HDR_VERSION`, cambiar el modo global FP16, escribir el contexto o resolver punteros.
+- En fallo, conserva el código de error del guard, libera el mapping mediante `sys_munmap` y retorna sin inicializar arena ni modificar el contexto del modelo.
+
+**Resultado de CI:** [run 46192893106](https://github.com/robertosantosx2/LEONES/actions/runs/46192893106) finalizó `success`. La aplicación del patch y todos los pasos posteriores pasan:
+- Harness NASM, BSS/canarios/lock y CLI.
+- Fixtures exactos de 1.024 aceptados y 1.025 rechazados.
+- Build Linux `make inference FAST_Q8=1` y `FAST_Q8=0`, enlazando `asmbin_validate.o`.
+- Build kernel bare-metal `make os FAST_Q8=1` y `FAST_Q8=0`, enlazando `build/os/asmbin_validate.o`.
+
+**Alcance exacto:** esto demuestra que el patch aplica y que las dos variantes Linux y las dos variantes bare-metal compilan y enlazan. No demuestra todavía carga de modelo, inferencia, comportamiento de error en ejecución ni arranque real/QEMU del kernel. El siguiente paso requiere MSI: aplicar el mismo patch en un snapshot temporal del upstream fijado, cargar el ASMBIN Qwen3-0.6B real, confirmar generación y probar un ASMBIN truncado/corrupto. El clone de referencia debe permanecer intacto.
