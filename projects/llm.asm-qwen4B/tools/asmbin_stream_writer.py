@@ -235,8 +235,8 @@ def export_model(
     root = Path(model_dir).resolve()
     destination = Path(out_path).expanduser().resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination == root or destination in {p.resolve() for p in root.glob("*") if p.is_file()}:
-        raise ExportError("output path must not overwrite an input checkpoint file")
+    if destination == root or root in destination.parents:
+        raise ExportError("output path must be outside the input checkpoint directory")
     limit_bytes = int(max_rss_gib * (1024 ** 3))
     version = 2 if scale_dtype == "fp16" else 1
     flags = FLAG_TIED_EMB | FLAG_QK_NORM | (FLAG_FP16_SCALES if version == 2 else 0)
@@ -337,9 +337,16 @@ def export_model(
                         f"{result.stdout.strip()} {result.stderr.strip()}"
                     )
 
-            _check_rss(limit_bytes, "final validation")
             input_paths = [root / "config.json", root / "tokenizer.json"]
-            input_paths.extend(reader.root / shard["file"] for shard in reader.report["shards"])
+            index_path = root / "model.safetensors.index.json"
+            if index_path.is_file():
+                input_paths.append(index_path)
+            input_paths.extend(sorted(set(reader.shard_paths.values())))
+            input_hashes = {
+                str(path.relative_to(root)): _sha256(path) for path in input_paths
+            }
+            output_hash = _sha256(temp_path)
+            _check_rss(limit_bytes, "input/output hashing and final validation")
             manifest = {
                 "schema_version": 1,
                 "upstream_commit": UPSTREAM_COMMIT,
@@ -352,9 +359,9 @@ def export_model(
                 "dimensions": dims,
                 "tokenizer": tokenizer_report,
                 "tokenizer_check": tokenizer_check,
-                "inputs": {str(path.name): _sha256(path) for path in input_paths},
+                "inputs": input_hashes,
                 "output": {"file": destination.name, "bytes": temp_path.stat().st_size,
-                           "sha256": _sha256(temp_path)},
+                           "sha256": output_hash},
                 "native_validator": str(native_validator) if native_validator else None,
             }
             manifest_path = destination.with_name(destination.name + ".manifest.json")
