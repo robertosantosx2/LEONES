@@ -6,6 +6,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 try:
@@ -89,7 +90,9 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
     def setUpClass(cls):
         if np is None:
             raise unittest.SkipTest("NumPy exporter tests run in upstream CI job")
-        from asmbin_stream_writer import ExportError, export_model
+        import asmbin_stream_writer as writer_module
+        cls.writer_module = writer_module
+        ExportError, export_model = writer_module.ExportError, writer_module.export_model
         cls.ExportError = ExportError
         cls.export_model = staticmethod(export_model)
         cls.native_validator = os.environ.get("ASMBIN_NATIVE_VALIDATOR")
@@ -156,6 +159,79 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
                     root, Path(tmp) / "bad.asmbin", max_seq_len=32,
                     chunk_rows=8, max_rss_gib=1.0, eos_1=1, eos_2=2,
                 )
+
+
+    def _existing_output(self, tmp: str) -> tuple[Path, Path]:
+        root = Path(tmp) / "model"
+        root.mkdir()
+        tiny_checkpoint(root)
+        output = Path(tmp) / "previous.asmbin"
+        output.write_bytes(b"previous-good-artifact")
+        return root, output
+
+    def _assert_no_partial_publish(self, output: Path, tmp: str) -> None:
+        self.assertEqual(output.read_bytes(), b"previous-good-artifact")
+        self.assertFalse(Path(str(output) + ".manifest.json").exists())
+        self.assertEqual(list(Path(tmp).glob(".previous.asmbin.tmp.*")), [])
+
+    def test_abort_during_tokenizer_keeps_previous_artifact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, output = self._existing_output(tmp)
+
+            def partial_tokenizer(stream, *args, **kwargs):
+                stream.write(b"partial-tokenizer")
+                raise self.ExportError("injected tokenizer abort")
+
+            with patch.object(
+                self.writer_module, "write_tokenizer_section",
+                side_effect=partial_tokenizer,
+            ):
+                with self.assertRaisesRegex(self.ExportError, "injected tokenizer abort"):
+                    self.export_model(
+                        root, output, max_seq_len=32, chunk_rows=64,
+                        max_rss_gib=1.0, eos_1=1, eos_2=2,
+                    )
+            self._assert_no_partial_publish(output, tmp)
+
+    def test_abort_during_embedding_chunk_keeps_previous_artifact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, output = self._existing_output(tmp)
+            with patch.object(
+                self.writer_module, "quantize_q8_rows_chunk",
+                side_effect=self.ExportError("injected embedding abort"),
+            ):
+                with self.assertRaisesRegex(self.ExportError, "injected embedding abort"):
+                    self.export_model(
+                        root, output, max_seq_len=32, chunk_rows=64,
+                        max_rss_gib=1.0, eos_1=1, eos_2=2,
+                    )
+            self._assert_no_partial_publish(output, tmp)
+
+    def test_abort_during_layer_chunk_keeps_previous_artifact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, output = self._existing_output(tmp)
+            original = self.writer_module.quantize_q8_rows_chunk
+            calls = {"count": 0}
+
+            def abort_on_first_layer(chunk, scale_dtype="fp16"):
+                calls["count"] += 1
+                if calls["count"] == 6:
+                    raise self.ExportError("injected layer abort")
+                return original(chunk, scale_dtype=scale_dtype)
+
+            # Five embedding chunks are emitted at 64 rows; the sixth is q_proj.
+            with patch.object(
+                self.writer_module, "quantize_q8_rows_chunk",
+                side_effect=abort_on_first_layer,
+            ):
+                with self.assertRaisesRegex(self.ExportError, "injected layer abort"):
+                    self.export_model(
+                        root, output, max_seq_len=32, chunk_rows=64,
+                        max_rss_gib=1.0, eos_1=1, eos_2=2,
+                    )
+            self.assertEqual(calls["count"], 6)
+            self._assert_no_partial_publish(output, tmp)
+
 
 
 if __name__ == "__main__":
