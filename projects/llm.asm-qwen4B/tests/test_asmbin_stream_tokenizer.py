@@ -56,7 +56,8 @@ class StreamingTokenizerWriterTests(unittest.TestCase):
     def test_rejects_non_aligned_start_before_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
             tokenizer_path = self._fixture(Path(tmp))
-            stream = io.BytesIO(b"x")
+            stream = io.BytesIO()
+            stream.write(b"x")
             with self.assertRaisesRegex(TokenizerExportError, "64-byte boundary"):
                 write_tokenizer_section(stream, tokenizer_path, 257)
             self.assertEqual(stream.getvalue(), b"x")
