@@ -62,11 +62,10 @@ class Qwen3ResourceEstimateTests(unittest.TestCase):
         config.update({
             "hidden_size": 2560, "intermediate_size": 9728,
             "num_hidden_layers": 36, "num_attention_heads": 32,
-            "num_key_value_heads": 8, "head_dim": 80,
+            "num_key_value_heads": 8, "head_dim": 128,
             "vocab_size": 151936,
         })
-        # Keep hidden_size == heads * head_dim as required by Qwen3.
-        config["head_dim"] = 80
+        # Qwen3-4B uses head_dim=128 independently of hidden_size / heads.
         report = estimate.estimate(config, context=512)
         self.assertTrue(report["q8_kernel"]["compatible_for_all_checked_k"])
         self.assertEqual(report["architecture"]["num_hidden_layers"], 36)
