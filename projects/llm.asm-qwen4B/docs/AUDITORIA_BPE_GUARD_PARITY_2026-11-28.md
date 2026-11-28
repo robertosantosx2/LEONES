@@ -124,3 +124,20 @@ El fixture se genera desde 1.026 pares de IDs distintos que comparten el home sl
 - CI [46191984272](https://github.com/robertosantosx2/LEONES/actions/runs/46191984272) terminó con conclusión `success` en ambos jobs; también pasan BARE_METAL assembly/BSS, harness, CLI y builds upstream `FAST_Q8=1/0`.
 
 El límite de producción 1.024 queda cubierto en ambos guards. La medición de tokenizers adicionales y la política para checkpoints que excedan ese límite siguen siendo trabajo futuro.
+
+
+---
+
+## 10. Estado consolidado tras integración y runtime MSI — 28-11-2026
+
+Esta actualización prevalece sobre los apartados anteriores que situaban la integración en `model_init` o la frontera 1.024/1.025 como pendientes.
+
+- La frontera exacta está cerrada: 1.024 desplazamientos aceptados y 1.025 rechazados por Python y CLI NASM, CI [46191984272](https://github.com/robertosantosx2/LEONES/actions/runs/46191984272).
+- La corrección del scratch BPE en BSS, lock atómico y canarios/lock ocupado está cubierta por CI [46192214580](https://github.com/robertosantosx2/LEONES/actions/runs/46192214580).
+- El patch de integración `model_init` aplica y compila/enlaza Linux y BARE_METAL con `FAST_Q8=1/0`, CI [46192893106](https://github.com/robertosantosx2/LEONES/actions/runs/46192893106).
+- La ruta Linux integrada se ejecutó en MSI con Qwen3-0.6B real: modelo válido exit 0 y generación correcta; ASMBIN truncado exit 2; rank duplicado exit 2; worker `PASS`.
+- El par tokenizer/ASMBIN Qwen3-0.6B ya tiene comparación semántica byte a byte real documentada en §7, con 151.387 merges y máximo observado de 12 probes desplazados.
+
+Sigue pendiente medir `max_probe` en otros tokenizers oficiales; el límite 1.024 es una política del guard y el exportador upstream no la impone. También siguen pendientes la paridad numérica de Qwen3-4B y la validación exhaustiva de tensores. El guard no es un sustituto de esas comprobaciones.
+
+La validación MSI demuestra la ruta Linux concreta y los dos rechazos ensayados; no demuestra arranque BARE_METAL/QEMU. No se ha modificado el exportador upstream.
