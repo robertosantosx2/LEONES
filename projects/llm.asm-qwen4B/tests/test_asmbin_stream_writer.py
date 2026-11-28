@@ -196,15 +196,20 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
     def test_abort_during_embedding_chunk_keeps_previous_artifact(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, output = self._existing_output(tmp)
-            with patch.object(
-                self.writer_module, "quantize_q8_rows_chunk",
-                side_effect=self.ExportError("injected embedding abort"),
-            ):
+            original = self.writer_module.quantize_q8_rows_chunk
+
+            def abort_embedding(chunk, scale_dtype="fp16"):
+                raise self.ExportError("injected embedding abort")
+
+            self.writer_module.quantize_q8_rows_chunk = abort_embedding
+            try:
                 with self.assertRaisesRegex(self.ExportError, "injected embedding abort"):
                     self.export_model(
                         root, output, max_seq_len=32, chunk_rows=64,
                         max_rss_gib=1.0, eos_1=1, eos_2=2,
                     )
+            finally:
+                self.writer_module.quantize_q8_rows_chunk = original
             self._assert_no_partial_publish(output, tmp)
 
     def test_abort_during_layer_chunk_keeps_previous_artifact(self):
@@ -220,15 +225,15 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
                 return original(chunk, scale_dtype=scale_dtype)
 
             # Five embedding chunks are emitted at 64 rows; the sixth is q_proj.
-            with patch.object(
-                self.writer_module, "quantize_q8_rows_chunk",
-                side_effect=abort_on_first_layer,
-            ):
+            self.writer_module.quantize_q8_rows_chunk = abort_on_first_layer
+            try:
                 with self.assertRaisesRegex(self.ExportError, "injected layer abort"):
                     self.export_model(
                         root, output, max_seq_len=32, chunk_rows=64,
                         max_rss_gib=1.0, eos_1=1, eos_2=2,
                     )
+            finally:
+                self.writer_module.quantize_q8_rows_chunk = original
             self.assertEqual(calls["count"], 6)
             self._assert_no_partial_publish(output, tmp)
 
