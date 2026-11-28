@@ -44,13 +44,13 @@ El artefacto Qwen3-0.6B ya probado en MSI fue aceptado por ambos guards, pero es
 
 Implementado en la rama: NASM reserva 64 KiB de scratch temporal en su propia pila (524.288 bits), marca cada rank ocupado, rechaza duplicados y comprueba que los primeros `N` ranks están presentes para `N` entradas. La tabla ASMBIN permanece en solo lectura. El coste temporal adicional es lineal en los slots más la comprobación lineal de continuidad; el scratch se libera en todas las salidas de la función.
 
-El harness nativo incluye casos negativos para ranks duplicados y huecos. La aceptación todavía queda pendiente de CI remota de este commit.
+El harness nativo incluye casos negativos para ranks duplicados y huecos. Validado en CI remota [run 46181477431](https://github.com/robertosantosx2/LEONES/actions/runs/46181477431): harness NASM ensamblado, enlazado y ejecutado correctamente.
 
 ### BPE-03 — byte-to-token no inyectivo en NASM
 
 Implementado en la rama: NASM comprueba que los 256 IDs estén dentro del vocabulario y sean distintos mediante comparación con los IDs anteriores (máximo 32.640 comparaciones). El harness nativo incluye un caso negativo que duplica un ID.
 
-La aceptación todavía queda pendiente de CI remota de este commit.
+Validado en CI remota [run 46181477431](https://github.com/robertosantosx2/LEONES/actions/runs/46181477431): harness NASM ensamblado, enlazado y ejecutado correctamente.
 
 ### BPE-04 — semántica del tokenizer no verificable desde ASMBIN aislado
 
@@ -79,7 +79,7 @@ Estos casos fijan el comportamiento Python ya implementado. No deben confundirse
 ## 6. Estado
 
 - La validación Python de unicidad/continuidad de ranks ya existe y queda cubierta por pruebas adicionales.
-- Se implementó en NASM la unicidad/continuidad de ranks y la inyectividad byte-to-token; falta CI de los nuevos cambios, fixtures de probing >128 y verificación semántica contra tokenizer.json.
+- Se implementó en NASM la unicidad/continuidad de ranks y la inyectividad byte-to-token. CI [46181477431](https://github.com/robertosantosx2/LEONES/actions/runs/46181477431) pasa: 24 tests Python, harness NASM y CLI; faltan fixtures de probing >128 y verificación semántica contra tokenizer.json.
 - El guard NASM continúa siendo una barrera parcial; no se declara paridad completa.
 - No se ha modificado el exportador upstream.
 - No se ha solicitado ninguna prueba adicional en el MSI.
