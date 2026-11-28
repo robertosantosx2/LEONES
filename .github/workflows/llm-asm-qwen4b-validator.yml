@@ -39,6 +39,7 @@ jobs:
             projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py \
             projects/llm.asm-qwen4B/tests/test_asmbin_validate.py \
             projects/llm.asm-qwen4B/tests/generate_bpe_probe_boundary_fixtures.py
+          bash -n projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh
       - name: Run synthetic ASMBIN tests
         run: |
           python -m unittest discover \
