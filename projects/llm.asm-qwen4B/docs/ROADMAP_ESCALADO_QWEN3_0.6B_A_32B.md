@@ -240,3 +240,10 @@ Se añadió `docs/DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md`. El diseño define le
 Se implementó `tools/q8_stream_quantize.py` y se comparó byte a byte con `quantize_matrix_q8_0_row_split` del upstream fijado para FP16/FP32, matrices con filas de ceros y concatenación de chunks. CI [46196779827](https://github.com/robertosantosx2/LEONES/actions/runs/46196779827) pasa las tres pruebas específicas.
 
 Sigue pendiente conectar el cuantizador a un lector Safetensors por rangos/shards, construir el escritor ASMBIN secuencial, probar publicación atómica/interrupciones y medir RSS pico. No es aún un exportador completo.
+
+
+### Lector Safetensors por chunks implementado
+
+Se añadió `tools/safetensors_stream_reader.py`, que valida el inventario antes de abrir mappings de solo lectura y expone filas BF16/F16/F32 por chunks, tanto en modelo monolítico como sharded. Los vectores de normas se leen por separado. CI [46197165319](https://github.com/robertosantosx2/LEONES/actions/runs/46197165319) pasa las tres pruebas específicas del lector y mantiene la paridad del cuantizador upstream.
+
+Sigue pendiente conectar lector y cuantizador en un escritor secuencial ASMBIN; después deben añadirse pruebas de atomicidad/interrupción y medir RSS pico. No exportar ni descargar Qwen3-4B todavía.
