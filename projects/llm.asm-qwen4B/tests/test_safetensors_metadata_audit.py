@@ -154,6 +154,14 @@ class SafetensorsMetadataAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(audit.MetadataError, "escapes model directory"):
             audit.inspect_model(self.root)
 
+    def test_rejects_pathological_qwen3_layer_count(self):
+        config = tiny_config()
+        config["num_hidden_layers"] = audit.MAX_QWEN_LAYERS + 1
+        (self.root / "config.json").write_text(json.dumps(config))
+        write_shard(self.root / "model.safetensors", tiny_tensors())
+        with self.assertRaisesRegex(audit.MetadataError, "exceeds audit cap"):
+            audit.inspect_model(self.root)
+
     def test_reports_qwen3_shape_mismatch(self):
         tensors = tiny_tensors()
         tensors["model.layers.0.self_attn.q_proj.weight"] = (
