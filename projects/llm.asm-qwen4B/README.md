@@ -106,7 +106,10 @@ python3 projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py modelo.asmbin to
   inspeccionado (`Q8_MAX_K=16384`), pero falta paridad numérica.
 - El loader upstream actual no integra todavía el nuevo guard `asmbin_validate`; sus
   comprobaciones de tamaño, offsets, solapamientos y relaciones dimensionales siguen
-  siendo insuficientes hasta que la barrera se integre y se pruebe en `model_init`.
+  siendo insuficientes. Además, el guard reserva 65.568 bytes en la pila para el bitmap
+  BPE, mientras que la pila BSP bare-metal completa es de 65.536 bytes. No se debe
+  integrar en `model_init` hasta rediseñar ese scratch (preferiblemente caller-provided)
+  y probar cleanup y estado parcial en Linux/BARE_METAL.
 - El tokenizer requiere comprobar los merges reales del checkpoint.
 - El exportador puede tener un pico de memoria superior al tamaño del
   archivo final; se necesita una estrategia de exportación monitorizada.
