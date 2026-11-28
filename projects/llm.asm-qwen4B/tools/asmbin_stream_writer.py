@@ -140,6 +140,8 @@ def _write_matrix(
         for chunk_index, chunk in enumerate(iterator):
             try:
                 _check_rss(limit_bytes, f"{name} chunk {chunk_index}")
+                if not np.isfinite(chunk).all():
+                    raise ExportError(f"{name}: non-finite value in row chunk {chunk_index}")
                 packed = quantize_q8_rows_chunk(chunk, scale_dtype=scale_dtype)
                 stream.write(packed)
                 total_rows += chunk.shape[0]
