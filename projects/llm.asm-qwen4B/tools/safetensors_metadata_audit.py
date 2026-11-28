@@ -189,6 +189,8 @@ def inspect_model(model_dir: str | Path) -> dict[str, Any]:
         weight_map = index.get("weight_map") if isinstance(index, dict) else None
         if not isinstance(weight_map, dict) or not weight_map:
             raise MetadataError("shard index must contain a non-empty weight_map")
+        if any(not isinstance(k, str) or not isinstance(v, str) for k, v in weight_map.items()):
+            raise MetadataError("shard index weight_map must map tensor names to shard paths")
         shard_names = sorted(set(weight_map.values()))
         shard_paths = [_safe_shard_path(root, name) for name in shard_names]
     else:
