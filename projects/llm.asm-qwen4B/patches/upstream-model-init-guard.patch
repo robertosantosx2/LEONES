@@ -10,7 +10,7 @@ diff --git a/Makefile b/Makefile
 +	$(OS_BUILD)/asmbin_validate.o \
  	$(OS_BUILD)/transformer.o
 @@ -132,1 +132,4 @@
-  	$(NASM) $(OS_AFLAGS) $< -o $@
+ 	$(NASM) $(OS_AFLAGS) $< -o $@
 +
 +$(OS_BUILD)/asmbin_validate.o: $(SHARED_DIR)/asmbin_validate.asm $(SHARED_DIR)/constants.inc | $(OS_BUILD)
 +	$(NASM) $(OS_AFLAGS) $< -o $@
