@@ -2,7 +2,7 @@
 # Detached, read-only MSI validation of the staged model_init guard patch.
 set -Eeuo pipefail
 
-EXPECTED_PR_HEAD="ca80c2064619220c0600eaaf664bd528a2f92b46"
+EXPECTED_PR_HEAD="a795a1a7d94cce42e262752ace7c496c873b621b"
 EXPECTED_UPSTREAM="48feccbfd57cb669440f31ff64958d95bb8b848e"
 EXPECTED_ASM_BLOB="c946cb50b736609d91cc113a179f772e2eae731e"
 EXPECTED_PATCH_BLOB="f7140e7da4f476383a49ee69afad028d22f4267b"
@@ -70,7 +70,7 @@ mkdir -p "$TMP/upstream" "$TMP/leones"
 git -C "$UPSTREAM" archive "$EXPECTED_UPSTREAM" | tar -x -C "$TMP/upstream"
 
 git init --bare -q "$TMP/leones.git"
-git --git-dir="$TMP/leones.git" fetch -q --no-tags --depth=1 "$PR_URL" refs/pull/291/head
+git --git-dir="$TMP/leones.git" fetch -q --no-tags --depth=1 "$PR_URL" "$EXPECTED_PR_HEAD"
 PR_HEAD="$(git --git-dir="$TMP/leones.git" rev-parse FETCH_HEAD)"
 [[ "$PR_HEAD" == "$EXPECTED_PR_HEAD" ]] || {
     echo "ERROR: PR HEAD inesperado: $PR_HEAD"; exit 3;
