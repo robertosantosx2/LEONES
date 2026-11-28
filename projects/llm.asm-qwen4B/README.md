@@ -221,3 +221,6 @@ El diseño previo a implementación está en [DISENO_EXPORTADOR_INCREMENTAL_ASMB
 
 
 **Primer componente del diseño:** `tools/q8_stream_quantize.py` ya cuantiza chunks acotados. CI compara su salida byte a byte con el exportador upstream fijado para escalas FP16/FP32 y chunks concatenados. No es todavía un exportador streaming completo.
+
+
+**Segundo componente del diseño:** `tools/safetensors_stream_reader.py` valida el inventario y permite leer matrices por chunks BF16/F16/F32 desde shards en mmap de solo lectura, además de vectores de normas. CI cubre lectura monolítica, sharded y conversión. El consumidor debe liberar vistas F32 antes de cerrar el reader. El escritor ASMBIN aún no está implementado.
