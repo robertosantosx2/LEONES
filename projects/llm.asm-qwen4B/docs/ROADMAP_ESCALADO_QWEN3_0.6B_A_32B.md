@@ -158,6 +158,8 @@ Estados permitidos: `planned`, `audited`, `exportable`, `validated`, `supported`
 - [ ] Añadir estimador de tamaños por tensor, pesos, KV-cache y presupuesto de ejecución.
 - [ ] Diseñar exportador incremental con memoria pico acotada.
 - [ ] Revisar el límite Q8_MAX_K y decidir entre capacidad configurable, kernel por bloques o límite explícito.
+- [ ] Rediseñar el scratch de 64 KiB del guard ASMBIN: la pila bare-metal actual es también de 64 KiB, por lo que el guard no puede integrarse tal cual en `model_init`; preferir scratch externo proporcionado por el llamador y probar canarios/stack.
+- [ ] Integrar el guard en `model_init` solo después de cerrar BPE, scratch, cleanup Linux/BARE_METAL y pruebas de fallo sin estado parcial.
 - [ ] Cerrar y validar Qwen3-4B antes de iniciar descarga de Qwen3-8B.
 - [ ] Repetir el ciclo de evidencia para 8B, 14B y 32B, sin saltarse escalones.
 
