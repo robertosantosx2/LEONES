@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import struct
 import sys
 import tempfile
@@ -91,6 +92,7 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
         from asmbin_stream_writer import ExportError, export_model
         cls.ExportError = ExportError
         cls.export_model = staticmethod(export_model)
+        cls.native_validator = os.environ.get("ASMBIN_NATIVE_VALIDATOR")
 
     def test_exports_tiny_qwen3_transactionally_and_validates(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -101,6 +103,7 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
             report = self.export_model(
                 root, output, max_seq_len=32, chunk_rows=7,
                 max_rss_gib=1.0, eos_1=1, eos_2=2,
+                native_validator=self.native_validator,
             )
             self.assertTrue(output.is_file())
             self.assertTrue(Path(str(output) + ".manifest.json").is_file())
