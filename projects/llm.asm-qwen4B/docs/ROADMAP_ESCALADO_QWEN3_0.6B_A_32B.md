@@ -155,6 +155,7 @@ Estados permitidos: `planned`, `audited`, `exportable`, `validated`, `supported`
 - [ ] Mantener Issue #289 como primer entregable: validador ASMBIN genérico y fixtures.
 - [ ] Ampliar fixtures para que no estén acoplados solo a 0.6B/4B.
 - [ ] Crear un esquema de perfiles de arquitectura versionado.
+- [x] Añadir auditor de metadatos Safetensors de solo lectura (shards, rangos, dtype, tamaños y formas Qwen3) con fixtures sintéticos y CI.
 - [ ] Añadir estimador de tamaños por tensor, pesos, KV-cache y presupuesto de ejecución.
 - [ ] Diseñar exportador incremental con memoria pico acotada.
 - [ ] Revisar el límite Q8_MAX_K y decidir entre capacidad configurable, kernel por bloques o límite explícito.
@@ -192,3 +193,20 @@ La próxima etapa debe seguir siendo preparatoria y reproducible en GitHub:
 5. Solo después, fijar un checkpoint Qwen3-4B por revisión y hashes y solicitar una prueba local acotada.
 
 La ruta BARE_METAL continúa pendiente de ejecución en QEMU/hardware. No confundir compilación/enlace con arranque ni la validación del guard con soporte de modelos mayores.
+
+
+## 13. Auditor de metadatos Safetensors — primer gate implementado
+
+Se añadió `tools/safetensors_metadata_audit.py` y `tests/test_safetensors_metadata_audit.py`. El auditor lee únicamente `config.json`, el índice opcional y las cabeceras Safetensors; no lee ni mapea payloads de pesos.
+
+Cobertura:
+- Archivo Safetensors monolítico y conjunto de shards descrito por `model.safetensors.index.json`.
+- Longitud y JSON de cabecera, dtype conocido, dimensiones, tamaño de payload calculado, rangos dentro del archivo y ausencia de solapamientos.
+- Índice exacto tensor→shard, nombres duplicados, rutas fuera del directorio y claves JSON duplicadas.
+- Comprobación de las formas estándar Qwen3 contra las dimensiones de `config.json`, incluyendo proyecciones Q/K/V/O y MLP.
+- Dtypes float8 reconocidos para que el inventario no falle prematuramente con metadatos válidos de esos formatos.
+- Límite defensivo para el número de capas del manifiesto, evitando que un config malformado fuerce una expansión de memoria no acotada del auditor.
+
+La CI [46195721437](https://github.com/robertosantosx2/LEONES/actions/runs/46195721437) pasa con 39 tests; después se añadió una prueba adicional para el límite defensivo de capas y está ejecutándose la CI correspondiente al nuevo HEAD.
+
+**Alcance:** el auditor informa estructura y formas; no comprueba igualdad de valores de pesos, tied embeddings, cuantización, layout ASMBIN ni compatibilidad de kernels. Es un inventario previo, no un exportador. El siguiente gate pendiente es el estimador de recursos y luego el diseño de exportación incremental.
