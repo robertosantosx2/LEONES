@@ -119,13 +119,12 @@ case "$OUTPUT" in "$MODEL_DIR"/*) echo "ERROR: output must be outside model dire
 hf download "$HF_REPO" \
   --revision "$HF_REVISION" \
   --local-dir "$MODEL_DIR" \
-  --include \
-    config.json \
-    tokenizer.json \
-    model.safetensors.index.json \
-    model-00001-of-00003.safetensors \
-    model-00002-of-00003.safetensors \
-    model-00003-of-00003.safetensors
+  config.json \
+  tokenizer.json \
+  model.safetensors.index.json \
+  model-00001-of-00003.safetensors \
+  model-00002-of-00003.safetensors \
+  model-00003-of-00003.safetensors
 
 echo
 echo "===== VERIFY PINNED FILES ====="
