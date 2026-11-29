@@ -197,7 +197,7 @@ def audit_repository(repo_id: str = "Qwen/Qwen3-4B", revision: str | None = None
                 f"warnings={config_warnings}, expected={len(expected_shapes)}, actual={len(weight_map)}"
             )
         with tempfile.TemporaryFile(mode="w+b") as tokenizer_stream:
-            tokenizer_stream.write(b"\\x00" * 128)
+            tokenizer_stream.write(b"\x00" * 128)
             tokenizer_report = write_tokenizer_section(
                 tokenizer_stream, tokenizer_path, int(config["vocab_size"]), max_probe_limit=1024
             )
