@@ -212,9 +212,9 @@ No descarga pesos, no modifica el checkpoint de entrada y rechaza destinos dentr
 
 ## 14. Preflight remoto real del Qwen3-4B oficial
 
-Se implementó tools/hf_safetensors_header_preflight.py y se ejecutó en GitHub Actions contra Hugging Face usando HTTP Range. El script obtiene config/index/tokenizer y solo el prefijo de 8 bytes + JSON header de cada shard; crea archivos sparse temporales y reutiliza inspect_model. Si el servidor no honra Range con HTTP 206 y Content-Range, aborta antes de leer el cuerpo para evitar descargar accidentalmente un shard entero.
+Se implementó tools/hf_safetensors_header_preflight.py y se ejecutó en GitHub Actions contra [Qwen/Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B), usando su [config.json](https://huggingface.co/Qwen/Qwen3-4B/blob/main/config.json) y [model.safetensors.index.json](https://huggingface.co/Qwen/Qwen3-4B/blob/main/model.safetensors.index.json) con HTTP Range. El script obtiene config/index/tokenizer y solo el prefijo de 8 bytes + JSON header de cada shard; crea archivos sparse temporales y reutiliza inspect_model. Si el servidor no honra Range con HTTP 206 y Content-Range, aborta antes de leer el cuerpo para evitar descargar accidentalmente un shard entero.
 
-Resultado de CI [46204423443](https://github.com/robertosantosx2/LEONES/actions/runs/46204423443):
+Resultado de CI [46204668886](https://github.com/robertosantosx2/LEONES/actions/runs/46204668886):
 
 - Repo/revisión: Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c.
 - Config SHA-256: 8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a.
