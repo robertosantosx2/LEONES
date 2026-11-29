@@ -244,4 +244,4 @@ Se añadió `tools/hf_safetensors_header_preflight.py`. En CI se inspeccionó la
 
 Se preparó `tools/run_qwen3_4b_msi.sh`: descarga en primer plano la revisión fijada de los tres shards (~8,04 GB), verifica SHA/tamaños/headers, vuelve a auditar localmente y lanza la exportación en segundo plano con prioridad baja, RSS máximo configurado en 4 GiB y validación NASM. No se ha ejecutado ni descargado ningún peso en el MSI. Requiere CLI `hf`, clone upstream fijado y worktree limpio; comprueba espacio libre y memoria antes de empezar.
 
-Última CI específica: [46205147741](https://github.com/robertosantosx2/LEONES/actions/runs/46205147741), ambos jobs PASS. Incluye preflight remoto por HTTP Range, paridad byte a byte del tokenizer y layout sintético contra upstream, validación NASM, 57 tests (2 skips esperados) y builds Linux/bare-metal.
+Última CI específica: [46205233467](https://github.com/robertosantosx2/LEONES/actions/runs/46205233467), ambos jobs PASS. Incluye preflight remoto por HTTP Range, paridad byte a byte del tokenizer y layout sintético contra upstream, validación NASM, 57 tests (2 skips esperados) y builds Linux/bare-metal.
