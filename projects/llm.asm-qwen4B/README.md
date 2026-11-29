@@ -247,6 +247,15 @@ Límites actuales: solo Qwen3 denso con embeddings ligados, dtypes BF16/F16/F32 
 
 Se añadió `tools/hf_safetensors_header_preflight.py`. En CI se inspeccionó la revisión fijada de [Qwen/Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B): 398 tensores BF16 en tres shards, shapes completos sin missing/mismatches, tied embeddings sin `lm_head.weight`, y tokenizer real con 151.387 merges y máximo desplazamiento BPE 12. Se descargaron únicamente config/index/tokenizer y 45.808 bytes de headers; **0 bytes de payload de pesos**. La revisión exacta, SHA-256 y tamaños constan en la sección 14 del [diseño incremental](docs/DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md).
 
-Se preparó `tools/run_qwen3_4b_msi.sh`: descarga en primer plano la revisión fijada de los tres shards (~8,04 GB), verifica SHA/tamaños/headers, vuelve a auditar localmente y lanza la exportación en segundo plano con prioridad baja, RSS máximo configurado en 4 GiB y validación NASM. No se ha ejecutado ni descargado ningún peso en el MSI. Requiere CLI `hf`, clone upstream fijado y worktree limpio; comprueba espacio libre y memoria antes de empezar.
+Se ejecutó `tools/run_qwen3_4b_msi.sh` en el MSI con la revisión HF fijada. La descarga de los tres shards (~8,04 GB), la auditoría local y la exportación terminaron correctamente. Resultado registrado: `STATUS=PASS`, ASMBIN v2 de 4.284.422.336 bytes, SHA-256 `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`, RSS máximo de 856.731.648 bytes y validación NASM satisfactoria. La inferencia Qwen3-4B sigue pendiente; véase el informe técnico consolidado.
 
 Última CI específica: [46205233467](https://github.com/robertosantosx2/LEONES/actions/runs/46205233467), ambos jobs PASS. Incluye preflight remoto por HTTP Range, paridad byte a byte del tokenizer y layout sintético contra upstream, validación NASM, 57 tests (2 skips esperados) y builds Linux/bare-metal.
+
+<!-- qwen3-4b-technical-report-link -->
+## Informe técnico consolidado
+
+- [Informe técnico Qwen3-4B: arquitectura, herramientas, CI, validaciones MSI,
+  hashes, resultados, límites y plan upstream](docs/INFORME_TECNICO_QWEN3_4B_2026-11-29.md)
+
+El informe diferencia los resultados de Qwen3-0.6B ya ejecutados, la exportación
+Qwen3-4B validada y la inferencia Qwen3-4B todavía pendiente.
