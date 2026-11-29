@@ -261,9 +261,9 @@ print(f"OUTPUT_SHA256={actual}")
 print(f"PEAK_RSS_BYTES={manifest['peak_rss_bytes']}")
 print(f"MANIFEST={manifest_path}")
 with open(__import__("os").environ["STATE"], "a", encoding="utf-8") as state:
-    state.write("OUTPUT_BYTES={}\\n".format(output.stat().st_size))
-    state.write("OUTPUT_SHA256={}\\n".format(actual))
-    state.write("PEAK_RSS_BYTES={}\\n".format(manifest["peak_rss_bytes"]))
+    state.write("OUTPUT_BYTES={}\n".format(output.stat().st_size))
+    state.write("OUTPUT_SHA256={}\n".format(actual))
+    state.write("PEAK_RSS_BYTES={}\n".format(manifest["peak_rss_bytes"]))
 PY
 sha256sum "$OUTPUT" "$OUTPUT.manifest.json"
 RUNNER_EOF
