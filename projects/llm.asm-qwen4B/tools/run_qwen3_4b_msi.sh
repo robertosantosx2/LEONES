@@ -243,7 +243,7 @@ finish() {
 trap finish EXIT
 
 printf 'STATUS=EXPORT_RUNNING\n' >> "$STATE"
-python3 "$ROOT/projects/llm.asm-qwen4B/tools/asmbin_stream_writer.py" \
+"$PYTHON" "$ROOT/projects/llm.asm-qwen4B/tools/asmbin_stream_writer.py" \
   "$MODEL_DIR" \
   --out "$OUTPUT" \
   --max-seq-len 4096 \
@@ -280,7 +280,7 @@ sha256sum "$OUTPUT" "$OUTPUT.manifest.json"
 RUNNER_EOF
 chmod 700 "$RUNNER"
 
-export ROOT MODEL_DIR OUTPUT NATIVE_CLI REPORT STATE
+export ROOT MODEL_DIR OUTPUT NATIVE_CLI REPORT STATE PYTHON
 printf 'STATUS=DOWNLOAD_AND_AUDIT_PASS\n' >> "$STATE"
 echo
 echo "===== LAUNCH LOW-PRIORITY EXPORT ====="
