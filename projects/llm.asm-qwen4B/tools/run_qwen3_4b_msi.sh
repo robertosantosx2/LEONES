@@ -32,6 +32,9 @@ UPSTREAM_DIR="${LLM_ASM_UPSTREAM_DIR:-$HOME/leones-work/llm.asm-qwen4B-reference
 MODEL_DIR="${QWEN3_4B_MODEL_DIR:-$HOME/models/qwen3-4b-bf16}"
 OUTPUT="${QWEN3_4B_OUTPUT:-$HOME/models/qwen3-4b-q8_0.asmbin}"
 BUILD_DIR="$HOME/.cache/llm-asm-qwen3-4b-native"
+PYTHON_ENV="$HOME/.cache/llm-asm-qwen3-4b-venv"
+PYTHON="$PYTHON_ENV/bin/python"
+REQUIREMENTS="$ROOT/projects/llm.asm-qwen4B/tools/requirements-export.txt"
 NATIVE_CLI="$BUILD_DIR/asmbin_validate_cli"
 RUNNER="$HOME/run-qwen3-4b-export-msi.sh"
 STATE="$HOME/qwen3-4b-msi-export.state"
@@ -63,6 +66,15 @@ require_command() {
 for cmd in git hf nasm gcc python3 sha256sum df awk stat setsid nohup nice ionice truncate; do
   require_command "$cmd"
 done
+
+# Prepare an isolated Python environment before downloading multi-GB weights.
+# Never install exporter dependencies into the system Python.
+require_command python3
+if [[ ! -x "$PYTHON" ]] || ! "$PYTHON" -c 'import numpy' >/dev/null 2>&1; then
+  python3 -m venv "$PYTHON_ENV"
+  "$PYTHON" -m pip install --disable-pip-version-check --requirement "$REQUIREMENTS"
+fi
+"$PYTHON" -c 'import numpy; print(f"Exporter environment: NumPy {numpy.__version__}")'
 
 UPSTREAM_HEAD="$(git -C "$UPSTREAM_DIR" rev-parse HEAD 2>/dev/null || true)"
 if [[ "$UPSTREAM_HEAD" != "$UPSTREAM_COMMIT" ]]; then
@@ -176,8 +188,8 @@ echo "Pinned config/index/tokenizer hashes, shard sizes and header hashes: PASS"
 
 echo
 echo "===== LOCAL SAFETENSORS METADATA AUDIT ====="
-python3 "$ROOT/projects/llm.asm-qwen4B/tools/safetensors_metadata_audit.py" "$MODEL_DIR" --json > "$AUDIT"
-python3 - "$AUDIT" <<'PY'
+$PYTHON "$ROOT/projects/llm.asm-qwen4B/tools/safetensors_metadata_audit.py" "$MODEL_DIR" --json > "$AUDIT"
+$PYTHON - "$AUDIT" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1], encoding="utf-8"))
 assert r["model_type"] == "qwen3"
@@ -212,7 +224,7 @@ fi
 cat > "$RUNNER" <<'RUNNER_EOF'
 #!/usr/bin/env bash
 set -Eeuo pipefail
-for var in ROOT MODEL_DIR OUTPUT NATIVE_CLI REPORT STATE; do
+for var in ROOT MODEL_DIR OUTPUT NATIVE_CLI REPORT STATE PYTHON; do
   if [[ -z "${!var:-}" ]]; then
     echo "missing environment variable: $var" >&2
     exit 2
