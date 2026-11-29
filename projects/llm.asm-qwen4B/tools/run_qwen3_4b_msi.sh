@@ -45,6 +45,9 @@ REPORT="$HOME/qwen3-4b-msi-export.json"
 AUDIT="$HOME/qwen3-4b-msi-metadata.json"
 
 mkdir -p "$HOME/models" "$MODEL_DIR" "$(dirname "$OUTPUT")" "$BUILD_DIR"
+# Start a fresh state record before any preflight can fail; never leave stale
+# EXPORT_RUNNING/PASS/FAIL lines from an earlier attempt in place.
+: > "$STATE"
 exec > >(tee -a "$DOWNLOAD_LOG") 2>&1
 
 finish_download() {
