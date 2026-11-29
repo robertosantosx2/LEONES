@@ -1,0 +1,29 @@
+===== SNAPSHOT PINNED UPSTREAM (READ-ONLY SOURCE CLONE) =====
+===== FETCH PR GUARD/PATCH FROM GITHUB =====
+===== BUILD LINUX CPU REFERENCE PATH FAST_Q8=0 =====
+make: se entra en el directorio '/tmp/qwen3-4b-inference-msi.6pEQju/upstream'
+mkdir -p build
+rm -f build/.fast_q8_* && touch build/.fast_q8_0
+nasm -f elf64 -DFAST_Q8=0 -Ishared/ shared/syscalls.asm -o build/syscalls.o
+nasm -f elf64 -DFAST_Q8=0 -Ishared/ shared/math.asm -o build/math.o
+nasm -f elf64 -DFAST_Q8=0 -Ishared/ shared/matmul.asm -o build/matmul.o
+nasm -f elf64 -DFAST_Q8=0 -Ishared/ shared/threads.asm -o build/threads.o
+nasm -f elf64 -DFAST_Q8=0 -Ishared/ shared/tokenizer.asm -o build/tokenizer.o
+nasm -f elf64 -DFAST_Q8=0 -Ishared/ shared/asmbin_validate.asm -o build/asmbin_validate.o
+nasm -f elf64 -DFAST_Q8=0 -Ishared/ shared/transformer.asm -o build/transformer.o
+nasm -f elf64 -DFAST_Q8=0 -Ishared/ 01-qwen3-inference/main.asm -o build/main.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/syscalls.o build/math.o build/matmul.o build/threads.o build/tokenizer.o build/asmbin_validate.o build/transformer.o build/main.o -o build/asm-llm
+make: se sale del directorio '/tmp/qwen3-4b-inference-msi.6pEQju/upstream'
+===== REAL QWEN3-4B INFERENCE: CPU / CONTEXT 128 =====
+READY.
+PROMPT_TOKENS:151644,872,198,20841,448,6896,825,3409,25,85332,13,151645,198,151644,77091,198,151667,271,151668,271
+GEN_TOKENS:45578,13
+[asm-llm] prefill: 20 tok in 8441.75 ms (2.37 tok/s)
+[asm-llm] decode : 2 tok in 307.07 ms (3.26 tok/s, threads=4)
+MAX_RSS_KB=4188656 ELAPSED_SECONDS=8.79 EXIT=0
+===== MODEL INTEGRITY AFTER INFERENCE =====
+MODEL_SHA256=8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc
+GEN_TOKENS=45578,13
+MAX_RSS_KB=4188656
+RESULT=PASS
+/home/ssantos/leones-work/LEONES-llm-asm-qwen4b/projects/llm.asm-qwen4B/tools/run_qwen3_4b_inference_msi.sh: línea 28: state: variable sin asignar

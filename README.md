@@ -146,4 +146,4 @@ y plan de contribución upstream.
 - [Informe técnico completo Qwen3-4B](projects/llm.asm-qwen4B/docs/INFORME_TECNICO_QWEN3_4B_2026-11-29.md)
 - [Subproyecto llm.asm Qwen3-4B](projects/llm.asm-qwen4B/README.md)
 
-Estado al 2026-11-29: exportación Qwen3-4B PASS; inferencia Qwen3-4B pendiente.
+Estado al 2026-11-29: exportación Qwen3-4B PASS; smoke test CPU con generación real de dos tokens y código de inferencia 0. La validación semántica, la paridad HF y el rendimiento sostenido siguen pendientes.

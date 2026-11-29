@@ -44,7 +44,7 @@ No sobrescribirán los datos históricos.
 
 ## Estado del trabajo
 
-**Fase actual:** exportación real Qwen3-4B completada en MSI; primera inferencia real CPU pendiente.
+**Fase actual:** exportación real Qwen3-4B completada y smoke test de carga/generación CPU ejecutado en MSI; pendiente repetir la inferencia con el finalizador corregido y ampliar la validación.
 
 Ya están documentados:
 - El experimento reproducible Qwen3-0.6B, incluida la exportación,
@@ -65,7 +65,7 @@ Documento principal:
 - Tiempo de exportación: 46,153 s; pico RSS: 856.731.648 bytes, frente al límite configurado de 4 GiB.
 - Tokenizer validado: 151.387 merges, vocabulario 151.936, máximo desplazamiento BPE 12.
 - Validador NASM nativo: dos comprobaciones reales `ASMBIN_VALID version=2 bytes=4284422336`.
-- La inferencia real con Qwen3-4B todavía está pendiente; se prepara una prueba CPU separada con `FAST_Q8=0`, contexto 128 y cuatro hilos.
+- Se ha ejecutado un smoke test real de inferencia CPU con `FAST_Q8=0`, contexto 128 y cuatro hilos: generó dos tokens y la inferencia terminó con código 0. La repetición end-to-end con el finalizador corregido y la validación ampliada siguen pendientes.
 
 El código upstream de referencia se mantiene sin modificaciones; los builds y pruebas se realizan sobre snapshots desechables creados con `git archive`.
 
@@ -240,14 +240,14 @@ El diseño previo a implementación está en [DISENO_EXPORTADOR_INCREMENTAL_ASMB
 
 **Exportador secuencial disponible:** `tools/asmbin_stream_writer.py` conecta el reader, el cuantizador y el escritor tokenizer. Escribe embeddings, las siete matrices de cada capa y las normas en el orden canónico; valida el inventario/shapes Qwen3, verifica igualdad de `lm_head` cuando está presente, cierra cada mmap tras consumir el tensor y publica el ASMBIN mediante temporal exclusivo + `fsync` + `os.replace`. Genera un manifiesto con SHA-256 de config, tokenizer, índice/shards y artefacto. Antes de publicar ejecuta el validador Python y el comparador tokenizer; acepta además `--native-validator` para exigir el CLI NASM.
 
-Límites actuales: solo Qwen3 denso con embeddings ligados, dtypes BF16/F16/F32 y dimensiones compatibles con Q8_0 (`K <= 16384`, múltiplo de 32). El límite `--max-rss-gib` se comprueba entre fases/chunks, no es un límite impuesto por el kernel. El parser aún carga el JSON completo y mantiene la tabla BPE de 8 MiB en memoria. La CI valida un checkpoint sintético pequeño contra Python y NASM, incluida paridad byte a byte con el exportador upstream. Todavía no se ha exportado ni validado el payload de un checkpoint real Qwen3-4B.
+Límites actuales: solo Qwen3 denso con embeddings ligados, dtypes BF16/F16/F32 y dimensiones compatibles con Q8_0 (`K <= 16384`, múltiplo de 32). El límite `--max-rss-gib` se comprueba entre fases/chunks, no es un límite impuesto por el kernel. El parser aún carga el JSON completo y mantiene la tabla BPE de 8 MiB en memoria. La CI valida un checkpoint sintético pequeño contra Python y NASM, incluida paridad byte a byte con el exportador upstream. El payload de un checkpoint real Qwen3-4B ya se exportó y validó en MSI: ASMBIN v2 de 4.284.422.336 bytes, con manifiesto y hashes registrados en el informe técnico.
 
 
 ### Qwen3-4B: preflight remoto y siguiente paso MSI
 
 Se añadió `tools/hf_safetensors_header_preflight.py`. En CI se inspeccionó la revisión fijada de [Qwen/Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B): 398 tensores BF16 en tres shards, shapes completos sin missing/mismatches, tied embeddings sin `lm_head.weight`, y tokenizer real con 151.387 merges y máximo desplazamiento BPE 12. Se descargaron únicamente config/index/tokenizer y 45.808 bytes de headers; **0 bytes de payload de pesos**. La revisión exacta, SHA-256 y tamaños constan en la sección 14 del [diseño incremental](docs/DISENO_EXPORTADOR_INCREMENTAL_ASMBIN.md).
 
-Se ejecutó `tools/run_qwen3_4b_msi.sh` en el MSI con la revisión HF fijada. La descarga de los tres shards (~8,04 GB), la auditoría local y la exportación terminaron correctamente. Resultado registrado: `STATUS=PASS`, ASMBIN v2 de 4.284.422.336 bytes, SHA-256 `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`, RSS máximo de 856.731.648 bytes y validación NASM satisfactoria. La inferencia Qwen3-4B sigue pendiente; véase el informe técnico consolidado.
+Se ejecutó `tools/run_qwen3_4b_msi.sh` en el MSI con la revisión HF fijada. La descarga de los tres shards (~8,04 GB), la auditoría local y la exportación terminaron correctamente. Resultado registrado: `STATUS=PASS`, ASMBIN v2 de 4.284.422.336 bytes, SHA-256 `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`, RSS máximo de 856.731.648 bytes y validación NASM satisfactoria. Se ha ejecutado un smoke test CPU de Qwen3-4B con generación de dos tokens y código de inferencia 0. No acredita todavía calidad semántica, paridad HF ni rendimiento sostenido; véase el informe técnico y el expediente de evidencia.
 
 Última CI específica: [46205233467](https://github.com/robertosantosx2/LEONES/actions/runs/46205233467), ambos jobs PASS. Incluye preflight remoto por HTTP Range, paridad byte a byte del tokenizer y layout sintético contra upstream, validación NASM, 57 tests (2 skips esperados) y builds Linux/bare-metal.
 
@@ -258,4 +258,11 @@ Se ejecutó `tools/run_qwen3_4b_msi.sh` en el MSI con la revisión HF fijada. La
   hashes, resultados, límites y plan upstream](docs/INFORME_TECNICO_QWEN3_4B_2026-11-29.md)
 
 El informe diferencia los resultados de Qwen3-0.6B ya ejecutados, la exportación
-Qwen3-4B validada y la inferencia Qwen3-4B todavía pendiente.
+Qwen3-4B exportada y validada estructuralmente; smoke test CPU de generación ejecutado, con ampliación de validación pendiente.
+
+### Evidencia MSI — 2026-11-29
+
+El expediente reproducible de exportación e inferencia CPU está en
+[artifacts/msi-2026-11-29](artifacts/msi-2026-11-29/README.md).
+Incluye logs, estados, manifiesto y `SHA256SUMS`; el modelo binario grande
+permanece fuera de Git.

@@ -22,9 +22,18 @@ PIDFILE="$HOME/$TAG.pid"
 SCRIPT_PATH="$(realpath "$0")"
 
 worker() {
-    local tmp="$1" state="$2" log="$3"
-    local pr_head="" asm_blob patch_blob run_rc gen_tokens max_rss_kb
-    local model_sha_after
+    # These variables must survive until the shell EXIT trap runs.
+    # The worker function returns before the parent shell exits.
+    tmp="$1"
+    state="$2"
+    log="$3"
+    pr_head=""
+    asm_blob=""
+    patch_blob=""
+    run_rc=""
+    gen_tokens=""
+    max_rss_kb=""
+    model_sha_after=""
     finish() {
         local rc=$?
         trap - EXIT
