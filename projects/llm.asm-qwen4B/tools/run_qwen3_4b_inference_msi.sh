@@ -124,6 +124,7 @@ fi
 for cmd in git tar make nasm ld sha256sum stat awk grep sed free timeout setsid nice ionice realpath python3; do
     command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: falta $cmd"; exit 2; }
 done
+[[ -x /usr/bin/time ]] || { echo "ERROR: falta /usr/bin/time"; exit 2; }
 [[ -d "$UPSTREAM/.git" ]] || { echo "ERROR: falta upstream $UPSTREAM"; exit 2; }
 [[ -s "$MODEL" && -s "$MANIFEST" ]] || { echo "ERROR: falta ASMBIN o manifiesto"; exit 2; }
 [[ "$(git -C "$UPSTREAM" rev-parse HEAD)" == "$EXPECTED_UPSTREAM" ]] || {
