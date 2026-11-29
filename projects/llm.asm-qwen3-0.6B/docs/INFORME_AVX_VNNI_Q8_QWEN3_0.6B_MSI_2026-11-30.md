@@ -2,7 +2,7 @@
 
 **Proyecto:** llm.asm  
 **Repositorio de investigación:** robertosantosx2/LEONES  
-**Rama:** `research/llm-asm-qwen3-0.6b-avx-vnni-2026-11-30`  
+**Rama:** `research/qwen3-0.6b-avx-vnni-msi-2026-11-30`  
 **Fecha de ejecución:** 2026-11-30 (hora local CET)  
 **Plataforma:** MSI Thin 15 B12UC, Intel Core i7-12650H  
 **Estado:** primera campaña A/B completada; resultados preliminares, no concluyentes.
