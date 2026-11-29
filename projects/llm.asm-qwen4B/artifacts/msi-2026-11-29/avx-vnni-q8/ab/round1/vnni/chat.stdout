@@ -1,0 +1,26 @@
+Optimizar la ejecución de un LLM de 4.000 millones de parámetros utilizando **únicamente CPU** es un desafío significativo, ya que los LLMs modernos están diseñados para aprovechar la paralelización y la memoria de alto ancho de banda de los GPUs. Sin embargo, con una combinación de técnicas de **cuantización**, **paralelización**, **optimización de memoria**, y **configuración del runtime**, es posible lograr una ejecución eficiente en un CPU de alto rendimiento, como el **Intel Core i7-12650H** con 16 GB de RAM.
+
+A continuación, te presento una **análisis detallado** de las técnicas clave, su impacto en el rendimiento, y una **configuración práctica** para el hardware mencionado.
+
+---
+
+## 🔍 **Análisis de Técnicas de Optimización**
+
+### 1. **Cuantización (Quantization)**
+- **Definición**: Reducir la precisión de los pesos del modelo (por ejemplo, de 32 bits a 16 bits, 8 bits, o
+### ✅ **Plan de Optimización Experimental para Qwen3-4B en CPU**
+
+**Objetivo:**  
+Optimizar la ejecución del modelo Qwen3-4B en un entorno de CPU (sin GPU), con el objetivo de maximizar el rendimiento en términos de **velocidad de generación**, **eficiencia de memoria**, y **utilización del hardware** (CPU, caché, memoria, SIMD, etc.).
+
+---
+
+## 🧪 **Priorización de Optimizaciones**
+
+### **1. Cuantización (Quantization)**
+- **Prioridad:** Alta
+- **Justificación:** La cuantización reduce la precisión de los pesos, lo que reduce el uso de memoria y mejora la velocidad de cálculo en CPU.
+- **Estrategia:**
+  - Prueba cuantización en 8 bits (FP8) y 4 bits (FP4).
+  - Compara el impacto en la calidad de la generación (por ejemplo, usando métricas como BLEU, ROUGE, o perplejidad).
+  - Usa frameworks como **TensorRT-LLM**, **Hugging Face Transformers**, o **LLM-Quantizer
