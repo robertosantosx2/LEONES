@@ -44,7 +44,7 @@ No sobrescribirán los datos históricos.
 
 ## Estado del trabajo
 
-**Fase actual:** exportación real Qwen3-4B completada y smoke test de carga/generación CPU ejecutado en MSI; pendiente repetir la inferencia con el finalizador corregido y ampliar la validación.
+**Fase actual:** exportación real Qwen3-4B completada y dos ejecuciones de carga/generación CPU realizadas en MSI. La segunda confirma el flujo end-to-end con el finalizador corregido; la validación semántica, la paridad numérica y el rendimiento sostenido siguen pendientes.
 
 Ya están documentados:
 - El experimento reproducible Qwen3-0.6B, incluida la exportación,
@@ -65,7 +65,7 @@ Documento principal:
 - Tiempo de exportación: 46,153 s; pico RSS: 856.731.648 bytes, frente al límite configurado de 4 GiB.
 - Tokenizer validado: 151.387 merges, vocabulario 151.936, máximo desplazamiento BPE 12.
 - Validador NASM nativo: dos comprobaciones reales `ASMBIN_VALID version=2 bytes=4284422336`.
-- Se ha ejecutado un smoke test real de inferencia CPU con `FAST_Q8=0`, contexto 128 y cuatro hilos: generó dos tokens y la inferencia terminó con código 0. La repetición end-to-end con el finalizador corregido y la validación ampliada siguen pendientes.
+- Se realizaron dos ejecuciones reales de inferencia CPU con `FAST_Q8=0`, contexto 128 y cuatro hilos. Ambas cargaron el modelo y generaron dos tokens con código de inferencia 0. La segunda terminó end-to-end con `STATUS=PASS` y `EXIT_CODE=0` mediante el finalizador corregido. La validación semántica, la paridad HF y el rendimiento sostenido siguen pendientes.
 
 El código upstream de referencia se mantiene sin modificaciones; los builds y pruebas se realizan sobre snapshots desechables creados con `git archive`.
 
@@ -258,7 +258,7 @@ Se ejecutó `tools/run_qwen3_4b_msi.sh` en el MSI con la revisión HF fijada. La
   hashes, resultados, límites y plan upstream](docs/INFORME_TECNICO_QWEN3_4B_2026-11-29.md)
 
 El informe diferencia los resultados de Qwen3-0.6B ya ejecutados, la exportación
-Qwen3-4B exportada y validada estructuralmente; smoke test CPU de generación ejecutado, con ampliación de validación pendiente.
+Qwen3-4B exportada y validada estructuralmente; dos ejecuciones reales de inferencia CPU completadas. La segunda valida el cierre end-to-end del runner corregido. La ampliación de validación sigue pendiente.
 
 ### Evidencia MSI — 2026-11-29
 

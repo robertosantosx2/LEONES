@@ -538,9 +538,9 @@ No demuestra todavía:
 - Que el modelo quepa en cualquier configuración de RAM/VRAM.
 - Que Qwen3-8B, 14B o 32B puedan exportarse o ejecutarse.
 
-## 11. Smoke test de inferencia Qwen3-4B en MSI
+## 11. Inferencia CPU Qwen3-4B en MSI: dos ejecuciones
 
-### Configuración ejecutada
+### Configuración común
 
 - Backend: Linux CPU.
 - `FAST_Q8=0`.
@@ -549,39 +549,67 @@ No demuestra todavía:
 - Máximo solicitado: 8 tokens.
 - Prompt controlado: solicita `READY`.
 - Snapshot upstream: `48feccbfd57cb669440f31ff64958d95bb8b848e`.
+- Modelo: ASMBIN v2 Q8_0.
+- SHA-256 del modelo: `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`.
 
-### Resultado observado
+### Primera ejecución: inferencia correcta, finalizador defectuoso
 
-El proceso cargó el ASMBIN y completó generación. El log registra:
+El proceso cargó el ASMBIN y generó dos tokens:
 
-- `GEN_TOKENS:45578,13` (dos tokens generados).
-- Prefill: 20 tokens en 8.441,75 ms, aproximadamente 2,37 tok/s.
-- Decode: 2 tokens en 307,07 ms, aproximadamente 3,26 tok/s.
+- `GEN_TOKENS:45578,13`.
+- Prefill: 20 tokens en 8.441,75 ms (2,37 tok/s).
+- Decode: 2 tokens en 307,07 ms (3,26 tok/s).
 - Tiempo total: 8,79 s.
 - RSS máximo: 4.188.656 KiB.
 - Código de salida de inferencia: 0.
-- SHA-256 del modelo después de inferir: `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`, coincidente con el original.
+- SHA-256 posterior: coincidente con el original.
 
-### Incidencia y recuperación del estado
+La inferencia terminó correctamente, pero el `trap EXIT` del runner falló al
+leer `state`, variable local de una función que ya había retornado. El estado
+se recuperó a partir del log y de la comprobación de integridad. Se identificó
+y corrigió el ámbito de las variables del worker.
 
-La inferencia terminó con código 0 y produjo tokens, pero el trap EXIT del runner falló al intentar leer `state`: la variable se había declarado local dentro de una función que ya había retornado. El fallo ocurrió durante la finalización del runner, después de la inferencia.
+La prueba aislada del finalizador corregido pasó en los casos sintéticos de
+éxito, fallo (código 7) y limpieza.
 
-El estado se reconstruyó a partir del log completo, el código de salida registrado y la verificación SHA-256 del modelo. El estado recuperado identifica `INFERENCE_RESULT=PASS` y `RUNNER_FINALIZATION=FAILED_RECOVERED`; no contiene un `PR_HEAD` verificable y no se inventa ese dato.
+### Segunda ejecución: runner corregido, flujo end-to-end PASS
 
-Se corrigió el ámbito de las variables del worker para que sobrevivan hasta el trap EXIT. La prueba aislada del finalizador pasó en los casos sintéticos de éxito y fallo (código 7), y la limpieza también pasó. `bash -n` sobre el runner corregido terminó correctamente. Esta prueba aislada no sustituye una nueva ejecución completa del modelo con el runner corregido.
+Se repitió la ejecución completa con el runner corregido. El estado final
+fue escrito directamente por el finalizador, sin recuperación manual:
+
+- `STATUS=PASS`.
+- `EXIT_CODE=0`.
+- `PR_HEAD=cfb1cd19694f8013a33fbd6ca781b0167a369473`.
+- `GEN_TOKENS=45578,13` (dos tokens).
+- Prefill: 20 tokens en 2.115,11 ms (9,46 tok/s).
+- Decode: 2 tokens en 221,18 ms (4,52 tok/s).
+- Tiempo de inferencia: 2,38 s.
+- RSS máximo: 4.189.948 KiB.
+- SHA-256 posterior: coincidente con el original.
+- Finalización registrada: `2026-11-29T15:06:10Z`.
+
+El proceso terminó y desapareció de la tabla de procesos. El archivo de
+estado registra `STATUS=PASS`, `EXIT_CODE=0` y `ENDED_UTC`.
 
 ### Interpretación y límites
 
-Este resultado demuestra un smoke test real de carga y generación CPU para el ASMBIN Qwen3-4B en la configuración indicada. No demuestra:
+Se han realizado dos ejecuciones reales de carga y generación CPU. La segunda
+confirma que el runner corregido completa el flujo end-to-end y registra
+correctamente su estado final.
+
+Las diferencias de tiempos entre ambas ejecuciones no constituyen un
+benchmark controlado. La generación de dos tokens no demuestra:
 
 - Calidad o corrección semántica de la respuesta.
 - Paridad de logits o generación con Hugging Face.
 - Rendimiento sostenido o benchmark representativo.
 - Ejecución CUDA/GPU.
-- Compatibilidad general para otros contextos, parámetros o máquinas.
+- Compatibilidad general con otros contextos, parámetros o máquinas.
 - Viabilidad de Qwen3-8B, 14B o 32B.
 
-La salida textual solicitada era `READY`, pero la evidencia primaria es la secuencia de tokens registrada, junto con el código de salida y la integridad del modelo. No se declara paridad textual a partir de este smoke test.
+La salida textual solicitada era `READY`, pero la evidencia primaria es la
+secuencia de tokens registrada, junto con el código de salida y la integridad
+del modelo. No se declara paridad textual a partir de estos smoke tests.
 
 ### Expediente reproducible
 
@@ -589,7 +617,10 @@ Los logs, estados, metadatos, manifiesto y hashes se conservan en:
 
 `projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/`
 
-El manifiesto permite verificar el artefacto local sin almacenar el binario de 4,28 GB en Git. `SHA256SUMS` cubre todos los archivos del expediente. El log de descarga se mantiene fuera del repositorio.
+El expediente incluye los registros independientes de la primera ejecución
+y de la repetición con el finalizador corregido. `SHA256SUMS` permite verificar
+los nueve archivos de evidencia. El binario de 4,28 GB y el log de descarga
+permanecen fuera de Git.
 
 ## 12. Comunicación con el mantenedor
 
@@ -694,4 +725,4 @@ El clone upstream de referencia debe permanecer intacto. Los tests de integraci�
 | Pendiente | Aviso al mantenedor upstream | No marcar publicado hasta verificar URL |
 | Pendiente | PR focalizado contra upstream `main` vigente | No abierto |
 
-**Conclusión:** el proyecto ya dispone de exportación real Qwen3-4B validada por el guard nativo y de un primer smoke test CPU que demuestra carga y generación de dos tokens. El runner presentó un fallo de finalización posterior a la inferencia; el estado se recuperó con evidencia y el arreglo del finalizador pasó pruebas aisladas. Queda repetir la inferencia completa con el runner corregido y ampliar las pruebas antes de presentar soporte general Qwen3-4B como funcional o solicitar la integración definitiva en upstream.
+**Conclusión:** el proyecto dispone de exportación real Qwen3-4B validada por el guard nativo y de dos ejecuciones CPU de carga y generación de dos tokens. La primera detectó un fallo en el finalizador posterior a la inferencia, cuyo estado se recuperó con evidencia. Tras corregirlo, la segunda ejecución completó el flujo end-to-end con `STATUS=PASS` y `EXIT_CODE=0`. Sigue pendiente ampliar las pruebas de semántica, paridad HF, rendimiento y compatibilidad antes de presentar soporte general Qwen3-4B como funcional o solicitar la integración definitiva en upstream.

@@ -1,5 +1,7 @@
 1f3de401ad0f91f0d5653eedb89c6e53fc0562219028209dc9795d3a729a0a22  qwen3-4b-cpu-inference.log
 27a0a30265f8a8a237c6f5a81ab41f91d91be4dbe68548681964f7a2b270f513  qwen3-4b-cpu-inference.state
+09799236eb49c6ab9381a2e8b822a800feee53ef015ad9f140bf144bcfc9de80  qwen3-4b-cpu-inference-rerun.log
+a78a75fb8a7cbd4147bea891ac85c4b4ca2d8ab6a73eb205939ea232a737e05b  qwen3-4b-cpu-inference-rerun.state
 7d48f3d22cd57968bc24784db7316c76445478d94111336595ad1bfb35612fba  qwen3-4b-msi-export.json
 caef6b07480d6473d2bc6cb4da49ca57cb62e09069d984a40ab86c7f0399a8b1  qwen3-4b-msi-export.log
 63d981876219c90c34058b11b4804909c1e95bf202f40dfa7049f4e4580b2542  qwen3-4b-msi-export.state
