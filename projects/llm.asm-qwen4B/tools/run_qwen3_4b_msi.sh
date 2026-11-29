@@ -46,7 +46,11 @@ exec > >(tee -a "$DOWNLOAD_LOG") 2>&1
 
 finish_download() {
   local rc=$?
-  printf 'DOWNLOAD_SCRIPT_EXIT_CODE=%s\n' "$rc" >> "$STATE"
+  if [[ "$rc" -eq 0 ]]; then
+    printf 'DOWNLOAD_SCRIPT_EXIT_CODE=0\n' >> "$STATE"
+  else
+    printf 'STATUS=PREP_FAILED\nDOWNLOAD_SCRIPT_EXIT_CODE=%s\n' "$rc" >> "$STATE"
+  fi
 }
 trap finish_download EXIT
 
@@ -56,7 +60,7 @@ require_command() {
     exit 2
   }
 }
-for cmd in git hf nasm gcc python3 sha256sum df awk stat setsid nohup nice ionice; do
+for cmd in git hf nasm gcc python3 sha256sum df awk stat setsid nohup nice ionice truncate; do
   require_command "$cmd"
 done
 
@@ -256,6 +260,10 @@ print(f"OUTPUT_BYTES={output.stat().st_size}")
 print(f"OUTPUT_SHA256={actual}")
 print(f"PEAK_RSS_BYTES={manifest['peak_rss_bytes']}")
 print(f"MANIFEST={manifest_path}")
+with open(__import__("os").environ["STATE"], "a", encoding="utf-8") as state:
+    state.write("OUTPUT_BYTES={}\\n".format(output.stat().st_size))
+    state.write("OUTPUT_SHA256={}\\n".format(actual))
+    state.write("PEAK_RSS_BYTES={}\\n".format(manifest["peak_rss_bytes"]))
 PY
 sha256sum "$OUTPUT" "$OUTPUT.manifest.json"
 RUNNER_EOF
