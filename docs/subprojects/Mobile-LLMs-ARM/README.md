@@ -13,6 +13,7 @@ Investigar LLMs e IA local en Android ARM64, Linux móvil, Termux/proot, sistema
 - [Registro de fuentes](../../../research/mobile-llms-arm/sources.json)
 - [Generador](../../../scripts/research/mobile_llms_arm.py)
 - [Roadmap](ROADMAP.md)
+- [Dossier llm.asm: Linux móvil, bare metal ARM64 y Mobile Intelligence Platform](../../../research/mobile-llms-arm/llm-asm-mobile-intelligence-platform-2026-11.md)
 
 El HTML es autocontenido y offline. La prospección se integra en Daily Atlas Prospection. GitHub y Reddit se consultan cuando sus APIs públicas están disponibles; X se mantiene como búsquedas directas hasta disponer de API autorizada.
 
@@ -49,6 +50,12 @@ No convertir estrellas, README, cifras sociales o benchmarks de terceros en medi
 - LEONES Lab Agent: inventario y recibos de pruebas con aprobación explícita.
 
 La automatización publica descubrimientos, no aprueba, recomienda, instala, ejecuta ni integra proyectos externos.
+
+## Integración Android nativa — motores de inferencia sin Termux
+
+- [Prospección y selección de runtimes nativos Android (2026-11-26)](integrations/ANDROID-NATIVE-INFERENCE-RUNTIMES-2026-11-26.md): comparación de llama.kt, PocketLLM, AiPaca, llmedge, MNN, MLC-LLM y ExecuTorch; arquitectura propuesta con ROS 2 Android y gates de validación.
+- Selección provisional: [tensai-app/llama.kt](https://github.com/tensai-app/llama.kt), biblioteca Kotlin/JNI basada en llama.cpp. Commit observado: `d3c306d60007a714d820cb50c76086bc07aec055`.
+- Estado: revisión documental archivada; compatibilidad LFM2-2.6B, build Android, integración con ROS 2 y ejecución en Snapdragon 855 siguen pendientes. No se declara instalación ni validación física.
 
 ## Plataforma de referencia — Xiaomi Mi 9T Pro
 
