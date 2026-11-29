@@ -5,6 +5,7 @@ set -Eeuo pipefail
 # No files are deleted. Existing output requires ALLOW_OVERWRITE=1.
 
 readonly EXPECTED_BRANCH="research/llm-asm-qwen4b-2026-11-26"
+readonly MIN_LEONES_COMMIT="e53ecf700b916706f7cb5453990a07fab0bc5ffd"
 readonly UPSTREAM_COMMIT="48feccbfd57cb669440f31ff64958d95bb8b848e"
 readonly HF_REPO="Qwen/Qwen3-4B"
 readonly HF_REVISION="1cfa9a7208912126459214e8b04321603b3df60c"
@@ -16,6 +17,10 @@ ROOT="$(git rev-parse --show-toplevel)"
 BRANCH="$(git -C "$ROOT" branch --show-current)"
 if [[ "$BRANCH" != "$EXPECTED_BRANCH" ]]; then
   echo "ERROR: expected branch $EXPECTED_BRANCH, got $BRANCH" >&2
+  exit 2
+fi
+if ! git -C "$ROOT" merge-base --is-ancestor "$MIN_LEONES_COMMIT" HEAD; then
+  echo "ERROR: worktree is older than guarded MSI runner commit $MIN_LEONES_COMMIT" >&2
   exit 2
 fi
 if [[ -n "$(git -C "$ROOT" status --porcelain)" ]]; then
@@ -30,13 +35,14 @@ BUILD_DIR="$HOME/.cache/llm-asm-qwen3-4b-native"
 NATIVE_CLI="$BUILD_DIR/asmbin_validate_cli"
 RUNNER="$HOME/run-qwen3-4b-export-msi.sh"
 STATE="$HOME/qwen3-4b-msi-export.state"
-LOG="$HOME/qwen3-4b-msi-export.log"
+DOWNLOAD_LOG="$HOME/qwen3-4b-msi-download.log"
+EXPORT_LOG="$HOME/qwen3-4b-msi-export.log"
 PIDFILE="$HOME/qwen3-4b-msi-export.pid"
 REPORT="$HOME/qwen3-4b-msi-export.json"
 AUDIT="$HOME/qwen3-4b-msi-metadata.json"
 
-mkdir -p "$HOME/models" "$BUILD_DIR"
-exec > >(tee -a "$LOG") 2>&1
+mkdir -p "$HOME/models" "$MODEL_DIR" "$(dirname "$OUTPUT")" "$BUILD_DIR"
+exec > >(tee -a "$DOWNLOAD_LOG") 2>&1
 
 finish_download() {
   local rc=$?
@@ -67,10 +73,11 @@ if [[ -e "$OUTPUT" && "${ALLOW_OVERWRITE:-0}" != "1" ]]; then
   exit 2
 fi
 
-AVAILABLE_DISK="$(df -B1 --output=avail "$HOME" | tail -n 1 | tr -d ' ')"
+AVAILABLE_MODEL_DISK="$(df -B1 --output=avail "$MODEL_DIR" | tail -n 1 | tr -d ' ')"
+AVAILABLE_OUTPUT_DISK="$(df -B1 --output=avail "$(dirname "$OUTPUT")" | tail -n 1 | tr -d ' ')"
 MIN_DISK=$((16 * 1024 * 1024 * 1024))
-if (( AVAILABLE_DISK < MIN_DISK )); then
-  echo "ERROR: need at least 16 GiB free under $HOME; available=$AVAILABLE_DISK" >&2
+if (( AVAILABLE_MODEL_DISK < MIN_DISK || AVAILABLE_OUTPUT_DISK < MIN_DISK )); then
+  echo "ERROR: need at least 16 GiB free on model and output filesystems; model=$AVAILABLE_MODEL_DISK output=$AVAILABLE_OUTPUT_DISK" >&2
   exit 2
 fi
 
@@ -90,7 +97,8 @@ HF_REPO=$HF_REPO
 HF_REVISION=$HF_REVISION
 MODEL_DIR=$MODEL_DIR
 OUTPUT=$OUTPUT
-AVAILABLE_DISK_BYTES=$AVAILABLE_DISK
+AVAILABLE_MODEL_DISK_BYTES=$AVAILABLE_MODEL_DISK
+AVAILABLE_OUTPUT_DISK_BYTES=$AVAILABLE_OUTPUT_DISK
 MEM_AVAILABLE_KB=$MEM_AVAILABLE_KB
 STATE_EOF
 
@@ -98,12 +106,12 @@ echo "===== QWEN3-4B PINNED DOWNLOAD ====="
 echo "Repository: $HF_REPO"
 echo "Revision:   $HF_REVISION"
 echo "Model dir:  $MODEL_DIR"
-echo "Free disk:  $AVAILABLE_DISK bytes"
+echo "Free disk:  model=$AVAILABLE_MODEL_DISK output=$AVAILABLE_OUTPUT_DISK bytes"
 echo "MemAvail:   $MEM_AVAILABLE_KB kB"
 echo "Three BF16 shards total 8,044,982,000 file bytes."
 echo "Download is foreground with hf progress; metadata preflight fetched zero weight payload bytes."
 
-mkdir -p "$MODEL_DIR"
+case "$OUTPUT" in "$MODEL_DIR"/*) echo "ERROR: output must be outside model directory" >&2; exit 2 ;; esac
 hf download "$HF_REPO" \
   --revision "$HF_REVISION" \
   --local-dir "$MODEL_DIR" \
@@ -258,13 +266,14 @@ printf 'STATUS=DOWNLOAD_AND_AUDIT_PASS\n' >> "$STATE"
 echo
 echo "===== LAUNCH LOW-PRIORITY EXPORT ====="
 nohup setsid nice -n 10 ionice -c 2 -n 7 bash "$RUNNER" \
-  > "$LOG" 2>&1 < /dev/null &
+  > "$EXPORT_LOG" 2>&1 < /dev/null &
 EXPORT_PID=$!
 printf '%s\n' "$EXPORT_PID" > "$PIDFILE"
 printf 'EXPORT_PID=%s\nEXPORT_LOG=%s\nEXPORT_STATE=%s\n' \
-  "$EXPORT_PID" "$LOG" "$STATE" >> "$STATE"
+  "$EXPORT_PID" "$EXPORT_LOG" "$STATE" >> "$STATE"
 echo "Export launched: PID=$EXPORT_PID"
-echo "Log:   $LOG"
+echo "Download log: $DOWNLOAD_LOG"
+echo "Export log:   $EXPORT_LOG"
 echo "State: $STATE"
 echo "Monitor: ps -p $EXPORT_PID -o pid,stat,etime,%cpu,%mem,cmd"
 echo "Then: tail -n 80 $LOG"
