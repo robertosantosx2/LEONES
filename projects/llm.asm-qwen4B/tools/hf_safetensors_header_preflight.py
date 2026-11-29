@@ -24,7 +24,8 @@ from typing import Callable
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
-from safetensors_metadata_audit import MetadataError, inspect_model  # noqa: E402
+from safetensors_metadata_audit import MetadataError, expected_qwen3_shapes, inspect_model  # noqa: E402
+from asmbin_stream_tokenizer import write_tokenizer_section  # noqa: E402
 
 MAX_HEADER_BYTES = 64 * 1024 * 1024
 USER_AGENT = "llm-asm-qwen3-metadata-preflight/1.0"
@@ -137,6 +138,7 @@ def audit_repository(repo_id: str = "Qwen/Qwen3-4B", revision: str | None = None
     )
     config_bytes = fetch_bytes(base + "config.json")
     index_bytes = fetch_bytes(base + "model.safetensors.index.json")
+    tokenizer_bytes = fetch_bytes(base + "tokenizer.json")
     try:
         config = json.loads(config_bytes)
         index = json.loads(index_bytes)
@@ -146,6 +148,8 @@ def audit_repository(repo_id: str = "Qwen/Qwen3-4B", revision: str | None = None
     weight_map = index.get("weight_map") if isinstance(index, dict) else None
     if not isinstance(weight_map, dict) or not weight_map:
         raise RemotePreflightError("Safetensors index has no non-empty weight_map")
+    if any(not isinstance(name, str) or not isinstance(shard, str) for name, shard in weight_map.items()):
+        raise RemotePreflightError("index weight_map must map tensor names to shard paths")
     shard_names = sorted(set(weight_map.values()))
     if not 1 <= len(shard_names) <= 64:
         raise RemotePreflightError(f"unexpected shard count: {len(shard_names)}")
@@ -159,6 +163,8 @@ def audit_repository(repo_id: str = "Qwen/Qwen3-4B", revision: str | None = None
         root = Path(tmp)
         (root / "config.json").write_bytes(config_bytes)
         (root / "model.safetensors.index.json").write_bytes(index_bytes)
+        tokenizer_path = root / "tokenizer.json"
+        tokenizer_path.write_bytes(tokenizer_bytes)
         shard_reports = []
         downloaded_header_bytes = 0
         for name in shard_names:
@@ -182,6 +188,24 @@ def audit_repository(repo_id: str = "Qwen/Qwen3-4B", revision: str | None = None
                 f"Qwen3 shape audit failed: missing={shape_audit['missing'][:5]}, "
                 f"mismatches={shape_audit['mismatches'][:5]}"
             )
+        qconfig = dict(config)
+        qconfig["_tensor_names"] = sorted(weight_map)
+        expected_shapes, config_warnings = expected_qwen3_shapes(qconfig)
+        if config_warnings or set(expected_shapes) != set(weight_map):
+            raise RemotePreflightError(
+                f"tensor inventory differs from Qwen3 architecture: "
+                f"warnings={config_warnings}, expected={len(expected_shapes)}, actual={len(weight_map)}"
+            )
+        with tempfile.TemporaryFile(mode="w+b") as tokenizer_stream:
+            tokenizer_stream.write(b"\\x00" * 128)
+            tokenizer_report = write_tokenizer_section(
+                tokenizer_stream, tokenizer_path, int(config["vocab_size"]), max_probe_limit=1024
+            )
+        dtype_counts = Counter()
+        for shard in shard_reports:
+            dtype_counts.update(shard["dtype_counts"])
+        if config.get("torch_dtype") == "bfloat16" and set(dtype_counts) != {"BF16"}:
+            raise RemotePreflightError(f"expected BF16 tensor payloads, got {dict(dtype_counts)}")
         metadata_total = index.get("metadata", {}).get("total_size")
         if metadata_total is not None and int(metadata_total) != audit["tensor_payload_bytes"]:
             raise RemotePreflightError(
@@ -199,13 +223,17 @@ def audit_repository(repo_id: str = "Qwen/Qwen3-4B", revision: str | None = None
             "shard_count": len(shard_reports),
             "shards": shard_reports,
             "tensor_count": audit["tensor_count"],
+            "expected_tensor_count": len(expected_shapes),
             "tensor_payload_bytes": audit["tensor_payload_bytes"],
+            "dtype_counts": dict(sorted(dtype_counts.items())),
             "shape_audit": shape_audit,
+            "tokenizer": tokenizer_report,
             "lm_head_present": "lm_head.weight" in weight_map,
             "metadata_only": True,
             "weight_payload_bytes_downloaded": 0,
             "header_bytes_downloaded": downloaded_header_bytes,
             "config_and_index_bytes_downloaded": len(config_bytes) + len(index_bytes),
+            "tokenizer_bytes_downloaded": len(tokenizer_bytes),
         }
 
 
