@@ -210,21 +210,39 @@ python3 projects/llm.asm-qwen4B/tools/asmbin_stream_writer.py /ruta/checkpoint \
 No descarga pesos, no modifica el checkpoint de entrada y rechaza destinos dentro del directorio del checkpoint. No modifica el clone upstream de referencia.
 
 
-## 14. Preflight metadata-only del Qwen3-4B oficial
+## 14. Preflight remoto real del Qwen3-4B oficial
 
-Se inspeccionó la metadata pública del repositorio [Qwen/Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B), sin descargar pesos. Su [config.json](https://huggingface.co/Qwen/Qwen3-4B/blob/main/config.json) declara:
-- `model_type=qwen3`, `Qwen3ForCausalLM`, BF16 y `tie_word_embeddings=true`;
-- `hidden_size=2560`, `intermediate_size=9728`, `num_hidden_layers=36`;
-- `num_attention_heads=32`, `num_key_value_heads=8`, `head_dim=128`;
-- `vocab_size=151936`, `max_position_embeddings=40960`, `rope_theta=1000000`.
+Se implementó tools/hf_safetensors_header_preflight.py y se ejecutó en GitHub Actions contra Hugging Face usando HTTP Range. El script obtiene config/index/tokenizer y solo el prefijo de 8 bytes + JSON header de cada shard; crea archivos sparse temporales y reutiliza inspect_model. Si el servidor no honra Range con HTTP 206 y Content-Range, aborta antes de leer el cuerpo para evitar descargar accidentalmente un shard entero.
 
-La [metadata index Safetensors](https://huggingface.co/Qwen/Qwen3-4B/blob/main/model.safetensors.index.json) declara tres shards y `total_size=8044936192` bytes. El inventario visible usa los nombres Qwen3 estándar (embedding, 11 tensores por capa y norma final); no aparece `lm_head.weight`, coherente con embeddings ligados. El lector ya admite este tipo de distribución sharded y el escritor acepta que el checkpoint tied no materialice una copia de `lm_head`.
+Resultado de CI [46204423443](https://github.com/robertosantosx2/LEONES/actions/runs/46204423443):
 
-El fixture `tests/fixtures/qwen3_4b_config.json` reproduce la configuración oficial consultada. El test de recursos verifica 398 shapes esperados (36 × 11 + embedding + norma final), y el contrato Q8 actual acepta los K:
-- hidden 2560 → row stride 2720 bytes;
-- q_dim 4096 → row stride 4352 bytes;
-- intermediate 9728 → row stride 10336 bytes.
+- Repo/revisión: Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c.
+- Config SHA-256: 8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a.
+- Index SHA-256: 6dc0981b8829fead746441f68f38f24c5ca4a3a66351f652c26c6df0efc43ab2.
+- Tokenizer SHA-256: aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4.
+- Inventario: **398 tensores**, todos BF16; 174 en shard 1, 219 en shard 2 y 5 en shard 3.
+- Auditoría: shape_audit.checked=true, cero missing, cero mismatches; lm_head.weight ausente, coherente con tie_word_embeddings=true.
+- Shards:
+  - model-00001-of-00003.safetensors: 3.957.900.840 bytes; header 20.008 bytes.
+  - model-00002-of-00003.safetensors: 3.987.450.520 bytes; header 25.240 bytes.
+  - model-00003-of-00003.safetensors: 99.630.640 bytes; header 560 bytes.
+- Payload declarado/validado por headers: 8.044.936.192 bytes. Tamaño de los tres ficheros: 8.044.982.000 bytes; la diferencia de 45.808 bytes coincide con los tres headers.
+- Tokenizer real: 151.387 merges, 976.309 bytes de token strings, sección ASMBIN 9.973.824 bytes, máximo desplazamiento BPE **12**.
+- Transferencia de pesos: **0 bytes**. Se descargaron 45.808 bytes de headers, 33.545 bytes de config+index y 11.422.654 bytes de tokenizer.
 
-Todos son múltiplos de 32 y no superan `Q8_MAX_K=16384`. La estimación v2 del archivo completo es un límite inferior de **4.283.446.016 bytes (~3,99 GiB)**, excluyendo los bytes reales de los strings del tokenizer. El checkpoint BF16 publicado ocupa 8.044.936.192 bytes (~7,49 GiB) antes de exportar.
+La configuración oficial confirma hidden_size=2560, intermediate_size=9728, 36 capas, 32 cabezas, 8 KV heads y head_dim=128. Los K Q8 son 2560/4096/9728, con row strides 2720/4352/10336; todos son múltiplos de 32 y están por debajo de 16384. La estimación v2 del archivo completo es un límite inferior de **4.283.446.016 bytes (~3,99 GiB)**, excluyendo los bytes de token strings.
 
-**Alcance de esta puerta:** solo se han validado config e index públicos y el mapa de shapes generado; no se han inspeccionado headers reales de los tres shards ni payloads, ni se ha exportado el modelo. El test fixture no sustituye la auditoría del index real y los headers. Siguiente paso: obtener metadata/header de los tres shards de forma remota o en un entorno temporal, sin descargar pesos en el MSI, y comparar el inventario real tensor por tensor antes de autorizar una exportación.
+### Puerta MSI preparada
+
+Se añadió tools/run_qwen3_4b_msi.sh. **No se ha ejecutado ni se han descargado pesos en el MSI.** Cuando se ejecute en el worktree limpio de la rama esperada, el script:
+
+1. comprueba rama/limpieza, commit upstream fijado, hf, NASM/GCC, al menos 16 GiB libres y 6 GiB MemAvailable;
+2. descarga en primer plano, con progreso, los tres shards y archivos auxiliares de la revisión SHA fijada;
+3. verifica SHA de config/index/tokenizer, tamaños de shards y SHA de los headers contra el preflight remoto;
+4. vuelve a auditar localmente los 398 tensores y compila el validador NASM;
+5. lanza el exportador en segundo plano con nice -n 10, ionice -c 2 -n 7, chunks de 64 filas y límite RSS de 4 GiB;
+6. deja PID, log, state, manifiesto y SHA-256 para revisión.
+
+El script no elimina archivos y no sobrescribe un ASMBIN existente salvo que se establezca explícitamente ALLOW_OVERWRITE=1. Requiere el CLI hf y el clone upstream local en $HOME/leones-work/llm.asm-qwen4B-reference (o LLM_ASM_UPSTREAM_DIR).
+
+**Conclusión:** la metadata real, los tres headers, el tokenizer y la paridad sintética completa del escritor están validados en GitHub. La siguiente prueba ya requiere el MSI y los 8,04 GB de pesos BF16; después habrá que revisar RSS, manifiesto, ASMBIN final y, en una fase separada, inferencia real.
