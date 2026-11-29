@@ -220,6 +220,7 @@ def audit_repository(repo_id: str = "Qwen/Qwen3-4B", revision: str | None = None
             "config": audit["config"],
             "config_sha256": sha256_bytes(config_bytes),
             "index_sha256": sha256_bytes(index_bytes),
+            "tokenizer_sha256": sha256_bytes(tokenizer_bytes),
             "shard_count": len(shard_reports),
             "shards": shard_reports,
             "tensor_count": audit["tensor_count"],
