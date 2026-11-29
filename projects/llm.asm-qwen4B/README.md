@@ -44,7 +44,7 @@ No sobrescribirán los datos históricos.
 
 ## Estado del trabajo
 
-**Fase actual:** auditoría estática y preparación de compatibilidad Qwen3-4B.
+**Fase actual:** exportación real Qwen3-4B completada en MSI; primera inferencia real CPU pendiente.
 
 Ya están documentados:
 - El experimento reproducible Qwen3-0.6B, incluida la exportación,
@@ -57,12 +57,17 @@ Ya están documentados:
 Documento principal:
 `docs/HISTORIAL_TECNICO_Y_VISION.md`
 
-**Estado de validación:** todavía no se ha descargado ni exportado
-Qwen3-4B, ni se ha compilado o ejecutado el motor con ese modelo.
-La compatibilidad descrita es una hipótesis respaldada por inspección
-estática, pendiente de pruebas en el MSI.
+**Estado de validación Qwen3-4B (MSI, 2026-11-29):**
+- Checkpoint oficial fijado en `1cfa9a7208912126459214e8b04321603b3df60c`.
+- Exportación real BF16 sharded → ASMBIN v2 Q8_0 completada: 4.284.422.336 bytes.
+- SHA-256 ASMBIN: `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`.
+- SHA-256 manifiesto: `7d48f3d22cd57968bc24784db7316c76445478d94111336595ad1bfb35612fba`.
+- Tiempo de exportación: 46,153 s; pico RSS: 856.731.648 bytes, frente al límite configurado de 4 GiB.
+- Tokenizer validado: 151.387 merges, vocabulario 151.936, máximo desplazamiento BPE 12.
+- Validador NASM nativo: dos comprobaciones reales `ASMBIN_VALID version=2 bytes=4284422336`.
+- La inferencia real con Qwen3-4B todavía está pendiente; se prepara una prueba CPU separada con `FAST_Q8=0`, contexto 128 y cuatro hilos.
 
-El código upstream de referencia se mantiene sin modificaciones.
+El código upstream de referencia se mantiene sin modificaciones; los builds y pruebas se realizan sobre snapshots desechables creados con `git archive`.
 
 ## Escalado a modelos mayores
 
