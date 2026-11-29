@@ -54,6 +54,7 @@ jobs:
             projects/llm.asm-qwen4B/tests/test_hf_safetensors_header_preflight.py \
             projects/llm.asm-qwen4B/tests/generate_bpe_probe_boundary_fixtures.py
           bash -n projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh
+          bash -n projects/llm.asm-qwen4B/tools/run_qwen3_4b_msi.sh
       - name: Run synthetic ASMBIN tests
         run: |
           python -m unittest discover \
