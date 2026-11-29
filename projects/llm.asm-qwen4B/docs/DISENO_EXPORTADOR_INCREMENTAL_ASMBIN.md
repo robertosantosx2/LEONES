@@ -181,7 +181,7 @@ El reader añade `release_tensor(name)`: el escritor cierra cada mmap de shard a
 
 El fixture Qwen3 sintético cubre exportación v2 FP16, validación Python, comparación exacta del tokenizer, manifiesto, validación NASM real mediante CLI y preservación del destino ante abortos inyectados durante tokenizer, embeddings y matrices de capa. También cubre límite RSS y rechazo de embeddings ligados distintos. El reader prueba lectura monolítica/sharded, vectores, cierre normal y liberación diferida de mmap con vistas F32 vivas.
 
-La CI [46205007252](https://github.com/robertosantosx2/LEONES/actions/runs/46205007252) termina con ambos jobs PASS:
+La CI [46205147741](https://github.com/robertosantosx2/LEONES/actions/runs/46205147741) termina con ambos jobs PASS:
 - suite sintética: 54 tests, 2 skips esperados;
 - cuantizador: 3 pruebas de paridad byte a byte frente al exportador upstream fijado;
 - reader: 5 pruebas de chunks, shards y ciclo de vida mmap;
@@ -214,7 +214,7 @@ No descarga pesos, no modifica el checkpoint de entrada y rechaza destinos dentr
 
 Se implementó tools/hf_safetensors_header_preflight.py y se ejecutó en GitHub Actions contra [Qwen/Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B), usando su [config.json](https://huggingface.co/Qwen/Qwen3-4B/blob/main/config.json) y [model.safetensors.index.json](https://huggingface.co/Qwen/Qwen3-4B/blob/main/model.safetensors.index.json) con HTTP Range. El script obtiene config/index/tokenizer y solo el prefijo de 8 bytes + JSON header de cada shard; crea archivos sparse temporales y reutiliza inspect_model. Si el servidor no honra Range con HTTP 206 y Content-Range, aborta antes de leer el cuerpo para evitar descargar accidentalmente un shard entero.
 
-Resultado de CI [46205007252](https://github.com/robertosantosx2/LEONES/actions/runs/46205007252):
+Resultado de CI [46205147741](https://github.com/robertosantosx2/LEONES/actions/runs/46205147741):
 
 - Repo/revisión: Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c.
 - Config SHA-256: 8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a.
