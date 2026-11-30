@@ -240,3 +240,16 @@ Qwen3-8B no se considerará exportable por tener dimensiones compatibles con Q8 
 - [Upstream PR #56 — sharded/streaming exporter](https://github.com/alesha-pro/llm.asm/pull/56)
 - [Upstream PR #57 — runtime model guard](https://github.com/alesha-pro/llm.asm/pull/57)
 - [LEONES Qwen3 scaling roadmap](ROADMAP_ESCALADO_QWEN3_0.6B_A_32B.md)
+
+
+## 8. Preparación de regresión tied y campaña MSI (2026-11-30)
+
+Se prepararon tres runners, sin ejecutarlos todavía en el MSI:
+
+1. `tools/run_qwen3_tied_regression_msi.sh`: reexporta el checkpoint Qwen3-4B local, verifica el fingerprint de sus tres shards y exige el mismo SHA-256 histórico del ASMBIN; comprueba que byte 112 y el tail reservado permanecen a cero; aplica ambos patches de runtime y hace un smoke tied de contexto 128/dos tokens. Qwen3-0.6B se reexporta solo si su checkpoint local existe; si no, registra claramente skip o comprobación de artefacto histórico.
+2. `tools/run_qwen3_8b_download_export_msi.sh`: descarga la revisión Qwen3-8B fijada, verifica hashes completos de config/índice/tokenizer y cinco shards, valida las cabeceras Safetensors, ejecuta auditoría local y exportación streaming Q8_0 con validador NASM. Exige 32 GiB libres y 4 GiB MemAvailable.
+3. `tools/run_qwen3_8b_cpu_smoke_msi.sh`: después de exportación PASS, aplica ambos patches, compila Linux CPU `FAST_Q8=0` y realiza smoke de contexto 128/dos tokens/cuatro hilos; exige 5 GiB MemAvailable y 8 GiB de swap libre.
+
+El runbook de lanzamiento está en [QWEN3_8B_MSI_RUNBOOK_2026-11-30.md](QWEN3_8B_MSI_RUNBOOK_2026-11-30.md). El downloader y el smoke están bloqueados salvo aceptación explícita mediante `ALLOW_PROVISIONAL_LM_HEAD_CONTRACT=1`, porque el contrato byte-112 aún no está confirmado por upstream.
+
+**Estado:** runners preparados y con sintaxis verificada por CI; la regresión tied real y la descarga de pesos siguen pendientes. No declarar aún preservación byte a byte real de Qwen3-4B ni compatibilidad Qwen3-8B.
