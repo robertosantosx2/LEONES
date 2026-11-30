@@ -65,7 +65,7 @@ def estimate(config: dict[str, Any], context: int = 512, scale_dtype: str = "fp1
     expected, warnings = expected_qwen3_shapes(config)
     if warnings or not expected:
         raise MetadataError("; ".join(warnings) or "Qwen3 architecture metadata is incomplete")
-    tied_embeddings = config.get("tie_word_embeddings")
+    tied_embeddings = config.get("tie_word_embeddings", True)
     if not isinstance(tied_embeddings, bool):
         raise MetadataError("tie_word_embeddings must be an explicit boolean")
 
