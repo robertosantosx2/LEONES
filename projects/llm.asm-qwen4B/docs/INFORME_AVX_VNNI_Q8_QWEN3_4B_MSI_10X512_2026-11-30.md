@@ -53,4 +53,6 @@ Sin embargo, los tres intervalos de confianza pareados del 95 % incluyen cero. P
 
 ## Artefactos primarios
 
-El informe se ha redactado a partir de la salida de campaña compartida en la conversación: estado final, resumen estadístico y últimas filas de `results.tsv`. Los ficheros originales completos `results.tsv`, `paired.tsv`, `summary.txt`, `campaign.state` y logs permanecen en el MSI; no se adjuntan ni se reconstruyen aquí. Deben incorporarse como artefactos íntegros si se desea un paquete reproducible completo.
+El paquete íntegro de evidencias ya está versionado en [`benchmarks/evidence/qwen3-4b-vnni-ab-10x512-r2/`](../benchmarks/evidence/qwen3-4b-vnni-ab-10x512-r2/). Incluye `results.tsv` (20 ejecuciones medidas), `paired.tsv`, `summary.txt`, `campaign.state`, `campaign.log`, `chat.input`, las salidas y tiempos individuales de las 20 ejecuciones, los dos warmups y el manifiesto `SHA256SUMS`.
+
+**Integridad:** los 72 ficheros originales están cubiertos por el manifiesto SHA-256; la comprobación `sha256sum -c SHA256SUMS` pasó íntegramente antes de publicar. El paquete se incorporó a LEONES en el commit `fc765889ea4852ca7d9b9dc3fedb2f102c914785` (72 ficheros, 1.971 líneas añadidas). La rama remota se verificó contra el mismo SHA.
