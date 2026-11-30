@@ -156,7 +156,7 @@ worker() {
     sha256sum "$bins/asm-llm-$variant" | tee "$job/binary-$variant.sha256"
   done
 
-  printf 'round\tvariant\tprompt1\tprompt2\tgen1\tgen2\tprefill1_ms\tprefill1_tps\tprefill2_ms\tprefill2_tps\tdecode1_ms\tdecode1_tps\tdecode2_ms\tdecode2_tps\telapsed_s\trss_kb\tmajor_faults\tminor_faults\texit\n' > "$job/results.tsv"
+  printf 'round\tvariant\tprompt1\tprompt2\tgen1\tgen2\telapsed_s\trss_kb\tmajor_faults\tminor_faults\tswapin_pages\tswapout_pages\texit\tprefill1_ms\tprefill1_tps\tprefill2_ms\tprefill2_tps\tdecode1_ms\tdecode1_tps\tdecode2_ms\tdecode2_tps\n' > "$job/results.tsv"
 
   check_runtime_resources() {
     awk '/^MemAvailable:/ {m=$2} /^SwapFree:/ {s=$2} END {printf "%d %d\n",m,s}' /proc/meminfo
@@ -165,9 +165,10 @@ worker() {
     local round="$1" variant="$2" measured="$3"
     local bin="$bins/asm-llm-$variant"
     local dir="$job/runs/$round-$variant"
-    local rc time_values rss elapsed major minor exit_code
+    local rc time_values rss elapsed major minor exit_code swap_before swap_after swapin_pages swapout_pages
     local -a prompt_counts gen_counts prefill_ms prefill_tps decode_ms decode_tps
     mkdir -p "$dir"
+    swap_before="$(awk '/^pswpin / {i=$2} /^pswpout / {o=$2} END {print i+0, o+0}' /proc/vmstat)"
     read -r mem_kb swap_kb < <(check_runtime_resources)
     (( mem_kb >= MIN_RUNTIME_MEM_KB && swap_kb >= MIN_RUNTIME_SWAP_KB )) || {
       echo "ERROR: runtime resource floor reached before $round/$variant" >&2
@@ -201,14 +202,21 @@ worker() {
     time_values="$(sed -nE 's/.*RSS=([0-9]+) ELAPSED=([0-9.]+) MAJOR=([0-9]+) MINOR=([0-9]+) EXIT=([0-9]+).*/\1 \2 \3 \4 \5/p' "$dir/time.txt" | tail -n 1)"
     [[ -n "$time_values" ]] || { echo "ERROR: could not parse /usr/bin/time output" >&2; return 25; }
     read -r rss elapsed major minor exit_code <<< "$time_values"
+    swap_after="$(awk '/^pswpin / {i=$2} /^pswpout / {o=$2} END {print i+0, o+0}' /proc/vmstat)"
+    read -r swapin_pages swapout_pages < <(python3 - "$swap_before" "$swap_after" <<'PYVM'
+import sys
+a=list(map(int,sys.argv[1].split())); b=list(map(int,sys.argv[2].split()))
+print(max(0,b[0]-a[0]),max(0,b[1]-a[1]))
+PYVM
+)
     [[ "$exit_code" == "0" ]] || { echo "ERROR: timed command exit=$exit_code" >&2; return 26; }
 
     if [[ "$measured" == "yes" ]]; then
-      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
         "$round" "$variant" "${prompt_counts[0]}" "${prompt_counts[1]}" "${gen_counts[0]}" "${gen_counts[1]}" \
+        "$elapsed" "$rss" "$major" "$minor" "$swapin_pages" "$swapout_pages" "$exit_code" \
         "${prefill_ms[0]}" "${prefill_tps[0]}" "${prefill_ms[1]}" "${prefill_tps[1]}" \
-        "${decode_ms[0]}" "${decode_tps[0]}" "${decode_ms[1]}" "${decode_tps[1]}" \
-        "$elapsed" "$rss" "$major" "$minor" "$exit_code" >> "$job/results.tsv"
+        "${decode_ms[0]}" "${decode_tps[0]}" "${decode_ms[1]}" "${decode_tps[1]}" >> "$job/results.tsv"
     fi
     printf 'RUN_PASS round=%s variant=%s measured=%s elapsed_s=%s rss_kb=%s prefill_tps=%s,%s decode_tps=%s,%s\n' \
       "$round" "$variant" "$measured" "$elapsed" "$rss" "${prefill_tps[0]}" "${prefill_tps[1]}" "${decode_tps[0]}" "${decode_tps[1]}"
@@ -236,54 +244,67 @@ worker() {
 import csv, math, statistics, sys
 src, paired_path, summary_path, model_sha, context, max_tokens, pairs = sys.argv[1:]
 with open(src, newline="", encoding="utf-8") as f:
-    rows = list(csv.DictReader(f, delimiter="\t"))
+    rows = list(csv.DictReader(f, delimiter="\\t"))
 assert len(rows) == int(pairs)*2, f"expected {int(pairs)*2} rows, got {len(rows)}"
 by_round = {}
 for r in rows:
     by_round.setdefault(r["round"], {})[r["variant"]] = r
 assert len(by_round) == int(pairs)
-avx = [float(by_round[k]["avx2"]["elapsed_s"]) for k in sorted(by_round)]
-vnn = [float(by_round[k]["vnni"]["elapsed_s"]) for k in sorted(by_round)]
-diff = [b-a for a,b in zip(avx,vnn)]
-mean_diff = statistics.mean(diff)
-sd_diff = statistics.stdev(diff)
-margin = 2.262157 * sd_diff / math.sqrt(len(diff))  # 95% Student-t, df=9
-def vals(key, variant):
-    return [float(r[key]) for r in rows if r["variant"] == variant]
-def statline(name, xs):
-    mean=statistics.mean(xs); sd=statistics.stdev(xs)
-    return [f"{name}_MEAN={mean:.6f}",f"{name}_MEDIAN={statistics.median(xs):.6f}",
-            f"{name}_SD={sd:.6f}",f"{name}_CV_PCT={sd/mean*100:.4f}"]
+def total(r, a, b): return float(r[a])+float(r[b])
+metrics = {
+ "decode": lambda r: total(r,"decode1_ms","decode2_ms"),
+ "prefill": lambda r: total(r,"prefill1_ms","prefill2_ms"),
+ "elapsed": lambda r: float(r["elapsed_s"]),
+}
+paired = {k: [] for k in metrics}
+for k in sorted(by_round):
+    a=by_round[k]["avx2"]; v=by_round[k]["vnni"]
+    for name, fn in metrics.items(): paired[name].append(fn(v)-fn(a))
 with open(paired_path,"w",encoding="utf-8",newline="") as f:
-    w=csv.writer(f,delimiter="\t")
-    w.writerow(["round","avx2_elapsed_s","vnni_elapsed_s","vnni_minus_avx2_s","vnni_speedup_pct","avx2_effective_tps","vnni_effective_tps"])
-    for k in sorted(by_round):
-        a=float(by_round[k]["avx2"]["elapsed_s"]); b=float(by_round[k]["vnni"]["elapsed_s"])
-        w.writerow([k,f"{a:.6f}",f"{b:.6f}",f"{b-a:.6f}",f"{(a-b)/a*100:.4f}",f"{1024/a:.6f}",f"{1024/b:.6f}"])
-lines=[
- "STATUS=ANALYSIS_PASS",f"MODEL_SHA256={model_sha}",f"CONTEXT={context}",
- f"MAX_TOKENS_PER_TURN={max_tokens}","TURNS_PER_RUN=2",f"PAIRS={pairs}",
- f"MEASURED_RUNS={len(rows)}","WARMUPS=2",
- "METRIC=EFFECTIVE_TOTAL_THROUGHPUT_1024_GENERATED_TOKENS_PER_RUN",
- *statline("AVX2_ELAPSED_S",avx),*statline("VNNI_ELAPSED_S",vnn),
- f"AVX2_EFFECTIVE_TPS={1024/statistics.mean(avx):.6f}",
- f"VNNI_EFFECTIVE_TPS={1024/statistics.mean(vnn):.6f}",
- f"VNNI_SPEEDUP_PCT={(statistics.mean(avx)-statistics.mean(vnn))/statistics.mean(avx)*100:.4f}",
- f"PAIRED_VNNI_MINUS_AVX2_MEAN_S={mean_diff:.6f}",
- f"PAIRED_DIFF_SD_S={sd_diff:.6f}",
- f"PAIRED_DIFF_95CI_LOW_S={mean_diff-margin:.6f}",
- f"PAIRED_DIFF_95CI_HIGH_S={mean_diff+margin:.6f}",
- f"VNNI_WINS={sum(x<0 for x in diff)}",f"AVX2_WINS={sum(x>0 for x in diff)}",
- f"TIES={sum(x==0 for x in diff)}",
- f"AVX2_PREFILL_MEAN_TPS={statistics.mean(vals('prefill1_tps','avx2')+vals('prefill2_tps','avx2')):.6f}",
- f"VNNI_PREFILL_MEAN_TPS={statistics.mean(vals('prefill1_tps','vnni')+vals('prefill2_tps','vnni')):.6f}",
- f"AVX2_DECODE_MEAN_TPS={statistics.mean(vals('decode1_tps','avx2')+vals('decode2_tps','avx2')):.6f}",
- f"VNNI_DECODE_MEAN_TPS={statistics.mean(vals('decode1_tps','vnni')+vals('decode2_tps','vnni')):.6f}",
- f"AVX2_MAX_RSS_KB={max(int(r['rss_kb']) for r in rows if r['variant']=='avx2')}",
- f"VNNI_MAX_RSS_KB={max(int(r['rss_kb']) for r in rows if r['variant']=='vnni')}",
-]
-with open(summary_path,"w",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
-print("\n".join(lines))
+    w=csv.writer(f,delimiter="\\t")
+    w.writerow(["round","decode_vnni_minus_avx2_ms","prefill_vnni_minus_avx2_ms","elapsed_vnni_minus_avx2_s"])
+    for i,k in enumerate(sorted(by_round)):
+        w.writerow([k,f"{paired['decode'][i]:.3f}",f"{paired['prefill'][i]:.3f}",f"{paired['elapsed'][i]:.4f}"])
+def ci(xs):
+    mean=statistics.mean(xs); sd=statistics.stdev(xs)
+    margin=2.262157*sd/math.sqrt(len(xs))
+    return mean,sd,mean-margin,mean+margin
+def statline(label,xs):
+    m=statistics.mean(xs); sd=statistics.stdev(xs)
+    return [f"{label}_MEAN={m:.4f}",f"{label}_MEDIAN={statistics.median(xs):.4f}",
+            f"{label}_SD={sd:.4f}",f"{label}_CV_PERCENT={sd/m*100:.3f}"]
+lines=["STATUS=ANALYSIS_PASS",f"MODEL_SHA256={model_sha}",f"CONTEXT={context}",
+       f"TOKENS_PER_TURN={max_tokens}","TURNS=2",f"PAIRS={pairs}",
+       f"MEASURED_RUNS={len(rows)}","WARMUPS=2"]
+for metric in ("decode","prefill","elapsed"):
+    av=[metrics[metric](by_round[k]["avx2"]) for k in sorted(by_round)]
+    vn=[metrics[metric](by_round[k]["vnni"]) for k in sorted(by_round)]
+    label=metric.upper()
+    lines += statline("AVX2_"+label,av)+statline("VNNI_"+label,vn)
+    mean,sd,lo,hi=ci(paired[metric])
+    unit="_ms" if metric!="elapsed" else "_s"
+    lines += [f"VNNI_MINUS_AVX2_{label}_MEAN={mean:.4f}{unit}",
+              f"VNNI_MINUS_AVX2_{label}_PAIRED_95CI={lo:.4f},{hi:.4f}{unit}",
+              f"PAIRS_FAVORING_VNNI_{label}={sum(x<0 for x in paired[metric])}",
+              f"PAIRS_FAVORING_AVX2_{label}={sum(x>0 for x in paired[metric])}"]
+avx_decode=sum(metrics["decode"](by_round[k]["avx2"]) for k in by_round)
+vn_decode=sum(metrics["decode"](by_round[k]["vnni"]) for k in by_round)
+avx_prefill=sum(metrics["prefill"](by_round[k]["avx2"]) for k in by_round)
+vn_prefill=sum(metrics["prefill"](by_round[k]["vnni"]) for k in by_round)
+lines += [f"AVX2_DECODE_AGG_TOKENS_PER_SECOND={10240/(avx_decode/1000):.4f}",
+          f"VNNI_DECODE_AGG_TOKENS_PER_SECOND={10240/(vn_decode/1000):.4f}",
+          f"AVX2_PREFILL_AGG_TOKENS_PER_SECOND={2140/(avx_prefill/1000):.4f}",
+          f"VNNI_PREFILL_AGG_TOKENS_PER_SECOND={2140/(vn_prefill/1000):.4f}",
+          f"AVX2_MAX_RSS_KB={max(int(r['rss_kb']) for r in rows if r['variant']=='avx2')}",
+          f"VNNI_MAX_RSS_KB={max(int(r['rss_kb']) for r in rows if r['variant']=='vnni')}",
+          f"AVX2_SWAPIN_PAGES={sum(int(r['swapin_pages']) for r in rows if r['variant']=='avx2')}",
+          f"VNNI_SWAPIN_PAGES={sum(int(r['swapin_pages']) for r in rows if r['variant']=='vnni')}",
+          f"AVX2_SWAPOUT_PAGES={sum(int(r['swapout_pages']) for r in rows if r['variant']=='avx2')}",
+          f"VNNI_SWAPOUT_PAGES={sum(int(r['swapout_pages']) for r in rows if r['variant']=='vnni')}",
+          "P_VALUE=NOT_COMPUTED",
+          "INTERPRETATION=DO_NOT_CLAIM_A_WIN_IF_PAIRED_CI_INCLUDES_ZERO"]
+with open(summary_path,"w",encoding="utf-8") as f: f.write("\\n".join(lines)+"\\n")
+print("\\n".join(lines))
 PY
 
   [[ "$(sha256sum "$MODEL" | awk '{print $1}')" == "$EXPECTED_MODEL_SHA" ]] || { echo "ERROR: final model SHA mismatch" >&2; exit 30; }
