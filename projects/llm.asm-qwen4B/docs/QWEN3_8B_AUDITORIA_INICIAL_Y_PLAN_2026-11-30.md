@@ -101,6 +101,22 @@ Cada fila de 4096 elementos ocupa 4352 bytes en este layout Q8_0 (4096 bytes de 
 
 Este cambio solo resuelve la contabilidad de recursos. El estimador no valida tensores reales, no confirma el inventario Safetensors, no define el offset binario definitivo y no habilita la exportación. Las pruebas nuevas están escritas, pero todavía no se han ejecutado en un runner ni en MSI.
 
+## 4.2. Inventario remoto fijado sin descargar pesos
+
+Se ha inspeccionado la vista de archivos y el índice Safetensors en la misma revisión oficial `e8bbd8252970581ea5b08b6a5b3e668adaf3161a`. El índice declara `metadata.total_size = 16,381,470,720` bytes y sitúa `model.embed_tokens.weight` en el shard 1 y `lm_head.weight` en el shard 5. La vista del repositorio enumera cinco shards.
+
+| Shard | Tamaño mostrado por HF | SHA-256 del puntero Xet |
+|---|---:|---|
+| `model-00001-of-00005.safetensors` | 4 GB | `31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f` |
+| `model-00002-of-00005.safetensors` | 3.99 GB | `5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282` |
+| `model-00003-of-00005.safetensors` | 3.96 GB | `c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836` |
+| `model-00004-of-00005.safetensors` | 3.19 GB | `b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a` |
+| `model-00005-of-00005.safetensors` | 1.24 GB | `20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff` |
+
+`tokenizer.json` figura con 11.4 MB y SHA-256 `aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4`. Los tamaños de la tabla son los valores redondeados de la interfaz de Hugging Face; los SHA-256 proceden de los metadatos de puntero Xet, no de descargas locales.
+
+El inventario reproducible queda en [`profiles/qwen3-8b-checkpoint-inventory.json`](../profiles/qwen3-8b-checkpoint-inventory.json). Permanecen pendientes el SHA-256 del índice y de `config.json`, la lectura de cabeceras Safetensors, la auditoría exacta de formas/dtypes/offsets y los hashes de los ficheros auxiliares del tokenizer. Por tanto, esto es un preflight remoto parcial, no el gate A completo.
+
 ## 5. Presupuesto preliminar
 
 La PR #28 informa de un artefacto Qwen3-8B Q8_0 de aproximadamente **8.31 GiB**. Es una cifra de referencia de esa PR, no el tamaño certificado de un artefacto generado por nuestro exportador.
