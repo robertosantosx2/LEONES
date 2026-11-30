@@ -47,8 +47,7 @@ if [[ -z "$MEM_KB" ]] || (( MODEL_DISK < MIN_DISK || OUTPUT_DISK < MIN_DISK || M
 fi
 if [[ ! -x "$PYTHON" ]] || ! "$PYTHON" -c 'import numpy' >/dev/null 2>&1; then
   python3 -m venv "$VENV"
-  "$VENV/bin/pip" install --disable-pip-version-check -r \
-    numpy==2.2.6
+  "$PYTHON" -m pip install --disable-pip-version-check numpy==2.2.6
 fi
 if [[ ! -x "$PYTHON" ]] || ! "$PYTHON" -c 'import numpy' >/dev/null 2>&1; then
   echo "ERROR: NumPy venv missing. Run the pinned MSI regression runner first to prepare it." >&2
