@@ -87,9 +87,10 @@
         "Metadata-only inventory: five pinned Safetensors shards, Xet SHA-256 metadata, tokenizer.json SHA-256 and index tensor placements recorded in profiles/qwen3-8b-checkpoint-inventory.json",
         "Upstream llm.asm PR #28 reports Qwen3-8B Q8_0 UEFI/QEMU loading and arithmetic smoke; PR remains open and unmerged",
         "CPU-only GitHub Actions metadata-only HTTP Range preflight PASS (run 46411932914): 399/399 BF16 tensors, no missing tensors or shape mismatches; 46,056 header bytes + 11,422,654 tokenizer bytes downloaded; 0 weight payload bytes.",
-        "GitHub Actions run 46412634724 green: 72 Python tests, Qwen3-8B metadata preflight, untied writer/native-validator synthetic test, upstream runtime patch application, and Linux inference + bare-metal builds for FAST_Q8=1/0."
+        "GitHub Actions run 46412634724 green: 72 Python tests, Qwen3-8B metadata preflight, untied writer/native-validator synthetic test, upstream runtime patch application, and Linux inference + bare-metal builds for FAST_Q8=1/0.",
+        "Latest native untied guard CI PASS: run 46426857579 (2026-11-30), valid untied fixture and zero/misaligned/noncanonical/out-of-file LM-head negative cases; Linux/bare-metal compile gates FAST_Q8=1/0 passed. This remains synthetic, not real checkpoint export/inference."
       ],
-      "notes": "Metadata-only preflight and all GitHub CI/build gates passed. No weight payload was downloaded. The provisional writer and runtime patch have only synthetic/native structural validation; real Qwen3-8B export, MSI CPU inference, reference-logit parity and performance remain unverified. Keep status planned pending maintainer confirmation and MSI gates."
+      "notes": "Metadata-only preflight and GitHub CI/build gates passed, including native tied/untied guard fixtures (run 46426857579). No weight payload was downloaded. The byte-112 off_lm_head contract remains provisional pending upstream maintainer confirmation. Real Qwen3-8B export, MSI CPU inference, reference-logit parity and performance remain unverified; keep status planned."
     },
     {
       "profile_id": "qwen3-14b",
