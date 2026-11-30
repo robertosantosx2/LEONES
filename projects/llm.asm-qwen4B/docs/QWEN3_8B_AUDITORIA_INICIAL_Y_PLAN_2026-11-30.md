@@ -141,6 +141,8 @@ En esta rama se ha implementado el contrato compatible con la extensión visible
 - `patches/upstream-untied-lm-head-runtime.patch`: selecciona `CTX_EMB_PTR` para tied y `CTX_LMHEAD_PTR` para untied, dentro del contexto existente de 384 bytes.
 - Tests sintéticos añadidos para metadata, writer y layout. El workflow de CI aplica ambos patches y ejecuta builds Linux/bare-metal y pruebas Python/native.
 
+Primera repetición de CI (run **46412340069**): el job `validator-tests` pasó con **72 tests**; en el job upstream también pasaron ambos preflights, la paridad del cuantizador, aplicación de los dos patches, harness NASM nativo, compilación del guard bare-metal, límite BPE 1024/1025 y CLI de solo lectura. El job se detuvo en una única aserción del test de cabecera tied (la expectativa representaba los bytes NUL como texto literal); esa aserción ya está corregida en el commit `871bed9`. Los builds de inferencia Linux y kernel bare-metal quedan pendientes de la siguiente ejecución.
+
 La CI no se ha confirmado verde y el mantenedor aún no ha respondido a la consulta sobre el contrato. No se afirma todavía compatibilidad end-to-end ni se han descargado pesos.
 
 ## 5. Presupuesto preliminar
