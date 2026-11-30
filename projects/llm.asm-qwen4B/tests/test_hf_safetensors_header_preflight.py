@@ -110,7 +110,7 @@ class HFSafetensorsHeaderPreflightTests(unittest.TestCase):
         from hf_safetensors_header_preflight import main
         from unittest.mock import patch
 
-        report = {"status": "PASS", "metadata_only": True, "weight_payload_bytes_downloaded": 0}
+        report = {"status": "PASS", "revision": "fixture", "shard_count": 1, "tensor_count": 1, "metadata_only": True, "weight_payload_bytes_downloaded": 0}
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "preflight.json"
             with patch("hf_safetensors_header_preflight.audit_repository", return_value=report):
