@@ -188,5 +188,43 @@ class SafetensorsMetadataAuditTests(unittest.TestCase):
         )
 
 
+    def test_untied_checkpoint_requires_independent_lm_head(self):
+        config = tiny_config()
+        config["tie_word_embeddings"] = False
+        (self.root / "config.json").write_text(json.dumps(config))
+        write_shard(self.root / "model.safetensors", tiny_tensors())
+        report = audit.inspect_model(self.root)
+        self.assertTrue(report["shape_audit"]["checked"])
+        self.assertIn(
+            "lm_head.weight (untied embeddings required)",
+            report["shape_audit"]["missing"],
+        )
+
+    def test_untied_checkpoint_audits_independent_lm_head_shape(self):
+        config = tiny_config()
+        config["tie_word_embeddings"] = False
+        (self.root / "config.json").write_text(json.dumps(config))
+        tensors = tiny_tensors()
+        tensors["lm_head.weight"] = ("F32", [32, 32], b"\\0" * (32 * 32 * 4))
+        write_shard(self.root / "model.safetensors", tensors)
+        report = audit.inspect_model(self.root)
+        self.assertTrue(report["shape_audit"]["checked"])
+        self.assertEqual(report["shape_audit"]["missing"], [])
+        self.assertEqual(report["shape_audit"]["mismatches"], [])
+
+    def test_untied_checkpoint_rejects_wrong_lm_head_shape(self):
+        config = tiny_config()
+        config["tie_word_embeddings"] = False
+        (self.root / "config.json").write_text(json.dumps(config))
+        tensors = tiny_tensors()
+        tensors["lm_head.weight"] = ("F32", [31, 32], b"\\0" * (31 * 32 * 4))
+        write_shard(self.root / "model.safetensors", tensors)
+        report = audit.inspect_model(self.root)
+        self.assertEqual(
+            report["shape_audit"]["mismatches"],
+            [{"tensor": "lm_head.weight", "expected": [32, 32], "actual": [31, 32]}],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
