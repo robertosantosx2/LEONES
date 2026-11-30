@@ -6,7 +6,7 @@
 
 ## Objective
 
-Repeat the Qwen3-4B paired AVX2 / AVX-VNNI methodology on the real Qwen3-8B Q8_0 ASMBIN, expanding the context capacity from 2,048 to **4,096 tokens**. This is a CPU-only experiment. No GPU, CUDA, cuBLAS, or accelerator path is permitted.
+Repeat the Qwen3-4B paired AVX2 / AVX-VNNI methodology on the real Qwen3-8B Q8_0 ASMBIN, keeping the exact **2,048-token context** used by the Qwen3-4B 10x512 campaign. This is a CPU-only experiment. No GPU, CUDA, cuBLAS, or accelerator path is permitted.
 
 The comparison isolates the AVX2 baseline from the AVX-VNNI kernel while holding model, prompt, context, thread count, FAST_Q8 mode, and runtime patches constant.
 
@@ -24,13 +24,13 @@ The comparison isolates the AVX2 baseline from the AVX-VNNI kernel while holding
 | Turns per process | 2 |
 | Generation cap | 512 tokens per turn |
 | Generated tokens | 1,024 per process; 20,480 across the 20 measured processes |
-| Context capacity | **4,096 tokens** |
+| Context capacity | **2,048 tokens (same as Qwen3-4B)** |
 | Threads | 4 |
 | CPU affinity | `taskset -c 4-7` |
 | Per-process timeout | 1,200 seconds |
 | Execution priority | detached, `nice 10`, `ionice -c 2 -n 7` |
 
-The two Spanish prompts retain the structure of the Qwen3-4B campaign, updated to ask about Qwen3-8B. Each variant receives the same `chat.input`, including the two turns and final `/quit`. The 4,096 value is the runtime context capacity, not a claim that every turn fills all 4,096 positions; actual prompt-token counts are captured per turn so occupancy is visible in the evidence.
+The two Spanish prompts reproduce the exact Qwen3-4B campaign wording, changing only `4.000 millones` to `8.000 millones` and `Qwen3-4B` to `Qwen3-8B`. Each variant receives the same `chat.input`, including both turns and final `/quit`. The expected prompt token counts are captured and checked per run.
 
 Pair order alternates to reduce systematic order and thermal bias:
 
@@ -39,15 +39,11 @@ Pair order alternates to reduce systematic order and thermal bias:
 
 The campaign is sequential; AVX2 and VNNI are never run concurrently.
 
-## Why context 4,096
+## Exact workload parity with Qwen3-4B
 
-Qwen3-8B has 36 layers, 8 KV heads, head dimension 128, and BF16 KV elements. The theoretical K+V cache allocation at 4,096 tokens is:
+The 8B campaign reproduces the Qwen3-4B `qwen3-4b-vnni-ab-10x512-r2` workload: 10 paired rounds, two chat turns, 512 generated tokens per turn, context 2,048, four threads and CPU affinity 4–7. The two prompts are the same Spanish prompts from the 4B `chat.input`; only the explicit model-size/model-name references change from 4B to 8B. The prompt wording, order, task, and `/quit` terminator remain unchanged.
 
-`36 × 8 × 128 × 2 bytes × 2 (K and V) × 4,096 = 603,979,776 bytes`
-
-That is approximately **576 MiB**. At 2,048 tokens it is approximately 288 MiB. The expansion therefore adds about 288 MiB of KV-cache capacity over the previous 4B protocol's context setting.
-
-The prior Qwen3-8B functional inference at context 512 observed peak RSS of 7,891,476 KiB. Context 4,096 is a deliberate stress increase, not a claim that the 8B model has already passed this configuration.
+The 4B reference input is archived at `benchmarks/evidence/qwen3-4b-vnni-ab-10x512-r2/chat.input`. This preserves a controlled comparison rather than introducing a new 4,096-token stress workload. Qwen3-8B's greater memory demand remains a preflight/runtime risk; the campaign stops if its resource floors are crossed.
 
 ## Build and variant provenance
 
