@@ -87,7 +87,7 @@ La implementación sigue provisionalmente el diseño observable de upstream PR #
 
 ## 4.1. Avance GitHub — 2026-11-30
 
-Se ha actualizado `tools/qwen3_resource_estimate.py` para aceptar únicamente una declaración booleana explícita de `tie_word_embeddings` y calcular por separado la matriz de embeddings y la matriz `lm_head` cuando el checkpoint no las comparte. Se añadieron pruebas unitarias para el caso ligado, no ligado y una configuración sintética con las dimensiones oficiales de Qwen3-8B.
+Se ha actualizado `tools/qwen3_resource_estimate.py` para calcular por separado embeddings y `lm_head` cuando el checkpoint no las comparte; los valores explícitos de `tie_word_embeddings` deben ser booleanos y la ausencia del campo conserva el default ligado histórico. Se añadieron pruebas unitarias para el caso ligado, no ligado y una configuración sintética con las dimensiones oficiales de Qwen3-8B.
 
 Estimación estática Q8_0 para Qwen3-8B, con escalas FP16:
 
@@ -123,7 +123,7 @@ El inventario reproducible queda en [`profiles/qwen3-8b-checkpoint-inventory.jso
 
 En esta rama se ha implementado el contrato compatible con la extensión visible en upstream PR #28: cabecera `<4s9I2f4I7Q8s`, `off_lm_head` en byte 112 y bytes 120–127 reservados a cero. Los artefactos ligados mantienen `FLAG_TIED_EMB` y `off_lm_head=0`, por lo que conservan la semántica y el tamaño de cabecera históricos.
 
-- `asmbin_stream_writer.py`: requiere `tie_word_embeddings` booleano; para `false` exige `lm_head.weight` y lo cuantiza con el mismo Q8_0 row-split en chunks acotados.
+- `asmbin_stream_writer.py`: acepta el default ligado histórico si falta `tie_word_embeddings`, rechaza valores explícitos no booleanos y, para `false`, exige `lm_head.weight` y lo cuantiza con el mismo Q8_0 row-split en chunks acotados.
 - `asmbin_validate.py`: comprueba flag/offset, alineación, ubicación exacta tras RMSNorm, overflow, rango y tamaño final.
 - `asmbin_validate.asm`: replica las comprobaciones estructurales para el CLI NASM.
 - `patches/upstream-untied-lm-head-runtime.patch`: selecciona `CTX_EMB_PTR` para tied y `CTX_LMHEAD_PTR` para untied, dentro del contexto existente de 384 bytes.
