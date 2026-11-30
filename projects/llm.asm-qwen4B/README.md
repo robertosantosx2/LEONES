@@ -75,9 +75,10 @@ El código upstream de referencia se mantiene sin modificaciones; los builds y p
 - [Auditoría inicial, estado upstream y plan de validación](docs/QWEN3_8B_AUDITORIA_INICIAL_Y_PLAN_2026-11-30.md)
 - [Inventario remoto fijado del checkpoint (hashes Xet, shards y tokenizer; sin pesos descargados)](profiles/qwen3-8b-checkpoint-inventory.json)
 
-El perfil oficial se ha registrado como `planned` con configuración preliminar fijada. **Toda esta campaña es CPU-only x86-64; no se utilizarán GPU ni CUDA.** No se han descargado ni exportado los pesos. El inventario remoto confirma `lm_head.weight` separado en el shard 5 y embeddings en el shard 1; el preflight HTTP Range se ha ampliado para aceptar modelos no ligados y se añadirá a CI con la revisión oficial fijada. Siguen pendientes la validación real de cabeceras, la representación en ASMBIN y la integración del exportador streaming con el runtime.
+El perfil oficial se mantiene `planned`. **Toda esta campaña es CPU-only x86-64; no se utilizarán GPU ni CUDA.** No se han descargado pesos. El inventario remoto confirma `lm_head.weight` separado en el shard 5 y embeddings en el shard 1. El preflight HTTP Range admite ya embeddings no ligados y se ha añadido a la CI fijada, que guardará el informe JSON como artefacto. El writer streaming, los validadores Python/NASM y un patch aislado del runtime Linux contienen una implementación provisional compatible con el layout de upstream PR #28; la CI todavía no se ha confirmado verde y falta la confirmación del mantenedor.
 
-- [Contrato propuesto ASMBIN para LM head ligado/no ligado](docs/ASMBIN_UNTIED_LM_HEAD_CONTRACT.md)
+- [Contrato e implementación provisional ASMBIN para LM head ligado/no ligado](docs/ASMBIN_UNTIED_LM_HEAD_CONTRACT.md)
+- [Patch aislado para el runtime Linux CPU-only](patches/upstream-untied-lm-head-runtime.patch)
 - [Seguimiento de implementación y criterios de aceptación — LEONES #298](https://github.com/robertosantosx2/LEONES/issues/298)
 - [PR de trabajo en borrador — LEONES #299](https://github.com/robertosantosx2/LEONES/pull/299)
 
