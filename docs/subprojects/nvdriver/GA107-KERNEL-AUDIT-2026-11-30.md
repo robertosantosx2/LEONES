@@ -7,7 +7,7 @@
 
 ## Dictamen ejecutivo
 
-**NO-GO para compilación/carga en el MSI como driver sustituto o prueba de CUDA.**  
+**NO-GO para compilación/carga en el MSI como driver sustituto o prueba de CUDA sobre GA107.**  
 **GO limitado** para continuar revisión documental, análisis estático y preparar una futura compilación aislada que no instale ni cargue el módulo.
 
 La tabla de productos reconoce el PCI ID `10de:25a2` como NVIDIA GeForce RTX 3050 Laptop GPU y lo asigna a `Route::BothGsp`. La matriz clasifica Ampere/GA107 como GSP-RM con HAL/MMU conectados y verificados offline, pero explícitamente no probados en silicio físico. El ledger upstream indica `completion_proven: false`, y limita la validación física reportada a GV100/V100. Esto no demuestra soporte operativo de la RTX 3050 Laptop GA107M.
@@ -29,9 +29,10 @@ En `kernel-open/nvidia/pci_driver.c`:
 - `nv_rs_probe()` comprueba el parámetro `pci_target` y la admisión del producto.
 - Abre una lease PCI y lee registros BAR0 `BOOT0`, `BOOT1` y `BOOT42`.
 - Crea el objeto de ownership y registra nodos auxiliares/RM API y hwmon.
-- El propio mensaje final del probe es: **“Rust PCI/DMA preparation complete; engine initialization and CUDA unavailable”**.
+- El propio mensaje final del probe es: **“Rust PCI/DMA preparation complete; engine initialization and CUDA unavailable”**. Esto describe el estado al terminar el probe: no inicializa motores en esa fase.
+- Hay una ruta de ejecución diferida: `runtime_engines` es un parámetro de módulo, desactivado por defecto; cuando está activado, `rmapi_node.c` llama a `nv_rs_gpu_owner_runtime_start()` al abrir el nodo de GPU y `gpu_owner.c` ejecuta `nv_rs_gpu_first_open()` en un kthread. El comentario del parámetro promete first-open hasta Level 9 y motores vivos para sesiones RM API/UVM. El instalador upstream establece por defecto `MODPROBE_ARGS=runtime_engines=1` si se ejecuta.
 
-Por tanto, el probe no equivale a inicialización completa de motores ni a una GPU CUDA utilizable.
+Por tanto, no sería correcto concluir que el proyecto carece de ruta runtime/CUDA en todas las condiciones. La conclusión precisa es que el probe por sí solo no inicializa motores; existe una ruta opt-in de first-open, pero la evidencia física publicada no demuestra que esa ruta funcione en GA107M/SM86.
 
 ### 3. Superficie de vinculación PCI: precaución importante
 
@@ -50,7 +51,7 @@ Esto es evidencia de compatibilidad de código fuente declarada por upstream, no
 
 ### 5. Objetivo Makefile
 
-El Makefile raíz declara el módulo implementado como `nvidia_rs` y el mensaje de ayuda lo describe como **diagnostic module (no GPU/CUDA support)**. La instalación exige `INSTALL_MOD_PATH` de staging y rechaza `/`, pero esa salvaguarda no hace segura una carga en hardware.
+El Makefile raíz declara el módulo implementado como `nvidia_rs` y su mensaje de ayuda aún lo describe como **diagnostic module (no GPU/CUDA support)**. Esa ayuda está desfasada/incompleta frente a la ruta opt-in `runtime_engines=1` descrita en `gpu_owner.c`, `rmapi_node.c` e `install.sh`; no debe usarse como única descripción de capacidades. La instalación de Makefile exige `INSTALL_MOD_PATH` de staging y rechaza `/`, pero esa salvaguarda no hace segura una carga en hardware.
 
 No ejecutar `install.sh`, `make modules`, `make modules_install`, `modprobe`, `rmmod`, DKMS, PCI reset/rebind ni scripts de hardware durante esta fase.
 
@@ -61,8 +62,9 @@ No ejecutar `install.sh`, `make modules`, `make modules_install`, `modprobe`, `r
 | PCI ID RTX 3050 Laptop 10de:25a2 | Reconocido en código | Tabla generada de productos |
 | Ruta Ampere / GA107 GSP-RM | Conectada, verificación offline | Matriz upstream; no silicio |
 | SM86 / GA107M en hardware | No demostrado | Sin validación física upstream reportada |
-| Inicialización completa de motores | No disponible en probe | Mensaje explícito en `pci_driver.c` |
-| CUDA en esta etapa del módulo | No disponible | Mensaje explícito en `pci_driver.c` y Makefile |
+| Inicialización de motores durante probe | No se realiza | Mensaje explícito en `pci_driver.c` |
+| Ruta runtime/first-open | Existe, opt-in | `runtime_engines=1` → `nv_rs_gpu_owner_runtime_start()` → `nv_rs_gpu_first_open()`; falta validación GA107 física |
+| CUDA en GA107M/SM86 | No demostrado | La ruta runtime existe, pero no hay evidencia física Ampere/GA107 en el ledger |
 | ABI/kernel MSI | Pendiente | Requiere versión/configuración/headers exactos |
 | CI upstream / pruebas offline | No equivale a hardware | No eleva la clasificación a validado físicamente |
 | Carga en MSI | Bloqueada | Riesgo de competir con el driver actual |
@@ -81,6 +83,8 @@ No ejecutar `install.sh`, `make modules`, `make modules_install`, `modprobe`, `r
 - [Matriz de GPU y validación física](https://github.com/QuixiAI/nvdriver/blob/4472b75ccd698fb96b6a3077d283e5a18cd63610/docs/PARITY_AND_UNLOCKS.md)
 - [Tabla de productos generada](https://github.com/QuixiAI/nvdriver/blob/4472b75ccd698fb96b6a3077d283e5a18cd63610/src/nvidia/src/hardware/generated.rs)
 - [Makefile](https://github.com/QuixiAI/nvdriver/blob/4472b75ccd698fb96b6a3077d283e5a18cd63610/Makefile)
+- [Runtime first-open y parámetro runtime_engines](https://github.com/QuixiAI/nvdriver/blob/4472b75ccd698fb96b6a3077d283e5a18cd63610/kernel-open/nvidia/gpu_owner.c)
+- [Apertura RM API que inicia runtime](https://github.com/QuixiAI/nvdriver/blob/4472b75ccd698fb96b6a3077d283e5a18cd63610/kernel-open/nvidia/rmapi_node.c)
 - [Compatibilidad de kernel](https://github.com/QuixiAI/nvdriver/blob/4472b75ccd698fb96b6a3077d283e5a18cd63610/docs/KERNEL_COMPAT.md)
 - [Ledger de paridad](https://github.com/QuixiAI/nvdriver/blob/4472b75ccd698fb96b6a3077d283e5a18cd63610/reports/parity-ledger.json)
 
