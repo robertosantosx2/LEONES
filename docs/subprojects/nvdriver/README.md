@@ -1,6 +1,6 @@
 # nvdriver — driver NVIDIA experimental para Linux
 
-**Estado LEONES:** submódulo incorporado; revisión documental inicial. No compilado, instalado ni cargado.
+**Estado LEONES:** submódulo incorporado; auditoría estática inicial completada. No compilado, instalado ni cargado.
 
 ## Procedencia y pin
 
@@ -19,11 +19,23 @@ El proyecto se presenta como un driver Linux NVIDIA de reemplazo, `#![no_std]` R
 
 Estas son **declaraciones de upstream**, no verificaciones de LEONES. En particular, el soporte listado para Ampere/RTX 30 no demuestra que una RTX 3050 Laptop (GA107M, SM86) pueda arrancar o funcionar con este módulo en el kernel instalado.
 
+## Resultado de auditoría estática (2026-11-30)
+
+**NO-GO para sustituir el driver actual, cargar el módulo en el MSI o esperar CUDA funcional.** La revisión del commit fijado encontró:
+
+- La tabla de productos reconoce el PCI ID `10de:25a2` como RTX 3050 Laptop y lo enruta por `Route::BothGsp`; la matriz Ampere/GA107 declara verificación offline, no física.
+- El probe PCI de `kernel-open/nvidia/pci_driver.c` termina con el mensaje explícito **“Rust PCI/DMA preparation complete; engine initialization and CUDA unavailable”**.
+- El ledger upstream indica `completion_proven: false` y la validación física reportada se limita a GV100/V100.
+- La tabla PCI usa un selector amplio NVIDIA/display. `pci_target` vacío evita adquirir dispositivos por defecto, pero `pci_target=*` puede competir por GPUs que ya gestiona el driver de producción. **No habilitar `pci_target=*` en el MSI.**
+- El Makefile raíz describe el módulo como diagnóstico, sin soporte GPU/CUDA. La documentación de guards de kernel (5.15–7.3+) no demuestra build contra el kernel concreto del MSI.
+
+Informe completo, matriz de evidencia y próximos pasos: [GA107 y auditoría de kernel](GA107-KERNEL-AUDIT-2026-11-30.md).
+
 ## Alcance e invariantes LEONES
 
 1. Mantener el código y el historial upstream dentro del submódulo; no copiarlo ni relicenciarlo en el repositorio principal.
 2. El driver instalado actualmente permanece intacto. Este cambio no modifica paquetes, módulos, initramfs, Secure Boot, configuración del sistema ni estado del dispositivo.
-3. No ejecutar `install.sh`, `make modules`, `modprobe`, `rmmod`, DKMS, PCI reset/rebind ni scripts de hardware como parte de esta incorporación.
+3. No ejecutar `install.sh`, `make modules`, `modprobe`, `rmmod`, DKMS, PCI reset/rebind ni scripts de hardware como parte de esta incorporación o auditoría.
 4. Cualquier build local o prueba física requiere una gate específica, revisión de compatibilidad con kernel/GPU, plan de rollback y autorización humana previa.
 5. Los resultados se clasificarán por separado: inspección documental, análisis estático, build, tests offline, CI y validación física.
 
@@ -33,13 +45,15 @@ La API de GitHub no declara una licencia SPDX para el repositorio y no se encont
 
 Por tanto, el submódulo conserva upstream sin asumir una licencia para LEONES. Antes de redistribuir/copiar archivos o publicar derivados se requiere aclaración de licencia y revisión de los avisos aplicables.
 
-## Primera gate — incorporación documental
+## Fases y aceptación
 
 - [x] Verificar repositorio, rama y commit upstream.
 - [x] Inspeccionar árbol Git recursivo completo y ausencia de submódulos anidados.
 - [x] Registrar procedencia, pin, tamaño, límites de evidencia y estado de licencia.
 - [x] Añadir submódulo y documentación navegable en LEONES.
-- [ ] Revisar arquitectura, dependencias, ABI de kernel, compatibilidad y superficie de seguridad.
-- [ ] Proponer una gate separada para build offline/CI; MSI solo si es imprescindible y autorizado.
+- [x] Revisar inicialmente PCI ID, ruta Ampere/GA107, probe, Makefile y guards de kernel.
+- [ ] Completar revisión estática del camino GSP-RM/GA107, firmware, MMU, DMA, IRQ y estados de inicialización.
+- [ ] Proponer una gate separada para build aislado/CI; MSI solo si es imprescindible y autorizado.
+- [ ] Validación física en hardware dedicado/aislado, nunca sobre el GPU primario del MSI sin gate y rollback demostrados.
 
-**Aceptación de esta fase:** incorporación documental y pin reproducible. No implica compatibilidad, seguridad demostrada, build exitoso, funcionamiento de hardware ni aceptación de producción.
+**Aceptación actual:** incorporación documental, pin reproducible y auditoría estática inicial. No implica compatibilidad, seguridad demostrada, build exitoso, funcionamiento de hardware ni aceptación de producción.
