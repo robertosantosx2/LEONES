@@ -334,13 +334,13 @@ asmbin_validate:
     ; Q8 row bytes = dim + dim/32 * (2 bytes v2 or 4 bytes v1).
     mov     eax, [rdi + HDR_DIM]
     mov     ecx, eax
-    mov     r9d, 3
     cmp     dword [rdi + HDR_VERSION], ASMBIN_VERSION_V2
-    jne     .lm_head_scale_ready
-    mov     r9d, 4
+    je      .lm_head_fp16_scale
+    shr     ecx, 3
+    jmp     .lm_head_scale_ready
+.lm_head_fp16_scale:
+    shr     ecx, 4
 .lm_head_scale_ready:
-    mov     cl, r9b
-    shr     ecx, cl
     add     eax, ecx
     mov     ecx, [rdi + HDR_VOCAB_SIZE]
     mul     ecx
