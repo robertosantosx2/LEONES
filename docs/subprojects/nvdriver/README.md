@@ -21,7 +21,7 @@ Estas son **declaraciones de upstream**, no verificaciones de LEONES. En particu
 
 ## Resultado de auditoría estática (2026-11-30)
 
-**NO-GO para sustituir el driver actual, cargar el módulo en el MSI o esperar CUDA funcional.** La revisión del commit fijado encontró:
+**NO-GO para sustituir el driver actual o probar la ruta runtime/CUDA en el MSI.** La revisión del commit fijado encontró:
 
 - La tabla de productos reconoce el PCI ID `10de:25a2` como RTX 3050 Laptop y lo enruta por `Route::BothGsp`; la matriz Ampere/GA107 declara verificación offline, no física.
 - El probe PCI de `kernel-open/nvidia/pci_driver.c` termina sin inicializar motores. Existe una ruta opt-in de first-open mediante `runtime_engines=1`, pero el ledger upstream indica `completion_proven: false` y la validación física reportada se limita a GV100/V100; GA107/SM86 no está validado en silicio.
