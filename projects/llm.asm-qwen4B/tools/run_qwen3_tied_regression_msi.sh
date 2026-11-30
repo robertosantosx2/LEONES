@@ -7,9 +7,18 @@ readonly UPSTREAM_URL="https://github.com/alesha-pro/llm.asm.git"
 readonly REPO_URL="https://github.com/robertosantosx2/LEONES.git"
 TAG="${QWEN3_TIED_REGRESSION_TAG:-qwen3-tied-regression-2026-11-30}"
 MODEL4B="${QWEN3_4B_MODEL_DIR:-$HOME/models/qwen3-4b-bf16}"
-MODEL06B="${QWEN3_06B_MODEL_DIR:-$HOME/llm-asm-qwen3-experiment/source/models/qwen3-0.6b-bf16}"
-OLD06B="${QWEN3_06B_ASMBIN:-$HOME/llm-asm-qwen3-experiment/source/models/qwen3-0.6b-q8_0.asmbin}"
-[[ -d "$MODEL06B" || ! -d "$HOME/models/qwen3-0.6b-bf16" ]] || MODEL06B="$HOME/models/qwen3-0.6b-bf16"
+MODEL06B="${QWEN3_06B_MODEL_DIR:-$HOME/llm-asm-pr54-bench-20261130/models/qwen3-0.6b-bf16}"
+OLD06B="${QWEN3_06B_ASMBIN:-$HOME/llm-asm-pr54-bench-20261130/models/qwen3-0.6b-q8_0.asmbin}"
+if [[ ! -d "$MODEL06B" ]]; then
+  for candidate in "$HOME/llm-asm-qwen3-experiment/source/models/qwen3-0.6b-bf16" "$HOME/models/qwen3-0.6b-bf16"; do
+    if [[ -d "$candidate" ]]; then MODEL06B="$candidate"; break; fi
+  done
+fi
+if [[ ! -s "$OLD06B" ]]; then
+  for candidate in "$HOME/llm-asm-qwen3-experiment/source/models/qwen3-0.6b-q8_0.asmbin" "$HOME/models/qwen3-0.6b-q8_0.asmbin"; do
+    if [[ -s "$candidate" ]]; then OLD06B="$candidate"; break; fi
+  done
+fi
 JOB="$HOME/.local/state/$TAG"
 for cmd in git tar python3 sha256sum df awk stat nasm gcc make timeout sed tee setsid nohup nice ionice; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: missing $cmd" >&2; exit 2; }
@@ -103,7 +112,12 @@ verify_sha "$OUT4" "8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050b
 printf 'QWEN3_4B_TIED_RUNTIME=PASS\n' >> "$JOB/run.state"
 sha256sum "$OUT4" "$OUT4.manifest.json" | tee "$JOB/qwen3-4b-artifact.sha256"
 echo "===== QWEN3-0.6B HISTORICAL REGRESSION ====="
-if [[ -d "$MODEL06B" && -f "$MODEL06B/config.json" && -f "$MODEL06B/tokenizer.json" ]]; then
+if [[ -d "$MODEL06B" && -f "$MODEL06B/config.json" && -f "$MODEL06B/tokenizer.json" && -f "$MODEL06B/model.safetensors" ]]; then
+  echo "QWEN3_06B_REVISION=c1899de289a04d12100db370d81485cdf75e47ca"
+  verify_size "$MODEL06B/model.safetensors" 1503300328
+  verify_sha "$MODEL06B/config.json" "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd"
+  verify_sha "$MODEL06B/tokenizer.json" "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+  verify_sha "$MODEL06B/model.safetensors" "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
   OUT6="$ART/qwen3-0.6b-regression.asmbin"
   "$PY" "$PROJECT/tools/asmbin_stream_writer.py" "$MODEL06B" --out "$OUT6" --max-seq-len 4096 --chunk-rows 64 --max-rss-gib 2 --native-validator "$BUILD/asmbin_validate_cli" | tee "$JOB/qwen3-0.6b-export.json"
   "$BUILD/asmbin_validate_cli" "$OUT6"
@@ -130,6 +144,7 @@ fi
 {
  echo "LEONES_COMMIT=$LEONES_COMMIT"; echo "UPSTREAM_COMMIT=$UPSTREAM_COMMIT"
  echo "QWEN3_4B_EXPECTED_SHA256=8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc"
+ echo "QWEN3_06B_REVISION=c1899de289a04d12100db370d81485cdf75e47ca"
  echo "QWEN3_06B_EXPECTED_SHA256=14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796"
  echo "NO_MODEL_WEIGHT_DOWNLOAD=1"
 } | tee "$JOB/summary.txt"
