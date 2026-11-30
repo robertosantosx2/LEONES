@@ -139,7 +139,7 @@ A successful file parse or model load alone is not sufficient. The runtime must 
 - `tools/asmbin_validate.py` and `tools/asmbin_validate.asm` validate tied/untied flag-offset consistency, alignment, canonical placement, size arithmetic, range and file end.
 - Synthetic Python tests cover tied and untied headers and writer output; the writer's native-validator path is exercised by the existing upstream Linux CI job when its runner is available.
 - `patches/upstream-untied-lm-head-runtime.patch` adds `CTX_LMHEAD_PTR` in the unused tail of the 384-byte context and directs logits projection to that pointer. It is applied after the existing model-init guard patch in the research CI workflow.
-- These code changes have not yet been confirmed green in GitHub Actions or on MSI. They do not establish end-to-end inference correctness.
+- GitHub Actions run 46412634724 passed 72 Python tests, both metadata preflights, patch application, native NASM validation, transactional writer tests and Linux/bare-metal builds for `FAST_Q8=1` and `FAST_Q8=0`. MSI validation, real Qwen3-8B export, inference and reference-logit parity remain pending.
 
 ## 9. Upstream alignment questions
 
