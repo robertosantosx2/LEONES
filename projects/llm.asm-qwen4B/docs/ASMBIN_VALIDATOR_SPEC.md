@@ -1,6 +1,6 @@
 # Especificación del validador ASMBIN v1/v2
 
-**Estado:** contrato ASMBIN v1/v2 con LM-head tied/untied; validador Python y guard NASM integrados mediante patch; cobertura sintética untied añadida y pendiente de CI  
+**Estado:** contrato ASMBIN v1/v2 con LM-head tied/untied; validador Python y guard NASM integrados mediante patch; cobertura sintética untied validada en CI (run 46426857579, PASS)  
 **Referencia:** `alesha-pro/llm.asm` commit `48feccbfd57cb669440f31ff64958d95bb8b848e`  
 **Propósito:** validar estructura, dimensiones y rangos sobre una región ya mapeada, antes de interpretar tensores o inicializar la inferencia.
 
@@ -313,7 +313,7 @@ La primera batería contiene fixtures sintéticos mínimos para v1 y v2, cabecer
 **Límite de esta fase:** el validador Python no sustituye las comprobaciones del loader NASM. Tampoco demuestra paridad numérica, tokenización semántica frente a Hugging Face ni compatibilidad real de un checkpoint.
 
 
-El validador admite ambos layouts: tied (`TIED_EMB=1`, `off_lm_head=0`) y untied (`TIED_EMB=0`, `off_lm_head` canónico). La cobertura nativa de LM-head untied se añadió al harness; el resultado de CI de ese cambio debe consultarse antes de declarar el gate cerrado. La multiplicación de `2 × n_layers × max_seq_len × kv_dim × 4` (KV-cache K+V FP32), `n_heads × max_seq_len × 4` (scores) y `vocab_size × 4` (logits) se comprueba contra uint64.
+El validador admite ambos layouts: tied (`TIED_EMB=1`, `off_lm_head=0`) y untied (`TIED_EMB=0`, `off_lm_head` canónico). La cobertura nativa de LM-head untied se añadió al harness y pasó en CI: [run 46426857579](https://github.com/robertosantosx2/LEONES/actions/runs/46426857579), incluido el harness nativo y los builds Linux/bare-metal con `FAST_Q8=1/0`. La multiplicación de `2 × n_layers × max_seq_len × kv_dim × 4` (KV-cache K+V FP32), `n_heads × max_seq_len × 4` (scores) y `vocab_size × 4` (logits) se comprueba contra uint64.
 
 
 ## Validador NASM de primera etapa
@@ -334,4 +334,4 @@ En tokenizer valida los sub-offsets canónicos (`byte_to_tok=64`, `token_offsets
 
 El harness usa fixtures sintéticos canónicos v1/v2, un cluster de colisión válido y casos negativos para punteros nulos, ABI, escalares FP32, stride incorrecto, sub-offsets, byte IDs, offsets no monótonos, BPE IDs/ranks, claves duplicadas, cadenas rotas y secciones fuera del archivo. La batería ampliada añade LM-head untied válido, offset cero, offset desalineado, offset alineado no canónico y extensión fuera del tamaño real del archivo.
 
-Sigue siendo una validación parcial: no valida la unicidad global de ranks, los valores tensor a tensor ni todos los subrangos/solapamientos internos de cada matriz.
+Sigue siendo una validación estructural, no una prueba semántica ni numérica: no comprueba el contenido de cada tensor frente al checkpoint, la equivalencia del tokenizer frente a Hugging Face ni la paridad de logits. La unicidad y continuidad global de ranks sí se comprueban mediante bitmap acotado.
