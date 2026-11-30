@@ -65,8 +65,10 @@ def estimate(config: dict[str, Any], context: int = 512, scale_dtype: str = "fp1
     expected, warnings = expected_qwen3_shapes(config)
     if warnings or not expected:
         raise MetadataError("; ".join(warnings) or "Qwen3 architecture metadata is incomplete")
-    if config.get("tie_word_embeddings") is not True:
-        raise MetadataError("current ASMBIN exporter requires tie_word_embeddings=true")
+    tied_embeddings = config.get("tie_word_embeddings")
+    if not isinstance(tied_embeddings, bool):
+        raise MetadataError("tie_word_embeddings must be an explicit boolean")
+
 
     dim = config["hidden_size"]
     hidden = config["intermediate_size"]
@@ -89,6 +91,12 @@ def estimate(config: dict[str, Any], context: int = 512, scale_dtype: str = "fp1
     row_sizes = {name: row_bytes(value, scale_dtype) for name, value in k_checks.items()}
 
     embedding_bytes = checked_mul(vocab, row_sizes["dim"], label="embedding Q8 bytes")
+    # Untied Qwen3 checkpoints store a second, independent output matrix.
+    # This is size accounting only; its eventual ASMBIN placement is governed
+    # by the separately versioned binary-format contract.
+    lm_head_bytes = 0 if tied_embeddings else checked_mul(
+        vocab, row_sizes["dim"], label="independent lm_head Q8 bytes"
+    )
     matrix_specs = [
         ("q_proj", q_dim, dim),
         ("k_proj", kv_dim, dim),
@@ -123,14 +131,22 @@ def estimate(config: dict[str, Any], context: int = 512, scale_dtype: str = "fp1
     off_embed = align64(HEADER_BYTES + tokenizer_min_bytes)
     off_layers = align64(checked_add(off_embed, embedding_bytes, "embedding end"))
     off_final = align64(checked_add(off_layers, layer_total, "layers end"))
-    file_size_lower = align64(checked_add(off_final, final_norm_bytes, "final norm end"))
+    file_size_after_norm = align64(checked_add(off_final, final_norm_bytes, "final norm end"))
+    # Model the independent matrix after final_norm for conservative size
+    # accounting, without asserting a header offset or finalized file layout.
+    file_size_lower = align64(checked_add(
+        file_size_after_norm, lm_head_bytes, "independent lm_head end"
+    ))
 
     kv_cache = checked_mul(2, layers, context, kv_heads, head_dim, 4, label="FP32 KV cache")
     attention_scores = checked_mul(heads, context, 4, label="attention score buffer")
     logits = checked_mul(vocab, 4, label="FP32 logits buffer")
     q8_weights = checked_add(
-        checked_add(embedding_bytes, layer_total, "Q8 weights"), final_norm_bytes,
-        "Q8 weights plus final norm"
+        checked_add(
+            checked_add(embedding_bytes, lm_head_bytes, "embedding plus lm_head"),
+            layer_total, "Q8 weights"
+        ),
+        final_norm_bytes, "Q8 weights plus final norm"
     )
     known_buffers = checked_add(
         checked_add(kv_cache, attention_scores, "KV plus attention scores"),
@@ -141,6 +157,7 @@ def estimate(config: dict[str, Any], context: int = 512, scale_dtype: str = "fp1
         "model_type": "qwen3",
         "scale_dtype": scale_dtype,
         "context": context,
+        "tied_word_embeddings": tied_embeddings,
         "architecture": {
             "hidden_size": dim, "intermediate_size": hidden,
             "num_hidden_layers": layers, "num_attention_heads": heads,
@@ -155,6 +172,12 @@ def estimate(config: dict[str, Any], context: int = 512, scale_dtype: str = "fp1
         },
         "asmbin_estimate": {
             "embedding_q8_bytes": embedding_bytes,
+            "independent_lm_head_q8_bytes": lm_head_bytes,
+            "lm_head_layout_note": (
+                "Zero for tied embeddings. For untied embeddings this is an "
+                "independent Q8 matrix included in size totals; its final ASMBIN "
+                "offset and header semantics remain subject to the binary-format contract."
+            ),
             "layer_norms_and_matrices_bytes_per_layer": layer_stride,
             "layer_matrices_bytes_per_layer": matrix_bytes,
             "all_layers_bytes": layer_total,
