@@ -66,13 +66,27 @@
       "status": "planned",
       "source": {
         "repository": "https://huggingface.co/Qwen/Qwen3-8B",
-        "revision": null,
+        "revision": "e8bbd8252970581ea5b08b6a5b3e668adaf3161a",
         "config_sha256": null
       },
-      "architecture": null,
+      "architecture": {
+        "model_type": "qwen3",
+        "hidden_size": 4096,
+        "intermediate_size": 12288,
+        "num_hidden_layers": 36,
+        "num_attention_heads": 32,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "vocab_size": 151936,
+        "tie_word_embeddings": false,
+        "qk_norm": null
+      },
       "tensor_shapes_verified": false,
-      "evidence": [],
-      "notes": "Do not fill architecture dimensions from parameter-count labels. Inspect and pin the official checkpoint configuration and tensor metadata before auditing."
+      "evidence": [
+        "Official Qwen/Qwen3-8B config.json at pinned revision e8bbd8252970581ea5b08b6a5b3e668adaf3161a",
+        "Upstream llm.asm PR #28 reports Qwen3-8B Q8_0 UEFI/QEMU loading and arithmetic smoke; PR remains open and unmerged"
+      ],
+      "notes": "Preliminary config-only audit. The official config declares untied embeddings and BF16 weights. Safetensors index, shard tensor shapes, config SHA-256, tokenizer parity, export, ASMBIN layout and runtime inference remain unverified. Keep planned until metadata preflight and compatibility review are complete."
     },
     {
       "profile_id": "qwen3-14b",
