@@ -169,17 +169,20 @@ def _validate_checkpoint(reader: SafetensorsStreamReader, max_seq_len: int) -> d
     cfg = reader.config
     if cfg.get("model_type") != "qwen3":
         raise ExportError(f"only dense Qwen3 is supported, got {cfg.get('model_type')!r}")
-    if cfg.get("tie_word_embeddings", True) is not True:
-        raise ExportError("untied embeddings are not supported by the current ASMBIN runtime")
+    tied_embeddings = cfg.get("tie_word_embeddings")
+    if not isinstance(tied_embeddings, bool):
+        raise ExportError("tie_word_embeddings must be an explicit boolean")
     shape_report = reader.report["shape_audit"]
     if not shape_report["checked"] or shape_report["mismatches"] or shape_report["missing"]:
         raise ExportError(
             f"Qwen3 tensor shape audit failed: missing={shape_report['missing'][:4]}, "
             f"mismatches={shape_report['mismatches'][:4]}"
         )
-    required = _expected_tensor_names(cfg)
+    shape_config = dict(cfg)
+    shape_config["_tensor_names"] = sorted(reader.tensors)
+    required = _expected_tensor_names(shape_config)
     actual = set(reader.tensors)
-    extras = actual - required - {"lm_head.weight"}
+    extras = actual - required
     missing = required - actual
     if missing or extras:
         raise ExportError(f"tensor inventory mismatch: missing={sorted(missing)[:5]}, extras={sorted(extras)[:5]}")
@@ -212,6 +215,7 @@ def _validate_checkpoint(reader: SafetensorsStreamReader, max_seq_len: int) -> d
         "n_heads": heads, "n_kv_heads": kv_heads, "head_dim": head_dim,
         "vocab_size": vocab, "rms_norm_eps": eps, "rope_theta": theta,
         "q_dim": q_dim, "kv_dim": kv_dim,
+        "tied_embeddings": tied_embeddings,
     }
 
 
@@ -241,7 +245,7 @@ def export_model(
         raise ExportError("output path must be outside the input checkpoint directory")
     limit_bytes = int(max_rss_gib * (1024 ** 3))
     version = 2 if scale_dtype == "fp16" else 1
-    flags = FLAG_TIED_EMB | FLAG_QK_NORM | (FLAG_FP16_SCALES if version == 2 else 0)
+    flags = FLAG_QK_NORM | (FLAG_FP16_SCALES if version == 2 else 0)
     started = time.monotonic()
     temp_path: Path | None = None
     manifest_temp: Path | None = None
@@ -251,7 +255,11 @@ def export_model(
         vocab, dim = int(dims["vocab_size"]), int(dims["dim"])
         if not (0 <= eos_1 < vocab and 0 <= eos_2 < vocab):
             raise ExportError("EOS token IDs must be inside vocabulary; pass explicit IDs for non-Qwen3 fixtures")
-        _verify_tied_embeddings(reader, vocab, dim, chunk_rows, limit_bytes)
+        tied_embeddings = bool(dims["tied_embeddings"])
+        if tied_embeddings:
+            _verify_tied_embeddings(reader, vocab, dim, chunk_rows, limit_bytes)
+        if tied_embeddings:
+            flags |= FLAG_TIED_EMB
 
         fd, temp_name = tempfile.mkstemp(prefix=f".{destination.name}.tmp.", dir=destination.parent)
         temp_path = Path(temp_name)
@@ -305,9 +313,19 @@ def export_model(
 
                 off_final_norm = _pad64(output)
                 _write_norm(output, reader, "model.norm.weight", dim)
+                off_lm_head = 0
+                lm_head_bytes = 0
+                if not tied_embeddings:
+                    off_lm_head = _pad64(output)
+                    lm_head_bytes = _write_matrix(
+                        output, reader, "lm_head.weight", (vocab, dim),
+                        chunk_rows, scale_dtype, limit_bytes,
+                    )
                 file_size = _pad64(output)
+                dims["off_lm_head"] = off_lm_head
+                dims["lm_head_bytes"] = lm_head_bytes
                 header = __import__("struct").pack(
-                    "<4sIIIIIIIIIffIIIIQQQQQQ16s",
+                    "<4sIIIIIIIIIffIIIIQQQQQQQ8s",
                     b"ASML", version,
                     dim, int(dims["hidden_dim"]), n_layers,
                     int(dims["n_heads"]), int(dims["n_kv_heads"]), int(dims["head_dim"]),
@@ -315,7 +333,7 @@ def export_model(
                     float(dims["rms_norm_eps"]), float(dims["rope_theta"]),
                     eos_1, eos_2, (1 << 19) - 1, flags,
                     off_tokenizer, off_embed, off_layers, layer_stride,
-                    off_final_norm, file_size, b"\x00" * 16,
+                    off_final_norm, file_size, off_lm_head, b"\x00" * 8,
                 )
                 if len(header) != HEADER_SIZE:
                     raise ExportError(f"internal header size is {len(header)}, expected {HEADER_SIZE}")
