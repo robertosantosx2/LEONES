@@ -79,7 +79,26 @@ Rutas por defecto:
 
 El script no ejecuta inferencia. Tras exportar, inspeccionar `run.state`, `export.log`, manifiesto y hashes antes de preparar el smoke CPU.
 
-## 3. Evidencia y límites de la fase
+## 3. Primer smoke de inferencia CPU
+
+Runner: [`run_qwen3_8b_cpu_smoke_msi.sh`](../tools/run_qwen3_8b_cpu_smoke_msi.sh).
+
+Se ejecuta únicamente después de que la exportación haya terminado PASS y se haya revisado el manifiesto. Verifica el SHA del modelo y que `off_lm_head`/tamaño LM-head sean no nulos, aplica ambos patches al upstream fijado, compila `FAST_Q8=0` y ejecuta contexto 128, dos tokens, cuatro hilos, CPU-only. Antes de lanzarlo exige al menos 5 GiB MemAvailable y 8 GiB de swap libre; timeout 900 s. Registra RSS, major faults, duración, tokens y exit code. También exige la variable de aceptación explícita del contrato provisional.
+
+Lanzamiento después de exportación PASS:
+
+```bash
+set -euo pipefail
+BRANCH="research/llm-asm-qwen8b-2026-11-30"
+SCRIPT="$HOME/run_qwen3_8b_cpu_smoke_msi.sh"
+gh api "repos/robertosantosx2/LEONES/contents/projects/llm.asm-qwen4B/tools/run_qwen3_8b_cpu_smoke_msi.sh?ref=$BRANCH" --jq .content | base64 -d > "$SCRIPT"
+chmod 700 "$SCRIPT"
+ALLOW_PROVISIONAL_LM_HEAD_CONTRACT=1 "$SCRIPT"
+```
+
+Estado y logs bajo `$HOME/.local/state/qwen3-8b-cpu-smoke-2026-11-30-<hora>/`. El runner no mide rendimiento comparativo; es solo un primer smoke de corrección.
+
+## 4. Evidencia y límites de la fase
 
 - La validación MSI metadata-only anterior pasó con 0 bytes de payload.
 - CI nativa untied: [run 46426857579](https://github.com/robertosantosx2/LEONES/actions/runs/46426857579).
