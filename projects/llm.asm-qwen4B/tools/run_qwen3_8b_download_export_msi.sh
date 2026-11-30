@@ -48,7 +48,7 @@ fi
 if [[ ! -x "$PYTHON" ]] || ! "$PYTHON" -c 'import numpy' >/dev/null 2>&1; then
   python3 -m venv "$VENV"
   "$VENV/bin/pip" install --disable-pip-version-check -r \
-    "$HOME/leones-work/LEONES/projects/llm.asm-qwen4B/tools/requirements-export.txt" 2>/dev/null || true
+    numpy==2.2.6
 fi
 if [[ ! -x "$PYTHON" ]] || ! "$PYTHON" -c 'import numpy' >/dev/null 2>&1; then
   echo "ERROR: NumPy venv missing. Run the pinned MSI regression runner first to prepare it." >&2
