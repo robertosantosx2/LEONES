@@ -1,6 +1,6 @@
 # ASMBIN contract: tied and untied Qwen3 LM heads
 
-**Status:** proposed compatibility contract for the Qwen3-8B CPU-only effort  
+**Status:** provisional implementation candidate in the Qwen3-8B CPU-only branch; upstream compatibility is not yet confirmed  
 **Scope:** x86-64 CPU exporter, validator and Linux runtime  
 **Upstream reference:** [llm.asm PR #28](https://github.com/alesha-pro/llm.asm/pull/28)
 
@@ -8,7 +8,7 @@
 
 The current 128-byte header is packed as:
 
-`<4s9I2f4I6Q16s`
+`<4s9I2f4I7Q8s` (the first eight bytes of the old reserved tail are now `off_lm_head`)
 
 Relevant fields:
 
@@ -21,7 +21,8 @@ Relevant fields:
 | layer_stride | 88 | 8 |
 | off_final_norm | 96 | 8 |
 | file_size | 104 | 8 |
-| reserved | 112 | 16 |
+| `off_lm_head` | 112 | 8 |
+| reserved | 120 | 8 |
 
 Current flags: `FLAG_TIED_EMB=1`, `FLAG_QK_NORM=2`, `FLAG_FP16_SCALES=4`. Existing v1/v2 tied artifacts set the tied flag and leave all 16 reserved bytes zero.
 
@@ -36,7 +37,7 @@ Semantics:
 | Tied | 1 | 0 | `off_embed` |
 | Untied | 0 | nonzero | `off_lm_head` |
 
-This is an additive extension to the existing 128-byte header and does not move any existing section. It is not yet a claim that the current upstream main branch or current LEONES runtime accepts the representation. The exact version/flag policy must be agreed with upstream before implementation.
+This is an additive extension to the existing 128-byte header and does not move any existing section. The LEONES branch now implements the field in its Python writer, Python validator and native NASM validator, and includes a provisional Linux runtime patch based on upstream PR #28. The upstream main branch does not yet contain this support; the implementation remains provisional until CI validation and maintainer confirmation.
 
 For Qwen3-8B, `lm_head.weight` is an independent Q8_0 matrix with logical shape `[vocab_size, hidden_size]`. It is not interchangeable with `model.embed_tokens.weight`.
 
@@ -132,7 +133,15 @@ The acceptance order is:
 
 A successful file parse or model load alone is not sufficient. The runtime must demonstrably use the independent LM head and produce reference-consistent logits.
 
-## 8. Upstream alignment questions
+## 8. Implementation status in LEONES
+
+- `tools/asmbin_stream_writer.py` now streams an untied `lm_head.weight` after final RMSNorm in bounded row chunks and writes `off_lm_head` at byte 112; tied outputs keep the flag and zero offset.
+- `tools/asmbin_validate.py` and `tools/asmbin_validate.asm` validate tied/untied flag-offset consistency, alignment, canonical placement, size arithmetic, range and file end.
+- Synthetic Python tests cover tied and untied headers and writer output; the writer's native-validator path is exercised by the existing upstream Linux CI job when its runner is available.
+- `patches/upstream-untied-lm-head-runtime.patch` adds `CTX_LMHEAD_PTR` in the unused tail of the 384-byte context and directs logits projection to that pointer. It is applied after the existing model-init guard patch in the research CI workflow.
+- These code changes have not yet been confirmed green in GitHub Actions or on MSI. They do not establish end-to-end inference correctness.
+
+## 9. Upstream alignment questions
 
 Before implementing the final binary contract, confirm with the maintainer:
 
@@ -141,4 +150,4 @@ Before implementing the final binary contract, confirm with the maintainer:
 - how the native validator will distinguish old tied files from new untied files;
 - whether #56/#57 are expected to be updated in place or superseded by follow-up PRs.
 
-Until these questions are resolved, this document is a proposed design, not an implemented format guarantee.
+Until these questions are resolved and the CI/runtime gates pass, this is a provisional LEONES implementation candidate, not an upstream format guarantee or a support claim.
