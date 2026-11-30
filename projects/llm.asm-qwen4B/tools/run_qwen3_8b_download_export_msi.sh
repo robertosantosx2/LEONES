@@ -10,14 +10,14 @@ readonly REPO_URL="https://github.com/robertosantosx2/LEONES.git"
 readonly HF_REPO="Qwen/Qwen3-8B"
 readonly HF_REVISION="e8bbd8252970581ea5b08b6a5b3e668adaf3161a"
 readonly TAG="qwen3-8b-download-export-2026-11-30"
-MODEL_DIR="\${QWEN3_8B_MODEL_DIR:-$HOME/models/qwen3-8b-bf16}"
-OUTPUT="\${QWEN3_8B_OUTPUT:-$HOME/models/qwen3-8b-q8_0.asmbin}"
+MODEL_DIR="${QWEN3_8B_MODEL_DIR:-$HOME/models/qwen3-8b-bf16}"
+OUTPUT="${QWEN3_8B_OUTPUT:-$HOME/models/qwen3-8b-q8_0.asmbin}"
 JOB="$HOME/.local/state/$TAG"
 BUILD="$HOME/.cache/qwen3-8b-native"
 VENV="$HOME/.cache/qwen3-8b-cpu-validation-venv"
 PYTHON="$VENV/bin/python"
 
-if [[ "\${ALLOW_PROVISIONAL_LM_HEAD_CONTRACT:-0}" != "1" ]]; then
+if [[ "${ALLOW_PROVISIONAL_LM_HEAD_CONTRACT:-0}" != "1" ]]; then
   cat >&2 <<'MSG'
 BLOCKED: the byte-112 off_lm_head ASMBIN contract is still provisional.
 The upstream maintainer has not confirmed it. No model files were downloaded.
@@ -123,7 +123,7 @@ shards=[
 ("model-00002-of-00005.safetensors",3993160032,"5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282","2c44d0fa7849265ae98de8ecb61d2ddb3535b50a9828a26276ab2b90f87972b3"),
 ("model-00003-of-00005.safetensors",3959604768,"c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836","3f86da86dba4b3a4896323c3f1f660682ef93e0ed966e5ce72a23bae056f16a9"),
 ("model-00004-of-00005.safetensors",3187841392,"b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a","f6affbde08a5eca2233a6f23b9a3e3ed60e8d985f04c7e962501589304708b83"),
-("model-00005-of-00005.safetensors",1244659840,"20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff","2358f01593ffc5065e2d8ed4d3c0d7edacb36168aca59ac9b9ba27b226499ede2"),
+("model-00005-of-00005.safetensors",1244659840,"20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff","2358f01593ffc5065e2d8ed4d3c0d7edacb36168aca59ac9bba27b226499ede2"),
 ]
 for name,size,sha,header_sha in shards:
  p=root/name
