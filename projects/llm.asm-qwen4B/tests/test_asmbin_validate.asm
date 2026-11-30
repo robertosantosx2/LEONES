@@ -9,6 +9,7 @@ default rel
 %include "constants.inc"
 
 %define FIXTURE_SIZE 9709312
+%define UNTIED_SIZE 10888960
 
 extern asmbin_validate
 extern asmbin_rank_scratch_before
@@ -470,6 +471,57 @@ _start:
     jz      fail
     mov     qword [rel fixture + 120], 0
 
+    ; A valid untied v1 fixture places the independent Q8 LM head directly
+    ; after the aligned final norm. The extra bytes are backed by the fixture.
+    mov     dword [rel fixture + HDR_FLAGS], HDR_FLAG_QK_NORM
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], FIXTURE_SIZE
+    mov     qword [rel fixture + HDR_FILE_SIZE], UNTIED_SIZE
+    lea     rdi, [rel fixture]
+    mov     rsi, UNTIED_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jnz     fail
+
+    ; Untied flag with a zero LM-head offset must be rejected.
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], 0
+    lea     rdi, [rel fixture]
+    mov     rsi, UNTIED_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], FIXTURE_SIZE
+
+    ; Untied LM-head offsets must be 64-byte aligned.
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], FIXTURE_SIZE + 1
+    lea     rdi, [rel fixture]
+    mov     rsi, UNTIED_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], FIXTURE_SIZE
+
+    ; An aligned but non-canonical LM-head offset must be rejected.
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], FIXTURE_SIZE + 64
+    lea     rdi, [rel fixture]
+    mov     rsi, UNTIED_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], FIXTURE_SIZE
+
+    ; The independent LM-head extent must fit within the declared file end.
+    mov     qword [rel fixture + HDR_FILE_SIZE], UNTIED_SIZE - 64
+    lea     rdi, [rel fixture]
+    mov     rsi, UNTIED_SIZE - 64
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+
+    ; Restore the valid tied fixture for the remaining regression cases.
+    mov     dword [rel fixture + HDR_FLAGS], HDR_FLAG_TIED_EMB | HDR_FLAG_QK_NORM
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], 0
+    mov     qword [rel fixture + HDR_FILE_SIZE], FIXTURE_SIZE
+
     ; Invalid GQA divisibility.
     mov     dword [rel fixture + HDR_N_KV_HEADS], 2
     lea     rdi, [rel fixture]
@@ -797,5 +849,6 @@ fixture:
     dd 2203, 129
     times 139699 dq 0, 0xFFFFFFFF00000000 ; remaining empty slots
     times FIXTURE_SIZE - ($ - fixture) db 0
+    times UNTIED_SIZE - FIXTURE_SIZE db 0
 
 section .note.GNU-stack noalloc noexec nowrite progbits
