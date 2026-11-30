@@ -13,6 +13,7 @@ Los subproyectos amplían LEONES sin convertirlos en dependencias obligatorias d
 | Open-dCoder | modelo de difusión de texto y evaluación local | [`Open-dCoder/README.md`](Open-dCoder/README.md) · [`Open-dCoder/EXECUTIVE-SUMMARY.md`](Open-dCoder/EXECUTIVE-SUMMARY.md) | V1/V2 single-sequence + V3 batch real en RTX 3050 |
 | LEONES Lab Agent | agente local autocontenido en Rust para diagnóstico, inventario, asistencia LLM y benchmarks supervisados | [`../../projects/leones-lab-agent/README.md`](../../projects/leones-lab-agent/README.md) | v0.5.0: inventario; LLM solo loopback; runners llama-bench y TensorFold native con --approve, recibos separados y evidencia JSON; compilación estática musl |
 | TensorFold | runtime de inferencia local y auditoría de memoria CUDA | [`TensorFold/README.md`](TensorFold/README.md) · [`TensorFold/CUDA-MEMORY-REGRESSION-2026-11-01.md`](TensorFold/CUDA-MEMORY-REGRESSION-2026-11-01.md) | Qwen3.5-4B; regresión de scratch 128→4096 filas; reproducción física pendiente |
+| nvdriver | driver NVIDIA experimental para Linux (kernel-space, Rust/C) | [`nvdriver/README.md`](nvdriver/README.md) · [upstream](https://github.com/QuixiAI/nvdriver) | Submódulo fijado a `4472b75`; investigación documental; sin build, instalación ni validación física LEONES |
 
 ### Piezas relacionadas
 
@@ -63,6 +64,14 @@ La evidencia actual incluye un benchmark repetido V2 de secuencia única y nueve
 [`TensorFold/README.md`](TensorFold/README.md) → [auditoría CUDA Qwen3.5-4B](TensorFold/CUDA-MEMORY-REGRESSION-2026-11-01.md) → [issue upstream #1827](https://github.com/ashhart/TensorFold/issues/1827).
 
 La auditoría estática reconstruye un incremento aproximado de 605 MiB en el scratch reservado al pasar de 128 a 4096 filas. Distingue esa reserva posterior a la admisión del rechazo temprano de pesos, cuya causa aún requiere una reproducción controlada. Las cifras son cálculos de código fuente, no nuevas mediciones físicas.
+
+## nvdriver
+
+**Papel:** referencia experimental de driver de kernel NVIDIA para Linux, mantenida como submódulo upstream independiente. No es una dependencia del núcleo LEONES ni sustituye al driver instalado.
+
+[`nvdriver/README.md`](nvdriver/README.md) → [upstream QuixiAI/nvdriver](https://github.com/QuixiAI/nvdriver) → commit fijado `4472b75ccd698fb96b6a3077d283e5a18cd63610`.
+
+El submódulo conserva el repositorio y su historial en upstream. Las afirmaciones de compatibilidad, desbloqueos y benchmarks del README upstream son declaraciones del proyecto y no resultados medidos por LEONES. La integración está en fase documental: no se ha compilado, instalado ni cargado el módulo en MSI. Antes de cualquier prueba física se requiere una gate separada de compatibilidad, seguridad, recuperación y aceptación humana.
 
 ## Buddy
 

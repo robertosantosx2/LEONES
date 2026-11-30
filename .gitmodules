@@ -16,3 +16,6 @@
 [submodule "subprojects/llama.cpp"]
 	path = subprojects/llama.cpp
 	url = https://github.com/robertosantosx2/llama.cpp.git
+[submodule "subprojects/nvdriver"]
+	path = subprojects/nvdriver
+	url = https://github.com/QuixiAI/nvdriver.git
