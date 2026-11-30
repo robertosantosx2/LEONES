@@ -84,9 +84,10 @@
       "tensor_shapes_verified": false,
       "evidence": [
         "Official Qwen/Qwen3-8B config.json at pinned revision e8bbd8252970581ea5b08b6a5b3e668adaf3161a",
+        "Metadata-only inventory: five pinned Safetensors shards, Xet SHA-256 metadata, tokenizer.json SHA-256 and index tensor placements recorded in profiles/qwen3-8b-checkpoint-inventory.json",
         "Upstream llm.asm PR #28 reports Qwen3-8B Q8_0 UEFI/QEMU loading and arithmetic smoke; PR remains open and unmerged"
       ],
-      "notes": "Preliminary config-only audit. The official config declares untied embeddings and BF16 weights. Safetensors index, shard tensor shapes, config SHA-256, tokenizer parity, export, ASMBIN layout and runtime inference remain unverified. Entire project scope is CPU-only x86-64; no GPU/CUDA/accelerator execution. Keep planned until metadata preflight and compatibility review are complete."
+      "notes": "Preliminary config and remote file-inventory audit. The Safetensors index places lm_head.weight in shard 5 and embeddings in shard 1; shard Xet SHA-256 metadata and tokenizer.json SHA-256 are recorded. Shard headers/shapes/dtypes, index/config SHA-256, tokenizer parity, export, ASMBIN layout and runtime inference remain unverified. Entire project scope is CPU-only x86-64; no GPU/CUDA/accelerator execution. Keep planned until metadata preflight and compatibility review are complete."
     },
     {
       "profile_id": "qwen3-14b",
