@@ -4,14 +4,19 @@ on:
   push:
     branches:
       - research/llm-asm-qwen4b-*
+      - research/llm-asm-qwen8b-*
     paths:
       - "projects/llm.asm-qwen4B/tools/**"
       - "projects/llm.asm-qwen4B/tests/**"
       - "projects/llm.asm-qwen4B/patches/**"
+      - "projects/llm.asm-qwen4B/docs/**"
+      - "projects/llm.asm-qwen4B/profiles/**"
+      - "projects/llm.asm-qwen4B/README.md"
       - ".github/workflows/llm-asm-qwen4b-validator.yml"
   pull_request:
     branches:
       - main
+      - research/llm-asm-qwen4b-*
     paths:
       - "projects/llm.asm-qwen4B/tools/**"
       - "projects/llm.asm-qwen4B/tests/**"
@@ -86,6 +91,11 @@ jobs:
       - name: Preflight official Qwen3-4B headers and tokenizer without weights
         run: |
           python3 projects/llm.asm-qwen4B/tools/hf_safetensors_header_preflight.py --repo-id Qwen/Qwen3-4B
+      - name: Preflight pinned official Qwen3-8B headers and tokenizer without weights
+        run: |
+          python3 projects/llm.asm-qwen4B/tools/hf_safetensors_header_preflight.py \
+            --repo-id Qwen/Qwen3-8B \
+            --revision e8bbd8252970581ea5b08b6a5b3e668adaf3161a
       - name: Verify chunk quantizer byte parity against pinned upstream exporter
         run: |
           python -m pip install --disable-pip-version-check numpy
