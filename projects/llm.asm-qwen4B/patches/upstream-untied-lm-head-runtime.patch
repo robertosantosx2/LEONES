@@ -10,7 +10,7 @@ index e82809c..0000000 100644
  
  ; --- Tokenizer Section Header Offsets (relative to base + off_tokenizer) ---
  %define TOKH_OFF_B2T        0
-@@ -112,6 +113,7 @@
+@@ -112,5 +113,6 @@
  %define CTX_LAYERS_PTR      72
  %define CTX_FINAL_NORM_PTR  80
 +%define CTX_LMHEAD_PTR      376         ; within the existing 384-byte context
@@ -21,7 +21,7 @@ diff --git a/shared/transformer.asm b/shared/transformer.asm
 index ca37711..0000000 100644
 --- a/shared/transformer.asm
 +++ b/shared/transformer.asm
-@@ -205,6 +205,17 @@
+@@ -205,7 +205,19 @@
      mov     rax, [r15 + HDR_OFF_FINAL_NORM]
      add     rax, r15
      mov     [rbx + CTX_FINAL_NORM_PTR], rax
@@ -41,7 +41,7 @@ index ca37711..0000000 100644
      ; Compute single anonymous mmap arena size for all activation buffers + KV cache
      ; First pass: compute exact aligned offsets (stored temporarily as relative offsets!)
      xor     rbp, rbp                    ; running offset = 0
-@@ -817,7 +828,7 @@
+@@ -817,7 +829,7 @@
      vmovss  xmm0, [rbx + CTX_RMS_EPS]
      call    rmsnorm_avx2
  
