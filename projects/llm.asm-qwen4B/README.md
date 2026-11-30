@@ -73,11 +73,13 @@ El código upstream de referencia se mantiene sin modificaciones; los builds y p
 
 - Rama: `research/llm-asm-qwen8b-2026-11-30`
 - [Auditoría inicial, estado upstream y plan de validación](docs/QWEN3_8B_AUDITORIA_INICIAL_Y_PLAN_2026-11-30.md)
+- [Inventario remoto fijado del checkpoint (hashes Xet, shards y tokenizer; sin pesos descargados)](profiles/qwen3-8b-checkpoint-inventory.json)
 
-El perfil oficial se ha registrado como `planned` con configuración preliminar fijada. **Toda esta campaña es CPU-only x86-64; no se utilizarán GPU ni CUDA.** No se han descargado ni exportado los pesos. Los bloqueos principales son el `lm_head` no ligado, su representación en ASMBIN y la integración del exportador streaming con el runtime.
+El perfil oficial se ha registrado como `planned` con configuración preliminar fijada. **Toda esta campaña es CPU-only x86-64; no se utilizarán GPU ni CUDA.** No se han descargado ni exportado los pesos. El inventario remoto confirma `lm_head.weight` separado en el shard 5 y embeddings en el shard 1; el preflight HTTP Range se ha ampliado para aceptar modelos no ligados y se añadirá a CI con la revisión oficial fijada. Siguen pendientes la validación real de cabeceras, la representación en ASMBIN y la integración del exportador streaming con el runtime.
 
 - [Contrato propuesto ASMBIN para LM head ligado/no ligado](docs/ASMBIN_UNTIED_LM_HEAD_CONTRACT.md)
 - [Seguimiento de implementación y criterios de aceptación — LEONES #298](https://github.com/robertosantosx2/LEONES/issues/298)
+- [PR de trabajo en borrador — LEONES #299](https://github.com/robertosantosx2/LEONES/pull/299)
 
 ## Escalado a modelos mayores
 
