@@ -1,22 +1,24 @@
 # Daily Atlas Prospection
 
-Generated: 2026-11-29T13:31:19.118996+00:00
+Generated: 2026-11-30T15:40:40.832610+00:00
 Input: `data/prospection/classified_discoveries.ndjson`
-Discoveries: **223**
-Without declared license: **140**
+Discoveries: **247**
+Without declared license: **153**
 
 ## By type
 - model: 40
-- paper: 31
-- software: 152
+- paper: 26
+- software: 181
 
 ## By source
+- cgit-instance:git.zx2c4.com: 1
+- forgejo-instance:gitea.com: 28
 - fossil-instance:fossil-scm.org: 6
 - framagit: 20
 - github: 87
 - gitlab: 39
 - huggingface: 40
-- huggingface-papers: 31
+- huggingface-papers: 26
 
 ## Publication status
-- review: 223
+- review: 247
