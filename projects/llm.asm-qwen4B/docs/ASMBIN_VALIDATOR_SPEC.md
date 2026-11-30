@@ -50,7 +50,8 @@ El contrato de llamada es SysV x86-64: `RDI=base`, `RSI=actual_size`; devuelve c
 | 88 | u64 | layer_stride |
 | 96 | u64 | off_final_norm |
 | 104 | u64 | file_size |
-| 112 | u64 | off_lm_head (0 si tied; offset independiente si untied) |\n| 120 | 8 bytes | reserved, debe ser cero |
+| 112 | u64 | off_lm_head (0 si tied; offset independiente si untied) |
+| 120 | 8 bytes | reserved, debe ser cero |
 
 Flags conocidos:
 - bit 0: tied embeddings.
@@ -62,7 +63,10 @@ Reglas:
 - `version=1` usa escalas FP32.
 - `version=2` usa escalas FP16 y debe declarar el flag correspondiente.
 - Bits no reconocidos deben rechazarse hasta definir su semántica.
-- La cabecera debe estar completa antes de leer cualquiera de sus campos.\n- Si `TIED_EMB` está activo, `off_lm_head` debe ser cero y la salida reutiliza embeddings.\n- Si `TIED_EMB` está desactivado, `off_lm_head` debe ser distinto de cero, estar alineado a 64 bytes y señalar una matriz Q8 independiente `[vocab_size, dim]` situada inmediatamente después de la norma final alineada.\n- Los bytes 120..127 permanecen reservados y deben ser cero.
+- La cabecera debe estar completa antes de leer cualquiera de sus campos.
+- Si `TIED_EMB` está activo, `off_lm_head` debe ser cero y la salida reutiliza embeddings.
+- Si `TIED_EMB` está desactivado, `off_lm_head` debe ser distinto de cero, estar alineado a 64 bytes y señalar una matriz Q8 independiente `[vocab_size, dim]` situada inmediatamente después de la norma final alineada.
+- Los bytes 120..127 permanecen reservados y deben ser cero.
 
 ## 3. Restricciones dimensionales mínimas
 
@@ -180,7 +184,11 @@ La norma final comienza en `off_final_norm` y contiene:
 
 `dim * 4 bytes`
 
-Su final alineado es el inicio del LM-head independiente cuando el modelo es untied; para tied, coincide con `file_size`.\n\n### 6.4 LM-head independiente (untied)\n\nCuando `TIED_EMB` está desactivado, `off_lm_head` señala una matriz Q8 `[vocab_size, dim]`. El offset debe coincidir exactamente con el final alineado de la norma final. El tamaño es `vocab_size * row_bytes(dim)` y el final alineado de esa matriz debe coincidir exactamente con `file_size`. Para tied, `off_lm_head=0` y no existe esta sección adicional.
+Su final alineado es el inicio del LM-head independiente cuando el modelo es untied; para tied, coincide con `file_size`.
+
+### 6.4 LM-head independiente (untied)
+
+Cuando `TIED_EMB` está desactivado, `off_lm_head` señala una matriz Q8 `[vocab_size, dim]`. El offset debe coincidir exactamente con el final alineado de la norma final. El tamaño es `vocab_size * row_bytes(dim)` y el final alineado de esa matriz debe coincidir exactamente con `file_size`. Para tied, `off_lm_head=0` y no existe esta sección adicional.
 
 ## 7. Validación de offsets sin overflow
 
@@ -226,6 +234,9 @@ Fixtures pequeños y sintéticos, sin checkpoint real:
 21. Archivo válido v2.
 22. Perfil dimensional sintético Qwen3-0.6B.
 23. Perfil dimensional sintético Qwen3-4B.
+24. Fixture untied válida con LM-head independiente.
+25. Offset LM-head cero, desalineado y no canónico.
+26. Extensión LM-head fuera del tamaño real del archivo.
 
 Los fixtures deben ser pequeños: no se debe generar un modelo real de varios gigabytes para probar el parser.
 
