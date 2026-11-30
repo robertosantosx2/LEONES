@@ -151,9 +151,16 @@ class Qwen3ResourceEstimateTests(unittest.TestCase):
         self.assertFalse(report["tied_word_embeddings"])
         self.assertTrue(report["q8_kernel"]["compatible_for_all_checked_k"])
 
-    def test_rejects_missing_tie_word_embeddings_declaration(self):
+    def test_missing_tie_word_embeddings_defaults_to_tied_for_compatibility(self):
         config = tiny_config()
         del config["tie_word_embeddings"]
+        report = estimate.estimate(config, context=128)
+        self.assertTrue(report["tied_word_embeddings"])
+        self.assertEqual(report["asmbin_estimate"]["independent_lm_head_q8_bytes"], 0)
+
+    def test_rejects_nonboolean_tie_word_embeddings_declaration(self):
+        config = tiny_config()
+        config["tie_word_embeddings"] = None
         with self.assertRaisesRegex(MetadataError, "explicit boolean"):
             estimate.estimate(config)
 
