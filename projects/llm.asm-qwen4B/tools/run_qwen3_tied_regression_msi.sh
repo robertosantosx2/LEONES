@@ -5,13 +5,13 @@ readonly BRANCH="research/llm-asm-qwen8b-2026-11-30"
 readonly UPSTREAM_COMMIT="48feccbfd57cb669440f31ff64958d95bb8b848e"
 readonly UPSTREAM_URL="https://github.com/alesha-pro/llm.asm.git"
 readonly REPO_URL="https://github.com/robertosantosx2/LEONES.git"
-readonly TAG="qwen3-tied-regression-2026-11-30"
+TAG="${QWEN3_TIED_REGRESSION_TAG:-qwen3-tied-regression-2026-11-30}"
 MODEL4B="${QWEN3_4B_MODEL_DIR:-$HOME/models/qwen3-4b-bf16}"
 MODEL06B="${QWEN3_06B_MODEL_DIR:-$HOME/llm-asm-qwen3-experiment/source/models/qwen3-0.6b-bf16}"
 OLD06B="${QWEN3_06B_ASMBIN:-$HOME/llm-asm-qwen3-experiment/source/models/qwen3-0.6b-q8_0.asmbin}"
 [[ -d "$MODEL06B" || ! -d "$HOME/models/qwen3-0.6b-bf16" ]] || MODEL06B="$HOME/models/qwen3-0.6b-bf16"
 JOB="$HOME/.local/state/$TAG"
-for cmd in git tar python3 sha256sum df awk stat nasm gcc setsid nohup nice ionice; do
+for cmd in git tar python3 sha256sum df awk stat nasm gcc make timeout sed tee setsid nohup nice ionice; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: missing $cmd" >&2; exit 2; }
 done
 [[ -d "$MODEL4B" && -f "$MODEL4B/config.json" && -f "$MODEL4B/tokenizer.json" && -f "$MODEL4B/model.safetensors.index.json" ]] || { echo "ERROR: Qwen3-4B checkpoint missing/incomplete: $MODEL4B" >&2; exit 2; }
@@ -22,6 +22,7 @@ done
 DISK="$(df -B1 --output=avail "$HOME" | tail -n 1 | tr -d ' ')"
 MEM="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)"
 (( DISK >= 8*1024*1024*1024 && MEM >= 2*1024*1024 )) || { echo "ERROR: require 8 GiB free disk and 2 GiB MemAvailable; disk=$DISK mem_kB=$MEM"; exit 2; }
+[[ -x /usr/bin/time ]] || { echo "ERROR: /usr/bin/time missing" >&2; exit 2; }
 mkdir -p "$JOB/artifacts"
 cat > "$JOB/worker.sh" <<'WORKER'
 #!/usr/bin/env bash
