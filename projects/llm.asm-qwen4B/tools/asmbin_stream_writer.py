@@ -317,10 +317,12 @@ def export_model(
                 lm_head_bytes = 0
                 if not tied_embeddings:
                     off_lm_head = _pad64(output)
-                    lm_head_bytes = _write_matrix(
+                    _write_matrix(
                         output, reader, "lm_head.weight", (vocab, dim),
                         chunk_rows, scale_dtype, limit_bytes,
                     )
+                    scale_bytes = 2 if version == 2 else 4
+                    lm_head_bytes = vocab * (dim + (dim // 32) * scale_bytes)
                 file_size = _pad64(output)
                 dims["off_lm_head"] = off_lm_head
                 dims["lm_head_bytes"] = lm_head_bytes
