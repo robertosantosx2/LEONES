@@ -856,12 +856,8 @@ fixture:
     dd 2203, 129
     times 139699 dq 0, 0xFFFFFFFF00000000 ; remaining empty slots
     times FIXTURE_SIZE - ($ - fixture) db 0
-    times FIXTURE_SIZE - ($ - fixture_untied) db 0
-
 section .bss
 align 64
 fixture_untied: resb UNTIED_SIZE
-
-    times UNTIED_SIZE - FIXTURE_SIZE db 0
 
 section .note.GNU-stack noalloc noexec nowrite progbits
