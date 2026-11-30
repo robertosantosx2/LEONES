@@ -67,7 +67,10 @@ OUT4="$ART/qwen3-4b-regression.asmbin"
 python3 - "$OUT4" <<'PY'
 import hashlib,json,pathlib,sys
 p=pathlib.Path(sys.argv[1]); m=json.loads(pathlib.Path(str(p)+".manifest.json").read_text())
-h=hashlib.sha256(p.read_bytes()).hexdigest()
+h=hashlib.sha256()
+with p.open("rb") as f:
+ for block in iter(lambda:f.read(4*1024*1024),b""): h.update(block)
+h=h.hexdigest()
 assert p.stat().st_size==4284422336
 assert h=="8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc",h
 assert m["output"]["sha256"]==h and m["dimensions"]["off_lm_head"]==0 and m["format"]=="ASMBIN v2"
