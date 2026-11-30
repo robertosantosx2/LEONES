@@ -121,6 +121,8 @@ El inventario reproducible queda en [`profiles/qwen3-8b-checkpoint-inventory.jso
 
 La PR #28 informa de un artefacto Qwen3-8B Q8_0 de aproximadamente **8.31 GiB**. Es una cifra de referencia de esa PR, no el tamaño certificado de un artefacto generado por nuestro exportador.
 
+Con el layout Q8_0 actual de LEONES y escalas FP16, el estimador calcula **8,703,561,728 bytes (8.1058 GiB)** para embeddings, `lm_head`, capas y normas. El límite inferior del fichero ASMBIN, excluyendo las cadenas de tokens, es **8,712,559,360 bytes (8.1142 GiB)**. Para contexto 128, pesos más KV-cache, scores de atención y logits suman **8,741,934,592 bytes (8.1416 GiB)**. Son límites inferiores aritméticos sobre la configuración, no un artefacto exportado ni RSS medido; no incluyen activaciones, tokenizer completo, runtime, asignador, SO ni margen.
+
 El MSI dispone de 16 GB de RAM de sistema y 32 GB de swap. La RAM disponible registrada en auditorías anteriores rondaba 7.17 GiB; no debe tratarse como una lectura actual. Todas las decisiones y mediciones de esta campaña serán exclusivamente de CPU y memoria del sistema. GPU/VRAM quedan fuera del alcance.
 
 Con el layout de KV-cache FP32 documentado por el proyecto:
