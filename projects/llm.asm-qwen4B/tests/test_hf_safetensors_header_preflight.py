@@ -105,5 +105,21 @@ class HFSafetensorsHeaderPreflightTests(unittest.TestCase):
             validate_lm_head_inventory({}, {})
 
 
+    def test_main_writes_reproducible_json_report(self):
+        import json
+        from hf_safetensors_header_preflight import main
+        from unittest.mock import patch
+
+        report = {"status": "PASS", "metadata_only": True, "weight_payload_bytes_downloaded": 0}
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "preflight.json"
+            with patch("hf_safetensors_header_preflight.audit_repository", return_value=report):
+                self.assertEqual(
+                    main(["--repo-id", "Qwen/Qwen3-8B", "--output-json", str(output)]),
+                    0,
+                )
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), report)
+
+
 if __name__ == "__main__":
     unittest.main()
