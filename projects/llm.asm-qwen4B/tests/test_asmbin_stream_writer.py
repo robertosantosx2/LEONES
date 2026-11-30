@@ -39,7 +39,9 @@ def write_safetensors(path: Path, tensors: dict[str, np.ndarray]) -> None:
     path.write_bytes(struct.pack("<Q", len(encoded)) + encoded + b"".join(chunks))
 
 
-def tiny_checkpoint(root: Path, *, tied_head: bool = False) -> None:
+def tiny_checkpoint(root: Path, *, tied_head: bool = False, untied_head: bool = False) -> None:
+    if tied_head and untied_head:
+        raise ValueError("fixture cannot have both tied and untied head modes")
     config = {
         "model_type": "qwen3",
         "architectures": ["Qwen3ForCausalLM"],
@@ -50,7 +52,7 @@ def tiny_checkpoint(root: Path, *, tied_head: bool = False) -> None:
         "num_key_value_heads": 1,
         "head_dim": 32,
         "vocab_size": 257,
-        "tie_word_embeddings": True,
+        "tie_word_embeddings": not untied_head,
         "max_position_embeddings": 64,
         "rms_norm_eps": 1e-6,
         "rope_theta": 10000.0,
@@ -83,6 +85,8 @@ def tiny_checkpoint(root: Path, *, tied_head: bool = False) -> None:
     }
     if tied_head:
         tensors["lm_head.weight"] = tensors["model.embed_tokens.weight"].copy()
+    elif untied_head:
+        tensors["lm_head.weight"] = rng.standard_normal((vocab_size, dim), dtype=np.float32)
     write_safetensors(root / "model.safetensors", tensors)
     return tensors
 
@@ -115,7 +119,7 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
         if exporter is None:
             self.skipTest("upstream exporter parity runs in upstream CI job")
         raw = output.read_bytes()
-        header = struct.unpack_from("<4sIIIIIIIIIffIIIIQQQQQQ16s", raw, 0)
+        header = struct.unpack_from("<4sIIIIIIIIIffIIIIQQQQQQQ8s", raw, 0)
         self.assertEqual(header[0], b"ASML")
         self.assertEqual(header[1], 2)
         off_tokenizer, off_embed = header[16], header[17]
@@ -183,6 +187,46 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
             self.assertGreater(report["output"]["bytes"], 8 * 1024 * 1024)
             if self.upstream_exporter is not None:
                 self._assert_upstream_layout_parity(output, tensors)
+
+    def test_exports_untied_qwen3_with_streamed_independent_lm_head(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "model"
+            root.mkdir()
+            tensors = tiny_checkpoint(root, untied_head=True)
+            output = Path(tmp) / "untied.asmbin"
+            report = self.export_model(
+                root, output, max_seq_len=32, chunk_rows=7,
+                max_rss_gib=1.0, eos_1=1, eos_2=2,
+                native_validator=self.native_validator,
+            )
+            raw = output.read_bytes()
+            header = struct.unpack_from("<4sIIIIIIIIIffIIIIQQQQQQQ8s", raw, 0)
+            off_final_norm, off_lm_head = header[20], header[22]
+            self.assertFalse(header[15] & 1)
+            self.assertGreater(off_lm_head, 0)
+            self.assertEqual(off_lm_head, (off_final_norm + 32 * 4 + 63) & ~63)
+            expected_bytes = 257 * (32 + (32 // 32) * 2)
+            self.assertEqual(report["dimensions"]["lm_head_bytes"], expected_bytes)
+            self.assertEqual(report["dimensions"]["off_lm_head"], off_lm_head)
+            self.assertEqual(output.stat().st_size, (off_lm_head + expected_bytes + 63) & ~63)
+            self.assertTrue(validate_file(str(output))["valid"])
+            self.assertTrue(any(raw[off_lm_head:off_lm_head + expected_bytes]))
+            if self.upstream_exporter is not None:
+                self.skipTest("upstream parity is only defined for tied models until upstream contract lands")
+
+    def test_rejects_untied_checkpoint_without_lm_head(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "model"
+            root.mkdir()
+            tiny_checkpoint(root)
+            config = json.loads((root / "config.json").read_text(encoding="utf-8"))
+            config["tie_word_embeddings"] = False
+            (root / "config.json").write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(self.ExportError, "shape audit failed"):
+                self.export_model(
+                    root, Path(tmp) / "missing-head.asmbin", max_seq_len=32,
+                    chunk_rows=8, max_rss_gib=1.0, eos_1=1, eos_2=2,
+                )
 
     def test_rss_abort_preserves_existing_destination_and_removes_temp(self):
         with tempfile.TemporaryDirectory() as tmp:
