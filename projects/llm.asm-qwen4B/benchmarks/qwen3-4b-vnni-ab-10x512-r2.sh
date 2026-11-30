@@ -22,6 +22,23 @@ PROMPT2="A partir de tu análisis, diseña un plan de optimización experimental
 
 now() { date -u +%FT%TZ; }
 
+echo "===== PREFLIGHT ====="
+[[ -x "$AVX2" ]] || { echo "ERROR=AVX2_BINARY_MISSING"; exit 1; }
+[[ -x "$VNNI" ]] || { echo "ERROR=VNNI_BINARY_MISSING"; exit 1; }
+[[ -f "$MODEL" ]] || { echo "ERROR=MODEL_MISSING"; exit 1; }
+
+A="$(sha256sum "$AVX2" | awk '{print $1}')"
+V="$(sha256sum "$VNNI" | awk '{print $1}')"
+M="$(sha256sum "$MODEL" | awk '{print $1}')"
+[[ "$A" == "$HASH_AVX2" ]] || { echo "ERROR=AVX2_HASH_MISMATCH"; exit 1; }
+[[ "$V" == "$HASH_VNNI" ]] || { echo "ERROR=VNNI_HASH_MISMATCH"; exit 1; }
+[[ "$M" == "$HASH_MODEL" ]] || { echo "ERROR=MODEL_HASH_MISMATCH"; exit 1; }
+
+MEM="$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)"
+DISK="$(df -Pk "$HOME" | awk 'NR==2 {print $4}')"
+[[ "$MEM" -ge "$MIN_MEM_KB" ]] || { echo "ERROR=RAM_AVAILABLE_LT_5_5_GIB"; echo "MEM_AVAILABLE_KB=$MEM"; exit 1; }
+[[ "$DISK" -ge "$MIN_DISK_KB" ]] || { echo "ERROR=DISK_AVAILABLE_LT_2_GIB"; echo "DISK_AVAILABLE_KB=$DISK"; exit 1; }
+
 if [[ -e "$JOB" ]]; then
     echo "ERROR: campaign directory already exists; refusing to overwrite: $JOB"
     exit 2
@@ -55,23 +72,6 @@ fail() {
     echo "AFFINITY=4-7"
     echo "MIN_MEM_KB=$MIN_MEM_KB"
 } > "$STATE"
-
-echo "===== PREFLIGHT ====="
-[[ -x "$AVX2" ]] || fail "AVX2_BINARY_MISSING"
-[[ -x "$VNNI" ]] || fail "VNNI_BINARY_MISSING"
-[[ -f "$MODEL" ]] || fail "MODEL_MISSING"
-
-A="$(sha256sum "$AVX2" | awk '{print $1}')"
-V="$(sha256sum "$VNNI" | awk '{print $1}')"
-M="$(sha256sum "$MODEL" | awk '{print $1}')"
-[[ "$A" == "$HASH_AVX2" ]] || fail "AVX2_HASH_MISMATCH"
-[[ "$V" == "$HASH_VNNI" ]] || fail "VNNI_HASH_MISMATCH"
-[[ "$M" == "$HASH_MODEL" ]] || fail "MODEL_HASH_MISMATCH"
-
-MEM="$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)"
-DISK="$(df -Pk "$HOME" | awk 'NR==2 {print $4}')"
-[[ "$MEM" -ge "$MIN_MEM_KB" ]] || fail "RAM_AVAILABLE_LT_5_5_GIB"
-[[ "$DISK" -ge "$MIN_DISK_KB" ]] || fail "DISK_AVAILABLE_LT_2_GIB"
 
 printf '%s\n%s\n/quit\n' "$PROMPT1" "$PROMPT2" > "$INPUT"
 chmod 600 "$INPUT"
