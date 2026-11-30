@@ -183,14 +183,14 @@ class AsmbinValidatorTests(unittest.TestCase):
         with self.assertRaisesRegex(av.ValidationError, "unknown header flag"):
             av.validate_buffer(data)
         data = make_fixture()
-        data[112] = 1
+        data[120] = 1
         with self.assertRaisesRegex(av.ValidationError, "reserved header"):
             av.validate_buffer(data)
 
     def test_untied_embeddings_rejected(self):
         data = make_fixture()
         rewrite_header(data, flags=av.FLAG_QK_NORM | av.FLAG_FP16_SCALES)
-        with self.assertRaisesRegex(av.ValidationError, "tied embeddings"):
+        with self.assertRaisesRegex(av.ValidationError, "nonzero off_lm_head"):
             av.validate_buffer(data)
 
     def test_accepts_untied_lm_head_layout(self):
