@@ -75,10 +75,11 @@ El código upstream de referencia se mantiene sin modificaciones; los builds y p
 - [Auditoría inicial, estado upstream y plan de validación](docs/QWEN3_8B_AUDITORIA_INICIAL_Y_PLAN_2026-11-30.md)
 - [Inventario remoto fijado del checkpoint (hashes Xet, shards y tokenizer; sin pesos descargados)](profiles/qwen3-8b-checkpoint-inventory.json)
 
-El perfil oficial se mantiene `planned`. **Toda esta campaña es CPU-only x86-64; no se utilizarán GPU ni CUDA.** No se han descargado pesos. El inventario remoto confirma `lm_head.weight` separado en el shard 5 y embeddings en el shard 1. El preflight HTTP Range admite ya embeddings no ligados y se ha añadido a la CI fijada, que guardará el informe JSON como artefacto. El writer streaming, los validadores Python/NASM y un patch aislado del runtime Linux contienen una implementación provisional compatible con el layout de upstream PR #28; la CI todavía no se ha confirmado verde y falta la confirmación del mantenedor.
+El perfil oficial se mantiene `planned`. **Toda esta campaña es CPU-only x86-64; no se utilizarán GPU ni CUDA.** No se han descargado pesos. El preflight HTTP Range pasó en GitHub Actions run `46411932914`: 399 tensores BF16, formas sin ausencias ni discrepancias, cinco shards auditados y 0 bytes de payload de pesos. Config, índice, tokenizer y hashes de cabeceras están fijados en el inventario. El writer streaming, los validadores Python/NASM y un patch aislado del runtime Linux contienen una implementación provisional compatible con el layout de upstream PR #28. La primera CI completa encontró errores sintéticos y un patch mal formado; las correcciones ya están en la rama y se espera la siguiente ejecución. Falta la confirmación del mantenedor.
 
 - [Contrato e implementación provisional ASMBIN para LM head ligado/no ligado](docs/ASMBIN_UNTIED_LM_HEAD_CONTRACT.md)
 - [Patch aislado para el runtime Linux CPU-only](patches/upstream-untied-lm-head-runtime.patch)
+- [Runner detached de validación CPU-only para MSI](tools/run_qwen3_8b_cpu_validation_msi.sh)
 - [Seguimiento de implementación y criterios de aceptación — LEONES #298](https://github.com/robertosantosx2/LEONES/issues/298)
 - [PR de trabajo en borrador — LEONES #299](https://github.com/robertosantosx2/LEONES/pull/299)
 
