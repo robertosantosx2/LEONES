@@ -257,6 +257,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--repo-id", default="Qwen/Qwen3-4B")
     parser.add_argument("--revision", help="optional pinned 40-character HF commit SHA")
+    parser.add_argument(
+        "--output-json",
+        help="optional path to write the complete metadata-only report as JSON",
+    )
     args = parser.parse_args(argv)
     try:
         report = audit_repository(args.repo_id, args.revision)
@@ -266,7 +270,12 @@ def main(argv: list[str] | None = None) -> int:
     ) as exc:
         print(f"HF_HEADER_PREFLIGHT_FAILED: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps(report, indent=2, sort_keys=True))
+    report_json = json.dumps(report, indent=2, sort_keys=True)
+    if args.output_json:
+        output_path = Path(args.output_json)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(report_json + "\\n", encoding="utf-8")
+    print(report_json)
     print(
         "HF_HEADER_PREFLIGHT_PASS "
         f"revision={report['revision']} shards={report['shard_count']} "
