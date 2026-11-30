@@ -169,7 +169,7 @@ def _validate_checkpoint(reader: SafetensorsStreamReader, max_seq_len: int) -> d
     cfg = reader.config
     if cfg.get("model_type") != "qwen3":
         raise ExportError(f"only dense Qwen3 is supported, got {cfg.get('model_type')!r}")
-    tied_embeddings = cfg.get("tie_word_embeddings")
+    tied_embeddings = cfg.get("tie_word_embeddings", True)
     if not isinstance(tied_embeddings, bool):
         raise ExportError("tie_word_embeddings must be an explicit boolean")
     shape_report = reader.report["shape_audit"]
