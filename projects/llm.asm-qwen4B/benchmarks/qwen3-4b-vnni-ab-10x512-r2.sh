@@ -96,8 +96,12 @@ run_one() {
     local bin="$AB/$variant/build/asm-llm"
     local dir="$JOB/$round-$variant"
     local rc=0 rss elapsed major minor si0 so0 si1 so1 swapin swapout
+    local mem_now
     local -a p g pref dec
 
+    mem_now="$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)"
+    [[ "$mem_now" -ge "$MIN_MEM_KB" ]] || fail "${round}_${variant}_RAM_AVAILABLE_LT_5_5_GIB"
+    echo "RUN_MEM_AVAILABLE_KB=$mem_now"
     mkdir -m 700 "$dir"
     echo "===== RUN $round $variant $(now) ====="
 
