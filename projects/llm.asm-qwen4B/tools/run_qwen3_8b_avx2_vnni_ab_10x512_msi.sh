@@ -9,12 +9,12 @@ UPSTREAM_URL="https://github.com/alesha-pro/llm.asm.git"
 REPO_URL="https://github.com/robertosantosx2/LEONES.git"
 MODEL="${QWEN3_8B_ASMBIN:-$HOME/models/qwen3-8b-q8_0.asmbin}"
 MANIFEST="$MODEL.manifest.json"
-CONTEXT=4096
+CONTEXT=2048
 MAX_TOKENS=512
 THREADS=4
 PAIRS=10
 TIMEOUT_SECONDS=1200
-MIN_MEM_KB=$((6 * 1024 * 1024))
+MIN_MEM_KB=5767168
 MIN_SWAP_KB=$((8 * 1024 * 1024))
 MIN_RUNTIME_MEM_KB=$((2 * 1024 * 1024))
 MIN_RUNTIME_SWAP_KB=$((2 * 1024 * 1024))
@@ -24,8 +24,8 @@ EXPECTED_VNNI_MATMUL_BLOB="32b3ff6346491cbb249daeea27d1da671a33bc32"
 EXPECTED_VNNI_THREADS_BLOB="405329b6c197e1a9f287bfe34aed5b20b8a9a37f"
 VNNI_MATMUL_PATH="projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/avx-vnni-q8/integration/matmul.asm"
 VNNI_THREADS_PATH="projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/avx-vnni-q8/integration/threads.asm"
-PROMPT1="¿Cómo optimizarías la ejecución de un LLM de 8.000 millones de parámetros utilizando exclusivamente CPU? Analiza cuantización Q8_0, SIMD, AVX2 y AVX-VNNI, paralelización, jerarquía de caché, ancho de banda de memoria, KV-cache y optimizaciones del runtime. Distingue las mejoras de prefill de las de generación y propón una configuración práctica para un Intel Core i7-12650H con 16 GB de RAM."
-PROMPT2="A partir de tu análisis, diseña un plan de optimización experimental para Qwen3-8B ejecutándose exclusivamente en CPU. Prioriza las mejoras medibles, establece un orden de pruebas y define qué métricas debemos registrar para demostrar que cada optimización funciona. Considera un contexto de 4096 tokens y no presupongas que disponemos de GPU."
+PROMPT1="¿Cómo optimizarías la ejecución de un LLM de 8.000 millones de parámetros utilizando exclusivamente CPU? Analiza cuantización, SIMD, AVX2/AVX-VNNI, paralelización, jerarquía de caché, ancho de banda de memoria, KV-cache y optimizaciones del runtime. Distingue las mejoras de prefill de las de generación y propón una configuración práctica para un Intel Core i7-12650H con 16 GB de RAM."
+PROMPT2="A partir de tu análisis, diseña un plan de optimización experimental para Qwen3-8B ejecutándose exclusivamente en CPU. Prioriza las mejoras medibles, establece un orden de pruebas y define qué métricas debemos registrar para demostrar que cada optimización funciona. No presupongas que disponemos de GPU."
 
 if [[ "${ALLOW_PROVISIONAL_LM_HEAD_CONTRACT:-0}" != "1" ]]; then
   echo "BLOCKED: set ALLOW_PROVISIONAL_LM_HEAD_CONTRACT=1 only if you accept the provisional byte-112 LM-head contract." >&2
@@ -290,7 +290,7 @@ PY
   {
     echo "LEONES_COMMIT=$leones_commit"; echo "UPSTREAM_COMMIT=$UPSTREAM_COMMIT"
     echo "MODEL_SHA256=$EXPECTED_MODEL_SHA"; echo "MODEL_BYTES=$EXPECTED_MODEL_BYTES"
-    echo "CONTEXT=$CONTEXT"; echo "MAX_TOKENS_PER_TURN=$MAX_TOKENS"
+    echo "CONTEXT=$CONTEXT"; echo "MAX_TOKENS_PER_TURN=$MAX_TOKENS"; echo "MIN_MEM_KB=$MIN_MEM_KB"
     echo "PAIRS=$PAIRS"; echo "MEASURED_RUNS=$((PAIRS * 2))"
     echo "FAST_Q8=1"; echo "CPU_AFFINITY=4-7"; echo "THREADS=$THREADS"
   } >> "$job/summary.txt"
@@ -309,7 +309,7 @@ grep -qw 'avx_vnni' /proc/cpuinfo || { echo "ERROR: CPU does not expose AVX-VNNI
 taskset -c 4-7 true || { echo "ERROR: CPU affinity 4-7 unavailable" >&2; exit 2; }
 read -r MEM_AVAILABLE_KB SWAP_FREE_KB < <(check_resources)
 validate_model
-TAG="qwen3-8b-avx2-vnni-10x512-ctx4096-$(date +%Y%m%d-%H%M%S)"
+TAG="qwen3-8b-avx2-vnni-10x512-ctx2048-$(date +%Y%m%d-%H%M%S)"
 JOB="$HOME/.local/state/$TAG"
 [[ ! -e "$JOB" ]] || { echo "ERROR: job directory already exists: $JOB" >&2; exit 2; }
 mkdir -p "$JOB"
@@ -318,7 +318,7 @@ RUNNER_SHA="$(sha256sum "$JOB/runner.sh" | awk '{print $1}')"
 {
   echo "STATUS=RUNNING"; echo "MODEL_SHA256=$EXPECTED_MODEL_SHA"; echo "MODEL_BYTES=$EXPECTED_MODEL_BYTES"
   echo "MEM_AVAILABLE_KB=$MEM_AVAILABLE_KB"; echo "SWAP_FREE_KB=$SWAP_FREE_KB"
-  echo "CONTEXT=$CONTEXT"; echo "MAX_TOKENS_PER_TURN=$MAX_TOKENS"
+  echo "CONTEXT=$CONTEXT"; echo "MAX_TOKENS_PER_TURN=$MAX_TOKENS"; echo "MIN_MEM_KB=$MIN_MEM_KB"
   echo "PAIRS=$PAIRS"; echo "MEASURED_RUNS=$((PAIRS * 2))"; echo "WARMUPS=2"
   echo "FAST_Q8=1"; echo "CPU_AFFINITY=4-7"; echo "THREADS=$THREADS"
   echo "RUNNER_SHA256=$RUNNER_SHA"; echo "STARTED_UTC=$(date -u +%FT%TZ)"
