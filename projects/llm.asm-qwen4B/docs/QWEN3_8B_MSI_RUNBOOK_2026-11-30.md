@@ -19,7 +19,7 @@ Runner: [`run_qwen3_tied_regression_msi.sh`](../tools/run_qwen3_tied_regression_
   - SHA-256 `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`.
   - `off_lm_head=0` y bytes 112–127 a cero.
 - Compila el runtime Linux CPU aplicando ambos patches y realiza una inferencia tied Qwen3-4B de contexto 128 y dos tokens.
-- Si el checkpoint Qwen3-0.6B sigue presente, también lo reexporta y exige 643,469,504 bytes y SHA-256 `14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796`. Si solo está el ASMBIN histórico, comprueba su integridad, pero no cuenta como reexportación. Si no está ninguno, informa SKIP; no descarga Qwen3-0.6B.
+- Busca primero el checkpoint Qwen3-0.6B en `$HOME/llm-asm-pr54-bench-20261130/models/qwen3-0.6b-bf16` y en las rutas históricas conocidas. Si lo encuentra, exige la revisión `c1899de289a04d12100db370d81485cdf75e47ca` y verifica los SHA-256 de config, tokenizer y `model.safetensors` antes de reexportar; el ASMBIN debe ser 643,469,504 bytes y SHA-256 `14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796`. Si solo está el ASMBIN histórico, comprueba su integridad, pero no cuenta como reexportación. Si no está ninguno, informa SKIP; no descarga Qwen3-0.6B.
 
 Lanzamiento desde el MSI:
 
