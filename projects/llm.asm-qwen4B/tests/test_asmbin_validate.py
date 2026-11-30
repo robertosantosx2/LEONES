@@ -399,6 +399,11 @@ class AsmbinValidatorTests(unittest.TestCase):
         self.assertEqual(profiles["qwen3-4b"]["status"], "audited")
         for size in ("8b", "14b", "32b"):
             self.assertEqual(profiles[f"qwen3-{size}"]["status"], "planned")
+        self.assertIsNotNone(profiles["qwen3-8b"]["architecture"])
+        self.assertEqual(profiles["qwen3-8b"]["architecture"]["hidden_size"], 4096)
+        self.assertEqual(profiles["qwen3-8b"]["architecture"]["vocab_size"], 151936)
+        self.assertFalse(profiles["qwen3-8b"]["architecture"]["tie_word_embeddings"])
+        for size in ("14b", "32b"):
             self.assertIsNone(profiles[f"qwen3-{size}"]["architecture"])
         for profile in profiles.values():
             arch = profile["architecture"]
