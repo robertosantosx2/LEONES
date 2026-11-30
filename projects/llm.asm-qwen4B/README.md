@@ -77,6 +77,7 @@ El código upstream de referencia se mantiene sin modificaciones; los builds y p
 El perfil oficial se ha registrado como `planned` con configuración preliminar fijada. **Toda esta campaña es CPU-only x86-64; no se utilizarán GPU ni CUDA.** No se han descargado ni exportado los pesos. Los bloqueos principales son el `lm_head` no ligado, su representación en ASMBIN y la integración del exportador streaming con el runtime.
 
 - [Contrato propuesto ASMBIN para LM head ligado/no ligado](docs/ASMBIN_UNTIED_LM_HEAD_CONTRACT.md)
+- [Seguimiento de implementación y criterios de aceptación — LEONES #298](https://github.com/robertosantosx2/LEONES/issues/298)
 
 ## Escalado a modelos mayores
 
