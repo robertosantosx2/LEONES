@@ -73,9 +73,14 @@ PY
 }
 
 worker() {
-  local job="$1" src="$job/leones-source" leones_git="$job/leones-git"
-  local upstream_git="$job/upstream-git" project="$src/projects/llm.asm-qwen4B"
-  local build_root="$job/build" bins="$job/bin" leones_commit=""
+  local job="$1"
+  local src="$job/leones-source"
+  local leones_git="$job/leones-git"
+  local upstream_git="$job/upstream-git"
+  local project="$src/projects/llm.asm-qwen4B"
+  local build_root="$job/build"
+  local bins="$job/bin"
+  local leones_commit=""
   finish() {
     local rc=$?
     trap - EXIT
@@ -95,6 +100,9 @@ worker() {
         echo "LEONES_COMMIT=${leones_commit:-unknown}"
         echo "UPSTREAM_COMMIT=$UPSTREAM_COMMIT"; echo "ENDED_UTC=$(date -u +%FT%TZ)"
       } >> "$job/run.state"
+    fi
+    if [[ -d "$job" ]]; then
+      (cd "$job" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
     fi
     exit "$rc"
   }
@@ -153,10 +161,17 @@ worker() {
     awk '/^MemAvailable:/ {m=$2} /^SwapFree:/ {s=$2} END {printf "%d %d\n",m,s}' /proc/meminfo
   }
   run_one() {
-    local round="$1" variant="$2" measured="$3" bin="$bins/asm-llm-$variant"
-    local dir="$job/runs/$round-$variant" rc time_values rss elapsed major minor exit_code
+    local round="$1" variant="$2" measured="$3"
+    local bin="$bins/asm-llm-$variant"
+    local dir="$job/runs/$round-$variant"
+    local rc time_values rss elapsed major minor exit_code
     local -a prompt_counts gen_counts prefill_ms prefill_tps decode_ms decode_tps
     mkdir -p "$dir"
+    read -r mem_kb swap_kb < <(check_runtime_resources)
+    (( mem_kb >= MIN_RUNTIME_MEM_KB && swap_kb >= MIN_RUNTIME_SWAP_KB )) || {
+      echo "ERROR: runtime resource floor reached before $round/$variant" >&2
+      return 19
+    }
     echo "RUN_BEGIN round=$round variant=$variant measured=$measured context=$CONTEXT max_tokens=$MAX_TOKENS"
     set +e
     /usr/bin/time -f 'RSS=%M ELAPSED=%e MAJOR=%F MINOR=%R EXIT=%x' -o "$dir/time.txt" \
