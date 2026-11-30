@@ -141,9 +141,9 @@ En esta rama se ha implementado el contrato compatible con la extensión visible
 - `patches/upstream-untied-lm-head-runtime.patch`: selecciona `CTX_EMB_PTR` para tied y `CTX_LMHEAD_PTR` para untied, dentro del contexto existente de 384 bytes.
 - Tests sintéticos añadidos para metadata, writer y layout. El workflow de CI aplica ambos patches y ejecuta builds Linux/bare-metal y pruebas Python/native.
 
-Primera repetición de CI (run **46412340069**): el job `validator-tests` pasó con **72 tests**; en el job upstream también pasaron ambos preflights, la paridad del cuantizador, aplicación de los dos patches, harness NASM nativo, compilación del guard bare-metal, límite BPE 1024/1025 y CLI de solo lectura. El job se detuvo en una única aserción del test de cabecera tied (la expectativa representaba los bytes NUL como texto literal); esa aserción ya está corregida en el commit `871bed9`. Los builds de inferencia Linux y kernel bare-metal quedan pendientes de la siguiente ejecución.
+CI completa **verde** en el run **46412634724** (commit `d274136470d99a3a7ff815114061aa71acc2771d`): `validator-tests` pasó **72 tests**; el job upstream pasó preflight Qwen3-4B y Qwen3-8B, paridad del cuantizador, aplicación de ambos patches, harness NASM, guard bare-metal, límites BPE, CLI de solo lectura y exportador transaccional con validador Python/NASM. También terminaron correctamente los cuatro builds: Linux inference y kernel bare-metal con `FAST_Q8=1` y `FAST_Q8=0`. Se subió el artefacto `qwen3-8b-metadata-preflight` (ID 15375596531). La compilación no sustituye la inferencia real ni la paridad de logits en MSI.
 
-La CI no se ha confirmado verde y el mantenedor aún no ha respondido a la consulta sobre el contrato. No se afirma todavía compatibilidad end-to-end ni se han descargado pesos.
+La CI de código, validadores y builds está verde (run 46412634724), pero el mantenedor aún no ha confirmado el contrato y no se ha ejecutado inferencia real ni validación MSI. No se han descargado pesos.
 
 ## 5. Presupuesto preliminar
 
