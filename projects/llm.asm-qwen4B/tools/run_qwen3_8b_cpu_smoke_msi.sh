@@ -44,7 +44,7 @@ cat > "$JOB/worker.sh" <<'WORKER'
 set -Eeuo pipefail
 JOB="$1"; MODEL="$2"; MODEL_SHA="$3"; BRANCH="$4"; UPSTREAM_COMMIT="$5"; UPSTREAM_URL="$6"; REPO_URL="$7"
 SRC="$JOB/source"; UPSTREAM="$JOB/upstream"; PROJECT="$SRC/projects/llm.asm-qwen4B"
-finish(){ rc=$?; trap - EXIT; if ((rc==0)); then printf 'STATUS=PASS\nEXIT_CODE=0\n' > "$JOB/run.state"; else printf 'STATUS=FAIL\nEXIT_CODE=%s\n' "$rc" > "$JOB/run.state"; fi; exit "$rc"; }
+finish(){ rc=$?; trap - EXIT; if ((rc==0)); then printf 'STATUS=PASS\nEXIT_CODE=0\n' >> "$JOB/run.state"; else printf 'STATUS=FAIL\nEXIT_CODE=%s\n' "$rc" >> "$JOB/run.state"; fi; exit "$rc"; }
 trap finish EXIT
 export CUDA_VISIBLE_DEVICES="" NVIDIA_VISIBLE_DEVICES=void OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 git init -q "$SRC"; git -C "$SRC" remote add origin "$REPO_URL"; git -C "$SRC" fetch --no-tags --depth=1 origin "$BRANCH"
