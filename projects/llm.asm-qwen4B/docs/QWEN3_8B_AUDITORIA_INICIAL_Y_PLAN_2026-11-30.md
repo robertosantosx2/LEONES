@@ -115,6 +115,8 @@ Se ha inspeccionado la vista de archivos y el índice Safetensors en la misma re
 
 `tokenizer.json` figura con 11.4 MB y SHA-256 `aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4`. Los tamaños de la tabla son los valores redondeados de la interfaz de Hugging Face; los SHA-256 proceden de los metadatos de puntero Xet, no de descargas locales.
 
+El ejecutable `tools/hf_safetensors_header_preflight.py` se ha ampliado para exigir un booleano explícito `tie_word_embeddings` y aceptar `false` solo cuando el índice contiene `lm_head.weight`. Se añadieron tests para el inventario ligado/no ligado y para escribir el informe JSON reproducible. El workflow de validación ahora incluye el preflight Qwen3-8B en la revisión fijada y publica `qwen3-8b-preflight.json` como artefacto de Actions. La ejecución verde aún no está confirmada.
+
 El inventario reproducible queda en [`profiles/qwen3-8b-checkpoint-inventory.json`](../profiles/qwen3-8b-checkpoint-inventory.json). Permanecen pendientes el SHA-256 del índice y de `config.json`, la lectura de cabeceras Safetensors, la auditoría exacta de formas/dtypes/offsets y los hashes de los ficheros auxiliares del tokenizer. Por tanto, esto es un preflight remoto parcial, no el gate A completo.
 
 ## 5. Presupuesto preliminar
