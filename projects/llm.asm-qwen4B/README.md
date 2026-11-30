@@ -292,3 +292,14 @@ permanece fuera de Git.
 - PR [#299](https://github.com/robertosantosx2/LEONES/pull/299) remains draft; tracking issue [#298](https://github.com/robertosantosx2/LEONES/issues/298) remains open.
 
 **Not yet demonstrated:** real Qwen3-8B export, tied 0.6B/4B byte-for-byte regression on real artifacts, CPU inference, reference-logit parity, memory/RSS behavior under real weights, or performance. Keep the profile `planned`; do not download full weight payloads until the byte-112 contract is confirmed upstream and the next MSI run is explicitly authorized. Execution scope remains CPU-only x86-64/Linux, without GPU, CUDA or accelerators.
+
+
+## MSI regression and Qwen3-8B preparation
+
+The current branch now includes a real-checkpoint tied regression runner and a pinned Qwen3-8B download/export runner:
+
+- [MSI runbook](docs/QWEN3_8B_MSI_RUNBOOK_2026-11-30.md)
+- [Tied real-checkpoint regression](tools/run_qwen3_tied_regression_msi.sh): re-exports the existing Qwen3-4B BF16 checkpoint and requires exact SHA-256 parity with the historical ASMBIN; also runs a short CPU inference through the newly patched tied/untied runtime. Qwen3-0.6B is re-exported only if its old checkpoint remains available locally; otherwise the runner records a clearly labelled skip/artifact-only result.
+- [Pinned Qwen3-8B download/export](tools/run_qwen3_8b_download_export_msi.sh): downloads the exact five BF16 shards at the pinned Hugging Face revision, verifies all hashes and metadata, then exports with the streaming writer and native validator. It requires at least 32 GiB free disk and 4 GiB MemAvailable.
+
+**Important:** the 8B downloader is deliberately blocked unless `ALLOW_PROVISIONAL_LM_HEAD_CONTRACT=1` is set. The byte-112 untied-head contract remains provisional pending upstream maintainer confirmation. Neither runner has been executed on the MSI as part of this commit; the first MSI action is the no-download tied regression.
