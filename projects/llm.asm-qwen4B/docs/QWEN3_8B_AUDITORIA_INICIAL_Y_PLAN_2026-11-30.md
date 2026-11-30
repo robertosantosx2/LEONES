@@ -8,7 +8,7 @@
 
 ## 1. Decisión de alcance
 
-El siguiente escalón es el checkpoint oficial `Qwen/Qwen3-8B`, en cuantización Q8_0 y formato ASMBIN. La primera ruta objetivo será Linux x86-64 CPU. La carga bare-metal/UEFI se tratará como una ruta separada y no como requisito para demostrar primero la inferencia Linux.
+El siguiente escalón es el checkpoint oficial `Qwen/Qwen3-8B`, en cuantización Q8_0 y formato ASMBIN. **Todo el proyecto será CPU-only x86-64**: inspección de metadatos, exportación, validación, runtime y benchmarks. No se utilizarán GPU, CUDA ni aceleradores. Se permite SIMD de CPU (AVX2 y AVX-VNNI con detección runtime cuando esté disponible). El primer objetivo de ejecución será Linux x86-64 CPU. UEFI/QEMU se utilizará únicamente como referencia técnica, no como objetivo de ejecución.
 
 No se descargarán los shards de pesos hasta completar el preflight de metadatos, las estimaciones de espacio/memoria y la revisión de las incompatibilidades del formato/runtime.
 
@@ -89,7 +89,7 @@ La implementación de #28 ofrece una referencia para el nuevo campo de cabecera 
 
 La PR #28 informa de un artefacto Qwen3-8B Q8_0 de aproximadamente **8.31 GiB**. Es una cifra de referencia de esa PR, no el tamaño certificado de un artefacto generado por nuestro exportador.
 
-El MSI dispone de 16 GB de RAM, RTX 3050 Laptop con 4 GB de VRAM y 32 GB de swap. La VRAM no puede alojar el modelo completo. La RAM disponible registrada en auditorías anteriores rondaba 7.17 GiB; no debe tratarse como una lectura actual.
+El MSI dispone de 16 GB de RAM de sistema y 32 GB de swap. La RAM disponible registrada en auditorías anteriores rondaba 7.17 GiB; no debe tratarse como una lectura actual. Todas las decisiones y mediciones de esta campaña serán exclusivamente de CPU y memoria del sistema. GPU/VRAM quedan fuera del alcance.
 
 Con el layout de KV-cache FP32 documentado por el proyecto:
 
@@ -151,9 +151,9 @@ Solo cuando A–C estén cerradas:
 
 No ejecutar benchmarks de rendimiento hasta que la corrección estructural, tokenización y paridad numérica estén verificadas.
 
-### Fase E — Bare-metal/UEFI
+### Fase E — Coordinación upstream (alcance CPU-only)
 
-Evaluar la PR #28 y sus requisitos de mapa físico, handoff de 64 bits, memoria contigua, fragmentación de almacenamiento y presupuesto total. Mantener esta ruta separada de la validación Linux.
+Usar la PR #28 como referencia de diseño para `lm_head` no ligado y archivos de gran tamaño, pero no programar ejecución GPU, CUDA, UEFI ni bare-metal en este proyecto. Coordinar con upstream los cambios compartidos del contrato ASMBIN.
 
 ## 7. Criterio de éxito
 
