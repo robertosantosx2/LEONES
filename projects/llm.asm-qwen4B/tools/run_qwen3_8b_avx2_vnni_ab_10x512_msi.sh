@@ -144,6 +144,7 @@ worker() {
       cp "$src/$VNNI_MATMUL_PATH" "$dir/shared/matmul.asm"
       cp "$src/$VNNI_THREADS_PATH" "$dir/shared/threads.asm"
     fi
+    git -C "$dir" add -A
     git -C "$dir" apply --check --whitespace=error "$project/patches/upstream-model-init-guard.patch"
     git -C "$dir" apply --whitespace=error "$project/patches/upstream-model-init-guard.patch"
     git -C "$dir" apply --check --whitespace=error "$project/patches/upstream-untied-lm-head-runtime.patch"
