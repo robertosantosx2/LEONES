@@ -83,12 +83,13 @@ Before and after every run it checks a runtime floor of 2 GiB available memory a
 
 Per process and per turn:
 
-- Prompt token counts and generated token counts.
+- Prompt token counts (required to match the 4B reference: 130 and 84) and generated token counts.
 - Prefill milliseconds and tokens/second.
 - Decode milliseconds and tokens/second.
 - Wall-clock elapsed seconds.
 - Peak RSS.
 - Major and minor page faults.
+- Swap-in and swap-out page deltas.
 - Exit status.
 
 Artifacts:
@@ -96,9 +97,9 @@ Artifacts:
 - `chat.input` and its SHA-256.
 - AVX2 and VNNI binaries and their hashes.
 - One directory per warmup and measured run, with stdout, stderr, and `time.txt`.
-- `results.tsv`: 20 measured rows.
-- `paired.tsv`: 10 paired elapsed-time comparisons.
-- `summary.txt`: means, medians, standard deviations, CV, effective total throughput, prefill/decode rates, paired difference, 95% confidence interval, and pair wins.
+- `results.tsv`: 20 measured rows, retaining the Qwen3-4B column layout including swap-in/out pages.
+- `paired.tsv`: 10 paired decode, prefill, and elapsed-time comparisons.
+- `summary.txt`: means, medians, standard deviations, CV, aggregate prefill/decode throughput, paired differences, 95% confidence intervals, pair wins, swap activity, and the same no-win-if-CI-includes-zero interpretation rule.
 - `run.state`, `run.log`, `run.pid`, and `SHA256SUMS`.
 
 The effective total throughput is explicitly defined as 1,024 generated tokens divided by whole-process elapsed time. It is not mislabeled as decode-only throughput.
