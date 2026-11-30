@@ -77,13 +77,13 @@ La rama de investigación ya contiene componentes reutilizables:
 
 Bloqueos concretos identificados en el código existente:
 
-1. `asmbin_stream_writer.py::_validate_checkpoint` exige `tie_word_embeddings=true` y rechaza el checkpoint 8B.
-2. El escritor emite embeddings y capas, pero no reserva ni escribe una matriz `lm_head` independiente.
-3. El estimador de recursos ya contabiliza por separado embeddings y `lm_head` independiente; el cálculo no presupone todavía el offset final de ASMBIN.
-4. El esquema actual del ASMBIN/validador debe evolucionar para representar y validar el offset y tamaño de `lm_head` sin romper los artefactos ligados v1/v2.
-5. El runtime debe usar el puntero correcto en la proyección final de logits y validar overflow, alineación y límites del archivo antes de acceder al tensor.
+1. La versión anterior del writer rechazaba `tie_word_embeddings=false`; la rama actual ya acepta el booleano explícito y exige el tensor independiente mediante la auditoría de formas.
+2. El writer de esta rama añade `lm_head.weight` por chunks acotados después de RMSNorm, sin materializar la matriz completa.
+3. El estimador contabiliza por separado embeddings y `lm_head` y calcula el límite inferior del archivo con la matriz independiente.
+4. El validador Python y el guard NASM ahora interpretan byte 112 como `off_lm_head`, exigen consistencia con `FLAG_TIED_EMB`, alineación de 64 bytes, colocación canónica, rangos y tamaño final.
+5. Se ha preparado un patch Linux que añade `CTX_LMHEAD_PTR` en el espacio libre del contexto y dirige la proyección final de logits a ese puntero.
 
-La implementación de #28 ofrece una referencia para el nuevo campo de cabecera y el puntero runtime. Debe revisarse contra los invariantes más estrictos del validador LEONES antes de adoptarla.
+La implementación sigue provisionalmente el diseño observable de upstream PR #28. No se ha recibido confirmación del mantenedor y el patch aún debe superar la CI antes de considerarse estable.
 
 ## 4.1. Avance GitHub — 2026-11-30
 
@@ -99,7 +99,7 @@ Estimación estática Q8_0 para Qwen3-8B, con escalas FP16:
 
 Cada fila de 4096 elementos ocupa 4352 bytes en este layout Q8_0 (4096 bytes de valores y 128 escalas FP16). Por tanto, tratar el modelo como ligado subestimaría el almacenamiento Q8 de matrices de vocabulario en **630.59 MiB**.
 
-Este cambio solo resuelve la contabilidad de recursos. El estimador no valida tensores reales, no confirma el inventario Safetensors, no define el offset binario definitivo y no habilita la exportación. Las pruebas nuevas están escritas, pero todavía no se han ejecutado en un runner ni en MSI.
+El estimador por sí solo no valida tensores reales ni autoriza la exportación. El writer/validadores ya implementan provisionalmente el offset byte 112, pero las nuevas pruebas todavía no se han confirmado en un runner ni en MSI; tampoco existe aún una exportación real Qwen3-8B.
 
 ## 4.2. Inventario remoto fijado sin descargar pesos
 
@@ -118,6 +118,18 @@ Se ha inspeccionado la vista de archivos y el índice Safetensors en la misma re
 El ejecutable `tools/hf_safetensors_header_preflight.py` se ha ampliado para exigir un booleano explícito `tie_word_embeddings` y aceptar `false` solo cuando el índice contiene `lm_head.weight`. Se añadieron tests para el inventario ligado/no ligado y para escribir el informe JSON reproducible. El workflow de validación ahora incluye el preflight Qwen3-8B en la revisión fijada y publica `qwen3-8b-preflight.json` como artefacto de Actions. La ejecución verde aún no está confirmada.
 
 El inventario reproducible queda en [`profiles/qwen3-8b-checkpoint-inventory.json`](../profiles/qwen3-8b-checkpoint-inventory.json). Permanecen pendientes el SHA-256 del índice y de `config.json`, la lectura de cabeceras Safetensors, la auditoría exacta de formas/dtypes/offsets y los hashes de los ficheros auxiliares del tokenizer. Por tanto, esto es un preflight remoto parcial, no el gate A completo.
+
+## 4.3. Implementación provisional de writer, validadores y runtime
+
+En esta rama se ha implementado el contrato compatible con la extensión visible en upstream PR #28: cabecera `<4s9I2f4I7Q8s`, `off_lm_head` en byte 112 y bytes 120–127 reservados a cero. Los artefactos ligados mantienen `FLAG_TIED_EMB` y `off_lm_head=0`, por lo que conservan la semántica y el tamaño de cabecera históricos.
+
+- `asmbin_stream_writer.py`: requiere `tie_word_embeddings` booleano; para `false` exige `lm_head.weight` y lo cuantiza con el mismo Q8_0 row-split en chunks acotados.
+- `asmbin_validate.py`: comprueba flag/offset, alineación, ubicación exacta tras RMSNorm, overflow, rango y tamaño final.
+- `asmbin_validate.asm`: replica las comprobaciones estructurales para el CLI NASM.
+- `patches/upstream-untied-lm-head-runtime.patch`: selecciona `CTX_EMB_PTR` para tied y `CTX_LMHEAD_PTR` para untied, dentro del contexto existente de 384 bytes.
+- Tests sintéticos añadidos para metadata, writer y layout. El workflow de CI aplica ambos patches y ejecuta builds Linux/bare-metal y pruebas Python/native.
+
+La CI no se ha confirmado verde y el mantenedor aún no ha respondido a la consulta sobre el contrato. No se afirma todavía compatibilidad end-to-end ni se han descargado pesos.
 
 ## 5. Presupuesto preliminar
 
