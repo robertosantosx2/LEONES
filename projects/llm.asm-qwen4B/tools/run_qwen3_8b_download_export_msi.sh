@@ -35,6 +35,8 @@ case "$OUTPUT" in "$MODEL_DIR"/*) echo "ERROR: output must be outside model dire
 [[ ! -e "$JOB" ]] || { echo "ERROR: job directory already exists: $JOB" >&2; exit 2; }
 
 mkdir -p "$MODEL_DIR" "$(dirname "$OUTPUT")" "$JOB" "$BUILD"
+finish_download(){ rc=$?; if [[ -f "$JOB/run.state" ]]; then printf "DOWNLOAD_SCRIPT_EXIT_CODE=%s\\n" "$rc" >> "$JOB/run.state"; if ((rc!=0)); then printf "DOWNLOAD_STATUS=FAIL\\n" >> "$JOB/run.state"; else printf "DOWNLOAD_STATUS=PASS\\n" >> "$JOB/run.state"; fi; fi; }
+trap finish_download EXIT
 MODEL_DISK="$(df -B1 --output=avail "$MODEL_DIR" | tail -n 1 | tr -d ' ')"
 OUTPUT_DISK="$(df -B1 --output=avail "$(dirname "$OUTPUT")" | tail -n 1 | tr -d ' ')"
 MEM_KB="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)"
