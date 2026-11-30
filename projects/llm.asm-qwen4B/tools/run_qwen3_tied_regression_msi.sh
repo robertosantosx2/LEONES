@@ -112,6 +112,7 @@ verify_sha "$OUT4" "8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050b
 printf 'QWEN3_4B_TIED_RUNTIME=PASS\n' >> "$JOB/run.state"
 sha256sum "$OUT4" "$OUT4.manifest.json" | tee "$JOB/qwen3-4b-artifact.sha256"
 echo "===== QWEN3-0.6B HISTORICAL REGRESSION ====="
+REGRESSION06B_MODEL=""
 if [[ -d "$MODEL06B" && -f "$MODEL06B/config.json" && -f "$MODEL06B/tokenizer.json" && -f "$MODEL06B/model.safetensors" ]]; then
   echo "QWEN3_06B_REVISION=c1899de289a04d12100db370d81485cdf75e47ca"
   verify_size "$MODEL06B/model.safetensors" 1503300328
@@ -131,15 +132,34 @@ assert p.stat().st_size==643469504
 assert h=="14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796",h
 print("QWEN3_06B_REAL_REEXPORT=PASS",p.stat().st_size,h)
 PY
+  REGRESSION06B_MODEL="$OUT6"
   printf 'QWEN3_06B=PASS\n' >> "$JOB/run.state"
 elif [[ -s "$OLD06B" ]]; then
   verify_size "$OLD06B" 643469504
   verify_sha "$OLD06B" "14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796"
+  REGRESSION06B_MODEL="$OLD06B"
   RESULT_STATUS=PASS_WITH_LIMITED_06B_EVIDENCE
   printf 'QWEN3_06B=ARTIFACT_INTEGRITY_ONLY_SOURCE_MISSING\n' >> "$JOB/run.state"
 else
   RESULT_STATUS=PASS_WITH_06B_SKIPPED
   printf 'QWEN3_06B=SKIP_SOURCE_AND_ARTIFACT_MISSING\n' >> "$JOB/run.state"
+fi
+if [[ -n "$REGRESSION06B_MODEL" ]]; then
+  echo "===== TIED RUNTIME REGRESSION: QWEN3-0.6B CPU ====="
+  MODEL06B_SHA="$(sha256sum "$REGRESSION06B_MODEL" | awk '{print $1}')"
+  set +e
+  /usr/bin/time -f 'MAX_RSS_KB=%M ELAPSED_SECONDS=%e EXIT=%x' timeout 300 \
+    "$UPSTREAM/build/asm-llm" -m "$REGRESSION06B_MODEL" \
+    -p "Reply with exactly one word: READY." -n 2 -c 128 -t 4 --print-tokens \
+    > "$JOB/qwen3-0.6b-runtime.stdout" 2> "$JOB/qwen3-0.6b-runtime.stderr"
+  RUNTIME06_RC=$?
+  set -e
+  cat "$JOB/qwen3-0.6b-runtime.stdout"; cat "$JOB/qwen3-0.6b-runtime.stderr"
+  [[ "$RUNTIME06_RC" -eq 0 ]] || { echo "Qwen3-0.6B tied runtime regression failed: $RUNTIME06_RC" >&2; exit 14; }
+  TOKENS06="$(sed -n 's/^GEN_TOKENS://p' "$JOB/qwen3-0.6b-runtime.stderr" | tail -n 1)"
+  [[ "$TOKENS06" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "Qwen3-0.6B runtime did not emit GEN_TOKENS" >&2; exit 15; }
+  [[ "$(sha256sum "$REGRESSION06B_MODEL" | awk '{print $1}')" == "$MODEL06B_SHA" ]] || { echo "Qwen3-0.6B ASMBIN changed during inference" >&2; exit 16; }
+  printf 'QWEN3_06B_TIED_RUNTIME=PASS\n' >> "$JOB/run.state"
 fi
 {
  echo "LEONES_COMMIT=$LEONES_COMMIT"; echo "UPSTREAM_COMMIT=$UPSTREAM_COMMIT"
