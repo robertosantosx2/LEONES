@@ -69,6 +69,13 @@ Documento principal:
 
 El código upstream de referencia se mantiene sin modificaciones; los builds y pruebas se realizan sobre snapshots desechables creados con `git archive`.
 
+## Investigación activa: Qwen3-8B
+
+- Rama: `research/llm-asm-qwen8b-2026-11-30`
+- [Auditoría inicial, estado upstream y plan de validación](docs/QWEN3_8B_AUDITORIA_INICIAL_Y_PLAN_2026-11-30.md)
+
+El perfil oficial se ha registrado como `planned` con configuración preliminar fijada. No se han descargado ni exportado los pesos. Los bloqueos principales son el `lm_head` no ligado, su representación en ASMBIN y la integración del exportador streaming con el runtime.
+
 ## Escalado a modelos mayores
 
 La arquitectura del trabajo se prepara para evaluar progresivamente Qwen3-8B, Qwen3-14B y Qwen3-32B, además de Qwen3-0.6B y 4B. Esto es una hoja de ruta, no una declaración de soporte. La estrategia exige perfiles de arquitectura explícitos, validador ASMBIN genérico, exportación incremental, presupuesto de memoria y validación por escalones.
