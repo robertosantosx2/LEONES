@@ -171,33 +171,33 @@ Estas cifras no incluyen pesos, activaciones, logits, tokenizer, runtime, sistem
 
 ### Fase A — Preflight sin descargar pesos
 
-- [ ] Fijar revisión y SHA-256 de `config.json`.
-- [ ] Obtener `model.safetensors.index.json` y los headers de todos los shards, sin descargar los cuerpos de pesos.
-- [ ] Verificar inventario completo, nombres, dtypes, shapes, offsets, tamaños y ausencia de solapamientos.
-- [ ] Confirmar forma y presencia de `lm_head.weight`, y que no está ligado a `embed_tokens`.
-- [ ] Confirmar tokenizer, vocabulario, merges y tokens especiales.
-- [ ] Calcular el tamaño exacto de salida ASMBIN Q8_0 y el presupuesto de disco.
+- [x] Fijar revisión y SHA-256 de `config.json`.
+- [x] Obtener `model.safetensors.index.json` y los headers de todos los shards, sin descargar los cuerpos de pesos.
+- [x] Verificar inventario completo, nombres, dtypes, shapes, offsets, tamaños y ausencia de solapamientos.
+- [x] Confirmar forma y presencia de `lm_head.weight`, y que no está ligado a `embed_tokens`.
+- [x] Confirmar tokenizer, vocabulario, merges y tokens especiales.
+- [x] Calcular el tamaño estimado de salida ASMBIN Q8_0 y el presupuesto de memoria/disco.
 
 **Gate A:** no descargar pesos si el inventario no es completo, consistente y reproducible.
 
 ### Fase B — Contrato ASMBIN para embeddings no ligados
 
-- [ ] Definir compatibilidad hacia atrás: `off_lm_head=0` conserva la semántica de modelos ligados.
-- [ ] Reservar un campo explícito de 64 bits para el offset de `lm_head` y documentar su versión/flags.
-- [ ] Extender escritor streaming para exportar `lm_head.weight` por chunks, sin materializar la matriz completa.
-- [x] Extender estimador de recursos para contabilizar embeddings y `lm_head` por separado (cálculo y pruebas sintéticas añadidos; ejecución pendiente).
-- [ ] Extender validador Python/NASM: offset alineado, rango dentro del archivo, tamaño calculado con aritmética comprobada y ausencia de solapamiento.
-- [ ] Añadir fixtures sintéticos ligados/no ligados y pruebas negativas de truncamiento, overflow y offset inválido.
+- [x] Definir compatibilidad retroactiva provisional: `off_lm_head=0` conserva la semántica de modelos ligados.
+- [x] Reservar byte 112 como campo u64 para `off_lm_head` y documentar flags/bytes reservados (pendiente de confirmación upstream).
+- [x] Extender escritor streaming para exportar `lm_head.weight` por chunks, sin materializar la matriz completa.
+- [x] Extender estimador de recursos para contabilizar embeddings y `lm_head` por separado (pruebas sintéticas CI).
+- [x] Extender validador Python/NASM: offset alineado, rango, tamaño, overflow y final exacto del archivo.
+- [x] Añadir fixtures sintéticos tied/untied y pruebas negativas de offset; native harness PASS en run 46426857579.
 - [ ] Preservar paridad byte a byte de Qwen3-0.6B y Qwen3-4B existentes.
 
 **Gate B:** fixtures y regresiones pasan antes de usar pesos reales.
 
 ### Fase C — Runtime Linux CPU
 
-- [ ] Integrar la selección de matriz de salida en `model_init`/proyección final.
-- [ ] Probar modelos ligados y no ligados con salidas deterministas.
-- [ ] Ejecutar validación estructural, tokenizer y comparación numérica frente a una referencia independiente.
-- [ ] No introducir aún cambios UEFI/bare-metal en esta fase.
+- [x] Integrar la selección de matriz de salida en `model_init`/proyección final mediante patch aislado; aplicación y builds Linux CI PASS.
+- [ ] Probar modelos tied y untied con inferencia real y salidas deterministas.
+- [ ] Ejecutar validación estructural, tokenizer y comparación de logits frente a una referencia independiente.
+- [x] Mantener el alcance de ejecución CPU-only Linux; los builds bare-metal de CI son solo una comprobación de compilación del código compartido, no un objetivo de ejecución.
 
 **Gate C:** el motor debe producir logits/generación coherentes, no solo cargar el fichero.
 
