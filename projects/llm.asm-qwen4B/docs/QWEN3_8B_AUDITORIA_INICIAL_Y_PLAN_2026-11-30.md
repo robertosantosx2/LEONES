@@ -83,7 +83,7 @@ Bloqueos concretos identificados en el código existente:
 4. El validador Python y el guard NASM ahora interpretan byte 112 como `off_lm_head`, exigen consistencia con `FLAG_TIED_EMB`, alineación de 64 bytes, colocación canónica, rangos y tamaño final.
 5. Se ha preparado un patch Linux que añade `CTX_LMHEAD_PTR` en el espacio libre del contexto y dirige la proyección final de logits a ese puntero.
 
-La implementación sigue provisionalmente el diseño observable de upstream PR #28. No se ha recibido confirmación del mantenedor y el patch aún debe superar la CI antes de considerarse estable.
+La implementación sigue provisionalmente el diseño observable de upstream PR #28. No se ha recibido confirmación del mantenedor. La integración y los builds han pasado CI, pero el contrato byte-112 sigue siendo provisional y no debe presentarse como formato upstream confirmado.
 
 ## 4.1. Avance GitHub — 2026-11-30
 
@@ -99,7 +99,7 @@ Estimación estática Q8_0 para Qwen3-8B, con escalas FP16:
 
 Cada fila de 4096 elementos ocupa 4352 bytes en este layout Q8_0 (4096 bytes de valores y 128 escalas FP16). Por tanto, tratar el modelo como ligado subestimaría el almacenamiento Q8 de matrices de vocabulario en **630.59 MiB**.
 
-El estimador por sí solo no valida tensores reales ni autoriza la exportación. El writer/validadores ya implementan provisionalmente el offset byte 112, pero las nuevas pruebas todavía no se han confirmado en un runner ni en MSI; tampoco existe aún una exportación real Qwen3-8B.
+El estimador por sí solo no valida tensores reales ni autoriza la exportación. Writer y validadores implementan provisionalmente el offset byte 112; las pruebas sintéticas Python/NASM y los builds pasaron CI (run 46426857579). La validación MSI completada fue metadata-only: no se descargó payload ni se realizó exportación Qwen3-8B.
 
 ## 4.2. Preflight remoto Safetensors completado sin descargar pesos
 
@@ -141,9 +141,9 @@ En esta rama se ha implementado el contrato compatible con la extensión visible
 - `patches/upstream-untied-lm-head-runtime.patch`: selecciona `CTX_EMB_PTR` para tied y `CTX_LMHEAD_PTR` para untied, dentro del contexto existente de 384 bytes.
 - Tests sintéticos añadidos para metadata, writer y layout. El workflow de CI aplica ambos patches y ejecuta builds Linux/bare-metal y pruebas Python/native.
 
-CI completa **verde** en el run **46412634724** (commit `d274136470d99a3a7ff815114061aa71acc2771d`): `validator-tests` pasó **72 tests**; el job upstream pasó preflight Qwen3-4B y Qwen3-8B, paridad del cuantizador, aplicación de ambos patches, harness NASM, guard bare-metal, límites BPE, CLI de solo lectura y exportador transaccional con validador Python/NASM. También terminaron correctamente los cuatro builds: Linux inference y kernel bare-metal con `FAST_Q8=1` y `FAST_Q8=0`. Se subió el artefacto `qwen3-8b-metadata-preflight` (ID 15375596531). La compilación no sustituye la inferencia real ni la paridad de logits en MSI.
+La CI base **46412634724** pasó 72 tests y los gates iniciales de metadata, writer y builds. La ampliación nativa untied quedó cerrada después en Actions run **[46426857579](https://github.com/robertosantosx2/LEONES/actions/runs/46426857579)**, commit `3004c5ccbc778989b79fea520624070aed37a606`: el harness NASM acepta un fixture untied y rechaza offset cero, desalineado, alineado no canónico y extensión fuera del archivo. En el mismo run pasaron ambos preflights, paridad del cuantizador, aplicación de patches, exportador transaccional, validación Python/NASM, frontera BPE y builds Linux/bare-metal `FAST_Q8=1/0`. La CI no sustituye inferencia real ni paridad de logits.
 
-La CI de código, validadores y builds está verde (run 46412634724), pero el mantenedor aún no ha confirmado el contrato y no se ha ejecutado inferencia real ni validación MSI. No se han descargado pesos.
+La CI de código, validadores y builds está verde (run 46426857579). El mantenedor aún no ha confirmado el contrato. El runner metadata-only del MSI terminó `STATUS=PASS`, `EXIT_CODE=0`, con 0 bytes de payload de pesos; no se ha ejecutado inferencia real ni exportación Qwen3-8B.
 
 ## 5. Presupuesto preliminar
 
@@ -203,7 +203,7 @@ Estas cifras no incluyen pesos, activaciones, logits, tokenizer, runtime, sistem
 
 ### Fase D — MSI: validación funcional controlada
 
-Solo cuando A–C estén cerradas:
+Solo cuando el contrato upstream esté resuelto y los gates funcionales C estén cerrados:
 
 - [ ] Descargar/exportar con límites de RSS y espacio libre comprobados.
 - [ ] Primer smoke CPU con contexto 128 y generación mínima.
@@ -231,7 +231,7 @@ Qwen3-8B no se considerará exportable por tener dimensiones compatibles con Q8 
 - memoria y contexto medidos en MSI;
 - evidencia archivada con SHA-256.
 
-**Estado actual: `planned` con configuración oficial preliminar registrada.** No se ha descargado ni exportado Qwen3-8B en esta fase, y no se afirma compatibilidad.
+**Estado actual: `planned` con metadata oficial auditada y software/CI sintético validado.** El MSI solo ejecutó preflight metadata-only; no se descargó ni exportó Qwen3-8B. No se afirma compatibilidad ni soporte real.
 
 ## Referencias
 
