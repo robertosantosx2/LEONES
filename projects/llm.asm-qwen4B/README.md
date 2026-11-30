@@ -299,7 +299,7 @@ permanece fuera de Git.
 The current branch now includes a real-checkpoint tied regression runner and a pinned Qwen3-8B download/export runner:
 
 - [MSI runbook](docs/QWEN3_8B_MSI_RUNBOOK_2026-11-30.md)
-- [Tied real-checkpoint regression](tools/run_qwen3_tied_regression_msi.sh): re-exports the existing Qwen3-4B BF16 checkpoint and requires exact SHA-256 parity with the historical ASMBIN; also runs a short CPU inference through the newly patched tied/untied runtime. Qwen3-0.6B is re-exported only if its old checkpoint remains available locally; otherwise the runner records a clearly labelled skip/artifact-only result.
+- [Tied real-checkpoint regression](tools/run_qwen3_tied_regression_msi.sh): re-exports the existing Qwen3-4B BF16 checkpoint and requires exact SHA-256 parity with the historical ASMBIN; also runs short CPU inference through the newly patched tied/untied runtime. It also checks pinned Qwen3-0.6B revision `c1899de289a04d12100db370d81485cdf75e47ca`, re-exports it when the source is available, and smoke-tests it if either its source or historical ASMBIN exists.
 - [Pinned Qwen3-8B download/export](tools/run_qwen3_8b_download_export_msi.sh): downloads the exact five BF16 shards at the pinned Hugging Face revision, verifies all hashes and metadata, then exports with the streaming writer and native validator. It requires at least 32 GiB free disk and 4 GiB MemAvailable.
 - [Guarded Qwen3-8B CPU smoke](tools/run_qwen3_8b_cpu_smoke_msi.sh): after export PASS, applies both runtime patches, builds Linux `FAST_Q8=0`, and runs context 128 / two tokens / four threads, with memory/swap preflight.
 
