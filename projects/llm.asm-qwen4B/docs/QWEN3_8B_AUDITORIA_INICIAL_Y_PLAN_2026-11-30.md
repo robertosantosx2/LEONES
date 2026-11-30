@@ -34,7 +34,7 @@ Revisión de Hugging Face fijada para esta auditoría: `e8bbd8252970581ea5b08b6a
 | `torch_dtype` | `bfloat16` |
 | `tie_word_embeddings` | `false` |
 
-El archivo de configuración no declara explícitamente `qk_norm`; se deja pendiente su confirmación con los metadatos y tensores reales. La auditoría de configuración no equivale a una auditoría de formas Safetensors.
+El archivo de configuración no declara explícitamente `qk_norm`, pero el preflight de cabeceras verificó los tensores `q_norm` y `k_norm` con sus formas esperadas en las 36 capas; por tanto, el perfil registra `qk_norm=true`. La auditoría de formas Safetensors terminó sin tensores ausentes ni discrepancias.
 
 ## 3. Lo que ya existe en upstream
 
