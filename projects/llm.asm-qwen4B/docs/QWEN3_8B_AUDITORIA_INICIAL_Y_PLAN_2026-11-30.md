@@ -1,0 +1,180 @@
+# Qwen3-8B — auditoría inicial y plan de escalado
+
+**Fecha:** 2026-11-30  
+**Estado:** fase de auditoría; no se declara soporte ni exportabilidad.  
+**Rama de investigación:** `research/llm-asm-qwen8b-2026-11-30`  
+**Base de trabajo:** `research/llm-asm-qwen4b-2026-11-26`  
+**Baseline que debe preservarse:** Qwen3-0.6B y el trabajo independiente Qwen3-4B.
+
+## 1. Decisión de alcance
+
+El siguiente escalón es el checkpoint oficial `Qwen/Qwen3-8B`, en cuantización Q8_0 y formato ASMBIN. La primera ruta objetivo será Linux x86-64 CPU. La carga bare-metal/UEFI se tratará como una ruta separada y no como requisito para demostrar primero la inferencia Linux.
+
+No se descargarán los shards de pesos hasta completar el preflight de metadatos, las estimaciones de espacio/memoria y la revisión de las incompatibilidades del formato/runtime.
+
+## 2. Configuración oficial fijada
+
+Fuente: [Qwen/Qwen3-8B/config.json](https://huggingface.co/Qwen/Qwen3-8B/blob/e8bbd8252970581ea5b08b6a5b3e668adaf3161a/config.json)
+
+Revisión de Hugging Face fijada para esta auditoría: `e8bbd8252970581ea5b08b6a5b3e668adaf3161a`.
+
+| Campo | Valor |
+|---|---:|
+| `architectures` | `Qwen3ForCausalLM` |
+| `model_type` | `qwen3` |
+| `hidden_size` | 4096 |
+| `intermediate_size` | 12288 |
+| `num_hidden_layers` | 36 |
+| `num_attention_heads` | 32 |
+| `num_key_value_heads` | 8 |
+| `head_dim` | 128 |
+| `vocab_size` | 151936 |
+| `max_position_embeddings` | 40960 |
+| `rope_theta` | 1000000 |
+| `torch_dtype` | `bfloat16` |
+| `tie_word_embeddings` | `false` |
+
+El archivo de configuración no declara explícitamente `qk_norm`; se deja pendiente su confirmación con los metadatos y tensores reales. La auditoría de configuración no equivale a una auditoría de formas Safetensors.
+
+## 3. Lo que ya existe en upstream
+
+### PR #28 — UEFI high-memory loading for Qwen3-8B
+
+[PR #28](https://github.com/alesha-pro/llm.asm/pull/28) está **abierta y no fusionada**. Su descripción declara:
+
+- loader UEFI x86-64 que carga el modelo en memoria física por encima de 4 GiB;
+- división de modelos en fragmentos FAT32 y lectura por bloques;
+- handoff de direcciones/tamaños de 64 bits al kernel;
+- extensión de ASMBIN para un `lm_head` no ligado;
+- carga del Qwen3-8B Q8_0 real, aproximadamente 8.31 GiB, bajo QEMU + OVMF;
+- inicialización SMP 4/4 y una prueba de generación aritmética.
+
+La propia PR limita la validación de rendimiento: la inferencia se ejecutó con QEMU TCG y fue muy lenta. Esto no demuestra rendimiento ni viabilidad residente en el MSI.
+
+La implementación añade un offset `off_lm_head` en la cabecera ASMBIN (bytes 112–119), un puntero dedicado en el contexto del runtime y selección entre embeddings y matriz de salida. Es una referencia técnica importante para el contrato de formato, pero no se debe asumir que está integrada en `main`.
+
+### PR #56 — Exportador streaming
+
+[PR #56](https://github.com/alesha-pro/llm.asm/pull/56) está **abierta y no fusionada**. Aporta lectura de checkpoints fragmentados y cuantización por bloques para 0.6B/1.7B/4B. Sin embargo, rechaza expresamente `tie_word_embeddings=false`, que es precisamente la configuración de Qwen3-8B.
+
+### PR #57 — Guard del runtime
+
+[PR #57](https://github.com/alesha-pro/llm.asm/pull/57) está **abierta y no fusionada**. Su guard de carga rechaza modelos con embeddings no ligados. Por tanto, no es suficiente integrar #56 y #57 sin resolver antes el contrato de `lm_head`.
+
+### Conclusión upstream
+
+Hay una implementación UEFI/ASMBIN candidata para 8B en #28, pero el trabajo más reciente de exportador/runtime en #56 y #57 conserva explícitamente la limitación de embeddings ligados. El camino correcto es reconciliar las tres líneas, no declarar que el upstream actual soporta 8B ni duplicar el loader UEFI.
+
+## 4. Estado de las herramientas de LEONES
+
+La rama de investigación ya contiene componentes reutilizables:
+
+- `SafetensorsStreamReader`: inspección de metadatos y lectura por filas/chunks con mmap de solo lectura.
+- `q8_stream_quantize.py`: cuantización Q8_0 acotada por bloques.
+- `asmbin_stream_writer.py`: escritura transaccional e incremental ASMBIN v1/v2.
+- `asmbin_validate.py`, guard NASM y CLI: validación estructural independiente.
+- `qwen3_resource_estimate.py`: estimación de pesos, buffers y KV-cache.
+
+Bloqueos concretos identificados en el código existente:
+
+1. `asmbin_stream_writer.py::_validate_checkpoint` exige `tie_word_embeddings=true` y rechaza el checkpoint 8B.
+2. El escritor emite embeddings y capas, pero no reserva ni escribe una matriz `lm_head` independiente.
+3. El estimador de recursos rechaza embeddings no ligados y solo contabiliza una matriz de embeddings.
+4. El esquema actual del ASMBIN/validador debe evolucionar para representar y validar el offset y tamaño de `lm_head` sin romper los artefactos ligados v1/v2.
+5. El runtime debe usar el puntero correcto en la proyección final de logits y validar overflow, alineación y límites del archivo antes de acceder al tensor.
+
+La implementación de #28 ofrece una referencia para el nuevo campo de cabecera y el puntero runtime. Debe revisarse contra los invariantes más estrictos del validador LEONES antes de adoptarla.
+
+## 5. Presupuesto preliminar
+
+La PR #28 informa de un artefacto Qwen3-8B Q8_0 de aproximadamente **8.31 GiB**. Es una cifra de referencia de esa PR, no el tamaño certificado de un artefacto generado por nuestro exportador.
+
+El MSI dispone de 16 GB de RAM, RTX 3050 Laptop con 4 GB de VRAM y 32 GB de swap. La VRAM no puede alojar el modelo completo. La RAM disponible registrada en auditorías anteriores rondaba 7.17 GiB; no debe tratarse como una lectura actual.
+
+Con el layout de KV-cache FP32 documentado por el proyecto:
+
+`KV = 2 × layers × context × KV_heads × head_dim × 4 bytes`
+
+| Contexto | KV-cache FP32 estimada |
+|---:|---:|
+| 128 | 36 MiB |
+| 512 | 144 MiB |
+| 1024 | 288 MiB |
+| 2048 | 576 MiB |
+| 4096 | 1.125 GiB |
+
+Estas cifras no incluyen pesos, activaciones, logits, tokenizer, runtime, sistema operativo ni margen de seguridad. El fichero de pesos es mayor que la RAM disponible histórica; por ello, el primer objetivo Linux deberá estudiar carga mmap y presión real de RSS/page cache. No se asumirá que el modelo cabe residente ni que el swap convierte la ejecución en viable.
+
+## 6. Secuencia de trabajo y gates
+
+### Fase A — Preflight sin descargar pesos
+
+- [ ] Fijar revisión y SHA-256 de `config.json`.
+- [ ] Obtener `model.safetensors.index.json` y los headers de todos los shards, sin descargar los cuerpos de pesos.
+- [ ] Verificar inventario completo, nombres, dtypes, shapes, offsets, tamaños y ausencia de solapamientos.
+- [ ] Confirmar forma y presencia de `lm_head.weight`, y que no está ligado a `embed_tokens`.
+- [ ] Confirmar tokenizer, vocabulario, merges y tokens especiales.
+- [ ] Calcular el tamaño exacto de salida ASMBIN Q8_0 y el presupuesto de disco.
+
+**Gate A:** no descargar pesos si el inventario no es completo, consistente y reproducible.
+
+### Fase B — Contrato ASMBIN para embeddings no ligados
+
+- [ ] Definir compatibilidad hacia atrás: `off_lm_head=0` conserva la semántica de modelos ligados.
+- [ ] Reservar un campo explícito de 64 bits para el offset de `lm_head` y documentar su versión/flags.
+- [ ] Extender escritor streaming para exportar `lm_head.weight` por chunks, sin materializar la matriz completa.
+- [ ] Extender estimador de recursos para contabilizar embeddings y `lm_head` por separado.
+- [ ] Extender validador Python/NASM: offset alineado, rango dentro del archivo, tamaño calculado con aritmética comprobada y ausencia de solapamiento.
+- [ ] Añadir fixtures sintéticos ligados/no ligados y pruebas negativas de truncamiento, overflow y offset inválido.
+- [ ] Preservar paridad byte a byte de Qwen3-0.6B y Qwen3-4B existentes.
+
+**Gate B:** fixtures y regresiones pasan antes de usar pesos reales.
+
+### Fase C — Runtime Linux CPU
+
+- [ ] Integrar la selección de matriz de salida en `model_init`/proyección final.
+- [ ] Probar modelos ligados y no ligados con salidas deterministas.
+- [ ] Ejecutar validación estructural, tokenizer y comparación numérica frente a una referencia independiente.
+- [ ] No introducir aún cambios UEFI/bare-metal en esta fase.
+
+**Gate C:** el motor debe producir logits/generación coherentes, no solo cargar el fichero.
+
+### Fase D — MSI: validación funcional controlada
+
+Solo cuando A–C estén cerradas:
+
+- [ ] Descargar/exportar con límites de RSS y espacio libre comprobados.
+- [ ] Primer smoke CPU con contexto 128 y generación mínima.
+- [ ] Registrar RSS, memoria disponible, swap, major faults, tiempo de carga y exit code.
+- [ ] Detener si el sistema entra en presión sostenida de memoria o swap.
+- [ ] Aumentar contexto de forma gradual solo tras un smoke correcto.
+
+No ejecutar benchmarks de rendimiento hasta que la corrección estructural, tokenización y paridad numérica estén verificadas.
+
+### Fase E — Bare-metal/UEFI
+
+Evaluar la PR #28 y sus requisitos de mapa físico, handoff de 64 bits, memoria contigua, fragmentación de almacenamiento y presupuesto total. Mantener esta ruta separada de la validación Linux.
+
+## 7. Criterio de éxito
+
+Qwen3-8B no se considerará exportable por tener dimensiones compatibles con Q8 ni por existir una PR que lo arranque en QEMU. La promoción requerirá, como mínimo:
+
+- revisión oficial y hashes fijados;
+- auditoría completa de todos los shards/tensores;
+- exportación ASMBIN reproducible y transaccional;
+- validación estructural Python + NASM;
+- tokenizer idéntico a la referencia;
+- comparación de logits con tolerancias documentadas;
+- generación funcional repetible en Linux CPU;
+- memoria y contexto medidos en MSI;
+- evidencia archivada con SHA-256.
+
+**Estado actual: `planned` con configuración oficial preliminar registrada.** No se ha descargado ni exportado Qwen3-8B en esta fase, y no se afirma compatibilidad.
+
+## Referencias
+
+- [Qwen3-8B config.json, revisión fijada](https://huggingface.co/Qwen/Qwen3-8B/blob/e8bbd8252970581ea5b08b6a5b3e668adaf3161a/config.json)
+- [Upstream PR #28 — UEFI high-memory loading](https://github.com/alesha-pro/llm.asm/pull/28)
+- [Upstream PR #56 — sharded/streaming exporter](https://github.com/alesha-pro/llm.asm/pull/56)
+- [Upstream PR #57 — runtime model guard](https://github.com/alesha-pro/llm.asm/pull/57)
+- [LEONES Qwen3 scaling roadmap](ROADMAP_ESCALADO_QWEN3_0.6B_A_32B.md)
