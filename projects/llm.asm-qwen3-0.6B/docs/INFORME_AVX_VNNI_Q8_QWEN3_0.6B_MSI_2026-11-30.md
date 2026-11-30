@@ -174,3 +174,76 @@ Esta siguiente fase requiere una nueva ejecución local en el MSI. El presente d
 ---
 
 **Estado final de esta campaña:** `PASS` en ejecución y recopilación de métricas; resultado de rendimiento **inconcluso** respecto a una ventaja de AVX-VNNI en inferencia completa.
+
+
+## 9. Segunda campaña A/B: 10 rondas × 512 tokens (2026-11-30)
+
+La segunda campaña amplía la generación de 128 a 512 tokens por ejecución y duplica las rondas emparejadas. Se ejecutó sobre los mismos binarios y modelo, verificados por SHA-256 antes de comenzar.
+
+### 9.1. Condiciones y validación
+
+| Parámetro | Valor |
+|---|---|
+| Rondas | 10 emparejadas |
+| Tokens generados | 512 por ejecución |
+| Warmup | 16 tokens por variante, excluidos |
+| Orden | alternado: VNNI→AVX2 en impares; AVX2→VNNI en pares |
+| Hilos / afinidad | 4 / CPU 4-7 |
+| Contexto / semilla | 1024 / 42 |
+| Prioridad | `nice -n 10`, `ionice -c 3` (idle) |
+| Ejecuciones medidas | 20, todas con código 0 |
+| Resultado del runner | `BENCHMARK_10X512=PASS`, `benchmark.exit=0` |
+
+Los tres artefactos coincidieron con los hashes registrados en la sección 3: AVX2 `74a95225…e41267`, VNNI `b9ad7604…f796bf` y modelo `14dc92c1…502796`. No hubo fallos mayores de página ni swaps en ninguna ejecución medida. El RSS máximo observado fue 774.200 KiB.
+
+### 9.2. Tiempos por ronda
+
+Tiempos de pared de las fases reportadas por el motor; cada ejecución procesó 126 tokens de prefill y generó 512 tokens.
+
+| Ronda | Orden | AVX2 prefill (ms) | VNNI prefill (ms) | AVX2 decode (ms) | VNNI decode (ms) |
+|---:|---|---:|---:|---:|---:|
+| 1 | VNNI→AVX2 | 1.568,32 | 1.617,05 | 9.913,25 | 10.481,05 |
+| 2 | AVX2→VNNI | 1.569,82 | 1.562,66 | 9.944,54 | 9.894,89 |
+| 3 | VNNI→AVX2 | 1.572,70 | 1.564,50 | 9.957,40 | 9.880,71 |
+| 4 | AVX2→VNNI | 1.573,97 | 1.618,44 | 9.991,06 | 10.244,78 |
+| 5 | VNNI→AVX2 | 1.879,72 | 1.864,21 | 10.139,51 | 11.957,38 |
+| 6 | AVX2→VNNI | 1.587,92 | 1.577,64 | 10.039,78 | 9.980,40 |
+| 7 | VNNI→AVX2 | 1.612,98 | 1.577,40 | 10.339,93 | 9.978,96 |
+| 8 | AVX2→VNNI | 1.586,63 | 2.009,72 | 10.166,58 | 10.444,96 |
+| 9 | VNNI→AVX2 | 1.953,99 | 1.580,87 | 10.758,47 | 11.755,76 |
+| 10 | AVX2→VNNI | 1.592,26 | 1.577,92 | 10.384,20 | 10.152,62 |
+
+### 9.3. Estadística agregada
+
+Tok/s agregados calculados como total de tokens dividido por la suma de tiempos de fase; mediana de tok/s calculada a partir de la mediana de los tiempos por ejecución.
+
+| Métrica | AVX2 | AVX-VNNI |
+|---|---:|---:|
+| Decode medio | 50,38 tok/s | 48,87 tok/s |
+| Decode mediano | 50,75 tok/s | 50,20 tok/s |
+| Decode: desviación estándar del tiempo | 265,10 ms | 758,36 ms |
+| Decode: CV del tiempo | 2,61 % | 7,24 % |
+| Prefill medio | 76,37 tok/s | 76,13 tok/s |
+| Prefill mediano | 79,38 tok/s | 79,78 tok/s |
+| Prefill: desviación estándar del tiempo | 142,44 ms | 153,67 ms |
+| Prefill: CV del tiempo | 8,63 % | 9,28 % |
+
+En decode, AVX2 acumuló 101.634,72 ms y VNNI 104.771,51 ms para 5.120 tokens cada uno. VNNI necesitó un **3,09 % más de tiempo medio** (313,68 ms por ejecución); AVX2 obtuvo un rendimiento agregado **3,09 % superior**. La diferencia emparejada VNNI−AVX2 fue positiva en 5 rondas y negativa en 5.
+
+En prefill, AVX2 acumuló 16.498,31 ms y VNNI 16.550,41 ms para 1.260 tokens cada uno. La diferencia media fue de solo **5,21 ms (0,32 %)** a favor de AVX2 en tiempo; el resultado es prácticamente un empate.
+
+### 9.4. Prueba emparejada e interpretación
+
+Se aplicó una prueba t emparejada bilateral sobre los tiempos por ronda (n=10):
+
+| Fase | Diferencia media VNNI−AVX2 | IC 95 % de la diferencia | p |
+|---|---:|---:|---:|
+| Decode | +313,68 ms (+3,09 %) | −161,75 a +789,11 ms | 0,170 |
+| Prefill | +5,21 ms (+0,32 %) | −130,57 a +140,99 ms | 0,933 |
+
+Ambos intervalos incluyen cero; no se demuestra una diferencia estadísticamente significativa. La dispersión de decode es mayor en VNNI, afectada por resultados lentos en las rondas 5 y 9. También aparecen desviaciones puntuales de prefill en las rondas 5, 8 y 9. No se excluyeron datos ni se atribuye una causa concreta: no se registraron temperatura ni frecuencia durante esta campaña.
+
+**Conclusión de la segunda campaña:** tampoco se demuestra una aceleración de inferencia completa atribuible a AVX-VNNI en Qwen3-0.6B. El promedio de decode favorece a AVX2, pero la variabilidad y el intervalo de confianza impiden proclamar un ganador estadístico. Prefill está esencialmente empatado. La ventaja de aproximadamente 1,33× del microbenchmark aislado de cuatro acumuladores sigue siendo un resultado de microbenchmark, no una mejora end-to-end.
+
+La campaña queda validada como ejecución y recopilación de datos (`PASS`), no como prueba de superioridad de una ISA. El resultado se limita a este MSI, estos binarios, este modelo y esta configuración.
+
