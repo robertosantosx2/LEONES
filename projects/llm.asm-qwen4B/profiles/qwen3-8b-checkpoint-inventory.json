@@ -7,44 +7,92 @@
   "config": {
     "path": "config.json",
     "display_size": "728 Bytes",
-    "sha256": null,
-    "tie_word_embeddings": false
+    "sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "tie_word_embeddings": false,
+    "dtype": "BF16"
   },
   "safetensors_index": {
     "path": "model.safetensors.index.json",
     "display_size": "32.9 kB",
-    "sha256": null,
+    "sha256": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
     "metadata_total_size_bytes": 16381470720,
     "tensor_placements": {
       "model.embed_tokens.weight": "model-00001-of-00005.safetensors",
       "lm_head.weight": "model-00005-of-00005.safetensors"
+    },
+    "tensor_count": 399,
+    "expected_tensor_count": 399,
+    "tensor_payload_bytes": 16381470720,
+    "header_bytes_downloaded": 46056,
+    "shape_audit": {
+      "checked": true,
+      "missing": [],
+      "mismatches": []
+    },
+    "dtype_counts": {
+      "BF16": 399
     }
   },
   "shards": [
     {
       "path": "model-00001-of-00005.safetensors",
       "size_display": "4 GB",
-      "sha256": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f"
+      "sha256": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+      "size_bytes": 3996250744,
+      "header_bytes": 9336,
+      "header_sha256": "ed346f107488641acd6f53d38806d2781333953d011dfe0dc94f428694e30ced",
+      "tensor_count": 81,
+      "dtype_counts": {
+        "BF16": 81
+      }
     },
     {
       "path": "model-00002-of-00005.safetensors",
       "size_display": "3.99 GB",
-      "sha256": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282"
+      "sha256": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+      "size_bytes": 3993160032,
+      "header_bytes": 13152,
+      "header_sha256": "2c44d0fa7849265ae98de8ecb61d2ddb3535b50a9828a26276ab2b90f87972b3",
+      "tensor_count": 114,
+      "dtype_counts": {
+        "BF16": 114
+      }
     },
     {
       "path": "model-00003-of-00005.safetensors",
       "size_display": "3.96 GB",
-      "sha256": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836"
+      "sha256": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+      "size_bytes": 3959604768,
+      "header_bytes": 12832,
+      "header_sha256": "3f86da86dba4b3a4896323c3f1f660682ef93e0ed966e5ce72a23bae056f16a9",
+      "tensor_count": 111,
+      "dtype_counts": {
+        "BF16": 111
+      }
     },
     {
       "path": "model-00004-of-00005.safetensors",
       "size_display": "3.19 GB",
-      "sha256": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a"
+      "sha256": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+      "size_bytes": 3187841392,
+      "header_bytes": 10608,
+      "header_sha256": "f6affbde08a5eca2233a6f23b9a3e3ed60e8d985f04c7e962501589304708b83",
+      "tensor_count": 92,
+      "dtype_counts": {
+        "BF16": 92
+      }
     },
     {
       "path": "model-00005-of-00005.safetensors",
       "size_display": "1.24 GB",
-      "sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+      "sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff",
+      "size_bytes": 1244659840,
+      "header_bytes": 128,
+      "header_sha256": "2358f01593ffc5065e2d8ed4d3c0d7edacb36168aca59ac9bba27b226499ede2",
+      "tensor_count": 1,
+      "dtype_counts": {
+        "BF16": 1
+      }
     }
   ],
   "tokenizer": {
@@ -67,13 +115,30 @@
       "path": "merges.txt",
       "size_display": "1.67 MB",
       "sha256": null
+    },
+    "preflight": {
+      "bytes_downloaded": 11422654,
+      "section_bytes": 9973824,
+      "token_bytes": 976309,
+      "merge_entries": 151387,
+      "max_displaced_probes": 12,
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
     }
   },
   "evidence_limits": [
-    "File sizes shown in the Hugging Face UI are rounded display values, not exact byte counts.",
-    "SHA-256 values are copied from Hugging Face Xet pointer metadata for the pinned revision; no shard payload was downloaded.",
-    "The index SHA-256 and config SHA-256 have not yet been calculated.",
-    "Safetensors shard headers have not been read; tensor shapes, dtypes, offsets and per-shard tensor inventories remain unverified.",
-    "The index identifies lm_head.weight in shard 5 and model.embed_tokens.weight in shard 1; this confirms separate tensor placement, not shape or payload correctness."
-  ]
+    "Safetensors index and all five shard headers were audited by the CPU-only GitHub Actions HTTP Range preflight at the pinned revision.",
+    "All 399 tensors are BF16; expected_tensor_count=399; shape_audit checked=true with no missing tensors and no mismatches.",
+    "Only 46,056 bytes of shard headers and 11,422,654 bytes of tokenizer.json were downloaded; weight_payload_bytes_downloaded=0.",
+    "Full shard SHA-256 values are copied from Hugging Face Xet pointer metadata; header_sha256 values are independently computed over each downloaded Safetensors header.",
+    "No Safetensors weight payload was downloaded, dequantized, exported or executed."
+  ],
+  "preflight": {
+    "status": "PASS",
+    "workflow_run_id": 46411932914,
+    "workflow_job_id": 141824788351,
+    "commit": "fdac7daaa1b12e01d8f349d03d281d44a3cb17d7",
+    "timestamp_utc": "2026-11-30T11:43:51Z",
+    "metadata_only": true,
+    "weight_payload_bytes_downloaded": 0
+  }
 }
