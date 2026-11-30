@@ -254,7 +254,7 @@ El diseño previo a implementación está en [DISENO_EXPORTADOR_INCREMENTAL_ASMB
 
 **Exportador secuencial disponible:** `tools/asmbin_stream_writer.py` conecta el reader, el cuantizador y el escritor tokenizer. Escribe embeddings, las siete matrices de cada capa y las normas en el orden canónico; valida el inventario/shapes Qwen3, verifica igualdad de `lm_head` cuando está presente, cierra cada mmap tras consumir el tensor y publica el ASMBIN mediante temporal exclusivo + `fsync` + `os.replace`. Genera un manifiesto con SHA-256 de config, tokenizer, índice/shards y artefacto. Antes de publicar ejecuta el validador Python y el comparador tokenizer; acepta además `--native-validator` para exigir el CLI NASM.
 
-Límites actuales: solo Qwen3 denso con embeddings ligados, dtypes BF16/F16/F32 y dimensiones compatibles con Q8_0 (`K <= 16384`, múltiplo de 32). El límite `--max-rss-gib` se comprueba entre fases/chunks, no es un límite impuesto por el kernel. El parser aún carga el JSON completo y mantiene la tabla BPE de 8 MiB en memoria. La CI valida un checkpoint sintético pequeño contra Python y NASM, incluida paridad byte a byte con el exportador upstream. El payload de un checkpoint real Qwen3-4B ya se exportó y validó en MSI: ASMBIN v2 de 4.284.422.336 bytes, con manifiesto y hashes registrados en el informe técnico.
+Estado actualizado: el writer acepta embeddings tied y untied; para untied exige `lm_head.weight` y lo escribe en chunks Q8_0 independientes con `off_lm_head` en byte 112 (contrato provisional). Los artefactos tied mantienen `off_lm_head=0` y los bytes 112..127 a cero. CI cubre ambos casos con fixtures sintéticos y comparación del layout tied frente al exportador upstream. El guard NASM valida el LM-head independiente y el patch runtime selecciona el puntero correcto. CI [run 46426857579](https://github.com/robertosantosx2/LEONES/actions/runs/46426857579) pasó el harness nativo untied, el exportador transaccional y builds Linux/bare-metal `FAST_Q8=1/0`. El límite `--max-rss-gib` se comprueba entre fases/chunks, no es un límite impuesto por el kernel. El parser aún carga el JSON completo y mantiene la tabla BPE de 8 MiB en memoria. El payload de un checkpoint real Qwen3-4B ya se exportó y validó en MSI: ASMBIN v2 de 4.284.422.336 bytes, con manifiesto y hashes registrados en el informe técnico. No se ha exportado Qwen3-8B.
 
 
 ### Qwen3-4B: preflight remoto y siguiente paso MSI
@@ -280,3 +280,15 @@ El expediente reproducible de exportación e inferencia CPU está en
 [artifacts/msi-2026-11-29](artifacts/msi-2026-11-29/README.md).
 Incluye logs, estados, manifiesto y `SHA256SUMS`; el modelo binario grande
 permanece fuera de Git.
+
+
+## Qwen3-8B CPU-only status — 2026-11-30
+
+- Official checkpoint pinned to revision `e8bbd8252970581ea5b08b6a5b3e668adaf3161a`; metadata audit covers 399/399 BF16 tensors across five shards, with no missing or mismatched shapes.
+- The independent `lm_head.weight` is in shard 5; embeddings are in shard 1. The metadata-only HTTP Range preflight downloaded 0 bytes of weight payload.
+- The provisional ASMBIN contract places the u64 `off_lm_head` at byte 112; tied files keep it zero and preserve bytes 120..127 as reserved zero. Upstream maintainer confirmation is still pending.
+- The native NASM guard accepts a synthetic untied fixture and rejects zero, unaligned, noncanonical and out-of-file LM-head layouts. Actions [run 46426857579](https://github.com/robertosantosx2/LEONES/actions/runs/46426857579) passed the native harness, transactional exporter, BPE boundary, quantizer parity, model-init patch application and Linux/bare-metal builds for `FAST_Q8=1/0`.
+- The detached MSI metadata-only runner completed `STATUS=PASS`, `EXIT_CODE=0`; it downloaded no model-weight payload. This is not a real export or inference test.
+- PR [#299](https://github.com/robertosantosx2/LEONES/pull/299) remains draft; tracking issue [#298](https://github.com/robertosantosx2/LEONES/issues/298) remains open.
+
+**Not yet demonstrated:** real Qwen3-8B export, tied 0.6B/4B byte-for-byte regression on real artifacts, CPU inference, reference-logit parity, memory/RSS behavior under real weights, or performance. Keep the profile `planned`; do not download full weight payloads until the byte-112 contract is confirmed upstream and the next MSI run is explicitly authorized. Execution scope remains CPU-only x86-64/Linux, without GPU, CUDA or accelerators.
