@@ -253,3 +253,45 @@ Se prepararon tres runners, sin ejecutarlos todavía en el MSI:
 El runbook de lanzamiento está en [QWEN3_8B_MSI_RUNBOOK_2026-11-30.md](QWEN3_8B_MSI_RUNBOOK_2026-11-30.md). El downloader y el smoke están bloqueados salvo aceptación explícita mediante `ALLOW_PROVISIONAL_LM_HEAD_CONTRACT=1`, porque el contrato byte-112 aún no está confirmado por upstream.
 
 **Estado:** runners preparados y con sintaxis verificada por CI; la regresión tied real y la descarga de pesos siguen pendientes. No declarar aún preservación byte a byte real de Qwen3-4B ni compatibilidad Qwen3-8B.
+
+
+## 9. Validación real Qwen3-8B en MSI — 2026-11-30
+
+Esta sección **actualiza y sustituye las afirmaciones de las secciones anteriores que indicaban que todavía no se habían descargado/exportado pesos ni ejecutado inferencia**. Los estados históricos describían la situación en el momento de redactarlos.
+
+### Descarga y auditoría local
+
+Se descargó el checkpoint oficial fijado en `e8bbd8252970581ea5b08b6a5b3e668adaf3161a`. Los cinco shards Safetensors pasaron la verificación de tamaño, SHA-256 completo y hash de cabecera. La auditoría local comprobó los 399 tensores BF16 y sus formas: `QWEN3_8B_LOCAL_METADATA_AUDIT=PASS`.
+
+### Exportación real
+
+- Resultado: `QWEN3_8B_EXPORT=PASS`.
+- ASMBIN v2: **8,713,535,680 bytes**.
+- SHA-256: `7ec60f1784797259fad13e13339f342a9fb84881cc9dd6ac4513b7777d0a5c5f`.
+- RSS máximo del exportador: **1,315,864,576 bytes** (≈1.23 GiB).
+- Manifest SHA-256: `cc34186ab18de4404fe5afa28644b017f90596de8d30cc526809b2fc283ff391`.
+- Tokenizer validado: vocabulario 151,936, 151,387 merges, máximo 12 probes desplazados.
+
+### Inferencia real Linux CPU-only
+
+El runner compiló el runtime NASM con `make inference FAST_Q8=0` y ejecutó el smoke en Linux x86-64, sin GPU ni aceleradores:
+
+| Medida | Resultado |
+|---|---:|
+| Estado / exit | `PASS` / 0 |
+| Contexto / tokens máximos | 128 / 2 |
+| Hilos | 4 |
+| Salida | `READY`; `GEN_TOKENS:45578` |
+| Prefill | 1.00 tok/s (20 tokens, 20,093.70 ms) |
+| Decode | 4.28 tok/s (1 token, 233.43 ms) |
+| RSS máximo | 7,869,304 KiB |
+| Major faults | 28,728 |
+| Tiempo total | 20.43 s |
+
+El proceso terminó correctamente. El resumen de ejecución tiene SHA-256 `6eb1c3d8f71394e4080e5c1b0ee6fcce6f240fa76e7dfe356b2f88c7479ae55e`. El informe reproducible completo está en [QWEN3_8B_MSI_CPU_SMOKE_2026-11-30.md](QWEN3_8B_MSI_CPU_SMOKE_2026-11-30.md).
+
+### Interpretación y límites
+
+Queda demostrado el camino experimental de descarga, auditoría, exportación Q8_0 y carga/generación mínima del runtime Linux CPU-only con un LM-head independiente. **No se promueve el perfil a `validated` ni a `supported`**: el contrato `off_lm_head` en byte 112 sigue siendo provisional y no confirmado por upstream. Tampoco se ha completado comparación de logits frente a una implementación de referencia, validación de calidad/repetibilidad, benchmark sostenido ni ejecución bare-metal con módulos por encima de 4 GiB.
+
+La prueba es una smoke funcional mínima y no debe presentarse como demostración de rendimiento general. El perfil Qwen3-8B permanece `planned` hasta cerrar el contrato de formato y los gates numéricos/funcionales definidos en la sección 7.
