@@ -81,5 +81,29 @@ class HFSafetensorsHeaderPreflightTests(unittest.TestCase):
         self.assertEqual(calls, [(0, 7)])
 
 
+    def test_untied_inventory_requires_independent_lm_head(self):
+        from hf_safetensors_header_preflight import validate_lm_head_inventory
+
+        config = {"tie_word_embeddings": False}
+        self.assertTrue(validate_lm_head_inventory(config, {"lm_head.weight": "shard-2"}))
+
+    def test_untied_inventory_rejects_missing_lm_head(self):
+        from hf_safetensors_header_preflight import validate_lm_head_inventory
+
+        with self.assertRaisesRegex(RemotePreflightError, "requires an independent"):
+            validate_lm_head_inventory({"tie_word_embeddings": False}, {})
+
+    def test_tied_inventory_allows_shared_embedding_without_lm_head_tensor(self):
+        from hf_safetensors_header_preflight import validate_lm_head_inventory
+
+        self.assertFalse(validate_lm_head_inventory({"tie_word_embeddings": True}, {}))
+
+    def test_inventory_requires_explicit_tie_boolean(self):
+        from hf_safetensors_header_preflight import validate_lm_head_inventory
+
+        with self.assertRaisesRegex(RemotePreflightError, "as a boolean"):
+            validate_lm_head_inventory({}, {})
+
+
 if __name__ == "__main__":
     unittest.main()
