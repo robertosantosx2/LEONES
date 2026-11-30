@@ -101,23 +101,35 @@ Cada fila de 4096 elementos ocupa 4352 bytes en este layout Q8_0 (4096 bytes de 
 
 El estimador por sí solo no valida tensores reales ni autoriza la exportación. El writer/validadores ya implementan provisionalmente el offset byte 112, pero las nuevas pruebas todavía no se han confirmado en un runner ni en MSI; tampoco existe aún una exportación real Qwen3-8B.
 
-## 4.2. Inventario remoto fijado sin descargar pesos
+## 4.2. Preflight remoto Safetensors completado sin descargar pesos
 
-Se ha inspeccionado la vista de archivos y el índice Safetensors en la misma revisión oficial `e8bbd8252970581ea5b08b6a5b3e668adaf3161a`. El índice declara `metadata.total_size = 16,381,470,720` bytes y sitúa `model.embed_tokens.weight` en el shard 1 y `lm_head.weight` en el shard 5. La vista del repositorio enumera cinco shards.
+El preflight HTTP Range de la CI pasó para la revisión oficial \`e8bbd8252970581ea5b08b6a5b3e668adaf3161a\` en el workflow run **46411932914** (job **141824788351**, 2026-11-30 11:43 UTC). Resultado:
 
-| Shard | Tamaño mostrado por HF | SHA-256 del puntero Xet |
-|---|---:|---|
-| `model-00001-of-00005.safetensors` | 4 GB | `31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f` |
-| `model-00002-of-00005.safetensors` | 3.99 GB | `5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282` |
-| `model-00003-of-00005.safetensors` | 3.96 GB | `c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836` |
-| `model-00004-of-00005.safetensors` | 3.19 GB | `b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a` |
-| `model-00005-of-00005.safetensors` | 1.24 GB | `20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff` |
+- **399/399 tensores** inventariados; los 399 son BF16.
+- \`shape_audit.checked=true\`, \`missing=[]\`, \`mismatches=[]\`.
+- \`model.embed_tokens.weight\` está en el shard 1 y \`lm_head.weight\` independiente en el shard 5.
+- \`metadata.total_size\` y suma de payloads: **16,381,470,720 bytes**.
+- Solo se descargaron **46,056 bytes de cabeceras Safetensors** y **11,422,654 bytes de \`tokenizer.json\`**. \`weight_payload_bytes_downloaded=0\`.
 
-`tokenizer.json` figura con 11.4 MB y SHA-256 `aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4`. Los tamaños de la tabla son los valores redondeados de la interfaz de Hugging Face; los SHA-256 proceden de los metadatos de puntero Xet, no de descargas locales.
+Hashes del preflight:
 
-El ejecutable `tools/hf_safetensors_header_preflight.py` se ha ampliado para exigir un booleano explícito `tie_word_embeddings` y aceptar `false` solo cuando el índice contiene `lm_head.weight`. Se añadieron tests para el inventario ligado/no ligado y para escribir el informe JSON reproducible. El workflow de validación ahora incluye el preflight Qwen3-8B en la revisión fijada y publica `qwen3-8b-preflight.json` como artefacto de Actions. La ejecución verde aún no está confirmada.
+| Fichero | SHA-256 |
+|---|---|
+| \`config.json\` | \`f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30\` |
+| \`model.safetensors.index.json\` | \`f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc\` |
+| \`tokenizer.json\` | \`aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4\` |
 
-El inventario reproducible queda en [`profiles/qwen3-8b-checkpoint-inventory.json`](../profiles/qwen3-8b-checkpoint-inventory.json). Permanecen pendientes el SHA-256 del índice y de `config.json`, la lectura de cabeceras Safetensors, la auditoría exacta de formas/dtypes/offsets y los hashes de los ficheros auxiliares del tokenizer. Por tanto, esto es un preflight remoto parcial, no el gate A completo.
+| Shard | Bytes exactos | Tensores | Bytes de cabecera | SHA-256 de cabecera |
+|---|---:|---:|---:|---|
+| \`model-00001-of-00005.safetensors\` | 3,996,250,744 | 81 | 9,336 | \`ed346f107488641acd6f53d38806d2781333953d011dfe0dc94f428694e30ced\` |
+| \`model-00002-of-00005.safetensors\` | 3,993,160,032 | 114 | 13,152 | \`2c44d0fa7849265ae98de8ecb61d2ddb3535b50a9828a26276ab2b90f87972b3\` |
+| \`model-00003-of-00005.safetensors\` | 3,959,604,768 | 111 | 12,832 | \`3f86da86dba4b3a4896323c3f1f660682ef93e0ed966e5ce72a23bae056f16a9\` |
+| \`model-00004-of-00005.safetensors\` | 3,187,841,392 | 92 | 10,608 | \`f6affbde08a5eca2233a6f23b9a3e3ed60e8d985f04c7e962501589304708b83\` |
+| \`model-00005-of-00005.safetensors\` | 1,244,659,840 | 1 | 128 | \`2358f01593ffc5065e2d8ed4d3c0d7edacb36168aca59ac9bba27b226499ede2\` |
+
+Los SHA-256 completos de los cinco shards procedentes de los metadatos Xet también están en el inventario JSON. El tokenizer reporta 151,387 merges, 976,309 bytes de tokens, sección de 9,973,824 bytes y máximo de 12 probes desplazados.
+
+El informe completo está archivado como artefacto \`qwen3-8b-metadata-preflight\` del run 46411932914. El inventario reproducible queda en [\`profiles/qwen3-8b-checkpoint-inventory.json\`](../profiles/qwen3-8b-checkpoint-inventory.json). **El gate A de metadatos y formas está completado.** No se descargó, descomprimió ni ejecutó ningún payload de pesos.
 
 ## 4.3. Implementación provisional de writer, validadores y runtime
 
