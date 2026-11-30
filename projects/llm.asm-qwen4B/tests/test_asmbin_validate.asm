@@ -452,14 +452,23 @@ _start:
     jz      fail
     mov     dword [rel fixture + HDR_MAX_SEQ_LEN], 128
 
-    ; Reserved header bytes must be zero.
-    mov     qword [rel fixture + 112], 1
+    ; A tied model must keep off_lm_head (bytes 112..119) equal to zero.
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], 1
     lea     rdi, [rel fixture]
     mov     rsi, FIXTURE_SIZE
     call    asmbin_validate
     test    rax, rax
     jz      fail
-    mov     qword [rel fixture + 112], 0
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], 0
+
+    ; The final eight header bytes remain reserved and zero.
+    mov     qword [rel fixture + 120], 1
+    lea     rdi, [rel fixture]
+    mov     rsi, FIXTURE_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     qword [rel fixture + 120], 0
 
     ; Invalid GQA divisibility.
     mov     dword [rel fixture + HDR_N_KV_HEADS], 2
