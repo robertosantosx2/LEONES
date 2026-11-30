@@ -205,7 +205,7 @@ class SafetensorsMetadataAuditTests(unittest.TestCase):
         config["tie_word_embeddings"] = False
         (self.root / "config.json").write_text(json.dumps(config))
         tensors = tiny_tensors()
-        tensors["lm_head.weight"] = ("F32", [32, 32], b"\\0" * (32 * 32 * 4))
+        tensors["lm_head.weight"] = ("F32", [32, 32], b"\0" * (32 * 32 * 4))
         write_shard(self.root / "model.safetensors", tensors)
         report = audit.inspect_model(self.root)
         self.assertTrue(report["shape_audit"]["checked"])
@@ -217,7 +217,7 @@ class SafetensorsMetadataAuditTests(unittest.TestCase):
         config["tie_word_embeddings"] = False
         (self.root / "config.json").write_text(json.dumps(config))
         tensors = tiny_tensors()
-        tensors["lm_head.weight"] = ("F32", [31, 32], b"\\0" * (31 * 32 * 4))
+        tensors["lm_head.weight"] = ("F32", [31, 32], b"\0" * (31 * 32 * 4))
         write_shard(self.root / "model.safetensors", tensors)
         report = audit.inspect_model(self.root)
         self.assertEqual(
