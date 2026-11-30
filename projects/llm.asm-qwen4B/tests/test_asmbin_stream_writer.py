@@ -182,7 +182,7 @@ class StreamingAsmbinWriterTests(unittest.TestCase):
             self.assertTrue(output.is_file())
             self.assertTrue(Path(str(output) + ".manifest.json").is_file())
             # Old tied v1/v2 artifacts keep the full 16-byte zero tail.
-            self.assertEqual(output.read_bytes()[112:128], b"\\x00" * 16)
+            self.assertEqual(output.read_bytes()[112:128], b"\x00" * 16)
             self.assertTrue(validate_file(str(output))["valid"])
             self.assertEqual(report["format"], "ASMBIN v2")
             self.assertEqual(report["tokenizer_check"]["merge_entries"], 1)
