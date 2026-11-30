@@ -79,11 +79,27 @@ Bloqueos concretos identificados en el código existente:
 
 1. `asmbin_stream_writer.py::_validate_checkpoint` exige `tie_word_embeddings=true` y rechaza el checkpoint 8B.
 2. El escritor emite embeddings y capas, pero no reserva ni escribe una matriz `lm_head` independiente.
-3. El estimador de recursos rechaza embeddings no ligados y solo contabiliza una matriz de embeddings.
+3. El estimador de recursos ya contabiliza por separado embeddings y `lm_head` independiente; el cálculo no presupone todavía el offset final de ASMBIN.
 4. El esquema actual del ASMBIN/validador debe evolucionar para representar y validar el offset y tamaño de `lm_head` sin romper los artefactos ligados v1/v2.
 5. El runtime debe usar el puntero correcto en la proyección final de logits y validar overflow, alineación y límites del archivo antes de acceder al tensor.
 
 La implementación de #28 ofrece una referencia para el nuevo campo de cabecera y el puntero runtime. Debe revisarse contra los invariantes más estrictos del validador LEONES antes de adoptarla.
+
+## 4.1. Avance GitHub — 2026-11-30
+
+Se ha actualizado `tools/qwen3_resource_estimate.py` para aceptar únicamente una declaración booleana explícita de `tie_word_embeddings` y calcular por separado la matriz de embeddings y la matriz `lm_head` cuando el checkpoint no las comparte. Se añadieron pruebas unitarias para el caso ligado, no ligado y una configuración sintética con las dimensiones oficiales de Qwen3-8B.
+
+Estimación estática Q8_0 para Qwen3-8B, con escalas FP16:
+
+| Elemento | Bytes | MiB |
+|---|---:|---:|
+| Embeddings (`151936 × 4352`) | 661,225,472 | 630.59 |
+| `lm_head` independiente (`151936 × 4352`) | 661,225,472 | 630.59 |
+| Ambas matrices | 1,322,450,944 | 1,261.19 |
+
+Cada fila de 4096 elementos ocupa 4352 bytes en este layout Q8_0 (4096 bytes de valores y 128 escalas FP16). Por tanto, tratar el modelo como ligado subestimaría el almacenamiento Q8 de matrices de vocabulario en **630.59 MiB**.
+
+Este cambio solo resuelve la contabilidad de recursos. El estimador no valida tensores reales, no confirma el inventario Safetensors, no define el offset binario definitivo y no habilita la exportación. Las pruebas nuevas están escritas, pero todavía no se han ejecutado en un runner ni en MSI.
 
 ## 5. Presupuesto preliminar
 
@@ -123,7 +139,7 @@ Estas cifras no incluyen pesos, activaciones, logits, tokenizer, runtime, sistem
 - [ ] Definir compatibilidad hacia atrás: `off_lm_head=0` conserva la semántica de modelos ligados.
 - [ ] Reservar un campo explícito de 64 bits para el offset de `lm_head` y documentar su versión/flags.
 - [ ] Extender escritor streaming para exportar `lm_head.weight` por chunks, sin materializar la matriz completa.
-- [ ] Extender estimador de recursos para contabilizar embeddings y `lm_head` por separado.
+- [x] Extender estimador de recursos para contabilizar embeddings y `lm_head` por separado (cálculo y pruebas sintéticas añadidos; ejecución pendiente).
 - [ ] Extender validador Python/NASM: offset alineado, rango dentro del archivo, tamaño calculado con aritmética comprobada y ausencia de solapamiento.
 - [ ] Añadir fixtures sintéticos ligados/no ligados y pruebas negativas de truncamiento, overflow y offset inválido.
 - [ ] Preservar paridad byte a byte de Qwen3-0.6B y Qwen3-4B existentes.
