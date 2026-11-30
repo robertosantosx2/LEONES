@@ -30,7 +30,7 @@ The comparison isolates the AVX2 baseline from the AVX-VNNI kernel while holding
 | Per-process timeout | 1,200 seconds |
 | Execution priority | detached, `nice 10`, `ionice -c 2 -n 7` |
 
-The two Spanish prompts retain the structure of the Qwen3-4B campaign, updated to ask about Qwen3-8B. Each variant receives the same `chat.input`, including the two turns and final `/quit`.
+The two Spanish prompts retain the structure of the Qwen3-4B campaign, updated to ask about Qwen3-8B. Each variant receives the same `chat.input`, including the two turns and final `/quit`. The 4,096 value is the runtime context capacity, not a claim that every turn fills all 4,096 positions; actual prompt-token counts are captured per turn so occupancy is visible in the evidence.
 
 Pair order alternates to reduce systematic order and thermal bias:
 
