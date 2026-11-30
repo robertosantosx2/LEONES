@@ -86,7 +86,10 @@ if [[ -d "$MODEL06B" && -f "$MODEL06B/config.json" && -f "$MODEL06B/tokenizer.js
   "$BUILD/asmbin_validate_cli" "$OUT6"
   python3 - "$OUT6" <<'PY'
 import hashlib,pathlib,sys
-p=pathlib.Path(sys.argv[1]); h=hashlib.sha256(p.read_bytes()).hexdigest()
+p=pathlib.Path(sys.argv[1]); h=hashlib.sha256()
+with p.open("rb") as f:
+ for block in iter(lambda:f.read(4*1024*1024),b""): h.update(block)
+h=h.hexdigest()
 assert p.stat().st_size==643469504
 assert h=="14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796",h
 print("QWEN3_06B_REAL_REEXPORT=PASS",p.stat().st_size,h)
