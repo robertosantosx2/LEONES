@@ -186,7 +186,7 @@ worker() {
     mapfile -t prompt_counts < <(sed -n 's/^PROMPT_TOKENS:[[:space:]]*//p' "$dir/chat.stderr" | awk -F, '{gsub(/[[:space:]]/,""); print NF}')
     mapfile -t gen_counts < <(sed -n 's/^GEN_TOKENS:[[:space:]]*//p' "$dir/chat.stderr" | awk -F, '{gsub(/[[:space:]]/,""); print NF}')
     (( ${#prompt_counts[@]} == 2 && ${#gen_counts[@]} == 2 )) || { echo "ERROR: expected 2 prompt and 2 generation token markers in $round/$variant" >&2; return 21; }
-    [[ "${prompt_counts[0]}" =~ ^[0-9]+$ && "${prompt_counts[1]}" =~ ^[0-9]+$ ]] || { echo "ERROR: invalid prompt token markers" >&2; return 22; }
+    [[ "${prompt_counts[0]}" == "130" && "${prompt_counts[1]}" == "84" ]] || { echo "ERROR: prompt token counts differ from the Qwen3-4B reference (130,84): ${prompt_counts[*]}" >&2; return 22; }
     [[ "${gen_counts[0]}" == "$MAX_TOKENS" && "${gen_counts[1]}" == "$MAX_TOKENS" ]] || { echo "ERROR: expected exactly $MAX_TOKENS generated tokens in each turn; got ${gen_counts[*]}" >&2; return 23; }
 
     mapfile -t prefill_ms < <(sed -nE 's/.*prefill: [0-9]+ tok in ([0-9.]+) ms.*/\1/p' "$dir/chat.stderr")
