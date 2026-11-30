@@ -65,6 +65,7 @@ jobs:
           bash -n projects/llm.asm-qwen4B/tools/run_qwen3_tied_regression_msi.sh
           bash -n projects/llm.asm-qwen4B/tools/run_qwen3_8b_download_export_msi.sh
           bash -n projects/llm.asm-qwen4B/tools/run_qwen3_8b_cpu_smoke_msi.sh
+          bash -n projects/llm.asm-qwen4B/tools/run_qwen3_8b_avx2_vnni_ab_10x512_msi.sh
       - name: Run synthetic ASMBIN tests
         run: |
           python -m unittest discover \
@@ -195,6 +196,12 @@ jobs:
       - name: Build patched Linux inference with FAST_Q8=0
         working-directory: upstream
         run: make inference FAST_Q8=0
+      - name: Compile AVX-VNNI FAST_Q8=1 integration variant
+        run: |
+          cp -a upstream upstream-vnni
+          cp projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/avx-vnni-q8/integration/matmul.asm upstream-vnni/shared/matmul.asm
+          cp projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/avx-vnni-q8/integration/threads.asm upstream-vnni/shared/threads.asm
+          make -C upstream-vnni inference FAST_Q8=1
       - name: Build patched bare-metal kernel with FAST_Q8=1
         working-directory: upstream
         run: make os FAST_Q8=1
