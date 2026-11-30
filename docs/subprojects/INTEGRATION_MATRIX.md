@@ -11,6 +11,7 @@
 | Grading | **canónico** | no sustituye | no sustituye |
 | Resultado | **canónico** | aporta datos | aporta datos |
 | Hardware | **registro/medición** | detecta | perfila |
+| Driver NVIDIA (kernel) | **registra procedencia y valida evidencia** | no aplica | `nvdriver` aporta módulo experimental opcional; sin integración aceptada |
 | Evidencia externa | **valida** | declara | declara |
 
 ## Regla de oro
