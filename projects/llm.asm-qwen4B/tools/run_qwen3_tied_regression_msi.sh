@@ -45,7 +45,7 @@ git init -q "$UPSTREAM"; git -C "$UPSTREAM" remote add origin "$UPSTREAM_URL"
 git -C "$UPSTREAM" fetch --no-tags --depth=1 origin "$UPSTREAM_COMMIT"; git -C "$UPSTREAM" checkout --detach -q FETCH_HEAD
 test "$(git -C "$UPSTREAM" rev-parse HEAD)" = "$UPSTREAM_COMMIT"
 if [[ ! -x "$PY" ]] || ! "$PY" -c 'import numpy' >/dev/null 2>&1; then
-  python3 -m venv "$VENV"; "$PY" -m pip install --disable-pip-version-check -r "$PROJECT/tools/requirements-export.txt"
+  python3 -m venv "$VENV"; "$PY" -m pip install --disable-pip-version-check numpy==2.5.5
 fi
 verify_sha(){ actual="$(sha256sum "$1" | awk '{print $1}')"; [[ "$actual" == "$2" ]] || { echo "SHA mismatch $1 expected=$2 actual=$actual" >&2; exit 10; }; }
 verify_size(){ actual="$(stat -c '%s' "$1")"; [[ "$actual" == "$2" ]] || { echo "SIZE mismatch $1 expected=$2 actual=$actual" >&2; exit 11; }; }
