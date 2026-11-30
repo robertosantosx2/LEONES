@@ -86,7 +86,7 @@
         "Official Qwen/Qwen3-8B config.json at pinned revision e8bbd8252970581ea5b08b6a5b3e668adaf3161a",
         "Upstream llm.asm PR #28 reports Qwen3-8B Q8_0 UEFI/QEMU loading and arithmetic smoke; PR remains open and unmerged"
       ],
-      "notes": "Preliminary config-only audit. The official config declares untied embeddings and BF16 weights. Safetensors index, shard tensor shapes, config SHA-256, tokenizer parity, export, ASMBIN layout and runtime inference remain unverified. Keep planned until metadata preflight and compatibility review are complete."
+      "notes": "Preliminary config-only audit. The official config declares untied embeddings and BF16 weights. Safetensors index, shard tensor shapes, config SHA-256, tokenizer parity, export, ASMBIN layout and runtime inference remain unverified. Entire project scope is CPU-only x86-64; no GPU/CUDA/accelerator execution. Keep planned until metadata preflight and compatibility review are complete."
     },
     {
       "profile_id": "qwen3-14b",
