@@ -38,6 +38,21 @@ This validates the provisional untied-LM-head implementation path for a minimal 
 
 The runtime process had exited when the result was collected.
 
+## Follow-up: bounded functional inference
+
+A second MSI run extended the one-token smoke to a 64-token Spanish generation. It completed with `STATUS=PASS`, `EXIT_CODE=0` using the same model artifact SHA-256 `7ec60f1784797259fad13e13339f342a9fb84881cc9dd6ac4513b7777d0a5c5f`.
+
+- LEONES runner commit: `d8ddabe97a17912d55b244e485f413b6c319ebff`; upstream: `48feccbfd57cb669440f31ff64958d95bb8b848e`.
+- Context 512; 4 CPU threads; 64 generated tokens.
+- Prefill: 51 tokens / 30,354.73 ms = **1.68 tok/s**.
+- Decode: 64 tokens / 18,891.93 ms = **3.33 tok/s**.
+- Peak RSS: **7,891,476 KiB**; major faults: **69,906**; elapsed: **49.38 s**.
+- Output began with concise Spanish descriptions of process and memory management; it was cut off during the second point at the configured 64-token cap.
+- Exit code: 0; process exited; model SHA remained unchanged.
+- Summary SHA-256: `9d64cbad8bb379a612c0e371a3f72157aa3e14862575d7bd15aa53bbc5052306`.
+
+This is evidence of bounded natural-language generation, not a quality benchmark or numerical correctness proof.
+
 ## Scope and limitations
 
 1. This is a minimal one-token smoke, not a benchmark or quality evaluation.
