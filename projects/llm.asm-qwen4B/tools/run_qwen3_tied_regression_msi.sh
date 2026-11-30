@@ -31,7 +31,8 @@ BRANCH="$5"; UPSTREAM_COMMIT="$6"; UPSTREAM_URL="$7"; REPO_URL="$8"
 SRC="$JOB/source"; UPSTREAM="$JOB/upstream"; PROJECT="$SRC/projects/llm.asm-qwen4B"
 BUILD="$JOB/build"; ART="$JOB/artifacts"
 VENV="$HOME/.cache/qwen3-8b-cpu-validation-venv"; PY="$VENV/bin/python"
-finish(){ rc=$?; trap - EXIT; if ((rc==0)); then printf 'STATUS=PASS\nEXIT_CODE=0\n' >> "$JOB/run.state"; else printf 'STATUS=FAIL\nEXIT_CODE=%s\n' "$rc" >> "$JOB/run.state"; fi; exit "$rc"; }
+RESULT_STATUS=PASS
+finish(){ rc=$?; trap - EXIT; if ((rc==0)); then printf 'STATUS=%s\nEXIT_CODE=0\n' "$RESULT_STATUS" >> "$JOB/run.state"; else printf 'STATUS=FAIL\nEXIT_CODE=%s\n' "$rc" >> "$JOB/run.state"; fi; exit "$rc"; }
 trap finish EXIT
 export CUDA_VISIBLE_DEVICES="" NVIDIA_VISIBLE_DEVICES=void OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 echo "NO_MODEL_WEIGHT_DOWNLOAD=1"
@@ -77,7 +78,28 @@ assert m["output"]["sha256"]==h and m["dimensions"]["off_lm_head"]==0 and m["for
 with p.open("rb") as f: f.seek(112); assert f.read(16)==b"\0"*16
 print("QWEN3_4B_REAL_REEXPORT=PASS",p.stat().st_size,h)
 PY
-printf 'QWEN3_4B=PASS\n' >> "$JOB/run.state"
+printf 'QWEN3_4B_EXPORT=PASS\n' >> "$JOB/run.state"
+echo "===== TIED RUNTIME REGRESSION: QWEN3-4B CPU ====="
+cp "$PROJECT/tools/asmbin_validate.asm" "$UPSTREAM/shared/asmbin_validate.asm"
+git -C "$UPSTREAM" apply --check "$PROJECT/patches/upstream-model-init-guard.patch"
+git -C "$UPSTREAM" apply "$PROJECT/patches/upstream-model-init-guard.patch"
+git -C "$UPSTREAM" apply --check "$PROJECT/patches/upstream-untied-lm-head-runtime.patch"
+git -C "$UPSTREAM" apply "$PROJECT/patches/upstream-untied-lm-head-runtime.patch"
+git -C "$UPSTREAM" diff --check
+make -C "$UPSTREAM" inference FAST_Q8=0
+set +e
+/usr/bin/time -f 'MAX_RSS_KB=%M ELAPSED_SECONDS=%e EXIT=%x' timeout 600 \
+  "$UPSTREAM/build/asm-llm" -m "$OUT4" -p "Reply with exactly one word: READY." \
+  -n 2 -c 128 -t 4 --print-tokens > "$JOB/qwen3-4b-runtime.stdout" 2> "$JOB/qwen3-4b-runtime.stderr"
+RUNTIME_RC=$?
+set -e
+cat "$JOB/qwen3-4b-runtime.stdout"
+cat "$JOB/qwen3-4b-runtime.stderr"
+[[ "$RUNTIME_RC" -eq 0 ]] || { echo "Qwen3-4B tied runtime regression failed: $RUNTIME_RC" >&2; exit 12; }
+GEN_TOKENS="$(sed -n 's/^GEN_TOKENS://p' "$JOB/qwen3-4b-runtime.stderr" | tail -n 1)"
+[[ "$GEN_TOKENS" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "Qwen3-4B runtime did not emit GEN_TOKENS" >&2; exit 13; }
+verify_sha "$OUT4" "8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc"
+printf 'QWEN3_4B_TIED_RUNTIME=PASS\n' >> "$JOB/run.state"
 sha256sum "$OUT4" "$OUT4.manifest.json" | tee "$JOB/qwen3-4b-artifact.sha256"
 echo "===== QWEN3-0.6B HISTORICAL REGRESSION ====="
 if [[ -d "$MODEL06B" && -f "$MODEL06B/config.json" && -f "$MODEL06B/tokenizer.json" ]]; then
@@ -98,8 +120,10 @@ PY
 elif [[ -s "$OLD06B" ]]; then
   verify_size "$OLD06B" 643469504
   verify_sha "$OLD06B" "14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796"
+  RESULT_STATUS=PASS_WITH_LIMITED_06B_EVIDENCE
   printf 'QWEN3_06B=ARTIFACT_INTEGRITY_ONLY_SOURCE_MISSING\n' >> "$JOB/run.state"
 else
+  RESULT_STATUS=PASS_WITH_06B_SKIPPED
   printf 'QWEN3_06B=SKIP_SOURCE_AND_ARTIFACT_MISSING\n' >> "$JOB/run.state"
 fi
 {
