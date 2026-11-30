@@ -175,8 +175,11 @@ echo "===== COMPLETE PYTHON TEST SUITE WITH NATIVE VALIDATOR ====="
 echo
 echo "===== UPSTREAM CPU LINUX AND BARE-METAL BUILDS ====="
 make -C "$UPSTREAM" inference FAST_Q8=1
+make -C "$UPSTREAM" clean
 make -C "$UPSTREAM" inference FAST_Q8=0
+make -C "$UPSTREAM" clean
 make -C "$UPSTREAM" os FAST_Q8=1
+make -C "$UPSTREAM" clean
 make -C "$UPSTREAM" os FAST_Q8=0
 
 echo
