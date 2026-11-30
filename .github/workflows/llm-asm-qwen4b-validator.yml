@@ -12,6 +12,7 @@ on:
   pull_request:
     branches:
       - main
+      - research/llm-asm-qwen4b-*
     paths:
       - "projects/llm.asm-qwen4B/tools/**"
       - "projects/llm.asm-qwen4B/tests/**"
