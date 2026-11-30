@@ -116,6 +116,8 @@ jobs:
           cd upstream
           git apply --check ../projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch
           git apply ../projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch
+          git apply --check ../projects/llm.asm-qwen4B/patches/upstream-untied-lm-head-runtime.patch
+          git apply ../projects/llm.asm-qwen4B/patches/upstream-untied-lm-head-runtime.patch
           git diff --check
       - name: Assemble and run native validator harness
         run: |
