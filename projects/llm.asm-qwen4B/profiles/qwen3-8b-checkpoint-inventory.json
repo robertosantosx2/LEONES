@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "model_id": "Qwen/Qwen3-8B",
+  "revision": "e8bbd8252970581ea5b08b6a5b3e668adaf3161a",
+  "source": "https://huggingface.co/Qwen/Qwen3-8B/tree/e8bbd8252970581ea5b08b6a5b3e668adaf3161a",
+  "metadata_only": true,
+  "config": {
+    "path": "config.json",
+    "display_size": "728 Bytes",
+    "sha256": null,
+    "tie_word_embeddings": false
+  },
+  "safetensors_index": {
+    "path": "model.safetensors.index.json",
+    "display_size": "32.9 kB",
+    "sha256": null,
+    "metadata_total_size_bytes": 16381470720,
+    "tensor_placements": {
+      "model.embed_tokens.weight": "model-00001-of-00005.safetensors",
+      "lm_head.weight": "model-00005-of-00005.safetensors"
+    }
+  },
+  "shards": [
+    {
+      "path": "model-00001-of-00005.safetensors",
+      "size_display": "4 GB",
+      "sha256": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f"
+    },
+    {
+      "path": "model-00002-of-00005.safetensors",
+      "size_display": "3.99 GB",
+      "sha256": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282"
+    },
+    {
+      "path": "model-00003-of-00005.safetensors",
+      "size_display": "3.96 GB",
+      "sha256": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836"
+    },
+    {
+      "path": "model-00004-of-00005.safetensors",
+      "size_display": "3.19 GB",
+      "sha256": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a"
+    },
+    {
+      "path": "model-00005-of-00005.safetensors",
+      "size_display": "1.24 GB",
+      "sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+    }
+  ],
+  "tokenizer": {
+    "tokenizer_json": {
+      "path": "tokenizer.json",
+      "size_display": "11.4 MB",
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    "tokenizer_config_json": {
+      "path": "tokenizer_config.json",
+      "size_display": "9.68 kB",
+      "sha256": null
+    },
+    "vocab_json": {
+      "path": "vocab.json",
+      "size_display": "2.78 MB",
+      "sha256": null
+    },
+    "merges_txt": {
+      "path": "merges.txt",
+      "size_display": "1.67 MB",
+      "sha256": null
+    }
+  },
+  "evidence_limits": [
+    "File sizes shown in the Hugging Face UI are rounded display values, not exact byte counts.",
+    "SHA-256 values are copied from Hugging Face Xet pointer metadata for the pinned revision; no shard payload was downloaded.",
+    "The index SHA-256 and config SHA-256 have not yet been calculated.",
+    "Safetensors shard headers have not been read; tensor shapes, dtypes, offsets and per-shard tensor inventories remain unverified.",
+    "The index identifies lm_head.weight in shard 5 and model.embed_tokens.weight in shard 1; this confirms separate tensor placement, not shape or payload correctness."
+  ]
+}
