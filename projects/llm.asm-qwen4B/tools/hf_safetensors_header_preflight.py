@@ -274,7 +274,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.output_json:
         output_path = Path(args.output_json)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(report_json + "\\n", encoding="utf-8")
+        output_path.write_text(report_json + "\n", encoding="utf-8")
     print(report_json)
     print(
         "HF_HEADER_PREFLIGHT_PASS "
