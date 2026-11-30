@@ -74,7 +74,9 @@ El código upstream de referencia se mantiene sin modificaciones; los builds y p
 - Rama: `research/llm-asm-qwen8b-2026-11-30`
 - [Auditoría inicial, estado upstream y plan de validación](docs/QWEN3_8B_AUDITORIA_INICIAL_Y_PLAN_2026-11-30.md)
 
-El perfil oficial se ha registrado como `planned` con configuración preliminar fijada. No se han descargado ni exportado los pesos. Los bloqueos principales son el `lm_head` no ligado, su representación en ASMBIN y la integración del exportador streaming con el runtime.
+El perfil oficial se ha registrado como `planned` con configuración preliminar fijada. **Toda esta campaña es CPU-only x86-64; no se utilizarán GPU ni CUDA.** No se han descargado ni exportado los pesos. Los bloqueos principales son el `lm_head` no ligado, su representación en ASMBIN y la integración del exportador streaming con el runtime.
+
+- [Contrato propuesto ASMBIN para LM head ligado/no ligado](docs/ASMBIN_UNTIED_LM_HEAD_CONTRACT.md)
 
 ## Escalado a modelos mayores
 
