@@ -295,3 +295,21 @@ El proceso terminó correctamente. El resumen de ejecución tiene SHA-256 `6eb1c
 Queda demostrado el camino experimental de descarga, auditoría, exportación Q8_0 y carga/generación mínima del runtime Linux CPU-only con un LM-head independiente. **No se promueve el perfil a `validated` ni a `supported`**: el contrato `off_lm_head` en byte 112 sigue siendo provisional y no confirmado por upstream. Tampoco se ha completado comparación de logits frente a una implementación de referencia, validación de calidad/repetibilidad, benchmark sostenido ni ejecución bare-metal con módulos por encima de 4 GiB.
 
 La prueba es una smoke funcional mínima y no debe presentarse como demostración de rendimiento general. El perfil Qwen3-8B permanece `planned` hasta cerrar el contrato de formato y los gates numéricos/funcionales definidos en la sección 7.
+
+## 10. Inferencia funcional acotada Qwen3-8B — 2026-11-30
+
+La validación MSI avanzó más allá del smoke de un token descrito en la sección 9. El runner `tools/run_qwen3_8b_cpu_inference_msi.sh` completó una generación acotada de texto en español en Linux x86-64 CPU-only:
+
+- **Estado:** `STATUS=PASS`, `EXIT_CODE=0`; proceso finalizado.
+- **LEONES commit ejecutado:** `d8ddabe97a17912d55b244e485f413b6c319ebff`.
+- **Upstream commit:** `48feccbfd57cb669440f31ff64958d95bb8b848e`.
+- **Modelo:** SHA-256 `7ec60f1784797259fad13e13339f342a9fb84881cc9dd6ac4513b7777d0a5c5f`, sin cambios tras la prueba.
+- **Configuración:** contexto 512, máximo 64 tokens, 4 hilos, `FAST_Q8=0`.
+- **Generación:** 64 token IDs; prefill 51 tokens en 30,354.73 ms (**1.68 tok/s**); decode 64 tokens en 18,891.93 ms (**3.33 tok/s**).
+- **Memoria/tiempo:** RSS máximo 7,891,476 KiB; 69,906 major faults; 49.38 s de tiempo total.
+- **Salida:** respuesta en español que empieza describiendo gestión de procesos y memoria. El texto queda truncado durante el segundo punto al alcanzar el límite configurado de 64 tokens; no se interpreta como una respuesta completa.
+- **Summary SHA-256:** `9d64cbad8bb379a612c0e371a3f72157aa3e14862575d7bd15aa53bbc5052306`.
+
+El resultado demuestra generación funcional acotada de lenguaje natural a través del runtime experimental con LM-head independiente. No demuestra logits parity frente a una referencia, calidad general ni repetibilidad, benchmark sostenido, compatibilidad del formato con upstream o carga bare-metal por encima de 4 GiB. El contrato `off_lm_head` en byte 112 sigue provisional; el perfil se mantiene `planned`.
+
+Informe y plan reproducibles: [QWEN3_8B_CPU_FUNCTIONAL_INFERENCE_PLAN_2026-11-30.md](QWEN3_8B_CPU_FUNCTIONAL_INFERENCE_PLAN_2026-11-30.md). Informe del smoke inicial: [QWEN3_8B_MSI_CPU_SMOKE_2026-11-30.md](QWEN3_8B_MSI_CPU_SMOKE_2026-11-30.md).
