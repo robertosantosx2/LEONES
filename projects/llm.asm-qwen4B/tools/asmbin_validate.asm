@@ -5,8 +5,9 @@
 ; Returns 0 when the header, section layout and tokenizer/BPE invariants pass,
 ; otherwise a negative error code. Does not mutate the artifact.
 ;
-; This is a structural guard, not a source-tokenizer semantic checker, and is
-; not yet wired into model_init. Keep checks before data-dependent pointers.
+; This is a structural guard, not a source-tokenizer semantic checker. The
+; model-init integration is carried by upstream-model-init-guard.patch; keep
+; checks before data-dependent pointers.
 ; ============================================================================
 
 bits 64
