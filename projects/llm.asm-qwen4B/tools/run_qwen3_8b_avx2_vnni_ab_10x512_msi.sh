@@ -244,7 +244,7 @@ PYVM
 import csv, math, statistics, sys
 src, paired_path, summary_path, model_sha, context, max_tokens, pairs = sys.argv[1:]
 with open(src, newline="", encoding="utf-8") as f:
-    rows = list(csv.DictReader(f, delimiter="\\t"))
+    rows = list(csv.DictReader(f, delimiter="\t"))
 assert len(rows) == int(pairs)*2, f"expected {int(pairs)*2} rows, got {len(rows)}"
 by_round = {}
 for r in rows:
@@ -261,7 +261,7 @@ for k in sorted(by_round):
     a=by_round[k]["avx2"]; v=by_round[k]["vnni"]
     for name, fn in metrics.items(): paired[name].append(fn(v)-fn(a))
 with open(paired_path,"w",encoding="utf-8",newline="") as f:
-    w=csv.writer(f,delimiter="\\t")
+    w=csv.writer(f,delimiter="\t")
     w.writerow(["round","decode_vnni_minus_avx2_ms","prefill_vnni_minus_avx2_ms","elapsed_vnni_minus_avx2_s"])
     for i,k in enumerate(sorted(by_round)):
         w.writerow([k,f"{paired['decode'][i]:.3f}",f"{paired['prefill'][i]:.3f}",f"{paired['elapsed'][i]:.4f}"])
@@ -303,8 +303,8 @@ lines += [f"AVX2_DECODE_AGG_TOKENS_PER_SECOND={10240/(avx_decode/1000):.4f}",
           f"VNNI_SWAPOUT_PAGES={sum(int(r['swapout_pages']) for r in rows if r['variant']=='vnni')}",
           "P_VALUE=NOT_COMPUTED",
           "INTERPRETATION=DO_NOT_CLAIM_A_WIN_IF_PAIRED_CI_INCLUDES_ZERO"]
-with open(summary_path,"w",encoding="utf-8") as f: f.write("\\n".join(lines)+"\\n")
-print("\\n".join(lines))
+with open(summary_path,"w",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
+print("\n".join(lines))
 PY
 
   [[ "$(sha256sum "$MODEL" | awk '{print $1}')" == "$EXPECTED_MODEL_SHA" ]] || { echo "ERROR: final model SHA mismatch" >&2; exit 30; }
