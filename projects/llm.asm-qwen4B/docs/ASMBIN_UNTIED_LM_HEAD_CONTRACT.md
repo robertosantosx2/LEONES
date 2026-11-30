@@ -135,7 +135,7 @@ A successful file parse or model load alone is not sufficient. The runtime must 
 
 ## 8. Implementation status in LEONES
 
-- `tools/asmbin_stream_writer.py` now streams an untied `lm_head.weight` after final RMSNorm in bounded row chunks and writes `off_lm_head` at byte 112; tied outputs keep the flag and zero offset.
+- `tools/asmbin_stream_writer.py` now streams an untied `lm_head.weight` after final RMSNorm in bounded row chunks and writes `off_lm_head` at byte 112; tied outputs keep the flag and zero offset. A missing `tie_word_embeddings` field retains the legacy tied default; an explicit non-boolean value is rejected.
 - `tools/asmbin_validate.py` and `tools/asmbin_validate.asm` validate tied/untied flag-offset consistency, alignment, canonical placement, size arithmetic, range and file end.
 - Synthetic Python tests cover tied and untied headers and writer output; the writer's native-validator path is exercised by the existing upstream Linux CI job when its runner is available.
 - `patches/upstream-untied-lm-head-runtime.patch` adds `CTX_LMHEAD_PTR` in the unused tail of the 384-byte context and directs logits projection to that pointer. It is applied after the existing model-init guard patch in the research CI workflow.
