@@ -86,9 +86,10 @@
         "Official Qwen/Qwen3-8B config.json at pinned revision e8bbd8252970581ea5b08b6a5b3e668adaf3161a",
         "Metadata-only inventory: five pinned Safetensors shards, Xet SHA-256 metadata, tokenizer.json SHA-256 and index tensor placements recorded in profiles/qwen3-8b-checkpoint-inventory.json",
         "Upstream llm.asm PR #28 reports Qwen3-8B Q8_0 UEFI/QEMU loading and arithmetic smoke; PR remains open and unmerged",
-        "CPU-only GitHub Actions metadata-only HTTP Range preflight PASS (run 46411932914): 399/399 BF16 tensors, no missing tensors or shape mismatches; 46,056 header bytes + 11,422,654 tokenizer bytes downloaded; 0 weight payload bytes."
+        "CPU-only GitHub Actions metadata-only HTTP Range preflight PASS (run 46411932914): 399/399 BF16 tensors, no missing tensors or shape mismatches; 46,056 header bytes + 11,422,654 tokenizer bytes downloaded; 0 weight payload bytes.",
+        "GitHub Actions run 46412634724 green: 72 Python tests, Qwen3-8B metadata preflight, untied writer/native-validator synthetic test, upstream runtime patch application, and Linux inference + bare-metal builds for FAST_Q8=1/0."
       ],
-      "notes": "Pinned metadata-only preflight completed successfully at the official revision. Config/index/tokenizer hashes and all five exact shard sizes, header hashes and tensor counts are recorded in qwen3-8b-checkpoint-inventory.json. All 399 tensors are BF16 and the full Qwen3 shape audit passed, including independent lm_head.weight. No weight payload was downloaded. Export, ASMBIN validation, runtime pointer correctness, reference-logit parity, MSI CPU inference and performance remain unverified. Keep status planned."
+      "notes": "Metadata-only preflight and all GitHub CI/build gates passed. No weight payload was downloaded. The provisional writer and runtime patch have only synthetic/native structural validation; real Qwen3-8B export, MSI CPU inference, reference-logit parity and performance remain unverified. Keep status planned pending maintainer confirmation and MSI gates."
     },
     {
       "profile_id": "qwen3-14b",
