@@ -6,11 +6,11 @@ BRANCH="research/llm-asm-qwen8b-2026-11-30"
 UPSTREAM_COMMIT="48feccbfd57cb669440f31ff64958d95bb8b848e"
 UPSTREAM_URL="https://github.com/alesha-pro/llm.asm.git"
 REPO_URL="https://github.com/robertosantosx2/LEONES.git"
-MODEL="\${QWEN3_8B_ASMBIN:-$HOME/models/qwen3-8b-q8_0.asmbin}"
+MODEL="${QWEN3_8B_ASMBIN:-$HOME/models/qwen3-8b-q8_0.asmbin}"
 MANIFEST="$MODEL.manifest.json"
-TAG="\${QWEN3_8B_SMOKE_TAG:-qwen3-8b-cpu-smoke-2026-11-30-$(date +%H%M%S)}"
+TAG="${QWEN3_8B_SMOKE_TAG:-qwen3-8b-cpu-smoke-2026-11-30-$(date +%H%M%S)}"
 JOB="$HOME/.local/state/$TAG"
-if [[ "\${ALLOW_PROVISIONAL_LM_HEAD_CONTRACT:-0}" != "1" ]]; then
+if [[ "${ALLOW_PROVISIONAL_LM_HEAD_CONTRACT:-0}" != "1" ]]; then
   echo "BLOCKED: set ALLOW_PROVISIONAL_LM_HEAD_CONTRACT=1 only after accepting the provisional format contract." >&2
   exit 3
 fi
@@ -18,6 +18,7 @@ for cmd in git tar python3 sha256sum stat awk nasm gcc make timeout sed setsid n
   command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: missing $cmd" >&2; exit 2; }
 done
 [[ -s "$MODEL" && -s "$MANIFEST" ]] || { echo "ERROR: ASMBIN or manifest missing" >&2; exit 2; }
+[[ -x /usr/bin/time ]] || { echo "ERROR: /usr/bin/time missing" >&2; exit 2; }
 MEM_KB="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)"
 SWAP_KB="$(awk '/^SwapFree:/ {print $2}' /proc/meminfo)"
 (( MEM_KB >= 5*1024*1024 && SWAP_KB >= 8*1024*1024 )) || {
