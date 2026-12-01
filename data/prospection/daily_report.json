@@ -1,24 +1,24 @@
 {
-  "generated_at": "2026-11-30T15:40:40.832610+00:00",
+  "generated_at": "2026-12-01T22:49:07.056254+00:00",
   "input": "data/prospection/classified_discoveries.ndjson",
-  "total_discoveries": 247,
+  "total_discoveries": 259,
   "by_type": {
     "software": 181,
     "model": 40,
-    "paper": 26
+    "paper": 38
   },
   "by_source": {
     "github": 87,
     "huggingface": 40,
+    "huggingface-papers": 38,
     "framagit": 20,
-    "huggingface-papers": 26,
     "gitlab": 39,
     "forgejo-instance:gitea.com": 28,
     "fossil-instance:fossil-scm.org": 6,
     "cgit-instance:git.zx2c4.com": 1
   },
   "by_publication_status": {
-    "review": 247
+    "review": 259
   },
-  "license_unknown": 153
+  "license_unknown": 167
 }
