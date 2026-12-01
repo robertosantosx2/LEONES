@@ -1,0 +1,37 @@
+{
+  "platform_id": "acer-aspire5-a515-55-52ed",
+  "status": "profile-created-measurements-pending",
+  "manufacturer": "Acer",
+  "model": "Aspire 5 A515-55-52ED",
+  "manufactured": "2020-08-23",
+  "sales_year": 2020,
+  "cpu": {
+    "model": "Intel Core i5-1035G1",
+    "generation": 10,
+    "architecture_family": "Ice Lake",
+    "cores": 4,
+    "threads": 8,
+    "measurement_pending": true
+  },
+  "memory": {
+    "factory_gb": 8,
+    "type": "DDR4",
+    "current_configuration_pending": true
+  },
+  "storage": {
+    "factory_capacity_gb": 512,
+    "type": "NVMe SSD",
+    "actual_capacity_pending": true
+  },
+  "display": {
+    "inches": 15.6,
+    "resolution": "1920x1080"
+  },
+  "keyboard_layout": "es",
+  "identifiers": {
+    "serial_number": "excluded",
+    "snid": "excluded"
+  },
+  "software_inventory_pending": true,
+  "benchmark_results_pending": true
+}
