@@ -187,8 +187,8 @@ worker() {
     set -e
     [[ "$rc" -eq 0 ]] || { echo "ERROR: $round/$variant exited $rc" >&2; cat "$dir/chat.stderr" >&2; return 20; }
 
-    mapfile -t prompt_counts < <(sed -n 's/.*PROMPT_TOKENS:[[:space:]]*//p' "$dir/chat.stderr" | awk -F, '{gsub(/[[:space:]]/,""); print NF}')
-    mapfile -t gen_counts < <(sed -n 's/.*GEN_TOKENS:[[:space:]]*//p' "$dir/chat.stderr" | awk -F, '{gsub(/[[:space:]]/,""); print NF}')
+    mapfile -t prompt_counts < <(sed -nE 's/.*PROMPT_TOKENS:[[:space:]]*([0-9]+).*/\1/p' "$dir/chat.stderr")
+    mapfile -t gen_counts < <(sed -nE 's/.*GEN_TOKENS:[[:space:]]*([0-9]+).*/\1/p' "$dir/chat.stderr")
     (( ${#prompt_counts[@]} == 2 && ${#gen_counts[@]} == 2 )) || { echo "ERROR: expected 2 prompt and 2 generation token markers in $round/$variant" >&2; return 21; }
     [[ "${prompt_counts[0]}" == "130" && "${prompt_counts[1]}" == "84" ]] || { echo "ERROR: prompt token counts differ from the Qwen3-8B reference (130,84): ${prompt_counts[*]}" >&2; return 22; }
     [[ "${gen_counts[0]}" == "$MAX_TOKENS" && "${gen_counts[1]}" == "$MAX_TOKENS" ]] || { echo "ERROR: expected exactly $MAX_TOKENS generated tokens in each turn; got ${gen_counts[*]}" >&2; return 23; }
