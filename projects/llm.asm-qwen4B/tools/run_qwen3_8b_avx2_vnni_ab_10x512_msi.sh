@@ -73,6 +73,8 @@ PY
 }
 
 worker() {
+  WORKER_JOB="$1"
+  WORKER_LEONES_COMMIT=""
   local job="$1"
   local src="$job/leones-source"
   local leones_git="$job/leones-git"
@@ -87,7 +89,7 @@ worker() {
     if (( rc == 0 )); then
       {
         echo "STATUS=PASS"; echo "EXIT_CODE=0"
-        echo "LEONES_COMMIT=$leones_commit"; echo "UPSTREAM_COMMIT=$UPSTREAM_COMMIT"
+        echo "LEONES_COMMIT=$WORKER_LEONES_COMMIT"; echo "UPSTREAM_COMMIT=$UPSTREAM_COMMIT"
         echo "MODEL_SHA256=$EXPECTED_MODEL_SHA"; echo "CONTEXT=$CONTEXT"
         echo "MAX_TOKENS_PER_TURN=$MAX_TOKENS"; echo "TURNS_PER_RUN=2"
         echo "PAIRS=$PAIRS"; echo "MEASURED_RUNS=$((PAIRS * 2))"; echo "WARMUPS=2"
@@ -97,12 +99,12 @@ worker() {
     else
       {
         echo "STATUS=FAIL"; echo "EXIT_CODE=$rc"
-        echo "LEONES_COMMIT=${leones_commit:-unknown}"
+        echo "LEONES_COMMIT=${WORKER_LEONES_COMMIT:-unknown}"
         echo "UPSTREAM_COMMIT=$UPSTREAM_COMMIT"; echo "ENDED_UTC=$(date -u +%FT%TZ)"
       } >> "$job/run.state"
     fi
-    if [[ -d "$job" ]]; then
-      (cd "$job" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+    if [[ -d "$WORKER_JOB" ]]; then
+      (cd "$WORKER_JOB" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
     fi
     exit "$rc"
   }
@@ -124,6 +126,7 @@ worker() {
   git -C "$leones_git" remote add origin "$REPO_URL"
   git -C "$leones_git" fetch --no-tags --depth=1 origin "$BRANCH"
   leones_commit="$(git -C "$leones_git" rev-parse FETCH_HEAD)"
+  WORKER_LEONES_COMMIT="$leones_commit"
   git -C "$leones_git" checkout --detach -q FETCH_HEAD
   git -C "$leones_git" archive "$leones_commit" projects/llm.asm-qwen4B | tar -x -C "$src"
 
@@ -184,10 +187,10 @@ worker() {
     set -e
     [[ "$rc" -eq 0 ]] || { echo "ERROR: $round/$variant exited $rc" >&2; cat "$dir/chat.stderr" >&2; return 20; }
 
-    mapfile -t prompt_counts < <(sed -n 's/^PROMPT_TOKENS:[[:space:]]*//p' "$dir/chat.stderr" | awk -F, '{gsub(/[[:space:]]/,""); print NF}')
-    mapfile -t gen_counts < <(sed -n 's/^GEN_TOKENS:[[:space:]]*//p' "$dir/chat.stderr" | awk -F, '{gsub(/[[:space:]]/,""); print NF}')
+    mapfile -t prompt_counts < <(sed -n 's/.*PROMPT_TOKENS:[[:space:]]*//p' "$dir/chat.stderr" | awk -F, '{gsub(/[[:space:]]/,""); print NF}')
+    mapfile -t gen_counts < <(sed -n 's/.*GEN_TOKENS:[[:space:]]*//p' "$dir/chat.stderr" | awk -F, '{gsub(/[[:space:]]/,""); print NF}')
     (( ${#prompt_counts[@]} == 2 && ${#gen_counts[@]} == 2 )) || { echo "ERROR: expected 2 prompt and 2 generation token markers in $round/$variant" >&2; return 21; }
-    [[ "${prompt_counts[0]}" == "130" && "${prompt_counts[1]}" == "84" ]] || { echo "ERROR: prompt token counts differ from the Qwen3-4B reference (130,84): ${prompt_counts[*]}" >&2; return 22; }
+    [[ "${prompt_counts[0]}" == "130" && "${prompt_counts[1]}" == "84" ]] || { echo "ERROR: prompt token counts differ from the Qwen3-8B reference (130,84): ${prompt_counts[*]}" >&2; return 22; }
     [[ "${gen_counts[0]}" == "$MAX_TOKENS" && "${gen_counts[1]}" == "$MAX_TOKENS" ]] || { echo "ERROR: expected exactly $MAX_TOKENS generated tokens in each turn; got ${gen_counts[*]}" >&2; return 23; }
 
     mapfile -t prefill_ms < <(sed -nE 's/.*prefill: [0-9]+ tok in ([0-9.]+) ms.*/\1/p' "$dir/chat.stderr")
