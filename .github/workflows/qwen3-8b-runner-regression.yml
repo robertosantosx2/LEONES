@@ -1,0 +1,26 @@
+name: Qwen3-8B runner regression
+
+on:
+  pull_request:
+    paths:
+      - "projects/llm.asm-qwen4B/tools/run_qwen3_8b_avx2_vnni_ab_10x512_msi.sh"
+      - "projects/llm.asm-qwen4B/tests/test_qwen3_8b_runner_parser.sh"
+      - ".github/workflows/qwen3-8b-runner-regression.yml"
+  push:
+    branches:
+      - "fix/qwen3-8b-runner-parser-20261201"
+    paths:
+      - "projects/llm.asm-qwen4B/tools/run_qwen3_8b_avx2_vnni_ab_10x512_msi.sh"
+      - "projects/llm.asm-qwen4B/tests/test_qwen3_8b_runner_parser.sh"
+      - ".github/workflows/qwen3-8b-runner-regression.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  parser-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate runner syntax and real interactive output markers
+        run: bash projects/llm.asm-qwen4B/tests/test_qwen3_8b_runner_parser.sh
