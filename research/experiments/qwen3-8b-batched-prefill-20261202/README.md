@@ -124,3 +124,14 @@ Esta prueba valida específicamente Qwen3-8B Q8_0 en el MSI. No generaliza autom
 - No demuestra la misma mejora para otros modelos, formatos, CPUs, números de hilos o contextos.
 - No es una comparación de decode: generación limitada a un token por prompt y la métrica principal es exclusivamente prefill.
 - Para reproducir exactamente las estadísticas, conservar `results.tsv`, `summary.txt`, `run.log`, `runner.sh`, `binary.sha256`, `chat.input.sha256` y `SHA256SUMS` del directorio de campaña.
+
+ 
+### Evidencia archivada en LEONES
+ 
+- [Resultados brutos de las 20 ejecuciones (`results.tsv`)](evidence/msi-20261202/results.tsv)
+- [Resumen numérico corregido](evidence/msi-20261202/summary.txt)
+- [Estado inicial y final del proceso](evidence/msi-20261202/run.state.txt)
+- [Extracto del log visible en la sesión](evidence/msi-20261202/run-log-extract.txt)
+- [Inventario y límites de archivado de artefactos](evidence/msi-20261202/ARTIFACT-INVENTORY.md)
+ 
+El TSV, el resumen, el estado y el extracto son transcripciones de la salida compartida en la sesión. El inventario distingue expresamente estos ficheros de los logs completos, salidas individuales, ejecutable y manifiesto SHA-256 que siguen conservados en el directorio original del MSI y que aún no se han subido byte por byte.
