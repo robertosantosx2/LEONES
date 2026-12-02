@@ -282,6 +282,19 @@ Incluye logs, estados, manifiesto y `SHA256SUMS`; el modelo binario grande
 permanece fuera de Git.
 
 
+## Campaña Qwen3-8B AVX2 vs AVX-VNNI — 2026-12-02
+
+La campaña A/B CPU-only terminó PASS: 2 warmups + 10 pares (20 ejecuciones), contexto 2048,
+512 tokens × 2 turnos, cuatro hilos y afinidad CPU 4–7. El resumen agregado registra
+AVX2 4.8779/4.3264 tok/s (prefill/decode) y VNNI 4.8242/4.2730 tok/s.
+La diferencia emparejada de elapsed tiene IC 95% que cruza cero; el p-value no se calculó.
+Se documentan también la paginación, los hashes y el inventario de logs/datos brutos.
+**Los ficheros originales del MSI aún deben transferirse** para completar el archivo íntegro.
+
+- [Expediente reproducible y manifiesto de artefactos](artifacts/msi-2026-12-02/qwen3-8b-avx2-vnni/README.md)
+- [Runner utilizado](tools/run_qwen3_8b_avx2_vnni_ab_10x512_msi.sh)
+- [LEONES PR #303](https://github.com/robertosantosx2/LEONES/pull/303) · [PR #304](https://github.com/robertosantosx2/LEONES/pull/304) · [CI #13](https://github.com/robertosantosx2/LEONES/actions/runs/46825594085)
+
 ## Qwen3-8B CPU-only status — 2026-11-30
 
 - Official checkpoint pinned to revision `e8bbd8252970581ea5b08b6a5b3e668adaf3161a`; metadata audit covers 399/399 BF16 tensors across five shards, with no missing or mismatched shapes.
