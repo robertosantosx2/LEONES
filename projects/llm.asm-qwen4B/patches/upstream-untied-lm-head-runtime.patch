@@ -1,0 +1,52 @@
+diff --git a/shared/constants.inc b/shared/constants.inc
+index e82809c..0000000 100644
+--- a/shared/constants.inc
++++ b/shared/constants.inc
+@@ -66,6 +66,7 @@
+ %define HDR_LAYER_STRIDE    88
+ %define HDR_OFF_FINAL_NORM  96
+ %define HDR_FILE_SIZE       104
++%define HDR_OFF_LM_HEAD     112         ; uint64: zero when tied, otherwise Q8_0 LM-head offset
+ 
+ ; --- Tokenizer Section Header Offsets (relative to base + off_tokenizer) ---
+ %define TOKH_OFF_B2T        0
+@@ -112,5 +113,6 @@
+ %define CTX_LAYERS_PTR      72
+ %define CTX_FINAL_NORM_PTR  80
++%define CTX_LMHEAD_PTR      376         ; within the existing 384-byte context
+ 
+ %define CTX_DIM             88
+ %define CTX_HIDDEN_DIM      96
+diff --git a/shared/transformer.asm b/shared/transformer.asm
+index ca37711..0000000 100644
+--- a/shared/transformer.asm
++++ b/shared/transformer.asm
+@@ -205,7 +205,19 @@
+     mov     rax, [r15 + HDR_OFF_FINAL_NORM]
+     add     rax, r15
+     mov     [rbx + CTX_FINAL_NORM_PTR], rax
+ 
++    ; Resolve the output projection independently from the input embedding.
++    ; The structural guard validates the offset/range before model_init.
++    test    dword [r15 + HDR_FLAGS], HDR_FLAG_TIED_EMB
++    jnz     .lm_head_tied
++    mov     rax, [r15 + HDR_OFF_LM_HEAD]
++    add     rax, r15
++    jmp     .lm_head_ready
++.lm_head_tied:
++    mov     rax, [rbx + CTX_EMB_PTR]
++.lm_head_ready:
++    mov     [rbx + CTX_LMHEAD_PTR], rax
++
+     ; Compute single anonymous mmap arena size for all activation buffers + KV cache
+     ; First pass: compute exact aligned offsets (stored temporarily as relative offsets!)
+     xor     rbp, rbp                    ; running offset = 0
+@@ -817,7 +829,7 @@
+     vmovss  xmm0, [rbx + CTX_RMS_EPS]
+     call    rmsnorm_avx2
+ 
+-    mov     rdi, [rbx + CTX_EMB_PTR]    ; tied embeddings!
++    mov     rdi, [rbx + CTX_LMHEAD_PTR] ; embedding pointer when tied, independent head otherwise
+     mov     rsi, [rbx + CTX_BUF_X]
+     mov     rdx, [rbx + CTX_BUF_LOGITS]
+     mov     rcx, [rbx + CTX_VOCAB_SIZE]

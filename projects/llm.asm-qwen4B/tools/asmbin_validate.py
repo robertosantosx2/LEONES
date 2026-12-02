@@ -32,7 +32,7 @@ KNOWN_FLAGS = FLAG_TIED_EMB | FLAG_QK_NORM | FLAG_FP16_SCALES
 Q8_MAX_K = 16384
 U32_MAX = (1 << 32) - 1
 U64_MAX = (1 << 64) - 1
-HEADER = struct.Struct("<4s9I2f4I6Q16s")
+HEADER = struct.Struct("<4s9I2f4I7Q8s")
 
 
 class ValidationError(ValueError):
@@ -97,6 +97,7 @@ class Header:
     layer_stride: int
     off_final_norm: int
     file_size: int
+    off_lm_head: int = 0
 
 
 def parse_header(data: memoryview) -> Header:
@@ -106,7 +107,7 @@ def parse_header(data: memoryview) -> Header:
     (magic, version, dim, hidden_dim, n_layers, n_heads, n_kv_heads,
      head_dim, vocab_size, max_seq_len, eps, theta, eos_1, eos_2,
      ht_mask, flags, off_tok, off_embed, off_layers, layer_stride,
-     off_final, declared_size, reserved) = fields
+     off_final, declared_size, off_lm_head, reserved) = fields
     if magic != MAGIC:
         fail("invalid ASMBIN magic")
     if version not in (1, 2):
@@ -118,8 +119,11 @@ def parse_header(data: memoryview) -> Header:
         fail("scale flag is inconsistent with ASMBIN version")
     if not flags & FLAG_QK_NORM:
         fail("QK-Norm flag is required by this inference implementation")
-    if not flags & FLAG_TIED_EMB:
-        fail("tied embeddings are required by the current ASMBIN layout")
+    tied_embeddings = bool(flags & FLAG_TIED_EMB)
+    if tied_embeddings and off_lm_head != 0:
+        fail("tied embeddings require off_lm_head=0")
+    if not tied_embeddings and off_lm_head == 0:
+        fail("untied embeddings require a nonzero off_lm_head")
     if any(reserved):
         fail("reserved header bytes must be zero")
     if declared_size != len(data):
@@ -127,7 +131,7 @@ def parse_header(data: memoryview) -> Header:
     h = Header(version, dim, hidden_dim, n_layers, n_heads, n_kv_heads,
                head_dim, vocab_size, max_seq_len, eps, theta, eos_1, eos_2,
                ht_mask, flags, off_tok, off_embed, off_layers, layer_stride,
-               off_final, declared_size)
+               off_final, declared_size, off_lm_head)
     validate_dimensions(h)
     return h
 
@@ -293,8 +297,11 @@ def layer_layout(h: Header) -> tuple[int, list[tuple[str, int, int]]]:
 
 def validate_layout(data: memoryview, h: Header) -> dict:
     size = len(data)
-    for name, offset in (("off_tokenizer", h.off_tokenizer), ("off_embed", h.off_embed),
-                         ("off_layers", h.off_layers), ("off_final_norm", h.off_final_norm)):
+    offsets = [("off_tokenizer", h.off_tokenizer), ("off_embed", h.off_embed),
+               ("off_layers", h.off_layers), ("off_final_norm", h.off_final_norm)]
+    if h.off_lm_head:
+        offsets.append(("off_lm_head", h.off_lm_head))
+    for name, offset in offsets:
         if offset % 64:
             fail(f"{name} is not 64-byte aligned")
     if h.off_tokenizer != HEADER_SIZE:
@@ -318,14 +325,27 @@ def validate_layout(data: memoryview, h: Header) -> dict:
     if h.off_final_norm != expected_final:
         fail("final-norm offset does not follow layer section")
     final_size = h.dim * 4
-    expected_file_size = align64(h.off_final_norm + final_size)
+    final_end = align64(h.off_final_norm + final_size)
+    lm_head_size = 0
+    if h.off_lm_head:
+        if h.off_lm_head != final_end:
+            fail("independent lm_head must immediately follow final norm at a 64-byte boundary")
+        lm_head_size = h.vocab_size * row_bytes(h.dim, h.version)
+        if lm_head_size > U64_MAX - h.off_lm_head:
+            fail("lm_head-size calculation overflows uint64")
+        expected_file_size = align64(h.off_lm_head + lm_head_size)
+    else:
+        expected_file_size = final_end
     if h.file_size != expected_file_size:
         fail(f"file size/layout mismatch: expected {expected_file_size}, got {h.file_size}")
     checked_region(h.off_embed, emb_size, size, "embeddings")
     checked_region(h.off_layers, layers_size, size, "layers")
     checked_region(h.off_final_norm, final_size, size, "final norm")
+    if lm_head_size:
+        checked_region(h.off_lm_head, lm_head_size, size, "independent lm_head")
     return {"embedding_bytes": emb_size, "layer_stride": stride,
             "layers_bytes": layers_size, "final_norm_bytes": final_size,
+            "lm_head_bytes": lm_head_size,
             "q_dim": h.n_heads * h.head_dim,
             "kv_dim": h.n_kv_heads * h.head_dim, **tok}
 

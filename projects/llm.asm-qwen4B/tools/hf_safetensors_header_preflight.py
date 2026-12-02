@@ -125,6 +125,20 @@ def write_sparse_shard(
     }
 
 
+
+def validate_lm_head_inventory(config: dict, weight_map: dict[str, str]) -> bool:
+    """Require explicit tying metadata and a separate head for untied models."""
+    tied = config.get("tie_word_embeddings")
+    if not isinstance(tied, bool):
+        raise RemotePreflightError("config must declare tie_word_embeddings as a boolean")
+    present = "lm_head.weight" in weight_map
+    if not tied and not present:
+        raise RemotePreflightError(
+            "tie_word_embeddings=false requires an independent lm_head.weight tensor"
+        )
+    return present
+
+
 def audit_repository(repo_id: str = "Qwen/Qwen3-4B", revision: str | None = None) -> dict:
     api_url = f"https://huggingface.co/api/models/{urllib.parse.quote(repo_id, safe='/')}"
     api = json.loads(fetch_bytes(api_url))
@@ -181,8 +195,7 @@ def audit_repository(repo_id: str = "Qwen/Qwen3-4B", revision: str | None = None
         shape_audit = audit["shape_audit"]
         if audit["model_type"] != "qwen3":
             raise RemotePreflightError(f"expected model_type=qwen3, got {audit['model_type']!r}")
-        if config.get("tie_word_embeddings") is not True:
-            raise RemotePreflightError("official checkpoint does not declare tied embeddings")
+        lm_head_present = validate_lm_head_inventory(config, weight_map)
         if not shape_audit["checked"] or shape_audit["missing"] or shape_audit["mismatches"]:
             raise RemotePreflightError(
                 f"Qwen3 shape audit failed: missing={shape_audit['missing'][:5]}, "
@@ -229,7 +242,7 @@ def audit_repository(repo_id: str = "Qwen/Qwen3-4B", revision: str | None = None
             "dtype_counts": dict(sorted(dtype_counts.items())),
             "shape_audit": shape_audit,
             "tokenizer": tokenizer_report,
-            "lm_head_present": "lm_head.weight" in weight_map,
+            "lm_head_present": lm_head_present,
             "metadata_only": True,
             "weight_payload_bytes_downloaded": 0,
             "header_bytes_downloaded": downloaded_header_bytes,
@@ -244,6 +257,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--repo-id", default="Qwen/Qwen3-4B")
     parser.add_argument("--revision", help="optional pinned 40-character HF commit SHA")
+    parser.add_argument(
+        "--output-json",
+        help="optional path to write the complete metadata-only report as JSON",
+    )
     args = parser.parse_args(argv)
     try:
         report = audit_repository(args.repo_id, args.revision)
@@ -253,7 +270,12 @@ def main(argv: list[str] | None = None) -> int:
     ) as exc:
         print(f"HF_HEADER_PREFLIGHT_FAILED: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps(report, indent=2, sort_keys=True))
+    report_json = json.dumps(report, indent=2, sort_keys=True)
+    if args.output_json:
+        output_path = Path(args.output_json)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(report_json + "\n", encoding="utf-8")
+    print(report_json)
     print(
         "HF_HEADER_PREFLIGHT_PASS "
         f"revision={report['revision']} shards={report['shard_count']} "

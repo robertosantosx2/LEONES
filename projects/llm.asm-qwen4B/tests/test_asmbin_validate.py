@@ -12,11 +12,13 @@ import asmbin_validate as av
 import asmbin_tokenizer_check as tc
 
 
-def make_fixture(version=2, vocab=256):
+def make_fixture(version=2, vocab=256, *, untied=False):
     dim, hidden, layers = 32, 32, 1
     heads = kv_heads = 1
     head_dim = 32
-    flags = av.FLAG_TIED_EMB | av.FLAG_QK_NORM | (av.FLAG_FP16_SCALES if version == 2 else 0)
+    flags = av.FLAG_QK_NORM | (av.FLAG_FP16_SCALES if version == 2 else 0)
+    if not untied:
+        flags |= av.FLAG_TIED_EMB
     off_tok = av.HEADER_SIZE
     off_b2t = av.TOKENIZER_HEADER_SIZE
     off_offsets = av.align64(off_b2t + 256 * 4)
@@ -31,16 +33,19 @@ def make_fixture(version=2, vocab=256):
                   off_tok, off_embed, off_layers, 0, 0, 0)
     stride, _ = av.layer_layout(h)
     off_final = off_layers + layers * stride
-    file_size = av.align64(off_final + dim * 4)
+    final_end = av.align64(off_final + dim * 4)
+    off_lm_head = final_end if untied else 0
+    lm_head_size = vocab * av.row_bytes(dim, version) if untied else 0
+    file_size = av.align64(off_lm_head + lm_head_size) if untied else final_end
     h = av.Header(version, dim, hidden, layers, heads, kv_heads, head_dim,
                   vocab, 64, 1e-6, 10000.0, 1, 2, av.HASH_MASK, flags,
-                  off_tok, off_embed, off_layers, stride, off_final, file_size)
+                  off_tok, off_embed, off_layers, stride, off_final, file_size, off_lm_head)
 
     data = bytearray(file_size)
     av.HEADER.pack_into(
         data, 0, av.MAGIC, version, dim, hidden, layers, heads, kv_heads,
         head_dim, vocab, 64, 1e-6, 10000.0, 1, 2, av.HASH_MASK, flags,
-        off_tok, off_embed, off_layers, stride, off_final, file_size, b"\0" * 16
+        off_tok, off_embed, off_layers, stride, off_final, file_size, off_lm_head, b"\0" * 8
     )
     struct.pack_into("<4Q", data, off_tok, off_b2t, off_offsets, off_bytes, off_ht)
     struct.pack_into("<256I", data, off_tok + off_b2t, *range(256))
@@ -83,7 +88,7 @@ def rewrite_header(data, **changes):
              "n_kv_heads", "head_dim", "vocab_size", "max_seq_len",
              "rms_norm_eps", "rope_theta", "eos_1", "eos_2", "ht_mask",
              "flags", "off_tokenizer", "off_embed", "off_layers",
-             "layer_stride", "off_final_norm", "file_size", "reserved"]
+             "layer_stride", "off_final_norm", "file_size", "off_lm_head", "reserved"]
     for key, value in changes.items():
         values[names.index(key)] = value
     av.HEADER.pack_into(data, 0, *values)
@@ -178,14 +183,44 @@ class AsmbinValidatorTests(unittest.TestCase):
         with self.assertRaisesRegex(av.ValidationError, "unknown header flag"):
             av.validate_buffer(data)
         data = make_fixture()
-        data[112] = 1
+        data[120] = 1
         with self.assertRaisesRegex(av.ValidationError, "reserved header"):
             av.validate_buffer(data)
 
     def test_untied_embeddings_rejected(self):
         data = make_fixture()
         rewrite_header(data, flags=av.FLAG_QK_NORM | av.FLAG_FP16_SCALES)
-        with self.assertRaisesRegex(av.ValidationError, "tied embeddings"):
+        with self.assertRaisesRegex(av.ValidationError, "nonzero off_lm_head"):
+            av.validate_buffer(data)
+
+    def test_accepts_untied_lm_head_layout(self):
+        data = make_fixture(untied=True)
+        report = av.validate_buffer(data)
+        self.assertTrue(report["valid"])
+        self.assertFalse(report["header"]["flags"] & av.FLAG_TIED_EMB)
+        self.assertGreater(report["header"]["off_lm_head"], 0)
+        self.assertEqual(
+            report["layout"]["lm_head_bytes"],
+            report["header"]["vocab_size"] * av.row_bytes(report["header"]["dim"], 2),
+        )
+
+    def test_rejects_untied_header_without_lm_head_offset(self):
+        data = make_fixture()
+        rewrite_header(data, flags=av.FLAG_QK_NORM | av.FLAG_FP16_SCALES, off_lm_head=0)
+        with self.assertRaisesRegex(av.ValidationError, "nonzero off_lm_head"):
+            av.validate_buffer(data)
+
+    def test_rejects_tied_header_with_lm_head_offset(self):
+        data = make_fixture(untied=True)
+        rewrite_header(data, flags=av.FLAG_TIED_EMB | av.FLAG_QK_NORM | av.FLAG_FP16_SCALES)
+        with self.assertRaisesRegex(av.ValidationError, "require off_lm_head=0"):
+            av.validate_buffer(data)
+
+    def test_rejects_noncanonical_lm_head_offset(self):
+        data = make_fixture(untied=True)
+        header = av.HEADER.unpack_from(data, 0)
+        rewrite_header(data, off_lm_head=header[22] + 64)
+        with self.assertRaisesRegex(av.ValidationError, "immediately follow final norm"):
             av.validate_buffer(data)
 
     def test_file_size_mismatch(self):
@@ -364,6 +399,11 @@ class AsmbinValidatorTests(unittest.TestCase):
         self.assertEqual(profiles["qwen3-4b"]["status"], "audited")
         for size in ("8b", "14b", "32b"):
             self.assertEqual(profiles[f"qwen3-{size}"]["status"], "planned")
+        self.assertIsNotNone(profiles["qwen3-8b"]["architecture"])
+        self.assertEqual(profiles["qwen3-8b"]["architecture"]["hidden_size"], 4096)
+        self.assertEqual(profiles["qwen3-8b"]["architecture"]["vocab_size"], 151936)
+        self.assertFalse(profiles["qwen3-8b"]["architecture"]["tie_word_embeddings"])
+        for size in ("14b", "32b"):
             self.assertIsNone(profiles[f"qwen3-{size}"]["architecture"])
         for profile in profiles.values():
             arch = profile["architecture"]

@@ -4,10 +4,14 @@ on:
   push:
     branches:
       - research/llm-asm-qwen4b-*
+      - research/llm-asm-qwen8b-*
     paths:
       - "projects/llm.asm-qwen4B/tools/**"
       - "projects/llm.asm-qwen4B/tests/**"
       - "projects/llm.asm-qwen4B/patches/**"
+      - "projects/llm.asm-qwen4B/docs/**"
+      - "projects/llm.asm-qwen4B/profiles/**"
+      - "projects/llm.asm-qwen4B/README.md"
       - ".github/workflows/llm-asm-qwen4b-validator.yml"
   pull_request:
     branches:
@@ -57,6 +61,11 @@ jobs:
           bash -n projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh
           bash -n projects/llm.asm-qwen4B/tools/run_qwen3_4b_msi.sh
           bash -n projects/llm.asm-qwen4B/tools/run_qwen3_4b_inference_msi.sh
+          bash -n projects/llm.asm-qwen4B/tools/run_qwen3_8b_cpu_validation_msi.sh
+          bash -n projects/llm.asm-qwen4B/tools/run_qwen3_tied_regression_msi.sh
+          bash -n projects/llm.asm-qwen4B/tools/run_qwen3_8b_download_export_msi.sh
+          bash -n projects/llm.asm-qwen4B/tools/run_qwen3_8b_cpu_smoke_msi.sh
+          bash -n projects/llm.asm-qwen4B/tools/run_qwen3_8b_avx2_vnni_ab_10x512_msi.sh
       - name: Run synthetic ASMBIN tests
         run: |
           python -m unittest discover \
@@ -87,6 +96,12 @@ jobs:
       - name: Preflight official Qwen3-4B headers and tokenizer without weights
         run: |
           python3 projects/llm.asm-qwen4B/tools/hf_safetensors_header_preflight.py --repo-id Qwen/Qwen3-4B
+      - name: Preflight pinned official Qwen3-8B headers and tokenizer without weights
+        run: |
+          python3 projects/llm.asm-qwen4B/tools/hf_safetensors_header_preflight.py \
+            --repo-id Qwen/Qwen3-8B \
+            --revision e8bbd8252970581ea5b08b6a5b3e668adaf3161a \
+            --output-json "$GITHUB_WORKSPACE/qwen3-8b-preflight.json"
       - name: Verify chunk quantizer byte parity against pinned upstream exporter
         run: |
           python -m pip install --disable-pip-version-check numpy
@@ -106,6 +121,8 @@ jobs:
           cd upstream
           git apply --check ../projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch
           git apply ../projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch
+          git apply --check ../projects/llm.asm-qwen4B/patches/upstream-untied-lm-head-runtime.patch
+          git apply ../projects/llm.asm-qwen4B/patches/upstream-untied-lm-head-runtime.patch
           git diff --check
       - name: Assemble and run native validator harness
         run: |
@@ -179,9 +196,22 @@ jobs:
       - name: Build patched Linux inference with FAST_Q8=0
         working-directory: upstream
         run: make inference FAST_Q8=0
+      - name: Compile AVX-VNNI FAST_Q8=1 integration variant
+        run: |
+          cp -a upstream upstream-vnni
+          cp projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/avx-vnni-q8/integration/matmul.asm upstream-vnni/shared/matmul.asm
+          cp projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/avx-vnni-q8/integration/threads.asm upstream-vnni/shared/threads.asm
+          make -C upstream-vnni inference FAST_Q8=1
       - name: Build patched bare-metal kernel with FAST_Q8=1
         working-directory: upstream
         run: make os FAST_Q8=1
       - name: Build patched bare-metal kernel with FAST_Q8=0
         working-directory: upstream
         run: make os FAST_Q8=0
+      - name: Upload pinned Qwen3-8B metadata preflight report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen3-8b-metadata-preflight
+          path: qwen3-8b-preflight.json
+          if-no-files-found: ignore

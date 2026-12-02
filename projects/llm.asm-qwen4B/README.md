@@ -69,6 +69,20 @@ Documento principal:
 
 El código upstream de referencia se mantiene sin modificaciones; los builds y pruebas se realizan sobre snapshots desechables creados con `git archive`.
 
+## Investigación activa: Qwen3-8B
+
+- Rama: `research/llm-asm-qwen8b-2026-11-30`
+- [Auditoría inicial, estado upstream y plan de validación](docs/QWEN3_8B_AUDITORIA_INICIAL_Y_PLAN_2026-11-30.md)
+- [Inventario remoto fijado del checkpoint (hashes Xet, shards y tokenizer; sin pesos descargados)](profiles/qwen3-8b-checkpoint-inventory.json)
+
+El perfil oficial se mantiene `planned`. **Toda esta campaña es CPU-only x86-64; no se utilizarán GPU ni CUDA.** No se han descargado pesos. El preflight HTTP Range pasó en GitHub Actions run `46411932914`: 399 tensores BF16, formas sin ausencias ni discrepancias, cinco shards auditados y 0 bytes de payload de pesos. Config, índice, tokenizer y hashes de cabeceras están fijados en el inventario. El writer streaming, los validadores Python/NASM y un patch aislado del runtime Linux contienen una implementación provisional compatible con el layout de upstream PR #28. CI completa verde en run `46412634724`: 72 tests, preflight 8B, aplicación de patches, validador NASM, exportador transaccional y builds Linux/bare-metal para `FAST_Q8=1/0`. Falta la confirmación del mantenedor, validación MSI y paridad de logits real.
+
+- [Contrato e implementación provisional ASMBIN para LM head ligado/no ligado](docs/ASMBIN_UNTIED_LM_HEAD_CONTRACT.md)
+- [Patch aislado para el runtime Linux CPU-only](patches/upstream-untied-lm-head-runtime.patch)
+- [Runner detached de validación CPU-only para MSI](tools/run_qwen3_8b_cpu_validation_msi.sh)
+- [Seguimiento de implementación y criterios de aceptación — LEONES #298](https://github.com/robertosantosx2/LEONES/issues/298)
+- [PR de trabajo en borrador — LEONES #299](https://github.com/robertosantosx2/LEONES/pull/299)
+
 ## Escalado a modelos mayores
 
 La arquitectura del trabajo se prepara para evaluar progresivamente Qwen3-8B, Qwen3-14B y Qwen3-32B, además de Qwen3-0.6B y 4B. Esto es una hoja de ruta, no una declaración de soporte. La estrategia exige perfiles de arquitectura explícitos, validador ASMBIN genérico, exportación incremental, presupuesto de memoria y validación por escalones.
@@ -240,7 +254,7 @@ El diseño previo a implementación está en [DISENO_EXPORTADOR_INCREMENTAL_ASMB
 
 **Exportador secuencial disponible:** `tools/asmbin_stream_writer.py` conecta el reader, el cuantizador y el escritor tokenizer. Escribe embeddings, las siete matrices de cada capa y las normas en el orden canónico; valida el inventario/shapes Qwen3, verifica igualdad de `lm_head` cuando está presente, cierra cada mmap tras consumir el tensor y publica el ASMBIN mediante temporal exclusivo + `fsync` + `os.replace`. Genera un manifiesto con SHA-256 de config, tokenizer, índice/shards y artefacto. Antes de publicar ejecuta el validador Python y el comparador tokenizer; acepta además `--native-validator` para exigir el CLI NASM.
 
-Límites actuales: solo Qwen3 denso con embeddings ligados, dtypes BF16/F16/F32 y dimensiones compatibles con Q8_0 (`K <= 16384`, múltiplo de 32). El límite `--max-rss-gib` se comprueba entre fases/chunks, no es un límite impuesto por el kernel. El parser aún carga el JSON completo y mantiene la tabla BPE de 8 MiB en memoria. La CI valida un checkpoint sintético pequeño contra Python y NASM, incluida paridad byte a byte con el exportador upstream. El payload de un checkpoint real Qwen3-4B ya se exportó y validó en MSI: ASMBIN v2 de 4.284.422.336 bytes, con manifiesto y hashes registrados en el informe técnico.
+Estado actualizado: el writer acepta embeddings tied y untied; para untied exige `lm_head.weight` y lo escribe en chunks Q8_0 independientes con `off_lm_head` en byte 112 (contrato provisional). Los artefactos tied mantienen `off_lm_head=0` y los bytes 112..127 a cero. CI cubre ambos casos con fixtures sintéticos y comparación del layout tied frente al exportador upstream. El guard NASM valida el LM-head independiente y el patch runtime selecciona el puntero correcto. CI [run 46426857579](https://github.com/robertosantosx2/LEONES/actions/runs/46426857579) pasó el harness nativo untied, el exportador transaccional y builds Linux/bare-metal `FAST_Q8=1/0`. El límite `--max-rss-gib` se comprueba entre fases/chunks, no es un límite impuesto por el kernel. El parser aún carga el JSON completo y mantiene la tabla BPE de 8 MiB en memoria. El payload de un checkpoint real Qwen3-4B ya se exportó y validó en MSI: ASMBIN v2 de 4.284.422.336 bytes, con manifiesto y hashes registrados en el informe técnico. No se ha exportado Qwen3-8B.
 
 
 ### Qwen3-4B: preflight remoto y siguiente paso MSI
@@ -266,3 +280,27 @@ El expediente reproducible de exportación e inferencia CPU está en
 [artifacts/msi-2026-11-29](artifacts/msi-2026-11-29/README.md).
 Incluye logs, estados, manifiesto y `SHA256SUMS`; el modelo binario grande
 permanece fuera de Git.
+
+
+## Qwen3-8B CPU-only status — 2026-11-30
+
+- Official checkpoint pinned to revision `e8bbd8252970581ea5b08b6a5b3e668adaf3161a`; metadata audit covers 399/399 BF16 tensors across five shards, with no missing or mismatched shapes.
+- The independent `lm_head.weight` is in shard 5; embeddings are in shard 1. The metadata-only HTTP Range preflight downloaded 0 bytes of weight payload.
+- The provisional ASMBIN contract places the u64 `off_lm_head` at byte 112; tied files keep it zero and preserve bytes 120..127 as reserved zero. Upstream maintainer confirmation is still pending.
+- The native NASM guard accepts a synthetic untied fixture and rejects zero, unaligned, noncanonical and out-of-file LM-head layouts. Actions [run 46426857579](https://github.com/robertosantosx2/LEONES/actions/runs/46426857579) passed the native harness, transactional exporter, BPE boundary, quantizer parity, model-init patch application and Linux/bare-metal builds for `FAST_Q8=1/0`.
+- The detached MSI metadata-only runner completed `STATUS=PASS`, `EXIT_CODE=0`; it downloaded no model-weight payload. This is not a real export or inference test.
+- PR [#299](https://github.com/robertosantosx2/LEONES/pull/299) remains draft; tracking issue [#298](https://github.com/robertosantosx2/LEONES/issues/298) remains open.
+
+**Not yet demonstrated:** real Qwen3-8B export, tied 0.6B/4B byte-for-byte regression on real artifacts, CPU inference, reference-logit parity, memory/RSS behavior under real weights, or performance. Keep the profile `planned`; do not download full weight payloads until the byte-112 contract is confirmed upstream and the next MSI run is explicitly authorized. Execution scope remains CPU-only x86-64/Linux, without GPU, CUDA or accelerators.
+
+
+## MSI regression and Qwen3-8B preparation
+
+The current branch now includes a real-checkpoint tied regression runner and a pinned Qwen3-8B download/export runner:
+
+- [MSI runbook](docs/QWEN3_8B_MSI_RUNBOOK_2026-11-30.md)
+- [Tied real-checkpoint regression](tools/run_qwen3_tied_regression_msi.sh): re-exports the existing Qwen3-4B BF16 checkpoint and requires exact SHA-256 parity with the historical ASMBIN; also runs short CPU inference through the newly patched tied/untied runtime. It also checks pinned Qwen3-0.6B revision `c1899de289a04d12100db370d81485cdf75e47ca`, re-exports it when the source is available, and smoke-tests it if either its source or historical ASMBIN exists.
+- [Pinned Qwen3-8B download/export](tools/run_qwen3_8b_download_export_msi.sh): downloads the exact five BF16 shards at the pinned Hugging Face revision, verifies all hashes and metadata, then exports with the streaming writer and native validator. It requires at least 32 GiB free disk and 4 GiB MemAvailable.
+- [Guarded Qwen3-8B CPU smoke](tools/run_qwen3_8b_cpu_smoke_msi.sh): after export PASS, applies both runtime patches, builds Linux `FAST_Q8=0`, and runs context 128 / two tokens / four threads, with memory/swap preflight.
+
+**Important:** the 8B downloader is deliberately blocked unless `ALLOW_PROVISIONAL_LM_HEAD_CONTRACT=1` is set. The byte-112 untied-head contract remains provisional pending upstream maintainer confirmation. Neither runner has been executed on the MSI as part of this commit; the first MSI action is the no-download tied regression.

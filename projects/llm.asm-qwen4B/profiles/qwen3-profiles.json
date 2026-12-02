@@ -66,13 +66,35 @@
       "status": "planned",
       "source": {
         "repository": "https://huggingface.co/Qwen/Qwen3-8B",
-        "revision": null,
-        "config_sha256": null
+        "revision": "e8bbd8252970581ea5b08b6a5b3e668adaf3161a",
+        "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
       },
-      "architecture": null,
-      "tensor_shapes_verified": false,
-      "evidence": [],
-      "notes": "Do not fill architecture dimensions from parameter-count labels. Inspect and pin the official checkpoint configuration and tensor metadata before auditing."
+      "architecture": {
+        "model_type": "qwen3",
+        "hidden_size": 4096,
+        "intermediate_size": 12288,
+        "num_hidden_layers": 36,
+        "num_attention_heads": 32,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "vocab_size": 151936,
+        "tie_word_embeddings": false,
+        "qk_norm": true
+      },
+      "tensor_shapes_verified": true,
+      "evidence": [
+        "Official Qwen/Qwen3-8B config.json at pinned revision e8bbd8252970581ea5b08b6a5b3e668adaf3161a",
+        "Metadata-only inventory: five pinned Safetensors shards, Xet SHA-256 metadata, tokenizer.json SHA-256 and index tensor placements recorded in profiles/qwen3-8b-checkpoint-inventory.json",
+        "Upstream llm.asm PR #28 reports Qwen3-8B Q8_0 UEFI/QEMU loading and arithmetic smoke; PR remains open and unmerged",
+        "CPU-only GitHub Actions metadata-only HTTP Range preflight PASS (run 46411932914): 399/399 BF16 tensors, no missing tensors or shape mismatches; 46,056 header bytes + 11,422,654 tokenizer bytes downloaded; 0 weight payload bytes.",
+        "GitHub Actions run 46412634724 green: 72 Python tests, Qwen3-8B metadata preflight, untied writer/native-validator synthetic test, upstream runtime patch application, and Linux inference + bare-metal builds for FAST_Q8=1/0.",
+        "Latest native untied guard CI PASS: run 46426857579 (2026-11-30), valid untied fixture and zero/misaligned/noncanonical/out-of-file LM-head negative cases; Linux/bare-metal compile gates FAST_Q8=1/0 passed. This remains synthetic, not real checkpoint export/inference.",
+        "Real pinned-checkpoint download and full verification of all five Safetensors shards on MSI; local 399-tensor BF16 audit PASS.",
+        "Real streaming Q8_0 export PASS: 8,713,535,680-byte ASMBIN v2; SHA-256 7ec60f1784797259fad13e13339f342a9fb84881cc9dd6ac4513b7777d0a5c5f; peak exporter RSS 1,315,864,576 bytes; manifest SHA-256 cc34186ab18de4404fe5afa28644b017f90596de8d30cc526809b2fc283ff391.",
+        "Real Linux x86-64 CPU-only MSI runtime smoke PASS on provisional untied-LM-head contract: FAST_Q8=0, context 128, 4 threads, one generated token; prefill 1.00 tok/s, decode 4.28 tok/s, peak RSS 7,869,304 KiB, elapsed 20.43 s, exit 0. Detailed evidence: docs/QWEN3_8B_MSI_CPU_SMOKE_2026-11-30.md.",
+        "Real bounded Spanish-language Linux x86-64 CPU-only inference PASS on the same artifact: context 512, 64 generated tokens, 4 threads; prefill 1.68 tok/s, decode 3.33 tok/s, peak RSS 7,891,476 KiB, elapsed 49.38 s, exit 0; output truncated at the configured 64-token cap. Runner commit d8ddabe97a17912d55b244e485f413b6c319ebff; summary SHA-256 9d64cbad8bb379a612c0e371a3f72157aa3e14862575d7bd15aa53bbc5052306. Detailed evidence: docs/QWEN3_8B_CPU_FUNCTIONAL_INFERENCE_PLAN_2026-11-30.md."
+      ],
+      "notes": "Real pinned checkpoint download, complete five-shard hash verification, 399-tensor local BF16 audit, streaming Q8_0 export and minimal Linux CPU-only inference smoke have passed on MSI. Keep status planned: the byte-112 off_lm_head ASMBIN contract remains provisional and unconfirmed upstream; no independent reference-logit parity, repeatability/quality validation, sustained benchmark, or bare-metal >4 GiB validation has been completed. This is experimental evidence, not a supported-format claim."
     },
     {
       "profile_id": "qwen3-14b",

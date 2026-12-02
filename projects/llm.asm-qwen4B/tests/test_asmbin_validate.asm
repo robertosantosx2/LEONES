@@ -9,6 +9,7 @@ default rel
 %include "constants.inc"
 
 %define FIXTURE_SIZE 9709312
+%define UNTIED_SIZE 10888960
 
 extern asmbin_validate
 extern asmbin_rank_scratch_before
@@ -63,6 +64,13 @@ _start:
     mov     rax, 0x6666666666666666
     cmp     r15, rax
     jne     fail
+
+    ; Preserve a pristine copy for untied-layout tests. Earlier negative cases
+    ; deliberately mutate the primary fixture and restore it independently.
+    lea     rsi, [rel fixture]
+    lea     rdi, [rel fixture_untied]
+    mov     rcx, FIXTURE_SIZE
+    rep movsb
 
     ; Simulate another validator holding the shared scratch lock. This call
     ; must fail fast without clearing the lock or touching either canary.
@@ -452,14 +460,74 @@ _start:
     jz      fail
     mov     dword [rel fixture + HDR_MAX_SEQ_LEN], 128
 
-    ; Reserved header bytes must be zero.
-    mov     qword [rel fixture + 112], 1
+    ; A tied model must keep off_lm_head (bytes 112..119) equal to zero.
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], 1
     lea     rdi, [rel fixture]
     mov     rsi, FIXTURE_SIZE
     call    asmbin_validate
     test    rax, rax
     jz      fail
-    mov     qword [rel fixture + 112], 0
+    mov     qword [rel fixture + HDR_OFF_LM_HEAD], 0
+
+    ; The final eight header bytes remain reserved and zero.
+    mov     qword [rel fixture + 120], 1
+    lea     rdi, [rel fixture]
+    mov     rsi, FIXTURE_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     qword [rel fixture + 120], 0
+
+    ; A valid untied v1 fixture places the independent Q8 LM head directly
+    ; after the aligned final norm. The extra bytes are backed by the fixture.
+    mov     dword [rel fixture_untied + HDR_FLAGS], HDR_FLAG_QK_NORM
+    mov     qword [rel fixture_untied + HDR_OFF_LM_HEAD], FIXTURE_SIZE
+    mov     qword [rel fixture_untied + HDR_FILE_SIZE], UNTIED_SIZE
+    lea     rdi, [rel fixture_untied]
+    mov     rsi, UNTIED_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jnz     fail
+
+    ; Untied flag with a zero LM-head offset must be rejected.
+    mov     qword [rel fixture_untied + HDR_OFF_LM_HEAD], 0
+    lea     rdi, [rel fixture_untied]
+    mov     rsi, UNTIED_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     qword [rel fixture_untied + HDR_OFF_LM_HEAD], FIXTURE_SIZE
+
+    ; Untied LM-head offsets must be 64-byte aligned.
+    mov     qword [rel fixture_untied + HDR_OFF_LM_HEAD], FIXTURE_SIZE + 1
+    lea     rdi, [rel fixture_untied]
+    mov     rsi, UNTIED_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     qword [rel fixture_untied + HDR_OFF_LM_HEAD], FIXTURE_SIZE
+
+    ; An aligned but non-canonical LM-head offset must be rejected.
+    mov     qword [rel fixture_untied + HDR_OFF_LM_HEAD], FIXTURE_SIZE + 64
+    lea     rdi, [rel fixture_untied]
+    mov     rsi, UNTIED_SIZE
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+    mov     qword [rel fixture_untied + HDR_OFF_LM_HEAD], FIXTURE_SIZE
+
+    ; The independent LM-head extent must fit within the declared file end.
+    mov     qword [rel fixture_untied + HDR_FILE_SIZE], UNTIED_SIZE - 64
+    lea     rdi, [rel fixture_untied]
+    mov     rsi, UNTIED_SIZE - 64
+    call    asmbin_validate
+    test    rax, rax
+    jz      fail
+
+    ; Restore the valid tied fixture for the remaining regression cases.
+    mov     dword [rel fixture_untied + HDR_FLAGS], HDR_FLAG_TIED_EMB | HDR_FLAG_QK_NORM
+    mov     qword [rel fixture_untied + HDR_OFF_LM_HEAD], 0
+    mov     qword [rel fixture_untied + HDR_FILE_SIZE], FIXTURE_SIZE
 
     ; Invalid GQA divisibility.
     mov     dword [rel fixture + HDR_N_KV_HEADS], 2
@@ -788,5 +856,8 @@ fixture:
     dd 2203, 129
     times 139699 dq 0, 0xFFFFFFFF00000000 ; remaining empty slots
     times FIXTURE_SIZE - ($ - fixture) db 0
+section .bss
+align 64
+fixture_untied: resb UNTIED_SIZE
 
 section .note.GNU-stack noalloc noexec nowrite progbits

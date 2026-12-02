@@ -1,6 +1,6 @@
 # Especificación del validador ASMBIN v1/v2
 
-**Estado:** especificación contrastada con upstream fijado; validador Python implementado y guard NASM parcial con CI verde  
+**Estado:** contrato ASMBIN v1/v2 con LM-head tied/untied; validador Python y guard NASM integrados mediante patch; cobertura sintética untied validada en CI (run 46426857579, PASS)  
 **Referencia:** `alesha-pro/llm.asm` commit `48feccbfd57cb669440f31ff64958d95bb8b848e`  
 **Propósito:** validar estructura, dimensiones y rangos sobre una región ya mapeada, antes de interpretar tensores o inicializar la inferencia.
 
@@ -50,7 +50,8 @@ El contrato de llamada es SysV x86-64: `RDI=base`, `RSI=actual_size`; devuelve c
 | 88 | u64 | layer_stride |
 | 96 | u64 | off_final_norm |
 | 104 | u64 | file_size |
-| 112 | 16 bytes | reserved |
+| 112 | u64 | off_lm_head (0 si tied; offset independiente si untied) |
+| 120 | 8 bytes | reserved, debe ser cero |
 
 Flags conocidos:
 - bit 0: tied embeddings.
@@ -63,6 +64,9 @@ Reglas:
 - `version=2` usa escalas FP16 y debe declarar el flag correspondiente.
 - Bits no reconocidos deben rechazarse hasta definir su semántica.
 - La cabecera debe estar completa antes de leer cualquiera de sus campos.
+- Si `TIED_EMB` está activo, `off_lm_head` debe ser cero y la salida reutiliza embeddings.
+- Si `TIED_EMB` está desactivado, `off_lm_head` debe ser distinto de cero, estar alineado a 64 bytes y señalar una matriz Q8 independiente `[vocab_size, dim]` situada inmediatamente después de la norma final alineada.
+- Los bytes 120..127 permanecen reservados y deben ser cero.
 
 ## 3. Restricciones dimensionales mínimas
 
@@ -78,7 +82,7 @@ Para el motor Qwen3 de esta referencia:
 - `n_layers`, `n_heads`, `n_kv_heads`, `head_dim`, `vocab_size` y `max_seq_len` no pueden ser cero.
 - Los valores de epsilon y RoPE deben ser finitos y positivos.
 - Los tamaños derivados de KV-cache FP32, scores de atención y logits deben calcularse con comprobación de overflow antes de reservar el arena.
-- El modelo debe declarar QK-Norm y embeddings atados: el layout actual solo contiene una matriz de embeddings y el loader reutiliza esa matriz para la salida.
+- El modelo debe declarar QK-Norm. Puede usar embeddings atados o un LM-head independiente según `TIED_EMB` y `off_lm_head`.
 
 La relación `dim == q_dim` **no es una regla válida para toda la familia**. En Qwen3-4B, `dim=2560` mientras que `q_dim=32×128=4096`. El exportador representa esa diferencia explícitamente en las formas de q_proj y o_proj. El validador no debe imponer igualdad entre dim y q_dim.
 
@@ -180,7 +184,11 @@ La norma final comienza en `off_final_norm` y contiene:
 
 `dim * 4 bytes`
 
-Su final alineado debe coincidir con `file_size` o quedar dentro del padding final permitido.
+Su final alineado es el inicio del LM-head independiente cuando el modelo es untied; para tied, coincide con `file_size`.
+
+### 6.4 LM-head independiente (untied)
+
+Cuando `TIED_EMB` está desactivado, `off_lm_head` señala una matriz Q8 `[vocab_size, dim]`. El offset debe coincidir exactamente con el final alineado de la norma final. El tamaño es `vocab_size * row_bytes(dim)` y el final alineado de esa matriz debe coincidir exactamente con `file_size`. Para tied, `off_lm_head=0` y no existe esta sección adicional.
 
 ## 7. Validación de offsets sin overflow
 
@@ -226,6 +234,9 @@ Fixtures pequeños y sintéticos, sin checkpoint real:
 21. Archivo válido v2.
 22. Perfil dimensional sintético Qwen3-0.6B.
 23. Perfil dimensional sintético Qwen3-4B.
+24. Fixture untied válida con LM-head independiente.
+25. Offset LM-head cero, desalineado y no canónico.
+26. Extensión LM-head fuera del tamaño real del archivo.
 
 Los fixtures deben ser pequeños: no se debe generar un modelo real de varios gigabytes para probar el parser.
 
@@ -243,7 +254,7 @@ La implementación NASM deberá:
 - validar la máscara de tokenizer y el límite Q8;
 - devolver error controlado sin ejecutar el forward pass.
 
-No introducir simultáneamente el validador, el rediseño bare-metal y cambios en kernels. El primer cambio de código debe ser el validador independiente y sus pruebas.
+La integración actual se aplica mediante `patches/upstream-model-init-guard.patch`: añade el objeto NASM al build y llama al guard después del mmap, antes de lecturas dependientes de cabecera, cambios globales de modo FP16 o resolución de punteros. En error libera el mmap y devuelve el código negativo. El patch debe seguir aplicándose al snapshot upstream fijado.
 
 ---
 
@@ -302,12 +313,12 @@ La primera batería contiene fixtures sintéticos mínimos para v1 y v2, cabecer
 **Límite de esta fase:** el validador Python no sustituye las comprobaciones del loader NASM. Tampoco demuestra paridad numérica, tokenización semántica frente a Hugging Face ni compatibilidad real de un checkpoint.
 
 
-El validador también rechaza perfiles sin `FLAG_TIED_EMB`, ya que el layout ASMBIN actual no define una sección independiente para `lm_head`. La multiplicación de `2 × n_layers × max_seq_len × kv_dim × 4` (KV-cache K+V FP32), `n_heads × max_seq_len × 4` (scores) y `vocab_size × 4` (logits) se comprueba contra uint64.
+El validador admite ambos layouts: tied (`TIED_EMB=1`, `off_lm_head=0`) y untied (`TIED_EMB=0`, `off_lm_head` canónico). La cobertura nativa de LM-head untied se añadió al harness y pasó en CI: [run 46426857579](https://github.com/robertosantosx2/LEONES/actions/runs/46426857579), incluido el harness nativo y los builds Linux/bare-metal con `FAST_Q8=1/0`. La multiplicación de `2 × n_layers × max_seq_len × kv_dim × 4` (KV-cache K+V FP32), `n_heads × max_seq_len × 4` (scores) y `vocab_size × 4` (logits) se comprueba contra uint64.
 
 
 ## Validador NASM de primera etapa
 
-El módulo independiente `tools/asmbin_validate.asm` expone `asmbin_validate(base, actual_size)` y devuelve cero o un código negativo. Es un guard inicial de cabecera y secciones principales, no reemplaza el parser Python ni la validación completa de tokenizer/BPE. No se debe conectar a `model_init` hasta que el harness nativo y la CI hayan pasado y se complete la cobertura de límites internos.
+El módulo `tools/asmbin_validate.asm` expone `asmbin_validate(base, actual_size)` y devuelve cero o un código negativo. El patch `upstream-model-init-guard.patch` lo integra en `model_init` antes de interpretar el contenido mapeado. El guard valida estructura, tokenizer/BPE, límites de secciones, tied/untied LM-head y final exacto del archivo; no reemplaza la validación semántica del tokenizer ni la comprobación tensor a tensor.
 
 El harness `tests/test_asmbin_validate.asm` construye un artefacto sintético mínimo y acepta fixtures canónicos v1 y v2 con tamaños y offsets específicos de cada versión. También prueba magic/version/flags, truncamiento, tamaño declarado, offsets de embeddings, alineación de secciones y stride, continuidad entre capas y norma final, sub-offset tokenizer mínimo, máscara BPE, EOS, límite Q8 de q_dim, max_seq_len, bytes reservados y divisibilidad GQA.
 
@@ -319,8 +330,8 @@ El guard NASM comprueba alineación de 64 bytes para secciones principales, inic
 
 En tokenizer valida los sub-offsets canónicos (`byte_to_tok=64`, `token_offsets=1088`), bytes reservados cero, límites de las 256 entradas byte-to-token, tamaño y monotonicidad de `token_offsets`, el límite derivado del último token y el rango completo de la tabla de 524288 entradas (8 MiB), incluida la longitud exacta de la sección. Recorre la tabla BPE y valida que los IDs izquierdo/derecho y merged, y los ranks ocupados, estén dentro del vocabulario; las entradas vacías deben tener key e ID cero y existir al menos una ranura vacía. También recalcula el slot Fibonacci y comprueba que cada entrada ocupada sea alcanzable mediante sondeo lineal sin huecos ni claves duplicadas en la cadena.
 
-**Política de coste:** la cadena de sondeo se limita a 128 posiciones para mantener acotado el coste de validación. Aún no se comprueba la unicidad/continuidad global de ranks ni la relación semántica entre merges, piezas y tokenizer original.
+**Política de coste:** la cadena de sondeo se limita por `BPE_MAX_PROBE` (1024 por defecto). El guard comprueba unicidad y continuidad global de ranks mediante bitmap acotado; no comprueba la relación semántica entre merges, piezas y tokenizer original.
 
-El harness usa fixtures sintéticos canónicos v1/v2, un cluster de colisión válido y casos negativos para punteros nulos, ABI, escalares FP32, stride incorrecto, sub-offsets, byte IDs, offsets no monótonos, BPE IDs/ranks, claves duplicadas, cadenas rotas y secciones fuera del archivo.
+El harness usa fixtures sintéticos canónicos v1/v2, un cluster de colisión válido y casos negativos para punteros nulos, ABI, escalares FP32, stride incorrecto, sub-offsets, byte IDs, offsets no monótonos, BPE IDs/ranks, claves duplicadas, cadenas rotas y secciones fuera del archivo. La batería ampliada añade LM-head untied válido, offset cero, offset desalineado, offset alineado no canónico y extensión fuera del tamaño real del archivo.
 
-Sigue siendo una validación parcial: no valida la unicidad global de ranks, los valores tensor a tensor ni todos los subrangos/solapamientos internos de cada matriz.
+Sigue siendo una validación estructural, no una prueba semántica ni numérica: no comprueba el contenido de cada tensor frente al checkpoint, la equivalencia del tokenizer frente a Hugging Face ni la paridad de logits. La unicidad y continuidad global de ranks sí se comprueban mediante bitmap acotado.

@@ -5,13 +5,20 @@
 ; Returns 0 when the header, section layout and tokenizer/BPE invariants pass,
 ; otherwise a negative error code. Does not mutate the artifact.
 ;
-; This is a structural guard, not a source-tokenizer semantic checker, and is
-; not yet wired into model_init. Keep checks before data-dependent pointers.
+; This is a structural guard, not a source-tokenizer semantic checker. The
+; model-init integration is carried by upstream-model-init-guard.patch; keep
+; checks before data-dependent pointers.
 ; ============================================================================
 
 bits 64
 default rel
 %include "constants.inc"
+
+; Upstream PR #28 assigns bytes 112..119 to the optional independent LM-head
+; offset. Keep this validator buildable against the pinned pre-PR constants.
+%ifndef HDR_OFF_LM_HEAD
+%define HDR_OFF_LM_HEAD 112
+%endif
 
 %define ASMBIN_HEADER_SIZE 128
 %define Q8_MAX_K 16384
@@ -106,14 +113,25 @@ asmbin_validate:
 .version_v1:
     mov     r10d, 3                    ; scale shift for v1
 .version_ok:
-    ; Require tied embeddings + QK norm; reject unknown flags.
+    ; Require QK norm; tied models use off_lm_head=0, untied models require
+    ; a nonzero aligned independent LM-head offset. Reject unknown flags.
     mov     eax, [rdi + HDR_FLAGS]
-    mov     ecx, eax
-    and     ecx, (HDR_FLAG_TIED_EMB | HDR_FLAG_QK_NORM)
-    cmp     ecx, (HDR_FLAG_TIED_EMB | HDR_FLAG_QK_NORM)
-    jne     .bad_flags
+    test    eax, HDR_FLAG_QK_NORM
+    jz      .bad_flags
     and     eax, ~(HDR_FLAG_TIED_EMB | HDR_FLAG_QK_NORM | HDR_FLAG_FP16_SCALES)
     jnz     .bad_flags
+    test    dword [rdi + HDR_FLAGS], HDR_FLAG_TIED_EMB
+    jz      .untied_lm_head_flag
+    cmp     qword [rdi + HDR_OFF_LM_HEAD], 0
+    jne     .bad_flags
+    jmp     .lm_head_flag_ok
+.untied_lm_head_flag:
+    mov     rax, [rdi + HDR_OFF_LM_HEAD]
+    test    rax, rax
+    jz      .bad_flags
+    test    rax, 63
+    jnz     .bad_flags
+.lm_head_flag_ok:
     cmp     dword [rdi + HDR_VERSION], ASMBIN_VERSION
     jne     .check_v2_flag
     test    dword [rdi + HDR_FLAGS], HDR_FLAG_FP16_SCALES
@@ -128,10 +146,9 @@ asmbin_validate:
     cmp     rax, rsi
     jne     .bad_size
 
-    ; Reserved header bytes must remain zero in this format revision.
-    mov     rax, [rdi + 112]
-    or      rax, [rdi + 120]
-    jnz     .bad_header
+    ; Bytes 120..127 remain reserved; bytes 112..119 hold off_lm_head.
+    cmp     qword [rdi + 120], 0
+    jne     .bad_header
 
     ; Runtime-critical scalar fields and fixed tokenizer hash mask.
     cmp     dword [rdi + HDR_MAX_SEQ_LEN], 0
@@ -304,12 +321,47 @@ asmbin_validate:
     mov     rax, [rdi + HDR_OFF_FINAL_NORM]
     CHECK_RANGE rax, rcx
     add     rax, rcx
-    ; The file ends at the next 64-byte boundary after final RMSNorm.
+    ; The final norm is followed by the optional independent LM head.
+    ; Tied artifacts retain the historical file end and off_lm_head=0.
     add     rax, 63
+    jc      .bad_range
+    and     rax, -64
+    test    dword [rdi + HDR_FLAGS], HDR_FLAG_TIED_EMB
+    jnz     .tied_file_end
+    mov     r8, [rdi + HDR_OFF_LM_HEAD]
+    cmp     r8, rax
+    jne     .bad_file_end
+
+    ; Q8 row bytes = dim + dim/32 * (2 bytes v2 or 4 bytes v1).
+    mov     eax, [rdi + HDR_DIM]
+    mov     ecx, eax
+    cmp     dword [rdi + HDR_VERSION], ASMBIN_VERSION_V2
+    je      .lm_head_fp16_scale
+    shr     ecx, 3
+    jmp     .lm_head_scale_ready
+.lm_head_fp16_scale:
+    shr     ecx, 4
+.lm_head_scale_ready:
+    add     eax, ecx
+    mov     ecx, [rdi + HDR_VOCAB_SIZE]
+    mul     ecx
+    test    edx, edx
+    jnz     .bad_range
+    mov     rcx, rax
+    mov     rax, r8
+    CHECK_RANGE rax, rcx
+    add     rax, rcx
+    jc      .bad_range
+    add     rax, 63
+    jc      .bad_range
     and     rax, -64
     cmp     rax, rsi
     jne     .bad_file_end
-
+    jmp     .file_end_ok
+.tied_file_end:
+    cmp     rax, rsi
+    jne     .bad_file_end
+.file_end_ok:
     xor     eax, eax
     ret
 

@@ -104,10 +104,64 @@ class Qwen3ResourceEstimateTests(unittest.TestCase):
         with self.assertRaisesRegex(MetadataError, "exceeds engine Q8_MAX_K"):
             estimate.estimate(config)
 
-    def test_rejects_untied_embeddings(self):
+    def test_untied_embeddings_account_for_independent_lm_head(self):
         config = tiny_config()
         config["tie_word_embeddings"] = False
-        with self.assertRaisesRegex(MetadataError, "tie_word_embeddings=true"):
+        tied = estimate.estimate(tiny_config(), context=512)
+        untied = estimate.estimate(config, context=512)
+        expected_head = 32 * 34
+        self.assertFalse(untied["tied_word_embeddings"])
+        self.assertEqual(
+            untied["asmbin_estimate"]["independent_lm_head_q8_bytes"],
+            expected_head,
+        )
+        self.assertEqual(
+            untied["asmbin_estimate"]["embedding_q8_bytes"],
+            tied["asmbin_estimate"]["embedding_q8_bytes"],
+        )
+        self.assertEqual(
+            untied["asmbin_estimate"]["q8_weights_and_norms_bytes"]
+            - tied["asmbin_estimate"]["q8_weights_and_norms_bytes"],
+            expected_head,
+        )
+        self.assertEqual(
+            untied["runtime_estimate"]["weights_plus_known_buffers_lower_bound_bytes"]
+            - tied["runtime_estimate"]["weights_plus_known_buffers_lower_bound_bytes"],
+            expected_head,
+        )
+
+    def test_qwen3_8b_architecture_has_bounded_untied_head_estimate(self):
+        config = tiny_config()
+        config.update({
+            "hidden_size": 4096, "intermediate_size": 12288,
+            "num_hidden_layers": 36, "num_attention_heads": 32,
+            "num_key_value_heads": 8, "head_dim": 128,
+            "vocab_size": 151936, "tie_word_embeddings": False,
+        })
+        report = estimate.estimate(config, context=128, scale_dtype="fp16")
+        expected_head = 151936 * (4096 + (4096 // 32) * 2)
+        self.assertEqual(
+            report["asmbin_estimate"]["independent_lm_head_q8_bytes"],
+            expected_head,
+        )
+        self.assertEqual(
+            report["asmbin_estimate"]["embedding_q8_bytes"],
+            expected_head,
+        )
+        self.assertFalse(report["tied_word_embeddings"])
+        self.assertTrue(report["q8_kernel"]["compatible_for_all_checked_k"])
+
+    def test_missing_tie_word_embeddings_defaults_to_tied_for_compatibility(self):
+        config = tiny_config()
+        del config["tie_word_embeddings"]
+        report = estimate.estimate(config, context=128)
+        self.assertTrue(report["tied_word_embeddings"])
+        self.assertEqual(report["asmbin_estimate"]["independent_lm_head_q8_bytes"], 0)
+
+    def test_rejects_nonboolean_tie_word_embeddings_declaration(self):
+        config = tiny_config()
+        config["tie_word_embeddings"] = None
+        with self.assertRaisesRegex(MetadataError, "explicit boolean"):
             estimate.estimate(config)
 
     def test_rejects_context_above_model_limit(self):

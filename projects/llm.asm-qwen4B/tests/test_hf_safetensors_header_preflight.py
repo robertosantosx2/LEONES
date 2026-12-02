@@ -81,5 +81,45 @@ class HFSafetensorsHeaderPreflightTests(unittest.TestCase):
         self.assertEqual(calls, [(0, 7)])
 
 
+    def test_untied_inventory_requires_independent_lm_head(self):
+        from hf_safetensors_header_preflight import validate_lm_head_inventory
+
+        config = {"tie_word_embeddings": False}
+        self.assertTrue(validate_lm_head_inventory(config, {"lm_head.weight": "shard-2"}))
+
+    def test_untied_inventory_rejects_missing_lm_head(self):
+        from hf_safetensors_header_preflight import validate_lm_head_inventory
+
+        with self.assertRaisesRegex(RemotePreflightError, "requires an independent"):
+            validate_lm_head_inventory({"tie_word_embeddings": False}, {})
+
+    def test_tied_inventory_allows_shared_embedding_without_lm_head_tensor(self):
+        from hf_safetensors_header_preflight import validate_lm_head_inventory
+
+        self.assertFalse(validate_lm_head_inventory({"tie_word_embeddings": True}, {}))
+
+    def test_inventory_requires_explicit_tie_boolean(self):
+        from hf_safetensors_header_preflight import validate_lm_head_inventory
+
+        with self.assertRaisesRegex(RemotePreflightError, "as a boolean"):
+            validate_lm_head_inventory({}, {})
+
+
+    def test_main_writes_reproducible_json_report(self):
+        import json
+        from hf_safetensors_header_preflight import main
+        from unittest.mock import patch
+
+        report = {"status": "PASS", "revision": "fixture", "shard_count": 1, "tensor_count": 1, "metadata_only": True, "weight_payload_bytes_downloaded": 0}
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "preflight.json"
+            with patch("hf_safetensors_header_preflight.audit_repository", return_value=report):
+                self.assertEqual(
+                    main(["--repo-id", "Qwen/Qwen3-8B", "--output-json", str(output)]),
+                    0,
+                )
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), report)
+
+
 if __name__ == "__main__":
     unittest.main()
