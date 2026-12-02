@@ -135,3 +135,7 @@ Esta prueba valida específicamente Qwen3-8B Q8_0 en el MSI. No generaliza autom
 - [Inventario y límites de archivado de artefactos](evidence/msi-20261202/ARTIFACT-INVENTORY.md)
  
 El TSV, el resumen, el estado y el extracto son transcripciones de la salida compartida en la sesión. El inventario distingue expresamente estos ficheros de los logs completos, salidas individuales, ejecutable y manifiesto SHA-256 que siguen conservados en el directorio original del MSI y que aún no se han subido byte por byte.
+
+### Revisión upstream de PRs
+
+- [Revisión de novedades de llm.asm y comentarios publicados en #80 / #95](UPSTREAM-PR-REVIEW-2026-12-02.md)
