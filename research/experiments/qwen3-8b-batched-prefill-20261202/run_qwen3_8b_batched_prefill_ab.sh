@@ -54,9 +54,9 @@ parse_marker_counts() {
   ' "$file"
 }
 worker() {
-  local job="$1" rc=0
+  WORKER_JOB="$1"
   finish() {
-    rc=$?
+    local rc=$?
     trap - EXIT
     {
       echo "STATUS=$([[ $rc -eq 0 ]] && echo PASS || echo FAIL)"
@@ -64,8 +64,8 @@ worker() {
       echo "UPSTREAM_COMMIT=$UPSTREAM_COMMIT"
       echo "MODEL_SHA256=$EXPECTED_MODEL_SHA"
       echo "ENDED_UTC=$(date -u +%FT%TZ)"
-    } >> "$job/run.state"
-    (cd "$job" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS) || true
+    } >> "$WORKER_JOB/run.state"
+    (cd "$WORKER_JOB" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS) || true
     exit "$rc"
   }
   trap finish EXIT
