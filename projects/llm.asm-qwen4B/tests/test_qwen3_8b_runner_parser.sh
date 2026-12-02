@@ -29,7 +29,7 @@ LOG
 mapfile -t prompt_counts < <(parse_token_marker_counts PROMPT_TOKENS: "$FIXTURE")
 mapfile -t gen_counts < <(parse_token_marker_counts GEN_TOKENS: "$FIXTURE")
 [[ "${#prompt_counts[@]}" -eq 4 && "${#gen_counts[@]}" -eq 4 ]]
-[[ "${prompt_counts[0]}" == 130 && "${prompt_counts[1]}" == 130 && "${prompt_counts[2]}" == 84 && "${prompt_counts[3]}" == 84 ]]
+[[ "${prompt_counts[0]}" == 130 && "${prompt_counts[1]}" == 84 && "${prompt_counts[2]}" == 130 && "${prompt_counts[3]}" == 84 ]]
 [[ "${gen_counts[0]}" == 512 && "${gen_counts[1]}" == 512 && "${gen_counts[2]}" == 512 && "${gen_counts[3]}" == 512 ]]
 
 mapfile -t prefill_ms < <(sed -nE 's/.*prefill: [0-9]+ tok in ([0-9.]+) ms.*/\1/p' "$FIXTURE")
