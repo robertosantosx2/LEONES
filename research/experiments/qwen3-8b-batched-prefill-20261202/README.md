@@ -101,7 +101,7 @@ Esta prueba valida específicamente Qwen3-8B Q8_0 en el MSI. No generaliza autom
 | Swap-in acumulado | 190,621 páginas | 408,325 páginas |
 | Swap-out acumulado | 0 páginas | 44,416 páginas |
  
-- Mejora descriptiva de throughput batched32 frente a token-wise: **+75.061 %**.
+- Mejora descriptiva de throughput batched32 frente a token-wise: **aproximadamente +75.06 %** (la última cifra depende de la precisión usada al redondear throughput y milisegundos; véase la auditoría independiente).
 - Diferencia emparejada definida como (tiempo token-wise − tiempo batched32): media **18,472.194 ms**; IC 95 % **[15,526.593, 21,417.795] ms**.
 - Las **10 de 10 parejas** favorecen batched32; ninguna favorece token-wise.
 - El intervalo no contiene cero. La conclusión del análisis emparejado es que batched32 reduce el tiempo de prefill en esta configuración. No se calculó p-value.
@@ -135,6 +135,10 @@ Esta prueba valida específicamente Qwen3-8B Q8_0 en el MSI. No generaliza autom
 - [Inventario y límites de archivado de artefactos](evidence/msi-20261202/ARTIFACT-INVENTORY.md)
  
 El TSV, el resumen, el estado y el extracto son transcripciones de la salida compartida en la sesión. El inventario distingue expresamente estos ficheros de los logs completos, salidas individuales, ejecutable y manifiesto SHA-256 que siguen conservados en el directorio original del MSI y que aún no se han subido byte por byte.
+
+### Auditoría independiente de resultados
+
+- [Recalculo independiente de las 20 mediciones, IC emparejado, discrepancia del resumen original y anomalía ROUND-09](evidence/msi-20261202/INDEPENDENT-AUDIT-2026-12-02.md)
 
 ### Revisión upstream de PRs
 
