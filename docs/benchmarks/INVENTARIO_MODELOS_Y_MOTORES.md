@@ -1,6 +1,6 @@
 # Inventario maestro de modelos, motores y pruebas locales
 
-**Última consolidación:** 2026-11-25 (incorporada campaña llm.asm + Qwen3-0.6B Q8_0 con validación del contexto completo 4096/4096; además de la validación Strata/Inkling del 23-11)
+**Última consolidación:** 2026-12-02 (auditoría recursiva completa del árbol de la rama; incorporadas mediciones y expedientes hasta Qwen3-4B/AVX-VNNI del 29-11, Inkling GSQ-RCO del 28-11 y las campañas móviles y NEPENTHES)
 **Repositorio:** [robertosantosx2/LEONES](https://github.com/robertosantosx2/LEONES)  
 **Equipo principal de referencia:** MSI Thin 15 B12UC · Intel Core i7-12650H · 14 GiB RAM · NVIDIA RTX 3050 Laptop 4 GiB · Ubuntu · driver 580.178.04 · CUDA 13.0.
 
@@ -1308,3 +1308,125 @@ La plataforma LG-H930 ya dispone de una compilación funcional de llama.cpp para
 
 **Clasificación:** ejecutado y medido (tres repeticiones iniciales); cuarta ejecución funcional no medida. No extrapolar estas cifras a otros teléfonos ni a ejecución GPU.
 
+
+
+---
+
+## 9. Consolidación recursiva de mediciones y experimentos (corte 2026-12-02)
+
+### 9.1 Método y cobertura del repositorio
+
+Se inspeccionó el árbol Git completo de la rama `research/llm-asm-qwen4b-2026-11-26` mediante el endpoint Git Trees con `recursive=1`. GitHub devolvió **2.147 entradas (1.946 blobs)** y `truncated=false`; por tanto, el árbol recursivo se recibió completo en una sola respuesta, sin páginas adicionales pendientes. Se filtraron rutas de benchmarks, informes, experimentos, artefactos, modelos, motores, plataformas móviles y NEPENTHES, y se abrieron los expedientes primarios y sus índices relevantes.
+
+**Límite de alcance:** la auditoría cubre todos los paths versionados en esa rama y los documentos/artefactos identificables como medición o experimento. No puede recuperar logs que los propios informes declaran que permanecen únicamente en el MSI, ni resultados que no se subieron a GitHub. Los directorios de código, tests y runbooks que no contienen una medición física no se clasifican como benchmarks. El repositorio incluye también archivos de prospección y contratos de benchmark; se mantienen fuera de los resultados medidos.
+
+### 9.2 Incorporaciones y correcciones relevantes
+
+#### llm.asm — Qwen3-4B, exportación e inferencia CPU (29-11-2026)
+
+- Checkpoint oficial Qwen3-4B, exportado a ASMBIN v2 Q8_0: **4.284.422.336 bytes**, SHA-256 `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`.
+- Exportación: aproximadamente **46,153 s**; RSS máximo **856.731.648 bytes**. Auditoría Safetensors de 398 tensores BF16 en tres shards; validación estructural y nativa PASS.
+- Inferencia CPU FAST_Q8=0, contexto 128, cuatro hilos, solo dos tokens generados: primera ejecución **2,37 tok/s prefill / 3,26 tok/s decode**, 8,79 s, RSS 4.188.656 KiB; repetición corregida del runner **9,46 / 4,52 tok/s**, 2,38 s, RSS 4.189.948 KiB, EXIT_CODE=0. Son smoke tests de dos tokens y no un benchmark de rendimiento estable ni de calidad.
+- Evidencia adicional AVX-VNNI: microbenchmark aislado VNNI/AVX2 **1,3250–1,3374×**; kernel integrado **22/22 casos diferenciales exactos**, diferencia máxima 0. En inferencia completa A/B de dos rondas: tiempo total 169,89 s AVX2 frente a 167,67 s VNNI (**1,31 %** mejor); decode agregado 123.346,24 frente a 120.490,93 ms (**2,31 %** mejor); prefill agregado 45.056,43 frente a 45.738,02 ms (**1,51 % peor**). RSS máximo equivalente, 4.396.316 KB. CPU-only, afinidad CPU4–7, cuatro hilos, contexto 2048. Solo dos rondas; resultado preliminar.
+- La ventaja del microbenchmark no se debe atribuir como aceleración global del modelo. La primera ronda tuvo un fallo del parser/runner en VNNI aunque la inferencia terminó con código 0; la segunda ronda sí pasó el runner para ambas variantes.
+
+#### llm.asm — Qwen3-0.6B, contexto completo (25-11-2026)
+
+Se conserva la campaña ya incorporada: Q8_0 ASMBIN v2, CPU i7-12650H, cuatro hilos, entradas sintéticas de ID 198. Escalado hasta 4.096/4.096 tokens; 4.080 tokens de entrada + 16 generados completaron el contexto, RSS máximo 1.501,0 MiB, sin swap. Una ejecución por tamaño: campaña exploratoria, no benchmark estadístico ni prueba de calidad lingüística.
+
+#### Strata — Inkling-2-Mini GSQ-RCO IQ2_S (28-11-2026)
+
+- Artefacto GGUF original: 8.975.863.424 bytes, SHA-256 `3a94bfe6e8f2741a438c0356fdc6a96ced55d453c3215e7b10a7bedcc470bd26`; arquitectura `inkling2_loop`, 704 tensores, 24 bloques/48 visitas, 128 expertos/top-8, vocabulario 200.058.
+- MSI RTX 3050 sm_86, 14 GiB RAM; contexto 256, prompt 8, generación 8, workers 8, KV FP16, arena host pageable/bounce.
+- GPU exacta: **0,4 ppts / 0,3 tok/s**, 29,24 s; CPU cold: **0,8 ppts / 1,1 tok/s**, 7,51 s; automático: **0,7 ppts / 0,9 tok/s**, 9,31 s. En este perfil concreto, CPU fue 2,3× prefill y 3,7× decode frente a GPU exacta; la heurística automática eligió CPU. No extrapolar a arena pinned.
+- Inferencia semántica real adicional: prompt de 38 tokens, salida correcta de 26 tokens en español; 200.058/200.058 logits finitos, NaN/Inf=0, exit 0. PR #1 y PR #2 son desarrollo de Strata, no confundir con SQ-10 `.strata` ni con checkpoint NVFP4/MXFP8.
+
+#### Otras mediciones locales relevantes
+
+- **Qwen3-30B-A3B IQ3_XXS, llama.cpp vs RustingStrata (21-10):** seis ejecuciones por motor, doce códigos de salida 0. CSV por ejecución y 36 ficheros originales de logs/tiempos/exit codes en el archivo limpio con SHA-256. Los resultados por ejecución y el informe contextual se enlazan abajo; las diferencias de prompt, tokens de salida y condiciones se deben respetar al comparar.
+- **Qwen3.5-4B, TensorFold/llama.cpp/RustingStrata (20-10):** tres peticiones por runtime, 32 tokens por petición. TensorFold API: mediana 54,708 tok/s, TTFT 130,3 ms y prefill ~228–232 tok/s; llama.cpp API: mediana 47,646 tok/s; RustingStrata API no expone decode/TTFT internos (38,17 tok/s sería solo tokens/tiempo total y no es comparable). Artefactos MLX-4bit y GGUF Q4_K_M distintos.
+- **Qwen3.5-2B y 4B TensorFold native 1.1.1:** 2B 95,08 tok/s (32 tokens) y 105,71 tok/s (128 tokens), TTFT 88,2/94,1 ms; 4B 53,64 tok/s (64 tokens) y 53,42 tok/s (128 tokens), TTFT 193/212 ms. Pruebas cortas.
+- **llama.cpp Qwen3.5-4B Q4_K_M:** CLI 141,2 tok/s prefill y 42,4 tok/s generación, contexto 512; una ejecución.
+- **Qwen3-30B-A3B IQ3_XXS llama-bench:** barrido de offload documentado en el informe denso; mantener separados PP/TG, capas GPU y número de repeticiones.
+- **Spark-X2.6-4B abliterated Q4_K_M:** llama.cpp CUDA, contexto 1024, 6 hilos, 12 capas GPU solicitadas; tercera prueba completa, 36,9 tok/s prefill y 7,2 tok/s generación, exit 0. No se verificó independientemente el número efectivo de capas GPU.
+- **Ling 3.0 Tiny IQ2_M:** llama.cpp CUDA, contexto 1024, 8 hilos, offload solicitado 8 capas; primera prueba de 128 tokens 68,7/8 tok/s (prefill/decode), reintento funcional y otras muestras descritas en el informe. Un intento con `--prompt-file` falló antes de cargar el modelo y no cuenta como inferencia.
+- **Picchio Qwen3-30B-A3B INT4:** CPU-only, 4 hilos, contexto 512, 128 tokens, 1,6 tok/s, RSS 6,32 GB, cache hit 59,7 %. En ensayo posterior 4 vs 8 hilos, 1,684 vs 1,578 tok/s; 8 hilos tardó 6,7 % más. El análisis de dual-channel y STREAM permanece investigación parcial.
+- **Strata Inkling-2-Mini SQ-10:** inferencia funcional y flujo HTTP con historial; contexto 8192; velocidad observada 1,8–2,8 tok/s y VRAM instantánea 3505/4096 MiB. No benchmark normalizado.
+- **Pithos 0.5.1/0.6.1:** informes y CSV conservados para LFM3-1.7B y LFM2.5-8B-A1B, incluyendo CPU/OpenCL/Vulkan; el informe maestro mantiene las métricas por backend y el requisito de `TMPDIR` fuera de `/tmp` para OpenCL.
+- **Xiaomi Mi 9T Pro, Qwen2.5-Coder-3B Q4_K_M:** tres repeticiones CPU, prefill medio 33,63 tok/s y generación media 9,40 tok/s; cuarta inferencia funcional no medida. Android 10/Snapdragon 855; no mezclar con MSI.
+- **LG V30 H930, Qwen2.5-0.5B Q4_K_M:** llama.cpp CPU en Termux, 92,8 tok/s prefill y 42,8 tok/s generación. LFM2-700M y LFM2-2.6B siguen como intentos sin resultado recuperado; no asignar métricas.
+- **NEPENTHES Qwen3.5-35B histórico:** benchmark asociado a captura histórica 39 tokens prompt, 128 generación, 14,96 tok/s prompt y 32,07 tok/s generación. Importación Nsight-only de 151.039 filas CUPTI, sin JSONL emparejado; el importador no produjo un nuevo benchmark.
+- **Tandem.cpp/NEPENTHES:** C04 import histórico Nsight-only; C06 smoke CPU-only con Qwen3.5-4B (3.683 eventos del motor, 3.117 dentro de petición y 49 eventos KV); C07 paired JSONL+Nsight en MSI parcialmente demostrado, pero pendiente import emparejado y aceptación end-to-end; C08 rendimiento comparativo pendiente. Los runbooks y las CI de código no deben presentarse como benchmarks físicos.
+- **TensorFold MoE forense:** Nemotron 3.5 Lightning 30B-A3B y Qwen3.6-35B-A3B rechazados antes de inferencia por presupuesto de memoria; sin tokens ni velocidades. Mantener como evidencia de límite de capacidad.
+- **Magnitude + Qwen3.5-4B:** cierre sin inferencia; catálogo no reconoció el modelo, por tanto no hay prefill/decode/TTFT.
+- **Cosmic Lightning:** descarga, procedencia y auditoría de pesos; benchmark propio pendiente. No atribuirle las métricas LFM3 que aparecen como referencia.
+- **TWiL-8B:** expediente experimental separado; revisar sus condiciones y estado antes de combinar cifras.
+
+### 9.3 Índice exhaustivo de referencias versionadas
+
+Cada enlace apunta a la ruta exacta en la rama auditada. Los expedientes con CSV, logs o manifiestos se enlazan por separado cuando aportan datos primarios; las rutas de archivos locales no versionados se identifican en sus respectivos informes y no se presentan como URLs de GitHub.
+
+- **Índice canónico de informes de inferencia:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/reports/indice-informes-inferencia-LEONES-2026-11-11.md
+- **Informe denso de inferencia (ES):** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/report-inferencia-dense_Octubre26.md
+- **Informe denso de inferencia (EN):** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/reports/report-inferencia-dense_Octubre26.md
+- **Inventario comparativo de ejecuciones Ubuntu (30-10):** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/inventario-comparativo-ejecuciones-modelos-ubuntu-2026-10-30.md
+- **Comparativa Qwen3.5 TensorFold / llama.cpp / RustingStrata:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/experimental/inventario-comparativo-qwen35-tensorfold-llamacpp-2026-10-20.md
+- **Qwen3.5-4B tres runtimes (3 peticiones por runtime):** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/qwen35-4b-three-runtimes-2026-10-20.md
+- **CSV Qwen3.5-4B tres runtimes:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/qwen35-4b-three-runtimes-2026-10-20.csv
+- **TensorFold Qwen3.5 local (2B y 4B):** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/experimental/tensorfold-qwen35-local-results-2026-10-19.md
+- **Qwen3.5-4B llama.cpp CUDA:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/experimental/qwen3.5-4b-llama-cpp-rtx3050.md
+- **Admisión de memoria TensorFold PR #1879:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/experimental/qwen35-4b-tensorfold-memory-admission-pr1879-2026-11-02.md
+- **Qwen3-30B-A3B IQ3_XXS head-to-head README:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/artifacts/qwen3-30b-a3b-iq3-xxs/head-to-head-20261021/README.md
+- **Qwen3-30B-A3B resultados por repetición CSV:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/artifacts/qwen3-30b-a3b-iq3-xxs/head-to-head-20261021/results-summary.csv
+- **Qwen3-30B-A3B manifiesto SHA-256 de archivos brutos:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/artifacts/qwen3-30b-a3b-iq3-xxs/head-to-head-20261021/raw-archive-manifest.md
+- **Spark-X2.6-4B abliterated CUDA:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/spark-x26-4b-abliterated-rtx3050-2026-10-30.md
+- **Ling 3.0 Tiny MSI RTX 3050:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/reports/ling-3.0-tiny-ubuntu-msi-rtx3050-2026-10-29.md
+- **Picchio Qwen3-30B-A3B primera inferencia real:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/subprojects/REDIL-IA-distribuida/PICCHIO-QWEN3-30B-A3B-MSI-2026-11-07.md
+- **Picchio RAM / dual channel y escalado CPU:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/reports/picchio-ram-dual-channel-msi-2026-11-08.md
+- **Pithos 0.5.1 CSV de benchmark:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/artifacts/pithos-0.5.1-2026-11-07/benchmark-results.csv
+- **Pithos LFM3-1.7B (6-11):** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/PITHOS-LFM3-1.7B-RTX3050-2026-11-06.md
+- **Pithos LFM3-1.7B (7-11):** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/PITHOS-LFM3-1.7B-RTX3050-2026-11-07.md
+- **Magnitude Qwen3.5-4B — intento sin inferencia:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/magnitude-qwen35-4b-2026-10-21.md
+- **Strata Inkling-2-Mini SQ-10:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/strata-inkling-sq10-2026-11-23.md
+- **Strata Inkling-2-Mini GSQ-RCO CUDA PR1/PR2:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/subprojects/Strata/INKLING-2-MINI-GSQ-RCO-CUDA-PR1-PR2-2026-11-28.md
+- **llm.asm Qwen3-0.6B contexto 4096:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/llm-asm-qwen3-0.6b-context-2026-11-25.md
+- **llm.asm Qwen3-4B — informe técnico y exportación/inferencia:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/projects/llm.asm-qwen4B/docs/INFORME_TECNICO_QWEN3_4B_2026-11-29.md
+- **llm.asm Qwen3-4B AVX-VNNI — informe completo:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/projects/llm.asm-qwen4B/docs/INFORME_AVX_VNNI_Q8_QWEN3_4B_2026-11-29.md
+- **llm.asm Qwen3-4B evidencia MSI / logs y hashes:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/README.md
+- **llm.asm Qwen3-4B evidencia AVX2/VNNI y A/B:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/avx-vnni-q8/README.md
+- **Xiaomi Mi 9T Pro Qwen2.5-Coder-3B:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/mi-9t-pro-qwen25-coder3b-2026-11-24.md
+- **Xiaomi Mi 9T Pro LFM2-700M:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/subprojects/Mobile-LLMs-ARM/devices/XIAOMI-MI-9T-PRO-LLAMA-CPP-LFM2-700M-20261123.md
+- **Xiaomi Mi 9T Pro LFM2-2.6B:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/subprojects/Mobile-LLMs-ARM/devices/XIAOMI-MI-9T-PRO-LLAMA-CPP-LFM2-2.6B-20261123.md
+- **Protocolo de benchmark Xiaomi Mi 9T Pro:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/subprojects/Mobile-LLMs-ARM/devices/XIAOMI-MI-9T-PRO-BENCHMARK-PROTOCOL.md
+- **Matriz de runtimes Xiaomi Mi 9T Pro:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/subprojects/Mobile-LLMs-ARM/devices/XIAOMI-MI-9T-PRO-RUNTIME-MATRIX.md
+- **Informe histórico NEPENTHES Nsight Qwen3.5-35B:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/research/moe/tandem.cpp/NEPENTHES-QWEN35-HISTORICAL-REPORT-20261115.md
+- **Campañas NEPENTHES C00–C08 y estado de validación:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/research/moe/tandem.cpp/NEPENTHES-CAMPAIGNS.md
+- **NEPENTHES C07 captura batch (runbook, no benchmark ejecutado):** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/research/moe/tandem.cpp/NEPENTHES-C07-BATCH-CAPTURE.md
+- **NEPENTHES informe reproducible de benchmark:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/subprojects/NEPENTHES/BENCHMARK-REPORT.md
+- **NEPENTHES captura llama-server (herramienta, no inferencia):** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/subprojects/NEPENTHES/LLAMA-SERVER-CAPTURE.md
+- **NEPENTHES importador de trazas llama.cpp:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/subprojects/NEPENTHES/LLAMA-TRACE-IMPORT.md
+- **TensorFold análisis forense MoE / rechazos de memoria:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/reports/analisis-forense-tensorfold-moe-2026-10-24.md
+- **Cosmic Lightning — descarga/procedencia; benchmark propio pendiente:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/benchmarks/cosmic-lightning/INFORME-COSMIC-LIGHTNING-2026-10-31.md
+- **TWiL-8B RTX 3050:** https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/docs/experimental/twil-8b-rtx3050-2026-11-05.md
+
+### 9.4 Archivos de evidencia primaria y artefactos auxiliares
+
+Además de los informes anteriores, se identificaron en el árbol recursivo:
+
+- Pithos: `artifacts/pithos-0.5.1-2026-11-07/benchmark-results.csv`, `benchmark-session.log` y `reproduce.sh`.
+- Qwen3-30B-A3B head-to-head: `results-summary.csv`, `extracted-console-evidence.txt`, `raw-archive-manifest.md`, `head-to-head-20261021-raw-no-cache.tar.gz`, seis `rep-*.log`, seis `time-*.txt` y seis `rc-*.txt` por motor.
+- llm.asm Qwen3-4B: `projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/` contiene logs/estados de exportación e inferencia, manifiesto ASMBIN y SHA256SUMS; `avx-vnni-q8/` contiene las dos rondas A/B, microbenchmark, prueba diferencial, fuentes integrados y hashes.
+- NEPENTHES: expedientes de importación/captura y scripts de reporte; C07 permanece como runbook y no como ejecución aceptada.
+- Otros artefactos de informes: logs locales del MSI se mencionan como tales cuando no están versionados. La existencia de una ruta local no implica que el archivo esté publicado.
+
+### 9.5 Reglas de lectura para el inventario consolidado
+
+1. **No comparar métricas heterogéneas:** CLI, API, llama-bench, harness, tokens/tiempo total, prompt throughput y decode son medidas diferentes.
+2. **No equiparar inferencia funcional con benchmark:** una respuesta correcta puede no tener repeticiones, TTFT, RSS o trazas.
+3. **No equiparar compilación/CI con inferencia:** build CUDA, pruebas unitarias, smoke de contrato, importación Nsight y runbooks no acreditan velocidad de inferencia física.
+4. **No imputar GPU por hardware instalado:** llm.asm Qwen3-0.6B/4B y Picchio CPU son CPU-only; en llama.cpp, el número de capas solicitadas no siempre prueba el offload efectivo.
+5. **No sumar plataformas:** MSI, LG V30 y Xiaomi Mi 9T Pro son sistemas distintos.
+6. **Preservar los fallos como evidencia:** rechazos de memoria, fallos de CLI, runners defectuosos e intentos sin salida permanecen documentados, pero no se incorporan a rankings de rendimiento.
+7. **No rellenar huecos:** si faltan logs, hashes, RSS, temperaturas o número de repeticiones, indicar N/D o el límite expresamente.
+
+**Resultado de la auditoría:** el inventario ahora enlaza los expedientes principales y artefactos de medición localizados en el árbol completo de la rama a fecha 2026-12-02. La cobertura de archivos versionados es completa para el árbol auditado; la cobertura de ejecuciones no publicadas en GitHub no puede garantizarse y queda limitada a lo que declaran los informes.
