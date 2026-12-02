@@ -1,6 +1,6 @@
 # Inventario maestro de modelos, motores y pruebas locales
 
-**Última consolidación:** 2026-11-25 (incorporada campaña llm.asm + Qwen3-0.6B Q8_0 con validación del contexto completo 4096/4096; además de la validación Strata/Inkling del 23-11)
+**Última consolidación:** 2026-12-02 (incorporadas las campañas llm.asm/Qwen3-0.6B, 4B y 8B; A/B AVX2 vs AVX-VNNI; y el protocolo de prefill batched pendiente de validación MSI)
 **Repositorio:** [robertosantosx2/LEONES](https://github.com/robertosantosx2/LEONES)  
 **Equipo principal de referencia:** MSI Thin 15 B12UC · Intel Core i7-12650H · 14 GiB RAM · NVIDIA RTX 3050 Laptop 4 GiB · Ubuntu · driver 580.178.04 · CUDA 13.0.
 
@@ -16,7 +16,7 @@ Este documento es el índice único de modelos que se han investigado, descargad
 | **TensorFold CUDA** | Ejecutado y medido; builds anteriores y fork PR #1879 disponibles; compilación adicional del lote fallida | Qwen3.5-2B, Qwen3.5-4B; estudios de Qwen3.5-9B y Qwen3.5-35B-A3B; intento LFM3-1.7B | Las inferencias anteriores con Qwen3.5-2B/4B y la validación CUDA del parche PR #1879 siguen siendo válidas. El lote del 11-11-2026 falló al compilar el ejecutable final `tensorfold-native`, no por CUDA/OOM: `main.zig:69` accede a `options.is_release`, pero el módulo pasado al compilador mediante `-Mbuild_options` solo declara `version` y `slide_test_hooks`. El `build.zig` inspeccionado sí añade `is_release`; queda por explicar la discrepancia entre el grafo/opciones generadas y ese fuente. Zig 0.17.0; no se ha limpiado la caché ni repetido la compilación. Ver §6.1. |
 | **Strata Terminal / Inkling CUDA** | Ejecutado y validado funcionalmente; rendimiento observado, no benchmark normalizado | Inkling-2-Mini SQ-10 | Strata Terminal 0.2.20 (build 0.1.66), motor Inkling 0.1.66 CUDA 13 / sm_86. MSI RTX 3050 Laptop 4 GiB: contexto 8192, paralelismo 1, visión y drafting off. Salud/API y cinco respuestas funcionales verificadas; recuperación de historial en una petición y en dos peticiones HTTP con reenvío de historial real. Generación observada 1,8–2,8 tok/s; VRAM 3505/4096 MiB en instantánea. No es comparable directamente con otros motores. No demuestra memoria persistente del servidor ni integración REDIL/ODS. Ver [informe reproducible](strata-inkling-sq10-2026-11-23.md). |
 | **Strata / Inkling 2 Mini GSQ-RCO CUDA** | **Ejecutado y validado semánticamente en MSI; microbenchmark medido; PR #2 abierto/Ready for review** | Inkling-2-Mini-GSQ-RCO-IQ2_S.gguf (GGUF original; SHA-256 fijado en expediente) | Strata fork PR #1 corrige CPU GGUF ColdStore; PR #2 añade CUDA Managed Trunk y heurística de cold experts. MSI RTX 3050 sm_86, 14 GiB RAM: trunk managed 3.29 GB, 424 expertos GPU + 2.648 host; arena host 11.86 GB pageable-bounce. A/B ctx256/prompt8/gen8/workers8/KV FP16: GPU exacta 0.4 ppts / 0.3 tok/s (22.04/29.24 s); CPU 0.8 ppts / 1.1 tok/s (9.55/7.51 s). Auto sin `STRATA_INK_EXACT` selecciona CPU (0.7 ppts / 0.9 tok/s; exit 0). Generación semántica real: prompt 38 tokens; respuesta `17 × 23 = 17 × (20 + 3) = 340 + 51 = 391.`; 200.058/200.058 logits finitos, NaN/Inf 0. Arena pinned y benchmark largo pendientes. No confundir con SQ-10 `.strata` ni NVFP4/MXFP8. Ver [expediente completo](../subprojects/Strata/INKLING-2-MINI-GSQ-RCO-CUDA-PR1-PR2-2026-11-28.md). |
-| **llm.asm (01-qwen3-inference)** | Ejecutado y medido en CPU; contexto completo validado, campaña exploratoria no estadística | Qwen3-0.6B Q8_0, `.asmbin v2` | Commit upstream `48feccb`, build `FAST_Q8=1`; MSI i7-12650H, 4 hilos. Prefill/decode: 80,76/54,58 tok/s a 400 tokens; 69,06/45,50 a 900; 54,88/32,51 a 1.800; 34,57/18,42 a 3.800; 33,09/17,27 a 4.080. RSS máximo 1.501,0 MiB en la prueba de frontera. 4.080 tokens de entrada + 16 generados completaron 4.096/4.096, exit 0 y sin swap. Entradas de escalado sintéticas (ID 198 repetido); no son pruebas de calidad lingüística ni aceleración GPU. Una ejecución por tamaño. Ver [informe reproducible](llm-asm-qwen3-0.6b-context-2026-11-25.md). |
+| **llm.asm (01-qwen3-inference)** | Ejecutado y medido en CPU; Qwen3-0.6B/4B/8B; A/B AVX2/VNNI; contexto completo 0.6B y generación funcional 8B | Qwen3-0.6B Q8_0, Qwen3-4B Q8_0, Qwen3-8B Q8_0 (`.asmbin v2`) | CPU-only en MSI i7-12650H, 4 hilos. Qwen3-0.6B: contexto 4096/4096 y campañas A/B 5×128 + 10×512. Qwen3-4B: exportación real e inferencia corta; microbenchmark VNNI aislado ≈1,33×, pero mejora end-to-end preliminar pequeña. Qwen3-8B: exportación real y generación funcional de 64 tokens; A/B AVX2/VNNI 10 pares completado sin ganador estadístico. No implica aceleración GPU; la campaña batch32 vs tokenwise sigue pendiente. Ver §9 y los expedientes vinculados. |
 | **llama.cpp CUDA — Ripple/Ricursive** | Port upstream en revisión; no compilado localmente | Ripple-65B-Preview (Ricursive) | PR #31715 sustituye #31692; soporte de arquitectura y conversor GGUF propuestos. No confundir soporte de código en PR con ejecución local. No hay benchmark LEONES ni prueba en el MSI. |
 | **TensorFold CUDA — Ripple** | No soportado por el binario local 1.2.0; implementación upstream experimental Metal | Ripple-65B-Preview / NVFP4 / DFlash2 | `capabilities --json` del binario local no declara familia `ricursive`/`ripple`. PR #2231 añade Ripple para Metal; PR #2260 añade DFlash2 sobre Metal. No hay ruta CUDA validada. No descargar ni intentar cargar en el MSI. |
 | **RustingStrata CUDA** | Ejecutado y medido en otros modelos; compatibilidad Qwen3.6-35B-A3B evaluada documentalmente, prueba MSI pendiente | Qwen3.5-4B, Qwen3-30B-A3B; **Qwen3.6-35B-A3B UD-Q2_K_XL (candidato, no ejecutado localmente)** | Motor Rust v1.2.1 con CUDA NVRTC y offload híbrido de expertos CPU/GPU; admite arquitectura Ampere sm_80+. La RTX 3050 sm_86 cumple el umbral arquitectónico, pero no figura entre las GPU probadas para este modelo. Referencia Qwen3.6 publicada en RTX 3060 12 GiB + 32 GiB RAM; no extrapolar sus velocidades al MSI. Ver §3.6. |
@@ -1307,4 +1307,64 @@ La plataforma LG-H930 ya dispone de una compilación funcional de llama.cpp para
 **Informe experimental y configuración reproducible:** [Xiaomi Mi 9T Pro — Qwen2.5-Coder-3B (24-11-2026)](mi-9t-pro-qwen25-coder3b-2026-11-24.md).
 
 **Clasificación:** ejecutado y medido (tres repeticiones iniciales); cuarta ejecución funcional no medida. No extrapolar estas cifras a otros teléfonos ni a ejecución GPU.
+
+## 9. Actualización de campañas llm.asm — Qwen3-0.6B, 4B y 8B (29-11 a 02-12-2026)
+
+Esta sección incorpora los expedientes recientes localizados en las ramas de investigación de LEONES. Se mantienen separadas la ejecución funcional, la medición de throughput, los microbenchmarks de kernel y las pruebas que solo tienen runner preparado. Todas las campañas de esta sección son **CPU-only**: la RTX 3050 está instalada en el MSI, pero no participa en ellas.
+
+### 9.1 Qwen3-4B Q8_0 — integración AVX-VNNI e inferencia CPU (29-11-2026)
+
+- Checkpoint oficial Qwen3-4B, revisión fijada; ASMBIN v2 Q8_0 de 4.284.422.336 bytes, SHA-256 `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`.
+- Exportación validada, tokenizer comprobado y validación NASM nativa completada.
+- Dos inferencias CPU cortas en MSI; la segunda cerró el runner con `STATUS=PASS`, `EXIT_CODE=0`, contexto 128, cuatro hilos y dos tokens generados. Métricas de esa ejecución: prefill 9,46 tok/s, decode 4,52 tok/s y RSS máximo 4.189.948 KiB.
+- En el microbenchmark aislado de kernel Q8, la implementación AVX-VNNI con cuatro acumuladores alcanzó aproximadamente 1,33× frente a AVX2. **No equivale a 33 % de mejora del modelo completo**: las dos rondas end-to-end preliminares registraron +2,31 % en decode y −1,51 % en prefill (prefill algo más lento con VNNI).
+- El runner posterior de 10×512 rondas A/B (LEONES PR #297) está preparado, pero **no ejecutado**; no se atribuyen resultados a esa campaña.
+- Expediente: [integración experimental AVX-VNNI Qwen3-4B](https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen4b-2026-11-26/projects/llm.asm-qwen4B/docs/INFORME_AVX_VNNI_Q8_QWEN3_4B_2026-11-29.md) · [PR #297 — runner 10×512 no ejecutado](https://github.com/robertosantosx2/LEONES/pull/297).
+
+### 9.2 Qwen3-0.6B Q8_0 — A/B AVX2 frente a AVX-VNNI (30-11-2026)
+
+Dos campañas completas sobre el mismo modelo, binarios identificados por SHA-256 y cuatro hilos fijados a CPU 4–7:
+
+| Campaña | AVX2 prefill / decode | AVX-VNNI prefill / decode | Estado |
+|---|---:|---:|---|
+| 5 pares × 128 tokens | 78,29 / 55,51 tok/s | 78,71 / 54,43 tok/s | 10/10 ejecuciones PASS |
+| 10 pares × 512 tokens | 76,37 / 50,38 tok/s | 76,13 / 48,87 tok/s | 20/20 ejecuciones PASS |
+
+- En la campaña ampliada, AVX2 obtuvo +3,09 % de decode agregado; prefill quedó prácticamente empatado.
+- Pruebas emparejadas de la campaña ampliada: decode p=0,170 e IC 95 % de tiempo VNNI−AVX2 [−161,75; +789,11] ms; prefill p=0,933. No hay evidencia estadística de una ventaja end-to-end de VNNI.
+- Pico RSS de la campaña ampliada: 774.200 KiB; sin major faults ni swap reportados.
+- El microbenchmark aislado del kernel no debe confundirse con el rendimiento de inferencia completa.
+- Informe: [Qwen3-0.6B — A/B AVX2/VNNI, 2026-11-30](https://github.com/robertosantosx2/LEONES/blob/research/qwen3-0.6b-avx-vnni-msi-2026-11-30/projects/llm.asm-qwen3-0.6B/docs/INFORME_AVX_VNNI_Q8_QWEN3_0.6B_MSI_2026-11-30.md) · [LEONES PR #295](https://github.com/robertosantosx2/LEONES/pull/295).
+
+### 9.3 Qwen3-8B Q8_0 — exportación real y generación funcional CPU (30-11-2026)
+
+- Preflight de metadatos: 399/399 tensores inventariados, sin formas ausentes o discrepantes; descarga de payload de pesos 0 bytes en la fase de metadata.
+- Exportación real ASMBIN v2 Q8_0: 8.713.535.680 bytes; SHA-256 `7ec60f1784797259fad13e13339f342a9fb84881cc9dd6ac4513b7777d0a5c5f`.
+- Smoke inicial: una generación de un token, PASS; no es benchmark.
+- Validación funcional posterior: contexto 512, cuatro hilos, 64 tokens generados; prefill 1,68 tok/s, decode 3,33 tok/s, RSS máximo 7.891.476 KiB, exit 0.
+- Clasificación: generación funcional acotada; **no** demuestra paridad de logits, calidad general, benchmark sostenido ni compatibilidad upstream definitiva. El campo ASMBIN v2 `off_lm_head` en byte 112 sigue siendo un contrato provisional no confirmado por upstream.
+- Expedientes: [Qwen3-8B CPU smoke e inferencia funcional](https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen8b-2026-11-30/projects/llm.asm-qwen4B/docs/QWEN3_8B_MSI_CPU_SMOKE_2026-11-30.md) · [plan y resultado de inferencia funcional](https://github.com/robertosantosx2/LEONES/blob/research/llm-asm-qwen8b-2026-11-30/projects/llm.asm-qwen4B/docs/QWEN3_8B_CPU_FUNCTIONAL_INFERENCE_PLAN_2026-11-30.md) · [LEONES PR #299, draft](https://github.com/robertosantosx2/LEONES/pull/299).
+
+### 9.4 Qwen3-8B Q8_0 — A/B AVX2 frente a AVX-VNNI (02-12-2026)
+
+- Campaña completada en MSI: dos warmups excluidos + 10 pares, 20 ejecuciones medidas; contexto 2048, dos turnos de 512 tokens por ejecución, cuatro hilos y afinidad CPU 4–7.
+- Throughput agregado: AVX2 4,8779 tok/s prefill y 4,3264 tok/s decode; AVX-VNNI 4,8242 y 4,2730 tok/s.
+- Diferencia descriptiva: VNNI −1,10 % en prefill y −1,23 % en decode. IC 95 % de la diferencia emparejada de elapsed incluye cero; p-value no calculado.
+- La paginación fue sustancial y desigual entre variantes; es un factor de confusión. No hay ganador estadístico demostrado ni evidencia para promover VNNI como ruta predeterminada en este modelo/configuración.
+- Los artefactos originales se encuentran archivados en el expediente de investigación (incluye `raw/` y TAR con manifiesto): [Qwen3-8B AVX2/VNNI — informe y artefactos, 2026-12-02](https://github.com/robertosantosx2/LEONES/blob/research/qwen3-8b-avx2-vnni-ab-2026-12-02/research/experiments/qwen3-8b-avx2-vnni-20261202/README.md). El dossier complementario de la PR #305 registra también la procedencia y los hashes comunicados.
+
+### 9.5 Qwen3-8B Q8_0 — prefill batched (batch32 frente a tokenwise): protocolo preparado, sin resultado MSI
+
+- Se preparó un A/B sobre el merge upstream llm.asm PR #80, fijado al commit `3acd9ddcb2a930165bd14ff3a8e678315a519977`; mismo binario `FAST_Q8=1`, modelo, contexto 2048, prompts de 130 y 84 tokens, cuatro hilos y afinidad CPU 4–7. La única variable prevista es prefill por chunks de hasta 32 tokens frente a `--no-batch`.
+- Protocolo previsto: dos warmups y diez pares (20 ejecuciones), generación limitada a un token por prompt para aislar prefill.
+- Primera ejecución MSI: falló antes del primer warmup por un defecto del runner (`round: variable sin asignar`); no produjo inferencias ni métricas A/B. Se corrigió el ámbito de las variables en el runner (commit `a78acb577e65233cb612f0a39ab09445a451ee18`).
+- **Estado actual del expediente localizado:** pendiente de repetir la campaña con el runner corregido. No hay resultados de prefill batched que puedan publicarse todavía.
+- Protocolo, comandos, límites de recursos e incidencia: [Qwen3-8B — protocolo de prefill batched](https://github.com/robertosantosx2/LEONES/blob/research/qwen3-8b-batched-prefill-20261202/research/experiments/qwen3-8b-batched-prefill-20261202/README.md) · [runner](https://github.com/robertosantosx2/LEONES/blob/research/qwen3-8b-batched-prefill-20261202/research/experiments/qwen3-8b-batched-prefill-20261202/run_qwen3_8b_batched_prefill_ab.sh).
+
+### 9.6 Cobertura y exclusiones explícitas
+
+- Los trabajos de Qwen3-0.6B/4B/8B anteriores son campañas CPU-only. No trasladar sus resultados al backend CUDA ni compararlos directamente con benchmarks de otros motores.
+- Los runners preparados pero no ejecutados (Qwen3-4B 10×512 y Qwen3-8B batch32/tokenwise) no cuentan como resultados medidos.
+- Las validaciones CI, auditorías de metadatos, exportaciones de pesos y pruebas de formato se registran como gates de software/datos, no como inferencia o benchmark.
+- No se han encontrado en la rama `main` expedientes experimentales de Tessera o Cortheon; sus menciones de checkout/prospección no bastan para atribuirles una ejecución reproducible en LEONES. Se mantienen fuera de este inventario hasta que exista expediente versionado.
 
