@@ -1308,3 +1308,18 @@ La plataforma LG-H930 ya dispone de una compilación funcional de llama.cpp para
 
 **Clasificación:** ejecutado y medido (tres repeticiones iniciales); cuarta ejecución funcional no medida. No extrapolar estas cifras a otros teléfonos ni a ejecución GPU.
 
+
+
+## Campaña Qwen3-8B Q8_0 — AVX2 vs AVX-VNNI (2026-12-02)
+
+Campaña A/B CPU-only completada en MSI Thin 15 B12UC: 2 warmups + 10 pares,
+20 ejecuciones, contexto 2048, generación 512 × 2 turnos, cuatro hilos y afinidad
+CPU 4–7. Throughput agregado: AVX2 4.8779 tok/s prefill y 4.3264 tok/s decode;
+AVX-VNNI 4.8242 y 4.2730 tok/s. El IC 95% de la diferencia emparejada de elapsed
+incluye cero; el p-value no fue calculado. La paginación fue sustancial y se conserva
+como factor de confusión. No hay ganador estadístico demostrado.
+
+Expediente, hashes, condiciones, análisis y manifiesto de artefactos:
+[Qwen3-8B AVX2/VNNI — 2026-12-02](../../projects/llm.asm-qwen4B/artifacts/msi-2026-12-02/qwen3-8b-avx2-vnni/README.md).
+Los logs y TSV originales siguen pendientes de transferencia desde el MSI; no se
+presentan como archivados hasta verificar sus bytes y hashes.
