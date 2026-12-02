@@ -29,6 +29,7 @@ La configuración propuesta corresponde a la geometría densa Qwen3-8B que se de
 | num_key_value_heads | 8 |
 | head_dim | 128 |
 | vocab_size | 151936 |
+| max_position_embeddings | 40960 (Qwen/Qwen3-8B) |
 | tie_word_embeddings | false |
 | rms_norm_eps | 1e-6 |
 | rope_theta | 1e6 |
@@ -40,7 +41,7 @@ GQA ratio: 32 / 8 = 4. Las dimensiones derivadas son:
 - QKV concatenado: 6144 elementos por token.
 - Gate+Up: 2 × 12288 = 24576 elementos por token.
 
-No debe codificarse el modelo por su etiqueta “8B”: el exporter debe seguir leyendo la configuración y validando todas las dimensiones, y los tests deben fijar esta geometría como fixture explícito.
+No debe codificarse el modelo por su etiqueta “8B”: el exporter debe seguir leyendo la configuración y validando todas las dimensiones, y los tests deben fijar esta geometría como fixture explícito. La configuración oficial publicada en Hugging Face confirma estos valores y `max_position_embeddings=40960`, `rope_scaling=null` ([config.json oficial](https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json)). El exporter, sin embargo, usa por defecto `--max-seq-len 4096`; el contexto nativo no se activa automáticamente: debe fijarse al exportar y luego limitarse con `-c` en runtime, tras validar memoria y KV-cache.
 
 ## 3. Hallazgos contra upstream actual
 
