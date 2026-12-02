@@ -174,17 +174,28 @@ for variant in ("batch32","tokenwise"):
     total_ms=sum(pf(r) for r in rs)
     lines += [f"{variant.upper()}_AGG_PREFILL_TOKENS_PER_SECOND={214*len(rs)/(total_ms/1000):.4f}",
               f"{variant.upper()}_MEDIAN_PREFILL_MS_PER_RUN={statistics.median(pf(r) for r in rs):.3f}",
+              f"{variant.upper()}_MAX_ELAPSED_S={max(float(r['elapsed_s']) for r in rs):.3f}",
               f"{variant.upper()}_MAX_RSS_KB={max(int(r['rss_kb']) for r in rs)}",
               f"{variant.upper()}_SWAPIN_PAGES={sum(int(r['swapin_pages']) for r in rs)}",
               f"{variant.upper()}_SWAPOUT_PAGES={sum(int(r['swapout_pages']) for r in rs)}"]
 diff=[pf(by[k]["tokenwise"])-pf(by[k]["batch32"]) for k in pairs]
 m,lo,hi=ci(diff)
-lines += [f"TOKENWISE_MINUS_BATCH32_PREFILL_MS_MEAN={m:.3f}",
+batch_tps=214*10/sum(pf(r) for r in rows if r["variant"]=="batch32")*1000
+token_tps=214*10/sum(pf(r) for r in rows if r["variant"]=="tokenwise")*1000
+speedup=(batch_tps/token_tps-1)*100
+if lo>0:
+    interpretation="PAIRED_95CI_EXCLUDES_ZERO_BATCH32_FASTER"
+elif hi<0:
+    interpretation="PAIRED_95CI_EXCLUDES_ZERO_TOKENWISE_FASTER"
+else:
+    interpretation="PAIRED_95CI_INCLUDES_ZERO_NO_CONCLUSIVE_DIFFERENCE"
+lines += [f"BATCH32_PREFILL_SPEEDUP_PERCENT={speedup:.3f}",
+          f"TOKENWISE_MINUS_BATCH32_PREFILL_MS_MEAN={m:.3f}",
           f"TOKENWISE_MINUS_BATCH32_PREFILL_MS_PAIRED_95CI={lo:.3f},{hi:.3f}",
           f"PAIRS_FAVORING_BATCH32={sum(x>0 for x in diff)}",
           f"PAIRS_FAVORING_TOKENWISE={sum(x<0 for x in diff)}",
           "P_VALUE=NOT_COMPUTED",
-          "INTERPRETATION=CI_INCLUDES_ZERO_MEANS_NO_CONCLUSIVE_PAIRED_TIME_DIFFERENCE"]
+          f"INTERPRETATION={interpretation}"]
 open(sys.argv[2],"w",encoding="utf-8").write("\n".join(lines)+"\n")
 print("\n".join(lines))
 PY
