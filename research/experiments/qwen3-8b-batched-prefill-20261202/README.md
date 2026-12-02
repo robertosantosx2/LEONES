@@ -68,3 +68,15 @@ La métrica emparejada compara el tiempo total de prefill de ambos prompts en ca
 ## 7. Alcance
 
 Esta prueba valida específicamente Qwen3-8B Q8_0 en el MSI. No generaliza automáticamente a otros modelos, cuantizaciones, CPUs o contextos. La identidad del commit upstream y del modelo queda fijada para que los resultados sean reproducibles.
+
+## 8. Incidencia de la primera ejecución (2026-12-02)
+
+- La validación del modelo pasó: tamaño 8,713,535,680 bytes y SHA-256 esperado.
+- El fetch del merge commit upstream #80 y la compilación `make inference FAST_Q8=1` terminaron correctamente.
+- SHA-256 del primer binario compilado: `196b2940d7e5ba13248be36d34aadf4a3bcba926f40cb27dc464fbf7a97a0333`.
+- La campaña abortó antes del primer warmup, sin ejecuciones de inferencia ni resultados A/B: `runner.sh: línea 97: round: variable sin asignar` (estado `FAIL`, exit code 1).
+- Causa: en `run_one`, una única declaración `local` expandía `$round` y `$variant` para construir `dir` antes de que las variables locales estuvieran asignadas, incompatible con `set -u`.
+- Corrección en el runner: declarar primero `round`, `variant`, `measured` y `dir`, asignar los tres argumentos y construir `dir` después.
+- Commit de corrección: `a78acb577e65233cb612f0a39ab09445a451ee18`.
+- La primera ejecución queda registrada como fallo de harness, no como fallo de upstream #80 ni como resultado de rendimiento. No se reutilizan sus datos para el análisis.
+- Estado tras la corrección: pendiente de una nueva ejecución MSI con el runner actualizado.
