@@ -1,0 +1,16 @@
+START_UTC=2026-11-30T07:14:41Z
+STATUS=RUNNING
+MODEL=Qwen3-4B-Q8_0
+PAIRS=10
+TOKENS_PER_TURN=512
+TURNS=2
+CONTEXT=2048
+THREADS=4
+AFFINITY=4-7
+MIN_MEM_KB=5767168
+STATUS=PASS
+END_UTC=2026-11-30T08:08:25Z
+RUNS=20
+CSV=/home/ssantos/.local/state/qwen3-4b-vnni-ab-10x512-r2/results.tsv
+SUMMARY=/home/ssantos/.local/state/qwen3-4b-vnni-ab-10x512-r2/summary.txt
+PAIRED=/home/ssantos/.local/state/qwen3-4b-vnni-ab-10x512-r2/paired.tsv
