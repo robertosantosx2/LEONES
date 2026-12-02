@@ -1,0 +1,187 @@
+name: llm.asm Qwen3 ASMBIN validator
+
+on:
+  push:
+    branches:
+      - research/llm-asm-qwen4b-*
+    paths:
+      - "projects/llm.asm-qwen4B/tools/**"
+      - "projects/llm.asm-qwen4B/tests/**"
+      - "projects/llm.asm-qwen4B/patches/**"
+      - ".github/workflows/llm-asm-qwen4b-validator.yml"
+  pull_request:
+    branches:
+      - main
+      - research/llm-asm-qwen4b-*
+    paths:
+      - "projects/llm.asm-qwen4B/tools/**"
+      - "projects/llm.asm-qwen4B/tests/**"
+      - "projects/llm.asm-qwen4B/patches/**"
+      - ".github/workflows/llm-asm-qwen4b-validator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validator-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile validator and tests
+        run: |
+          python -m py_compile \
+            projects/llm.asm-qwen4B/tools/asmbin_validate.py \
+            projects/llm.asm-qwen4B/tools/asmbin_tokenizer_check.py \
+            projects/llm.asm-qwen4B/tools/safetensors_metadata_audit.py \
+            projects/llm.asm-qwen4B/tools/safetensors_stream_reader.py \
+            projects/llm.asm-qwen4B/tools/qwen3_resource_estimate.py \
+            projects/llm.asm-qwen4B/tools/q8_stream_quantize.py \
+            projects/llm.asm-qwen4B/tools/asmbin_stream_tokenizer.py \
+            projects/llm.asm-qwen4B/tools/asmbin_stream_writer.py \
+            projects/llm.asm-qwen4B/tools/hf_safetensors_header_preflight.py \
+            projects/llm.asm-qwen4B/tests/test_asmbin_validate.py \
+            projects/llm.asm-qwen4B/tests/test_safetensors_metadata_audit.py \
+            projects/llm.asm-qwen4B/tests/test_qwen3_resource_estimate.py \
+            projects/llm.asm-qwen4B/tests/test_streaming_quantizer_parity.py \
+            projects/llm.asm-qwen4B/tests/test_safetensors_stream_reader.py \
+            projects/llm.asm-qwen4B/tests/test_asmbin_stream_tokenizer.py \
+            projects/llm.asm-qwen4B/tests/test_asmbin_stream_writer.py \
+            projects/llm.asm-qwen4B/tests/test_hf_safetensors_header_preflight.py \
+            projects/llm.asm-qwen4B/tests/generate_bpe_probe_boundary_fixtures.py
+          bash -n projects/llm.asm-qwen4B/tools/run_asmbin_guard_msi.sh
+          bash -n projects/llm.asm-qwen4B/tools/run_qwen3_4b_msi.sh
+          bash -n projects/llm.asm-qwen4B/tools/run_qwen3_4b_inference_msi.sh
+      - name: Run synthetic ASMBIN tests
+        run: |
+          python -m unittest discover \
+            -s projects/llm.asm-qwen4B/tests \
+            -p "test_*.py" \
+            -v
+
+  upstream-linux-build-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout LEONES sources
+        uses: actions/checkout@v4
+      - name: Set up Python for upstream parity tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install NASM and binutils
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes nasm binutils make
+      - name: Checkout pinned upstream reference
+        run: |
+          git init upstream
+          cd upstream
+          git remote add origin https://github.com/alesha-pro/llm.asm.git
+          git fetch --depth 1 origin 48feccbfd57cb669440f31ff64958d95bb8b848e
+          git checkout --detach FETCH_HEAD
+      - name: Preflight official Qwen3-4B headers and tokenizer without weights
+        run: |
+          python3 projects/llm.asm-qwen4B/tools/hf_safetensors_header_preflight.py --repo-id Qwen/Qwen3-4B
+      - name: Verify chunk quantizer byte parity against pinned upstream exporter
+        run: |
+          python -m pip install --disable-pip-version-check numpy
+          LLM_ASM_UPSTREAM_DIR="$GITHUB_WORKSPACE/upstream" \
+            python -m unittest discover \
+              -s projects/llm.asm-qwen4B/tests \
+              -p "test_streaming_quantizer_parity.py" \
+              -v
+          LLM_ASM_RUN_NUMPY_TESTS=1 \
+            python -m unittest discover \
+              -s projects/llm.asm-qwen4B/tests \
+              -p "test_safetensors_stream_reader.py" \
+              -v
+      - name: Apply isolated model_init guard integration patch
+        run: |
+          cp projects/llm.asm-qwen4B/tools/asmbin_validate.asm upstream/shared/asmbin_validate.asm
+          cd upstream
+          git apply --check ../projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch
+          git apply ../projects/llm.asm-qwen4B/patches/upstream-model-init-guard.patch
+          git diff --check
+      - name: Assemble and run native validator harness
+        run: |
+          nasm -f elf64 -DASMBIN_TESTING -I upstream/shared/ \
+            projects/llm.asm-qwen4B/tools/asmbin_validate.asm \
+            -o /tmp/asmbin_validate_test.o
+          nasm -f elf64 -I upstream/shared/ \
+            projects/llm.asm-qwen4B/tests/test_asmbin_validate.asm \
+            -o /tmp/test_asmbin_validate.o
+          ld -static -o /tmp/test_asmbin_validate \
+            /tmp/test_asmbin_validate.o /tmp/asmbin_validate_test.o
+          /tmp/test_asmbin_validate
+      - name: Assemble guard for bare-metal and verify bounded BSS scratch
+        run: |
+          nasm -f elf64 -DBARE_METAL -I upstream/shared/ \
+            projects/llm.asm-qwen4B/tools/asmbin_validate.asm \
+            -o /tmp/asmbin_validate_baremetal.o
+          size -A /tmp/asmbin_validate_baremetal.o | tee /tmp/asmbin_validate_baremetal.size
+          awk '$1 == ".bss" && $2 >= 65540 { found=1 } END { exit !found }' \
+            /tmp/asmbin_validate_baremetal.size
+      - name: Verify native probe-limit rejection boundary
+        run: |
+          nasm -f elf64 -DASMBIN_TESTING -DBPE_MAX_PROBE=128 -I upstream/shared/ \
+            projects/llm.asm-qwen4B/tools/asmbin_validate.asm \
+            -o /tmp/asmbin_validate_limit128.o
+          nasm -f elf64 -I upstream/shared/ \
+            projects/llm.asm-qwen4B/tests/test_asmbin_validate.asm \
+            -o /tmp/test_asmbin_validate_limit128.o
+          ld -static -o /tmp/test_asmbin_validate_limit128 \
+            /tmp/test_asmbin_validate_limit128.o /tmp/asmbin_validate_limit128.o
+          set +e
+          /tmp/test_asmbin_validate_limit128
+          status=$?
+          set -e
+          echo "Expected harness rejection status: 107; actual: $status"
+          test "$status" -eq 107
+      - name: Build and smoke-test read-only ASMBIN CLI
+        run: |
+          nasm -f elf64 -I upstream/shared/ \
+            projects/llm.asm-qwen4B/tools/asmbin_validate.asm \
+            -o /tmp/asmbin_validate.o
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -no-pie \
+            projects/llm.asm-qwen4B/tools/asmbin_validate_cli.c \
+            /tmp/asmbin_validate.o -Wl,-z,noexecstack \
+            -o /tmp/asmbin_validate_cli
+          truncate -s 127 /tmp/truncated.asmbin
+          set +e
+          output=$(/tmp/asmbin_validate_cli /tmp/truncated.asmbin 2>&1)
+          status=$?
+          set -e
+          echo "$output"
+          test "$status" -eq 1
+          printf '%s' "$output" | grep -q "ASMBIN_INVALID code="
+      - name: Verify transactional exporter with Python and NASM validators
+        run: |
+          ASMBIN_NATIVE_VALIDATOR=/tmp/asmbin_validate_cli LLM_ASM_UPSTREAM_DIR="$GITHUB_WORKSPACE/upstream" python -m unittest discover -s projects/llm.asm-qwen4B/tests -p "test_asmbin_stream_writer.py" -v
+      - name: Verify exact 1024/1025 BPE probe boundary with native CLI
+        run: |
+          python projects/llm.asm-qwen4B/tests/generate_bpe_probe_boundary_fixtures.py /tmp/bpe-boundary
+          /tmp/asmbin_validate_cli /tmp/bpe-boundary/bpe_1024_displaced.asmbin
+          set +e
+          output=$(/tmp/asmbin_validate_cli /tmp/bpe-boundary/bpe_1025_displaced.asmbin 2>&1)
+          status=$?
+          set -e
+          echo "$output"
+          test "$status" -eq 1
+          printf '%s' "$output" | grep -q "ASMBIN_INVALID code="
+      - name: Build patched Linux inference with FAST_Q8=1
+        working-directory: upstream
+        run: make inference FAST_Q8=1
+      - name: Build patched Linux inference with FAST_Q8=0
+        working-directory: upstream
+        run: make inference FAST_Q8=0
+      - name: Build patched bare-metal kernel with FAST_Q8=1
+        working-directory: upstream
+        run: make os FAST_Q8=1
+      - name: Build patched bare-metal kernel with FAST_Q8=0
+        working-directory: upstream
+        run: make os FAST_Q8=0

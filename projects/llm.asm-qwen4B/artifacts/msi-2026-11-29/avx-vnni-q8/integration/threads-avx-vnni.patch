@@ -1,0 +1,22 @@
+--- /home/ssantos/qwen3-4b-fastq8-binary-audit-20261129/upstream/shared/threads.asm	2026-11-25 16:40:22.000000000 +0100
++++ /home/ssantos/qwen3-4b-vnni-integration-20261129/upstream/shared/threads.asm	2026-11-29 19:15:46.177839253 +0100
+@@ -27,6 +27,7 @@
+ extern sys_mmap_anon
+ extern matmul_q8_0_range
+ %if FAST_Q8
++extern matmul_init_cpu_features
+ extern quantize_x_q8_0
+ extern gqa_attn_range
+ %endif
+@@ -75,6 +76,11 @@
+     jmp     .clr_lp
+ .clr_done:
+ 
++%if FAST_Q8
++    ; Detect SIMD capabilities once, before creating worker threads.
++    call    matmul_init_cpu_features
++%endif
++
+     cmp     rdi, 1
+     jle     .done
+ 

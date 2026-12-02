@@ -136,3 +136,15 @@ El inventario recursivo de proyectos, subproyectos y líneas de investigación d
 - **Móvil y edge:** [Mobile-LLMs-ARM](docs/subprojects/Mobile-LLMs-ARM/README.md), [LG-H930](research/mobile-llms-arm/sources.json) y [Xiaomi Mi 9T Pro](hardware/XIAOMI-MI-9T-PRO-6GB.md).
 
 Este README es una puerta de entrada, no duplica los informes. El índice recursivo enumera las líneas con identidad propia; los índices de campañas enlazan evidencia, artefactos y resultados. Cada documento conserva su clasificación real (REVIEWED, TESTED, CI-VALIDATED, MEASURED, ESTIMATED o PENDING). La presencia en el catálogo no implica aprobación, integración, benchmark físico ni aceptación.
+
+<!-- llm-asm-qwen3-4b-technical-report -->
+## Investigación llm.asm — Qwen3-4B
+
+Registro técnico de la ampliación experimental de Qwen3, con auditoría Safetensors,
+exportación incremental ASMBIN v2, guard NASM, integración de loader, validación MSI
+y plan de contribución upstream.
+
+- [Informe técnico completo Qwen3-4B](projects/llm.asm-qwen4B/docs/INFORME_TECNICO_QWEN3_4B_2026-11-29.md)
+- [Subproyecto llm.asm Qwen3-4B](projects/llm.asm-qwen4B/README.md)
+
+Estado al 2026-11-29: exportación Qwen3-4B PASS; dos ejecuciones reales de inferencia CPU con generación de dos tokens y código 0. La segunda verificó el runner corregido end-to-end (`STATUS=PASS`). La validación semántica, la paridad HF y el rendimiento sostenido siguen pendientes.
