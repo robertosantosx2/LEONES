@@ -17,7 +17,7 @@ MIN_MEM_KB=6291456
 MIN_SWAP_KB=$((8 * 1024 * 1024))
 MIN_RUNTIME_MEM_KB=$((2 * 1024 * 1024))
 MIN_RUNTIME_SWAP_KB=$((2 * 1024 * 1024))
-PROMPT1="¿Cómo optimizarías la ejecución de un LLM de 8.000 millones de parámetros utilizando exclusivamente CPU? Analiza cuantización, SIMD, AVX2, paralelización, jerarquía de caché, ancho de banda de memoria, KV-cache y optimizaciones del runtime. Distingue las mejoras de prefill de las de generación y propón una configuración práctica para un Intel Core i7-12650H con 16 GB de RAM."
+PROMPT1="¿Cómo optimizarías la ejecución de un LLM de 8.000 millones de parámetros utilizando exclusivamente CPU? Analiza cuantización, SIMD, AVX2/AVX-VNNI, paralelización, jerarquía de caché, ancho de banda de memoria, KV-cache y optimizaciones del runtime. Distingue las mejoras de prefill de las de generación y propón una configuración práctica para un Intel Core i7-12650H con 16 GB de RAM."
 PROMPT2="A partir de tu análisis, diseña un plan de optimización experimental para Qwen3-8B ejecutándose exclusivamente en CPU. Prioriza las mejoras medibles, establece un orden de pruebas y define qué métricas debemos registrar para demostrar que cada optimización funciona. No presupongas que disponemos de GPU."
 
 need_commands() {
