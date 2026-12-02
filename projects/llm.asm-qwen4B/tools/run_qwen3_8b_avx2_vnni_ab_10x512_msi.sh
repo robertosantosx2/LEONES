@@ -72,6 +72,27 @@ print("ASMBIN v2 / tokenizer / independent LM-head manifest: PASS")
 PY
 }
 
+parse_token_marker_counts() {
+  local marker="$1" file="$2"
+  awk -v marker="$marker" '
+    index($0, marker) {
+      value = substr($0, index($0, marker) + length(marker))
+      sub(/^[[:space:]]*/, "", value)
+      sub(/[[:space:]]*$/, "", value)
+      if (value ~ /^[0-9]+$/) {
+        print value
+        next
+      }
+      if (value ~ /^[0-9]+(,[0-9]+)+$/) {
+        count = split(value, ids, ",")
+        print count
+        next
+      }
+      exit 2
+    }
+  ' "$file"
+}
+
 worker() {
   WORKER_JOB="$1"
   WORKER_LEONES_COMMIT=""
@@ -95,16 +116,19 @@ worker() {
         echo "PAIRS=$PAIRS"; echo "MEASURED_RUNS=$((PAIRS * 2))"; echo "WARMUPS=2"
         echo "THREADS=$THREADS"; echo "CPU_AFFINITY=4-7"; echo "FAST_Q8=1"
         echo "ENDED_UTC=$(date -u +%FT%TZ)"
-      } >> "$job/run.state"
+      } >> "$WORKER_JOB/run.state"
     else
       {
         echo "STATUS=FAIL"; echo "EXIT_CODE=$rc"
         echo "LEONES_COMMIT=${WORKER_LEONES_COMMIT:-unknown}"
         echo "UPSTREAM_COMMIT=$UPSTREAM_COMMIT"; echo "ENDED_UTC=$(date -u +%FT%TZ)"
-      } >> "$job/run.state"
+      } >> "$WORKER_JOB/run.state"
     fi
     if [[ -d "$WORKER_JOB" ]]; then
-      (cd "$WORKER_JOB" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      (cd "$WORKER_JOB" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS) || {
+        echo "WARNING: could not write final SHA256SUMS" >&2
+        (( rc != 0 )) || rc=90
+      }
     fi
     exit "$rc"
   }
@@ -187,8 +211,8 @@ worker() {
     set -e
     [[ "$rc" -eq 0 ]] || { echo "ERROR: $round/$variant exited $rc" >&2; cat "$dir/chat.stderr" >&2; return 20; }
 
-    mapfile -t prompt_counts < <(sed -nE 's/.*PROMPT_TOKENS:[[:space:]]*([0-9]+).*/\1/p' "$dir/chat.stderr")
-    mapfile -t gen_counts < <(sed -nE 's/.*GEN_TOKENS:[[:space:]]*([0-9]+).*/\1/p' "$dir/chat.stderr")
+    mapfile -t prompt_counts < <(parse_token_marker_counts PROMPT_TOKENS: "$dir/chat.stderr")
+    mapfile -t gen_counts < <(parse_token_marker_counts GEN_TOKENS: "$dir/chat.stderr")
     (( ${#prompt_counts[@]} == 2 && ${#gen_counts[@]} == 2 )) || { echo "ERROR: expected 2 prompt and 2 generation token markers in $round/$variant" >&2; return 21; }
     [[ "${prompt_counts[0]}" == "130" && "${prompt_counts[1]}" == "84" ]] || { echo "ERROR: prompt token counts differ from the Qwen3-8B reference (130,84): ${prompt_counts[*]}" >&2; return 22; }
     [[ "${gen_counts[0]}" == "$MAX_TOKENS" && "${gen_counts[1]}" == "$MAX_TOKENS" ]] || { echo "ERROR: expected exactly $MAX_TOKENS generated tokens in each turn; got ${gen_counts[*]}" >&2; return 23; }
