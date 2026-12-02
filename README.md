@@ -74,7 +74,7 @@ La directiva es transversal a la raíz de LEONES y sus subproyectos. Su adopció
 - Prospección diaria de GitHub y Reddit integrada en [Daily Atlas Prospection](.github/workflows/daily-prospection.yml); X mantiene búsquedas directas hasta disponer de API autorizada.
 - Descubierto no significa aprobado ni medido. Las pruebas físicas requieren protocolo y evidencia.
 
-## Proyectos de investigación y arquitectura
+## Mobile-Home-Servers — teléfonos como servidores domésticos\n\n> **[EXPLORAR MOBILE-HOME-SERVERS →](web/mobile-home-servers.html)** Observatorio de Android/Linux, Termux, PRoot, Linux nativo y OS móviles para self-hosting.\n\n- [Docs](docs/subprojects/Mobile-Home-Servers/README.md) · [Roadmap](docs/subprojects/Mobile-Home-Servers/ROADMAP.md) · [Feed](web/data/mobile-home-servers.json). Prospección GitHub/Reddit; X mediante búsquedas directas. Complementa Mobile-LLMs-ARM.\n\n## Proyectos de investigación y arquitectura
 
 - **[Strata — desarrollo e integración de motores](docs/subprojects/Strata/README.md)**: expediente [Inkling 2 Mini GSQ-RCO CUDA / MSI RTX 3050 (2026-11-28)](docs/subprojects/Strata/INKLING-2-MINI-GSQ-RCO-CUDA-PR1-PR2-2026-11-28.md), con PR #1 CPU GGUF ColdStore, PR #2 CUDA Managed Trunk, A/B de expertos fríos, heurística pageable y generación semántica verificada.
 - **[nvdriver — driver NVIDIA experimental para Linux](docs/subprojects/nvdriver/README.md)**: submódulo upstream fijado; investigación documental únicamente, sin build ni carga del módulo en MSI.
