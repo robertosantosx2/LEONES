@@ -94,7 +94,11 @@ worker() {
 
   printf 'round\tvariant\tprompt1_tokens\tprompt2_tokens\telapsed_s\trss_kb\tmajor_faults\tminor_faults\tswapin_pages\tswapout_pages\tprefill1_ms\tprefill1_tps\tprefill2_ms\tprefill2_tps\n' > "$job/results.tsv"
   run_one() {
-    local round="$1" variant="$2" measured="$3" dir="$job/runs/$round-$variant"
+    local round variant measured dir
+    round="$1"
+    variant="$2"
+    measured="$3"
+    dir="$job/runs/$round-$variant"
     local args=() rc time_values rss elapsed major minor exit_code swap_before swap_after swapin swapout
     local -a prompts prefill_ms prefill_tps
     mkdir -p "$dir"
