@@ -8,7 +8,7 @@ on:
       - ".github/workflows/qwen3-8b-runner-regression.yml"
   push:
     branches:
-      - "fix/qwen3-8b-runner-parser-20261201"
+      - "fix/qwen3-8b-runner-parser-*"
     paths:
       - "projects/llm.asm-qwen4B/tools/run_qwen3_8b_avx2_vnni_ab_10x512_msi.sh"
       - "projects/llm.asm-qwen4B/tests/test_qwen3_8b_runner_parser.sh"
