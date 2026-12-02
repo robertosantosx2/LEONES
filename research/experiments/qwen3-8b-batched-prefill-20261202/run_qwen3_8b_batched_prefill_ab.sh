@@ -55,6 +55,7 @@ parse_marker_counts() {
 }
 worker() {
   WORKER_JOB="$1"
+  local job="$WORKER_JOB"
   finish() {
     local rc=$?
     trap - EXIT
