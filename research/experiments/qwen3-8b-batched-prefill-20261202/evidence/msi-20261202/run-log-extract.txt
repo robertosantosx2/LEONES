@@ -1,0 +1,28 @@
+RUN_BEGIN round=ROUND-04 variant=tokenwise measured=yes
+RUN_PASS round=ROUND-04 variant=tokenwise measured=yes elapsed=44.15 rss_kb=7935260 prefill_tps=5.19 4.70
+RUN_BEGIN round=ROUND-04 variant=batch32 measured=yes
+RUN_PASS round=ROUND-04 variant=batch32 measured=yes elapsed=26.31 rss_kb=7941776 prefill_tps=8.59 8.49
+RUN_BEGIN round=ROUND-05 variant=batch32 measured=yes
+RUN_PASS round=ROUND-05 variant=batch32 measured=yes elapsed=26.48 rss_kb=7941648 prefill_tps=8.62 8.38
+RUN_BEGIN round=ROUND-05 variant=tokenwise measured=yes
+RUN_PASS round=ROUND-05 variant=tokenwise measured=yes elapsed=54.88 rss_kb=7935764 prefill_tps=4.06 3.94
+RUN_BEGIN round=ROUND-06 variant=tokenwise measured=yes
+RUN_PASS round=ROUND-06 variant=tokenwise measured=yes elapsed=41.65 rss_kb=7935636 prefill_tps=5.25 5.33
+RUN_BEGIN round=ROUND-06 variant=batch32 measured=yes
+RUN_PASS round=ROUND-06 variant=batch32 measured=yes elapsed=25.52 rss_kb=7941520 prefill_tps=8.81 8.79
+RUN_BEGIN round=ROUND-07 variant=batch32 measured=yes
+RUN_PASS round=ROUND-07 variant=batch32 measured=yes elapsed=25.11 rss_kb=7941648 prefill_tps=8.95 8.92
+RUN_BEGIN round=ROUND-07 variant=tokenwise measured=yes
+RUN_PASS round=ROUND-07 variant=tokenwise measured=yes elapsed=40.91 rss_kb=7935632 prefill_tps=5.37 5.40
+RUN_BEGIN round=ROUND-08 variant=tokenwise measured=yes
+RUN_PASS round=ROUND-08 variant=tokenwise measured=yes elapsed=41.47 rss_kb=7935632 prefill_tps=5.35 5.25
+RUN_BEGIN round=ROUND-08 variant=batch32 measured=yes
+RUN_PASS round=ROUND-08 variant=batch32 measured=yes elapsed=26.09 rss_kb=7941648 prefill_tps=8.80 8.31
+RUN_BEGIN round=ROUND-09 variant=batch32 measured=yes
+RUN_PASS round=ROUND-09 variant=batch32 measured=yes elapsed=25.55 rss_kb=7941648 prefill_tps=8.81 8.75
+RUN_BEGIN round=ROUND-09 variant=tokenwise measured=yes
+RUN_PASS round=ROUND-09 variant=tokenwise measured=yes elapsed=7078.07 rss_kb=7935620 prefill_tps=4.25 5.09
+RUN_BEGIN round=ROUND-10 variant=tokenwise measured=yes
+RUN_PASS round=ROUND-10 variant=tokenwise measured=yes elapsed=43.46 rss_kb=7935708 prefill_tps=5.01 5.15
+RUN_BEGIN round=ROUND-10 variant=batch32 measured=yes
+RUN_PASS round=ROUND-10 variant=batch32 measured=yes elapsed=23.97 rss_kb=7941724 prefill_tps=9.33 9.50
