@@ -81,3 +81,8 @@ Valores tomados de los informes anteriores. Prefill = tok/s de procesamiento de 
 ---
 
 *Documento generado 2026-11-11. Índice de informes de inferencia LEONES.*
+
+
+### 18. Qwen3-8B — integración de prefill batched y AVX-VNNI 256-bit (03-12-2026)
+
+Validación física en MSI de la integración upstream llm.asm #112 sobre paged-KV #107: matriz diferencial K=256/288/320/352 PASS, seis inferencias Qwen3-8B Q8_0 y salidas normalizadas idénticas. Tres parejas A/B; mediana prefill 16,18 tok/s AVX2 frente a 18,79 AVX-VNNI (+16,1 %); decode 5,33 frente a 5,07 tok/s (−4,9 %). Resultado exploratorio, específico del protocolo; no demuestra mejora universal. [Informe](../research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/README.md) · [Transcript consolidado](../research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/MSI-VALIDATION-TRANSCRIPT.md) · [Manifiesto](../research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/ARTIFACT-MANIFEST.md) · [llm.asm PR #112](https://github.com/alesha-pro/llm.asm/pull/112).
