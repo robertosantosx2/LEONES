@@ -1,6 +1,6 @@
 # Inventario maestro de modelos, motores y pruebas locales
 
-**Última consolidación:** 2026-12-02 (incorporadas las campañas llm.asm/Qwen3-0.6B, 4B y 8B; A/B AVX2 vs AVX-VNNI; y el protocolo de prefill batched pendiente de validación MSI)
+**Última consolidación:** 2026-12-03 (incorporadas las campañas llm.asm/Qwen3-0.6B, 4B y 8B; A/B AVX2 vs AVX-VNNI; y el protocolo de prefill batched pendiente de validación MSI)
 **Repositorio:** [robertosantosx2/LEONES](https://github.com/robertosantosx2/LEONES)  
 **Equipo principal de referencia:** MSI Thin 15 B12UC · Intel Core i7-12650H · 14 GiB RAM · NVIDIA RTX 3050 Laptop 4 GiB · Ubuntu · driver 580.178.04 · CUDA 13.0.
 
@@ -1360,6 +1360,16 @@ Dos campañas completas sobre el mismo modelo, binarios identificados por SHA-25
 - Primera ejecución MSI: falló antes del primer warmup por un defecto del runner (`round: variable sin asignar`); no produjo inferencias ni métricas A/B. Se corrigió el ámbito de las variables en el runner (commit `a78acb577e65233cb612f0a39ab09445a451ee18`).
 - **Estado actual del expediente localizado:** pendiente de repetir la campaña con el runner corregido. No hay resultados de prefill batched que puedan publicarse todavía.
 - Protocolo, comandos, límites de recursos e incidencia: [Qwen3-8B — protocolo de prefill batched](https://github.com/robertosantosx2/LEONES/blob/research/qwen3-8b-batched-prefill-20261202/research/experiments/qwen3-8b-batched-prefill-20261202/README.md) · [runner](https://github.com/robertosantosx2/LEONES/blob/research/qwen3-8b-batched-prefill-20261202/research/experiments/qwen3-8b-batched-prefill-20261202/run_qwen3_8b_batched_prefill_ab.sh).
+
+### 9.7 Qwen3-8B Q8_0 — AVX-VNNI 256-bit runtime dispatch, equivalencia y A/B (03-12-2026)
+
+- PR upstream [alesha-pro/llm.asm #99](https://github.com/alesha-pro/llm.asm/pull/99), rama `feature/avx-vnni-q8-qwen3-8b-2026-12-03`, head `84518d9d677d013f4d551ad5aa9d21859202d0c7`; estado abierto, Ready for review, no fusionado.
+- Kernel Q8_0 256-bit VPDPBUSD con cuatro acumuladores por cuerpo de 128 elementos; detección CPUID.7.1:EAX[4], OSXSAVE/AVX y XCR0 XMM/YMM; fallback AVX2. AVX1 y SSE2 bare-metal compatibility builds incluidos en CI.
+- MSI i7-12650H, AVX2 + AVX-VNNI, CPU-only, Qwen3-8B Q8_0 (8.713.535.680 bytes; SHA-256 `7ec60f1784797259fad13e13339f342a9fb84881cc9dd6ac4513b7777d0a5c5f`), 8 hilos, contexto 512, prompt 30.
+- Diferencial hardware: K=256/288/320/352, dos cuerpos VNNI por caso, residuos AVX2 0/32/64/96; Q8 v1 FP32 y v2 FP16. Ocho comparaciones AVX2/VNNI con max abs diff 0.000e+00; máximo error vs FP32 3.815e-06 (<1e-5). PASS con `REQUIRE_AVX_VNNI=1`.
+- A/B de seis ejecuciones por variante, tres parejas alternadas: AVX2 mediana prefill/decode 12.845/5.035 tok/s; VNNI 15.205/5.115 tok/s (+18.4%/+1.59%). RSS aprox. 7.54 GiB; outputs idénticos. Resultado end-to-end de un solo MSI/configuración; no generalizar ni atribuir toda la mejora al kernel aislado.
+- CI [run #152](https://github.com/alesha-pro/llm.asm/actions/runs/47002754276): 5/5 jobs success, incluyendo AVX1, SSE2 bare-metal, make check-all, tests kernels, QEMU Q4_0/Q4_K/Q8_0 y benchmark.
+- Expediente completo (informe, transcripción consolidada y manifiesto): [Qwen3-8B AVX-VNNI 256-bit — 2026-12-03](../../research/experiments/qwen3-8b-avx-vnni-20261203/README.md). La transcripción de MSI es consolidada; los logs crudos locales del 03-12 no estuvieron disponibles para cargar. Los artefactos crudos de la campaña separada del 02-12 permanecen en su propio TAR/expediente.
 
 ### 9.6 Cobertura y exclusiones explícitas
 
