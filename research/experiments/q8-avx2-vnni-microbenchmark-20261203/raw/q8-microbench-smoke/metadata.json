@@ -1,0 +1,23 @@
+{
+  "commit": "ceac53e8bda194746dd81438489aac3bf97538e7",
+  "platform": "Linux-7.0.0-44-generic-x86_64-desconocido-with-glibc2.43",
+  "machine": "x86_64",
+  "cpu_flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities",
+  "binary_sha256": {
+    "avx2": "6cb3f9dda072d2f292c583f16d12240bcf695a1e35a9658f42dc3f5d84e4d351",
+    "avx_vnni": "5b59797fa213dbcc4f56797affb4a8cb3b7008607159b91c7300126521bcb9ba"
+  },
+  "K": [
+    256
+  ],
+  "rows": 8,
+  "warmups": 2,
+  "paired_samples": 2,
+  "iterations": 200,
+  "seed": 20261203,
+  "cpus": [
+    4
+  ],
+  "timer": "CLOCK_MONOTONIC_RAW",
+  "checksum_tolerance": 1e-05
+}
