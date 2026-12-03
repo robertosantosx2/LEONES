@@ -1,0 +1,180 @@
+=== Combined #98/#99 MSI validation ===
+commit: 46228fcf8f64b2086ac08c90ff467e8ea2b49fcd
+branch: 
+model: /home/ssantos/models/qwen3-8b-q8_0.asmbin
+threads=8 context=1024 generated_tokens=64
+model name	: 12th Gen Intel(R) Core(TM) i7-12650H
+avx2
+avx_vnni
+7ec60f1784797259fad13e13339f342a9fb84881cc9dd6ac4513b7777d0a5c5f  /home/ssantos/models/qwen3-8b-q8_0.asmbin
+
+=== 1/3: AVX2 vs AVX-VNNI differential kernel matrix ===
+===== AVX2/VNNI differential test: K=256 =====
+mkdir -p build/test-avx2-k256
+rm -f build/test-avx2-k256/.cfg_* build/test-avx2-k256/.fast_q8_* && touch build/test-avx2-k256/.cfg_q8_1_avx1_0_sse2_0_avxvnni_0_requirevnni_0_testk_256_vnni_1
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/syscalls.asm -o build/test-avx2-k256/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/math.asm -o build/test-avx2-k256/math.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/matmul.asm -o build/test-avx2-k256/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ -DREQUIRE_AVX_VNNI=0 -DTEST_K=256 01-qwen3-inference/test_math.asm -o build/test-avx2-k256/test_math.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test-avx2-k256/syscalls.o build/test-avx2-k256/math.o build/test-avx2-k256/matmul.o build/test-avx2-k256/test_math.o -o build/test-avx2-k256/test_math
+mkdir -p build/test-vnni-k256
+rm -f build/test-vnni-k256/.cfg_* build/test-vnni-k256/.fast_q8_* && touch build/test-vnni-k256/.cfg_q8_1_avx1_0_sse2_0_avxvnni_1_requirevnni_1_testk_256_vnni_1
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/syscalls.asm -o build/test-vnni-k256/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/math.asm -o build/test-vnni-k256/math.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/matmul.asm -o build/test-vnni-k256/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ -DREQUIRE_AVX_VNNI=1 -DTEST_K=256 01-qwen3-inference/test_math.asm -o build/test-vnni-k256/test_math.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test-vnni-k256/syscalls.o build/test-vnni-k256/math.o build/test-vnni-k256/matmul.o build/test-vnni-k256/test_math.o -o build/test-vnni-k256/test_math
+AVX2/VNNI Q8 v1 max_abs_diff = 0.000e+00
+AVX2/VNNI Q8 v2 max_abs_diff = 0.000e+00
+Detected matmul mode: FAST_Q8=1 (Q8_0xQ8_0)
+fast_expf_avx2   max_rel_err = 1.394e-07  (target < 1e-6)
+fast_sincosf sin max_abs_err = 2.940e-08  (target < 1e-6)
+fast_sincosf cos max_abs_err = 2.928e-08  (target < 1e-6)
+init_rope_freqs  max_abs_err = 4.366e-14  (target < 1e-12)
+rmsnorm_avx2     max_abs_err = 2.056e-07  (target < 1e-6)
+silu_mul_avx2    max_rel_err = 6.774e-08  (target < 1e-6)
+matmul_q8_0 v1   max_abs_err = 1.907e-06  (target < 1e-5, vs FP32=9.021e-02)
+matmul_q8_0 v2   max_abs_err = 1.431e-06  (target < 1e-5, vs FP32=9.022e-02)
+
+ALL PURE-ASM MATH & SIMD KERNEL UNIT TESTS PASSED!
+===== AVX2/VNNI differential test: K=288 =====
+mkdir -p build/test-avx2-k288
+rm -f build/test-avx2-k288/.cfg_* build/test-avx2-k288/.fast_q8_* && touch build/test-avx2-k288/.cfg_q8_1_avx1_0_sse2_0_avxvnni_0_requirevnni_0_testk_288_vnni_1
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/syscalls.asm -o build/test-avx2-k288/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/math.asm -o build/test-avx2-k288/math.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/matmul.asm -o build/test-avx2-k288/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ -DREQUIRE_AVX_VNNI=0 -DTEST_K=288 01-qwen3-inference/test_math.asm -o build/test-avx2-k288/test_math.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test-avx2-k288/syscalls.o build/test-avx2-k288/math.o build/test-avx2-k288/matmul.o build/test-avx2-k288/test_math.o -o build/test-avx2-k288/test_math
+mkdir -p build/test-vnni-k288
+rm -f build/test-vnni-k288/.cfg_* build/test-vnni-k288/.fast_q8_* && touch build/test-vnni-k288/.cfg_q8_1_avx1_0_sse2_0_avxvnni_1_requirevnni_1_testk_288_vnni_1
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/syscalls.asm -o build/test-vnni-k288/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/math.asm -o build/test-vnni-k288/math.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/matmul.asm -o build/test-vnni-k288/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ -DREQUIRE_AVX_VNNI=1 -DTEST_K=288 01-qwen3-inference/test_math.asm -o build/test-vnni-k288/test_math.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test-vnni-k288/syscalls.o build/test-vnni-k288/math.o build/test-vnni-k288/matmul.o build/test-vnni-k288/test_math.o -o build/test-vnni-k288/test_math
+AVX2/VNNI Q8 v1 max_abs_diff = 0.000e+00
+AVX2/VNNI Q8 v2 max_abs_diff = 0.000e+00
+Detected matmul mode: FAST_Q8=1 (Q8_0xQ8_0)
+fast_expf_avx2   max_rel_err = 1.394e-07  (target < 1e-6)
+fast_sincosf sin max_abs_err = 2.940e-08  (target < 1e-6)
+fast_sincosf cos max_abs_err = 2.928e-08  (target < 1e-6)
+init_rope_freqs  max_abs_err = 4.366e-14  (target < 1e-12)
+rmsnorm_avx2     max_abs_err = 2.056e-07  (target < 1e-6)
+silu_mul_avx2    max_rel_err = 6.774e-08  (target < 1e-6)
+matmul_q8_0 v1   max_abs_err = 1.907e-06  (target < 1e-5, vs FP32=1.094e-01)
+matmul_q8_0 v2   max_abs_err = 1.907e-06  (target < 1e-5, vs FP32=1.094e-01)
+
+ALL PURE-ASM MATH & SIMD KERNEL UNIT TESTS PASSED!
+===== AVX2/VNNI differential test: K=320 =====
+mkdir -p build/test-avx2-k320
+rm -f build/test-avx2-k320/.cfg_* build/test-avx2-k320/.fast_q8_* && touch build/test-avx2-k320/.cfg_q8_1_avx1_0_sse2_0_avxvnni_0_requirevnni_0_testk_320_vnni_1
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/syscalls.asm -o build/test-avx2-k320/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/math.asm -o build/test-avx2-k320/math.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/matmul.asm -o build/test-avx2-k320/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ -DREQUIRE_AVX_VNNI=0 -DTEST_K=320 01-qwen3-inference/test_math.asm -o build/test-avx2-k320/test_math.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test-avx2-k320/syscalls.o build/test-avx2-k320/math.o build/test-avx2-k320/matmul.o build/test-avx2-k320/test_math.o -o build/test-avx2-k320/test_math
+mkdir -p build/test-vnni-k320
+rm -f build/test-vnni-k320/.cfg_* build/test-vnni-k320/.fast_q8_* && touch build/test-vnni-k320/.cfg_q8_1_avx1_0_sse2_0_avxvnni_1_requirevnni_1_testk_320_vnni_1
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/syscalls.asm -o build/test-vnni-k320/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/math.asm -o build/test-vnni-k320/math.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/matmul.asm -o build/test-vnni-k320/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ -DREQUIRE_AVX_VNNI=1 -DTEST_K=320 01-qwen3-inference/test_math.asm -o build/test-vnni-k320/test_math.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test-vnni-k320/syscalls.o build/test-vnni-k320/math.o build/test-vnni-k320/matmul.o build/test-vnni-k320/test_math.o -o build/test-vnni-k320/test_math
+AVX2/VNNI Q8 v1 max_abs_diff = 0.000e+00
+AVX2/VNNI Q8 v2 max_abs_diff = 0.000e+00
+Detected matmul mode: FAST_Q8=1 (Q8_0xQ8_0)
+fast_expf_avx2   max_rel_err = 1.394e-07  (target < 1e-6)
+fast_sincosf sin max_abs_err = 2.940e-08  (target < 1e-6)
+fast_sincosf cos max_abs_err = 2.928e-08  (target < 1e-6)
+init_rope_freqs  max_abs_err = 4.366e-14  (target < 1e-12)
+rmsnorm_avx2     max_abs_err = 2.056e-07  (target < 1e-6)
+silu_mul_avx2    max_rel_err = 6.774e-08  (target < 1e-6)
+matmul_q8_0 v1   max_abs_err = 3.815e-06  (target < 1e-5, vs FP32=1.246e-01)
+matmul_q8_0 v2   max_abs_err = 1.907e-06  (target < 1e-5, vs FP32=1.245e-01)
+
+ALL PURE-ASM MATH & SIMD KERNEL UNIT TESTS PASSED!
+===== AVX2/VNNI differential test: K=352 =====
+mkdir -p build/test-avx2-k352
+rm -f build/test-avx2-k352/.cfg_* build/test-avx2-k352/.fast_q8_* && touch build/test-avx2-k352/.cfg_q8_1_avx1_0_sse2_0_avxvnni_0_requirevnni_0_testk_352_vnni_1
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/syscalls.asm -o build/test-avx2-k352/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/math.asm -o build/test-avx2-k352/math.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/matmul.asm -o build/test-avx2-k352/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ -DREQUIRE_AVX_VNNI=0 -DTEST_K=352 01-qwen3-inference/test_math.asm -o build/test-avx2-k352/test_math.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test-avx2-k352/syscalls.o build/test-avx2-k352/math.o build/test-avx2-k352/matmul.o build/test-avx2-k352/test_math.o -o build/test-avx2-k352/test_math
+mkdir -p build/test-vnni-k352
+rm -f build/test-vnni-k352/.cfg_* build/test-vnni-k352/.fast_q8_* && touch build/test-vnni-k352/.cfg_q8_1_avx1_0_sse2_0_avxvnni_1_requirevnni_1_testk_352_vnni_1
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/syscalls.asm -o build/test-vnni-k352/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/math.asm -o build/test-vnni-k352/math.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/matmul.asm -o build/test-vnni-k352/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ -DREQUIRE_AVX_VNNI=1 -DTEST_K=352 01-qwen3-inference/test_math.asm -o build/test-vnni-k352/test_math.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test-vnni-k352/syscalls.o build/test-vnni-k352/math.o build/test-vnni-k352/matmul.o build/test-vnni-k352/test_math.o -o build/test-vnni-k352/test_math
+AVX2/VNNI Q8 v1 max_abs_diff = 0.000e+00
+AVX2/VNNI Q8 v2 max_abs_diff = 0.000e+00
+Detected matmul mode: FAST_Q8=1 (Q8_0xQ8_0)
+fast_expf_avx2   max_rel_err = 1.394e-07  (target < 1e-6)
+fast_sincosf sin max_abs_err = 2.940e-08  (target < 1e-6)
+fast_sincosf cos max_abs_err = 2.928e-08  (target < 1e-6)
+init_rope_freqs  max_abs_err = 4.366e-14  (target < 1e-12)
+rmsnorm_avx2     max_abs_err = 2.056e-07  (target < 1e-6)
+silu_mul_avx2    max_rel_err = 6.774e-08  (target < 1e-6)
+matmul_q8_0 v1   max_abs_err = 9.537e-07  (target < 1e-5, vs FP32=1.665e-01)
+matmul_q8_0 v2   max_abs_err = 9.537e-07  (target < 1e-5, vs FP32=1.665e-01)
+
+ALL PURE-ASM MATH & SIMD KERNEL UNIT TESTS PASSED!
+
+=== 2/3: build independent inference binaries ===
+mkdir -p build-msi-avx2
+rm -f build-msi-avx2/.cfg_* build-msi-avx2/.fast_q8_* && touch build-msi-avx2/.cfg_q8_1_avx1_0_sse2_0_avxvnni_0_requirevnni_0_testk_288_vnni_1
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/syscalls.asm -o build-msi-avx2/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/math.asm -o build-msi-avx2/math.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/matmul.asm -o build-msi-avx2/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/threads.asm -o build-msi-avx2/threads.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/tokenizer.asm -o build-msi-avx2/tokenizer.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/pretok.asm -o build-msi-avx2/pretok.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ shared/transformer.asm -o build-msi-avx2/transformer.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=0 -DVNNI=1 -Ishared/ 01-qwen3-inference/main.asm -o build-msi-avx2/main.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build-msi-avx2/syscalls.o build-msi-avx2/math.o build-msi-avx2/matmul.o build-msi-avx2/threads.o build-msi-avx2/tokenizer.o build-msi-avx2/pretok.o build-msi-avx2/transformer.o build-msi-avx2/main.o -o build-msi-avx2/asm-llm
+mkdir -p build-msi-vnni
+rm -f build-msi-vnni/.cfg_* build-msi-vnni/.fast_q8_* && touch build-msi-vnni/.cfg_q8_1_avx1_0_sse2_0_avxvnni_1_requirevnni_0_testk_288_vnni_1
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/syscalls.asm -o build-msi-vnni/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/math.asm -o build-msi-vnni/math.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/matmul.asm -o build-msi-vnni/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/threads.asm -o build-msi-vnni/threads.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/tokenizer.asm -o build-msi-vnni/tokenizer.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/pretok.asm -o build-msi-vnni/pretok.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ shared/transformer.asm -o build-msi-vnni/transformer.o
+nasm -f elf64 -DFAST_Q8=1 -DAVX1=0 -DAVX_VNNI=1 -DVNNI=1 -Ishared/ 01-qwen3-inference/main.asm -o build-msi-vnni/main.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build-msi-vnni/syscalls.o build-msi-vnni/math.o build-msi-vnni/matmul.o build-msi-vnni/threads.o build-msi-vnni/tokenizer.o build-msi-vnni/pretok.o build-msi-vnni/transformer.o build-msi-vnni/main.o -o build-msi-vnni/asm-llm
+4dbb183383f9699d12a335342d6b9ad4a433492c5a42fcf48500f563297b41fc  build-msi-avx2/asm-llm
+dab6c3df2d8841ea94b69e3491347d73acb96cb9ea6fea4aa88e0cc46f76c178  build-msi-vnni/asm-llm
+
+=== 3/3: paired end-to-end batched-prefill A/B ===
+--- pair=pair1 variant=avx2 ---
+[asm-llm] prefill: 572 tok in 39550.92 ms (14.46 tok/s)
+[asm-llm] decode : 64 tok in 16133.79 ms (3.90 tok/s, threads=8)
+wall_seconds=56
+--- pair=pair1 variant=vnni ---
+[asm-llm] prefill: 572 tok in 30445.50 ms (18.79 tok/s)
+[asm-llm] decode : 64 tok in 12436.75 ms (5.07 tok/s, threads=8)
+wall_seconds=43
+--- pair=pair2 variant=vnni ---
+[asm-llm] prefill: 572 tok in 30155.54 ms (18.97 tok/s)
+[asm-llm] decode : 64 tok in 13132.25 ms (4.80 tok/s, threads=8)
+wall_seconds=43
+--- pair=pair2 variant=avx2 ---
+[asm-llm] prefill: 572 tok in 33506.46 ms (17.07 tok/s)
+[asm-llm] decode : 64 tok in 11847.80 ms (5.32 tok/s, threads=8)
+wall_seconds=45
+--- pair=pair3 variant=avx2 ---
+[asm-llm] prefill: 572 tok in 35355.92 ms (16.18 tok/s)
+[asm-llm] decode : 64 tok in 11828.53 ms (5.33 tok/s, threads=8)
+wall_seconds=47
+--- pair=pair3 variant=vnni ---
+[asm-llm] prefill: 572 tok in 32890.01 ms (17.39 tok/s)
+[asm-llm] decode : 64 tok in 11684.91 ms (5.39 tok/s, threads=8)
+wall_seconds=45
+
+=== RESULT ===
+PASS: AVX2/VNNI kernel differential matrix and six end-to-end runs completed.
+PASS: all six normalized generation outputs are identical.
+Logs and hashes: /home/ssantos/llm-asm-integration-20261203/artifacts/msi-avx-vnni-integration-20261203T211442Z
