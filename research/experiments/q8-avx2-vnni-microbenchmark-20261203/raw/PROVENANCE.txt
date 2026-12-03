@@ -1,0 +1,21 @@
+Date: 2026-12-03T10:30:20+01:00
+Source: /home/ssantos/llm-asm-q8-kernel-microbench
+Source commit: ceac53e8bda194746dd81438489aac3bf97538e7
+Source branch: research/q8-kernel-microbench-2026-12-03
+Host: ssantos-msi
+Kernel: Linux ssantos-msi 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 x86_64 GNU/Linux
+
+CPU(s):                                   16
+Lista de la(s) CPU(s) en línea:           0-15
+Nombre del modelo:                        12th Gen Intel(R) Core(TM) i7-12650H
+«Socket(s)»:                              1
+CPU(s) factor de escala MHz:              25%
+CPU MHz máx.:                             4700,0000
+CPU MHz mín.:                             400,0000
+CPU(s) del nodo NUMA 0:                   0-15
+
+avx2
+avx_vnni
+
+CPU 4 governor:
+powersave

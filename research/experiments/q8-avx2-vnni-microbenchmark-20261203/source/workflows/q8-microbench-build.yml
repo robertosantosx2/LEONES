@@ -1,0 +1,24 @@
+name: Q8 kernel microbenchmark build
+
+on:
+  pull_request:
+    paths:
+      - "shared/matmul.asm"
+      - "shared/isa.inc"
+      - "shared/constants.inc"
+      - "research/benchmarks/q8-avx2-vnni-microbenchmark-20261203/**"
+      - "scripts/bench_q8_kernel.py"
+      - "Makefile"
+  push:
+    branches:
+      - "research/q8-kernel-microbench-2026-12-03"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install -y nasm
+      - name: Build AVX2 and AVX-VNNI benchmark binaries
+        run: make bench-q8-kernel-build
