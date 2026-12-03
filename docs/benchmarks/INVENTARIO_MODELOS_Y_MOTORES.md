@@ -1368,3 +1368,13 @@ Dos campañas completas sobre el mismo modelo, binarios identificados por SHA-25
 - Las validaciones CI, auditorías de metadatos, exportaciones de pesos y pruebas de formato se registran como gates de software/datos, no como inferencia o benchmark.
 - No se han encontrado en la rama `main` expedientes experimentales de Tessera o Cortheon; sus menciones de checkout/prospección no bastan para atribuirles una ejecución reproducible en LEONES. Se mantienen fuera de este inventario hasta que exista expediente versionado.
 
+
+
+### 9.7 Qwen3-8B Q8_0 — integración de prefill batched + AVX-VNNI 256-bit sobre paged-KV (03-12-2026)
+
+- Integración de upstream llm.asm PR #112 sobre main con paged-KV de #107; combina prefill batched de #98 con AVX-VNNI 256-bit de #99. MSI Thin 15 B12UC, i7-12650H, CPU-only, Qwen3-8B Q8_0, 8 hilos, contexto 1024, prompt 572 tokens, generación 64 tokens.
+- Validación MSI: matriz diferencial AVX2/VNNI K=256/288/320/352 PASS; builds separados PASS; seis inferencias PASS; las seis salidas normalizadas son idénticas.
+- A/B (3 parejas): mediana prefill AVX2 16,18 vs AVX-VNNI 18,79 tok/s (+16,1 %); mediana decode AVX2 5,33 vs VNNI 5,07 tok/s (−4,9 %). Mejora de prefill observada en las tres parejas; decode no mejora consistentemente. Resultado exploratorio específico de esta carga, no generalizable.
+- SHA-256 modelo: `7ec60f1784797259fad13e13339f342a9fb84881cc9dd6ac4513b7777d0a5c5f`. Binarios AVX2 y VNNI y logs completos permanecen en MSI; hashes y transcript consolidado registrados en el expediente.
+- CI #47191877491: cinco jobs PASS, incluyendo QEMU Q8_0 prefill de 572 tokens y smokes Q4_0/Q4_K/Q8_0. CI no sustituye la validación física.
+- Expediente: [integración Qwen3 batched-prefill + AVX-VNNI, 2026-12-03](../research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/README.md) · [PR upstream #112](https://github.com/alesha-pro/llm.asm/pull/112).
