@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Catálogo visual de sitios web y proyectos descubiertos por LEONES.">
+<title>LEONES · Explorador de descubrimientos web</title>
+<style>
+:root{color-scheme:dark;--bg:#090d16;--panel:#111a2a;--panel2:#172238;--line:#263650;--ink:#edf3ff;--muted:#a8b7ce;--gold:#e4b85d;--blue:#77b7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1d3150 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:30px clamp(18px,4vw,58px) 25px;border-bottom:1px solid var(--line);background:linear-gradient(110deg,#101a2b 0%,#0c1320 70%,#1b1720 100%)}
+.brand{display:flex;align-items:center;gap:18px;max-width:1500px;margin:auto}.mark{width:68px;height:68px;flex:none}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.22em;font-weight:800}.brand h1{margin:2px 0 4px;font-size:clamp(25px,4vw,42px);letter-spacing:-.04em}.brand p{margin:0;color:var(--muted);max-width:760px}
+main{max-width:1500px;margin:auto;padding:26px clamp(14px,3vw,42px) 60px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}.stat{background:#121d2e;border:1px solid var(--line);border-radius:12px;padding:10px 15px}.stat b{color:var(--gold);font-size:19px;margin-right:6px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;position:sticky;top:0;background:#090d16eF;padding:12px 0;z-index:3;backdrop-filter:blur(12px)}input,select{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 13px;font:inherit}input{flex:1;min-width:220px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#0d1523}table{width:100%;border-collapse:collapse;min-width:800px}th{text-align:left;color:var(--gold);font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:#172238;position:sticky;top:62px}th,td{padding:13px 14px;border-bottom:1px solid #22314a;vertical-align:middle}tbody tr:hover{background:#172238}tbody tr:last-child td{border-bottom:0}
+.cover{width:92px;height:58px;border-radius:9px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#203653,#141b2a);border:1px solid #344766;color:#f1c96e;font-weight:800;font-size:19px;letter-spacing:.04em}.cover img{width:100%;height:100%;object-fit:contain;padding:8px;background:#f6f8fc}.name{font-weight:750}.meta{font-size:12px;color:var(--muted);margin-top:3px}.desc{max-width:580px;color:#c5d0e0}.link a{color:var(--blue);text-decoration:none;overflow-wrap:anywhere}.link a:hover{text-decoration:underline}.tag{display:inline-block;padding:3px 8px;border:1px solid #3a4b67;border-radius:999px;color:#c6d6ec;font-size:11px;white-space:nowrap}.empty{text-align:center;padding:35px;color:var(--muted)}footer{margin-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:700px){header{padding-top:22px}.mark{width:52px;height:52px}.toolbar{position:static}main{padding-top:16px}}
+@media print{body{background:white;color:#111}header{background:#172238!important;print-color-adjust:exact}.toolbar{display:none}.table-wrap{overflow:visible}table{min-width:0}th{position:static}a{color:#1454a0}}
+</style></head><body>
+<header><div class="brand">
+<svg class="mark" viewBox="0 0 100 100" role="img" aria-label="LEONES"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#f6d889"/><stop offset="1" stop-color="#bd8735"/></linearGradient></defs><path d="M50 4 88 20v29c0 24-16 39-38 47C28 88 12 73 12 49V20z" fill="#17283e" stroke="url(#g)" stroke-width="3"/><path d="M50 19 63 30l-4 12 10 10-7 18-12 9-12-9-7-18 10-10-4-12z" fill="none" stroke="url(#g)" stroke-width="3" stroke-linejoin="round"/><path d="M38 43h8m8 0h8M43 57l7 5 7-5" fill="none" stroke="#f6d889" stroke-width="3" stroke-linecap="round"/><path d="M24 28 15 20m61 8 9-8" stroke="#f6d889" stroke-width="3" stroke-linecap="round"/></svg>
+<div><div class="eyebrow">LEONES · DISCOVERY INTELLIGENCE</div><h1>Explorador de descubrimientos web</h1><p>Directorio visual de proyectos, herramientas y recursos detectados por la prospección federada de LEONES. Busca, filtra y abre cada fuente desde una única página.</p></div>
+</div></header>
+<main><div class="stats"><div class="stat"><b id="total">0</b> sitios únicos</div><div class="stat"><b>0</b> fuentes</div><div class="stat"><b>04·12·2026</b> corte del catálogo</div></div>
+<div class="toolbar"><input id="q" type="search" placeholder="Buscar nombre, descripción o dominio…"><select id="src"><option value="">Todas las fuentes</option></select><select id="cat"><option value="">Todas las categorías</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>Carátula</th><th>Proyecto / website</th><th>Descripción</th><th>Fuente</th><th>Enlace</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty" hidden>No hay resultados para esos filtros.</div></div>
+<footer>Catálogo de descubrimientos; la inclusión no implica validación, auditoría de seguridad ni aprobación por LEONES. Las carátulas usan el favicon del dominio cuando está disponible y muestran iniciales como alternativa. Datos integrados en este HTML: no necesita servidor ni fichero JSON externo.</footer></main>
+<script>
+const DATA=[];
+const $=id=>document.getElementById(id);
+function initials(s){return (s||"?").split(/[\s/_-]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()}
+function host(url){try{return new URL(url).hostname.replace(/^www\./,"")}catch{return ""}}
+function render(){const q=$("q").value.toLowerCase().trim(),src=$("src").value,cat=$("cat").value;
+const rows=DATA.filter(x=>(!src||x.source===src)&&(!cat||x.category===cat)&&(!q||[x.name,x.description,x.url,host(x.url)].join(" ").toLowerCase().includes(q)));
+$("rows").innerHTML=rows.map(x=>{const fav="https://www.google.com/s2/favicons?domain="+encodeURIComponent(host(x.url))+"&sz=128";return '<tr><td><div class="cover"><img loading="lazy" src="'+fav+'" alt="" onerror="this.remove();this.parentElement.textContent='+JSON.stringify(initials(x.name))+'"></div></td><td><div class="name">'+escapeHtml(x.name)+'</div><div class="meta">'+escapeHtml(host(x.url))+(x.license?' · '+escapeHtml(x.license):'')+'</div></td><td class="desc">'+escapeHtml(x.description||"Sin descripción en la fuente original.")+'</td><td><span class="tag">'+escapeHtml(x.source)+'</span></td><td class="link"><a href="'+escapeAttr(x.url)+'" target="_blank" rel="noopener noreferrer">Visitar sitio ↗</a></td></tr>'}).join("");
+$("empty").hidden=rows.length!==0;$("total").textContent=rows.length}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(s){return escapeHtml(s)}
+["q","src","cat"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",render));render();
+</script></body></html>
