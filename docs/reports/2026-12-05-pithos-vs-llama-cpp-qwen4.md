@@ -81,3 +81,10 @@ Resultado medido: llama.cpp v1.1.1 CUDA fue más rápido que Pithos 0.9.2 Vulkan
 
 ---
 Informe de síntesis. Los informes de motor mantienen la evidencia primaria separada.
+
+
+## 8. Inventario de evidencia bruta y estado de transferencia
+
+La evidencia original identificada en el MSI está inventariada en los informes fuente enlazados arriba. En concreto, Pithos dispone de logs de ejecuciones, telemetría CPU/GPU/memoria/NVMe y log de descarga; llama.cpp dispone de cinco logs válidos con razonamiento desactivado, una ejecución exploratoria con razonamiento activado y el log/código de salida de compilación CUDA.
+
+A fecha de este informe, los ficheros originales no se han transferido a GitHub. Este documento es una síntesis derivada de sus métricas, no sustituye los logs brutos. El paquete comparativo debe contener solo la evidencia necesaria de ambos motores y su manifiesto de hashes, manteniendo los originales en sus paquetes separados.
