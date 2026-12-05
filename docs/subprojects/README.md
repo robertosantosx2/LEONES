@@ -13,6 +13,8 @@ Los subproyectos amplían LEONES sin convertirlos en dependencias obligatorias d
 | Open-dCoder | modelo de difusión de texto y evaluación local | [`Open-dCoder/README.md`](Open-dCoder/README.md) · [`Open-dCoder/EXECUTIVE-SUMMARY.md`](Open-dCoder/EXECUTIVE-SUMMARY.md) | V1/V2 single-sequence + V3 batch real en RTX 3050 |
 | LEONES Lab Agent | agente local autocontenido en Rust para diagnóstico, inventario, asistencia LLM y benchmarks supervisados | [`../../projects/leones-lab-agent/README.md`](../../projects/leones-lab-agent/README.md) | v0.5.0: inventario; LLM solo loopback; runners llama-bench y TensorFold native con --approve, recibos separados y evidencia JSON; compilación estática musl |
 | TensorFold | runtime de inferencia local y auditoría de memoria CUDA | [`TensorFold/README.md`](TensorFold/README.md) · [`TensorFold/CUDA-MEMORY-REGRESSION-2026-11-01.md`](TensorFold/CUDA-MEMORY-REGRESSION-2026-11-01.md) | Qwen3.5-4B; regresión de scratch 128→4096 filas; reproducción física pendiente |
+| Pithos | motor de inferencia local; expediente de validación física | [Validación Qwen4-35B-A3B 0.9.2/Vulkan](Pithos/validation/2026-12-05-pithos-0.9.2-qwen4-vulkan.md) | MSI RTX 3050: cinco muestras, telemetría y límites de memoria; evidencias archivadas |
+| llama.cpp | runtime de inferencia GGML; expediente de validación física | [Validación Qwen4-35B-A3B v1.1.1/CUDA](llama.cpp/validation/2026-12-05-llama-cpp-v1.1.1-qwen4-cuda.md) | MSI RTX 3050: build CUDA y cinco muestras válidas; comparativa con Pithos documentada por separado |
 | nvdriver | driver NVIDIA experimental para Linux (kernel-space, Rust/C) | [`nvdriver/README.md`](nvdriver/README.md) · [upstream](https://github.com/QuixiAI/nvdriver) | Submódulo fijado a `4472b75`; investigación documental; sin build, instalación ni validación física LEONES |
 
 ### Piezas relacionadas
@@ -28,6 +30,10 @@ Los subproyectos amplían LEONES sin convertirlos en dependencias obligatorias d
 - [`../EVALUACION_AGENTIC_TESTS.md`](../EVALUACION_AGENTIC_TESTS.md) — evaluación común.
 - [`../../benchmarks/agentic/README.md`](../../benchmarks/agentic/README.md) — batería agentiva.
 - [`../../schemas/result.schema.json`](../../schemas/result.schema.json) — contrato de resultado.
+
+## Validaciones de motores: Pithos y llama.cpp
+
+Los directorios `Pithos/validation/` y `llama.cpp/validation/` contienen expedientes de ejecuciones físicas, no contratos de integración ni afirmaciones de compatibilidad universal. La campaña Qwen4 del 5-dic-2026 usa el mismo modelo GGUF, pero motores, backends y políticas de offload distintos. Consulta la [comparativa](../reports/2026-12-05-pithos-vs-llama-cpp-qwen4.md) y el [archivo de evidencias verificables](../reports/evidence/qwen4-2026-12-05/README.md); los resultados no aíslan causalmente CUDA frente a Vulkan.
 
 ## LLMFit
 
