@@ -101,6 +101,7 @@ La directiva es transversal a la raíz de LEONES y sus subproyectos. Su adopció
 - [TwIL-8B Q4_K_M — RTX 3050](docs/TWIL-8B-Q4_K_M-RTX3050-2026-11-05.md).
 - [Pithos 0.5.0 + LFM3-1.7B](docs/PITHOS-LFM3-1.7B-RTX3050-2026-11-06.md).
 - [Pithos 0.5.1 — CPU/Intel Vulkan/NVIDIA Vulkan, PP/TG y artefactos](docs/PITHOS-LFM3-1.7B-RTX3050-2026-11-07.md).
+- [Qwen4-35B-A3B — Pithos 0.9.2/Vulkan y llama.cpp v1.1.1/CUDA](docs/reports/2026-12-05-pithos-vs-llama-cpp-qwen4.md): benchmark comparativo, límites metodológicos y [paquetes originales con SHA-256](docs/reports/evidence/qwen4-2026-12-05/README.md).
 - [MiniCPM5-2B Q4_K_M — llama.cpp CUDA y evaluación DSpark](docs/MINICPM5-2B-RTX3050-2026-11-11.md).
 - [Qwen3.5-9B — evaluación de viabilidad (ESTIMATED, no benchmark físico)](docs/QWEN3.5-9B-RTX3050-2026-11-11.md).
 - [Spark-X2.6-4B-abliterated](docs/benchmarks/spark-x26-4b-abliterated-rtx3050-2026-10-30.md).
