@@ -86,3 +86,14 @@ Valores tomados de los informes anteriores. Prefill = tok/s de procesamiento de 
 ### 18. Qwen3-8B — integración de prefill batched y AVX-VNNI 256-bit (03-12-2026)
 
 Validación física en MSI de la integración upstream llm.asm #112 sobre paged-KV #107: matriz diferencial K=256/288/320/352 PASS, seis inferencias Qwen3-8B Q8_0 y salidas normalizadas idénticas. Tres parejas A/B; mediana prefill 16,18 tok/s AVX2 frente a 18,79 AVX-VNNI (+16,1 %); decode 5,33 frente a 5,07 tok/s (−4,9 %). Resultado exploratorio, específico del protocolo; no demuestra mejora universal. [Informe](../research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/README.md) · [Transcript consolidado](../research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/MSI-VALIDATION-TRANSCRIPT.md) · [Manifiesto](../research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/ARTIFACT-MANIFEST.md) · [llm.asm PR #112](https://github.com/alesha-pro/llm.asm/pull/112).
+
+
+### 19. Qwen4-35B-A3B — Pithos Vulkan frente a llama.cpp CUDA (05-12-2026)
+
+Campaña física en MSI Thin 15 B12UC / RTX 3050 Laptop 4 GiB con el mismo modelo GGUF UD-IQ2_XXS y cinco repeticiones válidas por motor. Pithos 0.9.2/Vulkan: generación media 1,740 tok/s (últimas tres: 1,689). llama.cpp v1.1.1/CUDA: 9,28 tok/s (últimas tres: 10,20). Las razones observadas (5,33× en medias; 6,04× en últimas tres) no constituyen una comparación causal de backends: cambian motor, kernels y política de offload; los expertos MoE permanecen en CPU en ambos casos. No extrapolar a otros modelos ni hardware.
+
+- [Informe comparativo](2026-12-05-pithos-vs-llama-cpp-qwen4.md).
+- [Expediente Pithos 0.9.2/Vulkan](../subprojects/Pithos/validation/2026-12-05-pithos-0.9.2-qwen4-vulkan.md).
+- [Expediente llama.cpp v1.1.1/CUDA](../subprojects/llama.cpp/validation/2026-12-05-llama-cpp-v1.1.1-qwen4-cuda.md).
+- [Paquetes originales, CSV y manifiestos SHA-256](evidence/qwen4-2026-12-05/README.md).
+- [PR #310 — archivo de evidencias fusionado](https://github.com/robertosantosx2/LEONES/pull/310).
