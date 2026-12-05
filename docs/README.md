@@ -101,6 +101,10 @@ Las cuatro capas de conocimiento permanecen separadas: **fuente → evidencia �
 - [`completed/H09-CABE-RULA.md`](completed/H09-CABE-RULA.md) — CABE/RULA.
 - [`PITHOS-LFM3-1.7B-RTX3050-2026-11-06.md`](PITHOS-LFM3-1.7B-RTX3050-2026-11-06.md) — Pithos 0.5.0, benchmark inicial LFM3-1.7B en RTX 3050.
 - [`PITHOS-LFM3-1.7B-RTX3050-2026-11-07.md`](PITHOS-LFM3-1.7B-RTX3050-2026-11-07.md) — Pithos 0.5.1, comparativa CPU/Intel Vulkan/NVIDIA Vulkan y barrido PP/TG; enlaza CSV, registro y script reproducible en `artifacts/pithos-0.5.1-2026-11-07/`.
+- [`subprojects/Pithos/validation/2026-12-05-pithos-0.9.2-qwen4-vulkan.md`](subprojects/Pithos/validation/2026-12-05-pithos-0.9.2-qwen4-vulkan.md) — Pithos 0.9.2 con Qwen4-35B-A3B UD-IQ2_XXS en Vulkan, cinco ejecuciones y telemetría MSI RTX 3050.
+- [`subprojects/llama.cpp/validation/2026-12-05-llama-cpp-v1.1.1-qwen4-cuda.md`](subprojects/llama.cpp/validation/2026-12-05-llama-cpp-v1.1.1-qwen4-cuda.md) — llama.cpp v1.1.1 con CUDA, cinco ejecuciones válidas y registro de compilación.
+- [`reports/2026-12-05-pithos-vs-llama-cpp-qwen4.md`](reports/2026-12-05-pithos-vs-llama-cpp-qwen4.md) — comparación de ambos motores, con cautelas sobre la falta de equivalencia causal entre backends.
+- [`reports/evidence/qwen4-2026-12-05/README.md`](reports/evidence/qwen4-2026-12-05/README.md) — índice de los paquetes originales y manifiestos SHA-256 publicados.
 
 ### Integraciones
 
