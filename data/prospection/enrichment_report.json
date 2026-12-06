@@ -1,9 +1,9 @@
 {
   "input": "data/prospection/discovery_input.ndjson",
   "output": "data/prospection/enriched_discoveries.ndjson",
-  "repositories_processed": 259,
+  "repositories_processed": 258,
   "enriched_ok": 78,
-  "non_github_preserved": 172,
+  "non_github_preserved": 171,
   "errors": 9,
   "github_token_used": true,
   "diagnostics": [

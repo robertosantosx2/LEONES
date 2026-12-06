@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T13:26:18.096255+00:00",
+  "generated_at": "2026-12-06T13:36:51.944110+00:00",
   "registered_sources": 24,
   "sources": [
     {
@@ -52,8 +52,8 @@
       "url": "https://savannah.gnu.org/",
       "kind": "forge",
       "priority": "high",
-      "status": "reachable",
-      "http_status": 200,
+      "status": "http_error",
+      "http_status": 502,
       "final_url": "https://savannah.gnu.org/",
       "authentication_configured": false
     },
