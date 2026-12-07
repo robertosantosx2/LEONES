@@ -264,3 +264,11 @@ Se añaden dos repositorios no presentes en el corte anterior y se amplían tres
 | P2 | ESP32-C3 offload externo | Sólo si interesa host-assisted: medir throughput del enlace, overhead de serialización, jitter, backpressure y fallos; etiquetar como no autónomo. |
 
 **Criterio de promoción LEONES:** fijar commit, licencia de código y pesos, hashes, placa/revisión, firmware, protocolo, corpus, tokenizer, contexto y artefactos. Tests host y QEMU conservan etiqueta distinta de HIL físico.
+
+
+### Verificación de actividad GitHub (revisión API, 2026-12-07)
+
+- Super-mini AI: el repositorio declara última publicación/push el **2026-08-21**; el último commit de la rama principal inspeccionado es una actualización de autor/documentación. Por tanto, es un descubrimiento tardío, no un proyecto con mantenimiento reciente.
+- ESP32-Tiny-LLM greenhouse: último push/commit observado **2026-09-30**. La documentación está muy elaborada, pero el proyecto está pausado esperando hardware; no tratarlo como firmware físicamente validado.
+- Bellman Rust PLE: último push/commit observado **2026-08-20**. El README detalla 10,50 tok/s, mientras que la descripción corta del repositorio aún indica 9,4 tok/s; conservar la cifra del benchmark documentado con su protocolo y anotar que el metadata/About está desactualizado.
+- Los tres repositorios no presentan actividad de código en la ventana 30-11 a 07-12. Esta comprobación de actividad evita confundir la fecha de descubrimiento o de indexación web con la fecha de actualización upstream.
