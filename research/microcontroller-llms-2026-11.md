@@ -203,3 +203,64 @@ La búsqueda indexada de X.com no devolvió publicaciones individuales que pudie
 | P2 | Mantener cluster SPI/ESP-NOW en espera de una traza útil | Bytes/activación, latencia por salto, pérdida, backpressure, tokens/s y energía; no usar instrucción/s de simulador como latencia. |
 
 **Criterio de promoción:** no alterar prioridades ni aceptar candidatos automáticamente. Fijar commit, licencia de código/modelo, hashes, tokenizer, hardware, build, contexto, protocolo y artefactos antes de una campaña LEONES.
+
+
+
+## Prospección 2026-12-07 — corte 2026-11-30 a 2026-12-07
+
+### Resumen y deduplicación
+
+No se detecta una nueva demostración de LLM autónomo en MCU con evidencia pública suficiente publicada entre el 30-11 y el 07-12. El post comunitario más reciente (Reddit, 05-12) describe un nodo ESP32 LoRa/BLE que recoge sensores y hace de puente; el STT, Gemma cuantizado y el vault se ejecutan en un teléfono, no en el ESP32. Se excluye del catálogo de LLM ejecutables en MCU.
+
+Se añaden dos repositorios no presentes en el corte anterior y se amplían tres líneas ya catalogadas. No se duplican micro-qwen3, Atome, ESP-LLM, NeedleBench, PLE, los clusters, doryiii ni los antecedentes de MoE/Flash.
+
+**Estado LEONES:** cero builds, flasheos, ejecuciones o validaciones físicas nuevas. Todos los números siguientes son claims de terceros o tests de sus propios autores; ninguno se promueve a MEASURED.
+
+### Nuevos descubrimientos / adiciones al radar
+
+| Proyecto / fuente | Arquitectura, hardware y memoria | Métricas publicadas | Licencia, ejecutabilidad y evaluación | Confianza / riesgo |
+|---|---|---|---|---|
+| [Ngducok/esp32s3-Super-mini-AI](https://github.com/Ngducok/esp32s3-Super-mini-AI) | Micro-transformer autoregresivo C++/ESP-IDF, 118.784 parámetros, 3 capas, d=64, 4 heads; ESP32-S3 Super Mini sin PSRAM externa. Declara 161 KB SRAM pico y 24,5 KB KV; firmware 1,44 MB. | README declara 20,03 tok/s medianos (100×128 tokens), burst 57,7 tok/s, TTFT 15,5 ms, P95 51,81 ms, PPL 44,8 INT4 G32 vs 42,1 FP32, 28,83 mJ/token y 1,72 M tokens/24 h sin deriva. También afirma 2,40× GEMV SIMD y 16,88× FastMath LUT. | MIT. Firmware ESP-IDF, runtime Arduino, microquant INT8/INT4/BitNet y scripts de benchmark/energía. Código aparentemente ejecutable; resultados físicos no son LEONES. | **Media**: código y metodología detallada; falta reproducción independiente y auditoría de scripts, revisión de placa y alimentación. PPL 44,8 implica capacidad lingüística limitada; no inferir utilidad conversacional general. |
+| [marcelpetrick/ESP32-Tiny-LLM](https://github.com/marcelpetrick/ESP32-Tiny-LLM) | Decoder-only C99 con BPE, causal attention/KV, RoPE, GQA/MQA, SwiGLU, INT8/W8A32/W8A8; modelo greenhouse ~788 K parámetros / 804 KiB; variante Q4 ~446 KiB; ESP32-S3 N16R8 objetivo. | Autor declara 88–100% de precisión de acciones según suite, 99,5% exactitud para hechos recuperados y +17 puntos en formulaciones no vistas tras distilación de Qwen3.5-4B. Runtime y paridad Python/C y llama2.c se prueban en host; firmware compila y arranca en QEMU. El plan indica que espera placa para P10: velocidad real MCU no medida. | GPL-3.0-or-later; artefactos de terceros tienen avisos separados. Pipeline Python/PyTorch, C99, Docker/web, ESP-IDF y QEMU. Muy buena reproducibilidad host, pero **sin benchmark físico ESP32-S3**. | **Alta** en transparencia y reproducibilidad host; **baja** en rendimiento MCU aún no medido. Revisar licencias de datasets/modelos y posible sobreajuste a suites sintéticas. Interesante para distilación y seguridad de actuadores. |
+| [Borjan Ladinski — 500M-Parameter LLM on ESP32-C3](https://borjan.ladinski.com/articles/500m-llm-esp32-c3/) | ESP32-C3 RISC-V realiza cómputo Transformer mientras recibe pesos desde un ordenador externo. No es modelo residente en Flash MCU ni inferencia autónoma/offline. | Artículo publicado 25-11-2026; el resumen accesible no basta para fijar throughput, latencia o calidad verificables. | Blog técnico; revisar implementación y protocolo antes de considerar benchmark. No equivale a Flash streaming local: el enlace host↔MCU forma parte del sistema. | **Media-baja** como arquitectura de offload; **no elegible** para “LLM autónomo en MCU”. Útil como baseline host-assisted, midiendo ancho de banda, framing, jitter, fallos y consumo del host. |
+
+### Actualizaciones y lecturas complementarias de proyectos ya conocidos
+
+- **[Bellman281/esp32-tinyLLM](https://github.com/Bellman281/esp32-tinyLLM) — Rust vs C:** ya figuraba en el dossier. El README detalla comparación en misma placa/modelo: C 8,20 tok/s (122,0 ms/token), Rust 10,50 tok/s (95,2 ms), modo experimental fast-mspi 10,89 tok/s (91,8 ms). El autor declara 400 tokens byte-identical entre firmwares, digest de salida comprobado en host/placa, 38 tests y 16 ficheros de test. Apache-2.0 para el repo; componentes vendorizados mantienen MIT. El modo 120 MHz no es configuración por defecto y el autor advierte sensibilidad térmica; excluirlo del baseline. Sigue siendo TinyStories, no un asistente de instrucciones.
+- **[Oído — arXiv:2610.13447](https://arxiv.org/abs/2610.13447):** no es LLM generativo, sino ASR Conformer-CTC open-vocabulary ejecutado en ESP32-S3 físico. El paper declara 13 M parámetros INT8, SIMD, 8 MB PSRAM/16 MB Flash y 3,70/8,23 WER en LibriSpeech test-clean/other; el cómputo en placa tarda 1,97× la duración del audio en un core. El schedule de dos cores falla en silicio y se desactiva. Referencia transferible para kernels SIMD, cuantización y validación física; no listarlo como LLM.
+- **Reddit 05-12-2026 — [ESP32 LoRa/BLE telemetry node](https://www.reddit.com/r/esp32/comments/1yd4zlv/i_built_a_custom_esp32_lora_sensor_telemetry_node/):** el autor confirma que STT, Gemma cuantizado y vault local corren en un Samsung S23 Ultra; el ESP32 recoge sensores, usa LoRa/Meshtastic y hace puente BLE. Clasificar como IoT + smartphone LLM, no MCU LLM.
+
+### Revisión por líneas técnicas
+
+| Línea | Resultado del corte | Decisión |
+|---|---|---|
+| PLE / embeddings por capa | Sin nueva réplica o mejora semanal verificable. Rust PLE sigue siendo el comparador C/Rust más detallado; greenhouse aporta distilación de dominio, pero sin placa. | Mantener PLE como P0; comparar mismo modelo, board, tokenizer, contexto y corpus. |
+| Pesos en Flash / streaming | Super-mini AI declara firmware 1,44 MB y modelo pequeño; no prueba streaming de decenas de MB. El blog C3 transmite desde PC, no desde Flash local. | Separar Flash/XIP local, PSRAM, SD y streaming externo. |
+| MoE con streaming Flash | Sin nueva evidencia física con trazas de router, bytes/expert/token y latencia de page/cache. | No promover ESP-LLM ni claims comunitarios a benchmark. |
+| Tiny Transformers / distilación | ESP32-Tiny-LLM ofrece ficha completa de entrenamiento, evaluación y seguridad de dominio; falta HIL. | Auditoría documental y futura réplica host→QEMU→placa. |
+| INT4 / ternario / BitNet | Super-mini incluye microquant y PPL INT4/FP32 declarada; no demuestra superioridad de BitNet a igual presupuesto. | Exigir PPL y calidad de tarea a igual Flash/RAM, más exactitud de kernel y coste de dequant. |
+| DSP/SIMD | Super-mini declara GEMV 128-bit SIMD; Oído aporta medición física y una advertencia sobre paralelismo dual-core. | Replicar kernel aislado y comprobar salida exacta; no asumir que multicore mejora. |
+| Rust vs C | Bellman ya conocido ofrece 28,2% de mejora declarada con paridad byte a byte; fast-mspi es experimental. | Auditoría primero; no sustituir C por Rust sin medir mismo workload. |
+| KV/contexto | Super-mini: KV 24,5 KB y ring buffer deslizante; greenhouse: KV int8, pero placa pendiente. | Registrar truncado, sliding window, posiciones RoPE y coste/token; contexto nominal no equivale a útil. |
+| NL→JSON/tool calling | Greenhouse valida acciones en firmware tras salida del modelo. | Modelo sin autoridad: parser + allowlist + estado + interlocks + rechazo. |
+| Clusters SPI/ESP-NOW | Sin novedad verificable esta semana. | Mantener exploratorio hasta publicar trazas de tráfico, pérdida, backpressure, tokens/s y energía. |
+
+### Papers, Reddit y X
+
+- **ArXiv:** no se encontró un paper nuevo de LLM generativo autónomo en MCU. Oído (09-10-2026) es ASR, pero aporta evidencia metodológica transferible para cuantización/SIMD y validación física.
+- **Reddit:** el post reciente del 05-12 no ejecuta el LLM en el ESP32; la inferencia está en teléfono. No se encontró una nueva implementación LLM-MCU verificable en r/esp32 o r/esp32projects en la ventana semanal.
+- **X.com:** las búsquedas indexadas no devolvieron publicaciones individuales nuevas atribuibles con suficiente certeza. No afirmar cobertura exhaustiva de X.
+- **Blogs:** el artículo ESP32-C3/500M es previo al corte semanal (25-11), por tanto hallazgo tardío, no novedad de esta semana. Depende de host externo y queda fuera de ejecución autónoma.
+
+### Experimentos recomendados
+
+| Prioridad | Experimento | Gate de aceptación |
+|---|---|---|
+| P0 | Auditoría host de Super-mini AI: fijar commit, modelo/tokenizer, scripts, board revision y protocolo | Rebuild limpio; hashes; golden logits/tokens; PPL reproducible; verificar si 20 tok/s incluye web/UI y si energía mide placa completa. No flashear todavía. |
+| P1 | Comparación de kernels SIMD Super-mini vs ESP-DSP/PIE con vectores comunes | Igualdad de logits/tolerancias documentadas; ciclos por GEMV, tamaño LUT, RAM/Flash y energía; no aceptar sólo speedup microkernel. |
+| P1 | ESP32-Tiny-LLM: auditar manifests/licencias y ejecutar pipeline host/QEMU | Reproducir export INT8/Q4, paridad PyTorch↔C, safety suite y hechos recuperados; QEMU no equivale a HIL. |
+| P1 | Reconciliar Rust PLE vs C reference | Mismo firmware, modelo, 400 token IDs y condiciones térmicas; medir clock/temperatura; excluir fast-mspi del baseline. |
+| P2 | Oído como caso de estudio SIMD/INT8 | Extraer operador/layout/quantization y contrastar con ESP-DSP; no portar el Conformer completo como LLM. |
+| P2 | ESP32-C3 offload externo | Sólo si interesa host-assisted: medir throughput del enlace, overhead de serialización, jitter, backpressure y fallos; etiquetar como no autónomo. |
+
+**Criterio de promoción LEONES:** fijar commit, licencia de código y pesos, hashes, placa/revisión, firmware, protocolo, corpus, tokenizer, contexto y artefactos. Tests host y QEMU conservan etiqueta distinta de HIL físico.
