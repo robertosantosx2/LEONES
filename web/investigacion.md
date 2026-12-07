@@ -1,6 +1,6 @@
 # LEONES — Observatorio de investigación
 
-> Generado: 2026-11-30T12:54:38+00:00 · 33 líneas · 1826 archivos versionados · 22 README de investigación
+> Actualizado: 2026-12-07 · feed documental revisado; pendiente regeneración CI canónica · 33 líneas · 1826 archivos versionados · 22 README de investigación
 
 El índice curado Markdown es la fuente de autoridad. Este catálogo se genera a partir de él y de un recorrido recursivo del árbol Git; no altera prioridades ni acepta proyectos.
 
@@ -17,7 +17,7 @@ El índice curado Markdown es la fuente de autoridad. Este catálogo se genera a
 | [LFM3-1.7B](https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/LFM3/README.md) | Pruebas GGUF/llama.cpp CUDA en RTX 3050, benchmark sintético e interacciones exploratorias. | Medio: caso compacto para formatos, throughput y calidad cualitativa. | Ejecución confirmada; evaluación preliminar. |
 | [Qwen/MoE, Tandem y sondas KV/memoria](https://github.com/robertosantosx2/LEONES/blob/main/research/moe/tandem.cpp/NEPENTHES-INDEX.md) | Campañas de Qwen3.5, MoE, KV cache, scratch, transferencias y actividad de expertos. | Muy alto: evidencia para elegir runtimes y explicar límites reales de memoria. | Campañas históricas/activas; estado según INDEX NEPENTHES. |
 | [iWSP / Weight-Space Programming](https://github.com/robertosantosx2/LEONES/blob/main/docs/investigacion-prospectiva/iWSP-Interpretable-Weight-Space-Programming-2026-11.md) | Agentes que escriben/refinan pesos y features en código con evaluación fija; iWSP añade interpretabilidad. | Medio-alto, exploratorio: modelos pequeños interpretables y auto-investigación; no reemplaza el entrenamiento frontier. | External-unvalidated; sin réplica LEONES. |
-| [Microcontroller-LLMs](https://github.com/robertosantosx2/LEONES/blob/main/research/microcontroller-llms-2026-11.md) | Investigación de LLMs en microcontroladores (ESP32/S3, Flash/PLE, MoE, cuantización extrema, kernels, tool calling y clusters), con separación explícita entre claims externos y evidencia LEONES. | Alto: referencia para inferencia offline, streaming de pesos y modelos especializados bajo presupuestos de RAM/Flash. | Prospección documental; claims externos y reproducción independiente pendiente. |
+| [Microcontroller-LLMs](https://github.com/robertosantosx2/LEONES/blob/main/research/microcontroller-llms-2026-11.md) | Investigación de LLMs en microcontroladores (ESP32/S3, Flash/PLE, MoE, cuantización extrema, kernels, tool calling y clusters); corte 07-12 añade Super-mini-AI, ESP32-Tiny-LLM y evidencia adyacente Oído/ESP32-C3 con límites explícitos. | Alto: referencia para inferencia offline, streaming de pesos y modelos especializados bajo presupuestos de RAM/Flash. | Prospección documental actualizada; cero validación física LEONES. |
 | [FreeToken / eficiencia MoE](https://github.com/robertosantosx2/LEONES/blob/main/benchmarks/agentic/FREETOKEN-MOE-BENCHMARK.md) | Material de análisis de técnicas/candidatos para eficiencia MoE y uso de expertos. | Medio-alto: hipótesis de optimización si se formalizan baseline y protocolo. | Investigación/benchmark; reproducción pendiente. |
 
 ## Métodos y capacidades transversales
