@@ -212,11 +212,11 @@ La búsqueda indexada de X.com no devolvió publicaciones individuales que pudie
 
 No se detecta una nueva demostración de LLM autónomo en MCU con evidencia pública suficiente publicada entre el 30-11 y el 07-12. El post comunitario más reciente (Reddit, 05-12) describe un nodo ESP32 LoRa/BLE que recoge sensores y hace de puente; el STT, Gemma cuantizado y el vault se ejecutan en un teléfono, no en el ESP32. Se excluye del catálogo de LLM ejecutables en MCU.
 
-Se añaden dos repositorios no presentes en el corte anterior y se amplían tres líneas ya catalogadas. No se duplican micro-qwen3, Atome, ESP-LLM, NeedleBench, PLE, los clusters, doryiii ni los antecedentes de MoE/Flash.
+Se añade un repositorio no presente en el corte anterior (Super-mini-AI) y se profundiza la auditoría de ESP32-Tiny-LLM, que ya figuraba como referencia greenhouse en el dossier, además de ampliar dos líneas ya catalogadas. No se duplican micro-qwen3, Atome, ESP-LLM, NeedleBench, PLE, los clusters, doryiii ni los antecedentes de MoE/Flash.
 
 **Estado LEONES:** cero builds, flasheos, ejecuciones o validaciones físicas nuevas. Todos los números siguientes son claims de terceros o tests de sus propios autores; ninguno se promueve a MEASURED.
 
-### Nuevos descubrimientos / adiciones al radar
+### Nuevo candidato y auditorías ampliadas
 
 | Proyecto / fuente | Arquitectura, hardware y memoria | Métricas publicadas | Licencia, ejecutabilidad y evaluación | Confianza / riesgo |
 |---|---|---|---|---|
