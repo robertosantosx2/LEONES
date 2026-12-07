@@ -1,13 +1,13 @@
 # Daily Atlas Prospection
 
-Generated: 2026-12-06T13:42:25.353489+00:00
+Generated: 2026-12-07T15:35:53.761625+00:00
 Input: `data/prospection/classified_discoveries.ndjson`
-Discoveries: **258**
-Without declared license: **166**
+Discoveries: **252**
+Without declared license: **153**
 
 ## By type
-- model: 40
-- paper: 37
+- model: 39
+- paper: 32
 - software: 181
 
 ## By source
@@ -17,8 +17,8 @@ Without declared license: **166**
 - framagit: 20
 - github: 87
 - gitlab: 39
-- huggingface: 40
-- huggingface-papers: 37
+- huggingface: 39
+- huggingface-papers: 32
 
 ## Publication status
-- review: 258
+- review: 252

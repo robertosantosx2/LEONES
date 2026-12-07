@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T13:37:43.067191+00:00",
+  "generated_at": "2026-12-07T15:32:42.763556+00:00",
   "sources_total": 25,
   "registered_sources": 24,
   "discovered_instance_batch": 2,
@@ -21,8 +21,8 @@
     "gitlab-ce": 0,
     "gnu-savannah": 0,
     "gogs": 0,
-    "huggingface": 40,
-    "huggingface-papers": 37,
+    "huggingface": 39,
+    "huggingface-papers": 32,
     "kallithea": 0,
     "notabug": 0,
     "onedev": 0,
@@ -32,7 +32,7 @@
     "sourcehut": 0,
     "srht": 0
   },
-  "unique_discoveries": 164,
+  "unique_discoveries": 158,
   "failures": [],
   "workers": 8,
   "per_worker_timeout_seconds": 90,
