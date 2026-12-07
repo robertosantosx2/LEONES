@@ -1,10 +1,10 @@
 {
   "title": "LEONES · Observatorio de Investigación",
-  "generated_at": "2026-11-21T00:21:00+00:00",
+  "generated_at": "2026-12-07T13:00:00+00:00",
   "source": "docs/research/RESEARCH-PROJECTS-INDEX.md",
   "scan": "Recorrido recursivo del árbol Git (git ls-files).",
   "repository": {
-    "tracked_files": 1825,
+    "tracked_files": 1826,
     "research_readmes": 22
   },
   "items": [
@@ -223,6 +223,15 @@
       "description": "Agentes que escriben/refinan pesos y features en código con evaluación fija; iWSP añade interpretabilidad.",
       "potential": "Medio-alto, exploratorio: modelos pequeños interpretables y auto-investigación; no reemplaza el entrenamiento frontier.",
       "status": "External-unvalidated; sin réplica LEONES."
+    },
+    {
+      "name": "Microcontroller-LLMs",
+      "category": "Investigación de modelos, motores y técnicas",
+      "path": "research/microcontroller-llms-2026-11.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/microcontroller-llms-2026-11.md",
+      "description": "Investigación de LLMs en microcontroladores (ESP32/S3, Flash/PLE, MoE, cuantización extrema, kernels, tool calling y clusters), con separación explícita entre claims externos y evidencia LEONES.",
+      "potential": "Alto: referencia para inferencia offline, streaming de pesos y modelos especializados bajo presupuestos de RAM/Flash.",
+      "status": "Prospección documental actualizada 2026-12-07; nuevos candidatos externos en evaluación; cero validación física LEONES."
     },
     {
       "name": "FreeToken / eficiencia MoE",
