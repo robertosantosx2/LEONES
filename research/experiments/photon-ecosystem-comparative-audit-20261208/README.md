@@ -887,3 +887,58 @@ Límites declarados en `docs/current_status.md`:
 - No ejecutar MSI ni modelos para esta fase. El paso inmediato es corregir y probar por GitHub la identidad de candidatos; después diseñar una validación CPU pequeña. No conectar con Strata, TensorFold ni LLM.asm.
 
 **Estado:** ampliación de auditoría estática desde GitHub, anclada al HEAD actual del repo. No se ejecutó el pipeline ni se materializó KV.
+
+
+## 24. kvq-bench: auditoría ampliada de compilación y validez de microbenchmark C++ (2026-12-08)
+
+### 24.1 Base y estado
+
+- Repo: https://github.com/Minato-Hayakawa/KV-Cache-Quantization-Benchmark
+- HEAD GitHub verificado: `88b67222c2f4662404c858b16c273a1b8de1ca7f`, coincide con el HEAD local comunicado.
+- Último commit visible: 2026-08-28. No hay ejecuciones de GitHub Actions visibles ni carpeta de tests C++ dedicada.
+- README reconoce explícitamente que las reimplementaciones son simplificadas, que el C++ microbenchmark está implementado pero aún no verificado, y que no hay fused kernels ni speedup de atención.
+
+### 24.2 Bloqueos de build confirmados por inspección estática
+
+1. El archivo raíz se llama literalmente `cMakeLists.txt` (C minúscula). En Linux, CMake busca `CMakeLists.txt` con mayúscula inicial exacta; `cmake -S .` no encontrará el archivo. Renombrarlo al nombre convencional es requisito para el flujo CMake multiplataforma.
+2. `core_cpp/include/rope_tq.hpp` declara constructor, `compress`, `decompress` y `apply_rope`, pero el árbol `core_cpp` solo contiene `bench_main.cpp` y headers; no hay definición de los métodos de `RoPEAwareTurboQuant`.
+3. `bench_main.cpp` instancia `RoPEAwareTurboQuant` y llama a `compress/decompress`; incluso corrigiendo el nombre de CMake, el ejecutable queda con referencias sin definición y no puede enlazar hasta implementar el método o retirar el caso RoPE-TurboQuant.
+
+### 24.3 El cronometraje C++ sigue midiendo otra cosa
+
+En `core_cpp/bench_main.cpp`:
+- El tramo Enc llama a `compress_fn` sobre 10.000 vectores, pero descarta los buffers comprimidos; no conserva ni valida su salida.
+- El tramo Dec vuelve a llamar a `compress_fn` dentro del intervalo y después ejecuta `decompress_fn`. Por tanto, `Dec Time(ms)` mide encode + decode, no decode aislado.
+- No hay warm-up, rondas repetidas, mediana/percentiles, ni separación de asignación/copia de memoria. El resultado es una pasada agregada sobre vectores gaussianos sintéticos, no una medida robusta de latencia por token.
+- El output comprimido del tramo Enc no escapa ni se consume; el benchmark tampoco usa un sink/checksum para demostrar que el trabajo medido no se elimina o simplifica por optimización del compilador. Debe conservar buffers y consumir un checksum fuera del tramo cronometrado.
+
+**Protocolo mínimo correcto:** precalcular/guardar buffers comprimidos; warm-up; cronometrar encode y decode en tramos independientes; evitar incluir asignaciones que no formen parte del kernel objetivo o reportarlas separadas; ejecutar varias rondas; reportar mediana y percentiles; validar checksum/round-trip fuera del cronómetro.
+
+### 24.4 Qué implementan realmente los headers
+
+- **TurboQuant:** matriz ortogonal densa generada por hasta ocho reflexiones Householder y cuantización simétrica uniforme por vector. La matriz y las rotaciones son O(D²) por vector; no es PolarQuant + QJL. Devuelve `vector<int8_t>`, un byte por coordenada, no bitstream empaquetado a 3 bits.
+- **RotorQuant:** bloques locales de pares 2D Givens a 45°, con una escala global por vector. No implementa rotor Clifford 3D calibrado. El bloque incompleto conserva el último elemento raw; la representación sigue siendo `vector<int8_t>` por coordenada.
+- **UltraQuant:** FWHT ortogonal normalizada, escala global por vector y nearest-neighbour sobre tabla E2M1 de 16 niveles. Devuelve `vector<uint8_t>` con un byte por índice, no dos nibbles FP4 empaquetados por byte. No implementa UE8M0, MFMA ni decode fused.
+- **LatticeQuant:** FWHT normalizada, redondeo por grupos de cuatro y corrección de paridad para aproximar D4. Devuelve `vector<int16_t>`; no hay Rice entropy coding ni almacenamiento de 3 bits/coordenada. El README también reconoce que sin Rice no alcanza las tasas 1.7–2 bps atribuidas al paper.
+- **RoPEAwareTurboQuant:** interfaz declarada pero sin implementación C++ visible en el árbol de este commit; no se puede incluir en un benchmark compilable.
+
+### 24.5 Limitaciones de medición y alcance
+
+- Dataset C++: 10.000 vectores gaussianos, dimensión 128, seed 42. Métricas: cosine similarity y MAE tras quantize/dequantize.
+- No usa KV de modelo real, distribución por capa, posiciones RoPE variables, atención, logits, PPL, generación ni paginación.
+- No mide footprint físico real de los buffers ni tráfico de memoria ahorrado. Los tipos C++ usan byte por coordenada o int16, aunque el encabezado muestre un ancho nominal de 3-bit.
+- El CMake aplica `-O3 -march=native` en no-MSVC: produce binarios ajustados a la CPU de build, no un baseline portable ni una comparación SIMD entre arquitecturas.
+- Los resultados de README (PPL, logit/KV fidelity, NIAH, LongBench, speed) proceden de las rutas Python/PyTorch con quantize-dequantize simulado; no son resultados del microbenchmark C++.
+- El propio README declara que attention opera sobre tensores de precisión completa después de dequant y que no se puede atribuir aceleración por reducción de ancho de banda. Los tiempos Python son overhead de cuantización incluido, no decode speedup.
+- Las evaluaciones de NIAH usan 25 trials y LongBench Qasper usa los primeros 10 samples; el README pide interpretarlos como tendencias y no como ranking estadístico fuerte.
+
+### 24.6 Dictamen y orden de corrección
+
+- **P0 build:** corregir el nombre de `cMakeLists.txt` y resolver `RoPEAwareTurboQuant` antes de afirmar que el target C++ compila.
+- **P0 benchmark:** separar encode/decode, almacenar buffers precomprimidos, warm-up, varias rondas, checksum y distribución de tiempos. No publicar los actuales `Dec Time` como decode.
+- **P1 representación:** bit-pack Turbo/Rotor y Ultra si se pretende medir memoria real; medir bytes físicos incluidos scales/headers; mantener Lattice como int16 hasta que exista codificación real.
+- **P1 corrección de método:** verificar round-trip, dimensiones no divisibles, ceros, valores extremos, NaN/Inf y RoPE con posiciones variadas. Añadir tests C++ automatizados y CI.
+- **P2 rendimiento:** solo después, implementar kernels vectorizados/fused y medir atención con KV real, comparando contra baseline sin cuantización en el mismo hardware.
+- No integrar en LLM.asm ni usar cifras C++ para decidir kernel en MSI. Antes de gastar recursos locales, la corrección debe aterrizar en GitHub y tener tests ligeros reproducibles.
+
+**Estado:** revisión estática ampliada del HEAD GitHub. No se compiló ni ejecutó kvq-bench en MSI ni en otro entorno durante esta auditoría.
