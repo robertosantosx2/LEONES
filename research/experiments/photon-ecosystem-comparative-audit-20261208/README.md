@@ -131,3 +131,159 @@ Se mantiene la matriz original de los 10 proyectos. Añadidos breves:
 - **LICENSE-CLEARED:** no; cribado inicial, quedan comprobaciones (especialmente photon2 Apache-2.0 vs licencias Noncommercial de otros).
 - **INTEGRATION-ACCEPTED:** no.
 - **Siguiente checkpoint:** Fase 1 ampliada — auditoría profunda de Lux, photon-plugin, Photon-unofficial y **photon2**.
+
+
+---
+
+## 15. Auditoría de completitud: iniciativas, DAFO y activos aprovechables
+
+Esta sección consolida las iniciativas identificadas en el trabajo de esta conversación. Distingue entre repositorios inspeccionados, proyectos comunitarios con código público y menciones sin código localizable. No convierte las afirmaciones de terceros en resultados reproducidos.
+
+### 15.1 Registro maestro de iniciativas
+
+| Iniciativa | Tipo / estado en esta auditoría | Función principal | Tratamiento recomendado |
+|---|---|---|---|
+| Lux | Repositorio clonado; revisión documental | Runtime e investigación de gestión/compresión KV | Extraer ideas de paginación, recuperación dinámica y prefetch; revisar licencia antes de reutilizar código |
+| PHOTON Rebuilt | Repositorio clonado; revisión documental | Conversión GGUF a bundle PHOTON y runtime Shino | Evaluar conversor y empaquetado con modelos de prueba; no asumir calidad por smoke test |
+| Recurloop | Repositorio clonado; revisión documental | Transformer recurrente con core compartido y feedback de estado | Mantener como línea de investigación arquitectónica separada |
+| photon-experiment | Repositorio clonado; revisión documental | Implementación de referencia PHOTON | Usar para estudiar fidelidad conceptual y casos de prueba |
+| verify-photon | Repositorio clonado; revisión documental | Harness de evaluación, baselines y medición | Adoptar como base de protocolo común, ampliando pruebas de memoria física y calidad |
+| openphoton | Repositorio clonado; revisión documental | Framework Rust, conversión, entrenamiento e inferencia | Estudiar modularidad, interfaces y servidor OpenAI-compatible |
+| photon-plugin | Repositorio clonado; revisión documental | Compresión piramidal y restauración selectiva con pesos congelados | Priorizar estudio de adaptadores, recuperación y recompute |
+| OpenPHOTON | Repositorio clonado; revisión documental | Conversión y destilación experimental | Conservar como referencia de experimentación; no tratar sus checkpoints como producción |
+| Photon-unofficial | Repositorio clonado; revisión documental | TurboQuant/Triton, sidecar KV y speculative decoding | Auditoría de código y reproducción independiente antes de considerar cifras o técnicas listas |
+| mlx-photon | Repositorio clonado; revisión documental | Kernels de atención Metal/MLX y verificación numérica | Reutilizar metodología de pruebas; portar conceptos, no asumir portabilidad del código Metal |
+| photon2 / IPC-PHOTON | Proyecto comunitario público; no forma parte de los diez clones | Caché jerárquica y restauración exacta k8v4 desde NVMe | Prioridad alta para evaluación aislada; confirmar requisitos, semántica y coste físico de la caché |
+| qwen4-photon-decision | Proyecto comunitario público; no forma parte de los diez clones | Compresión de contexto query-guided para tareas de decisión | Evaluar como caso de uso acotado; no generalizar a chat, generación larga o razonamiento abierto |
+| photon-nova | Mención comunitaria; sin repositorio público verificado | Se describe como conversor con aprendizaje combinado con parte del motor Shino | Mantener en vigilancia; no clonar, integrar ni atribuir capacidades no verificadas |
+
+### 15.2 DAFO individual consolidado
+
+#### Lux
+- **Fortalezas:** amplitud de técnicas de gestión KV; recuperación dinámica, prefetch y optimizaciones que permiten estudiar el ciclo de vida de la caché.
+- **Debilidades:** complejidad y riesgo de acoplamiento; las mejoras de rendimiento y calidad declaradas no están reproducidas en el entorno LEONES.
+- **Oportunidades:** extraer contratos de paginación, selección y recuperación para experimentos independientes; comparar con photon-plugin y photon2.
+- **Amenazas:** licencia Noncommercial No-Fee 1.2 declarada; riesgo de incorporar restricciones incompatibles con distribución comercial; posible degradación de calidad por recuperación incompleta.
+
+#### PHOTON Rebuilt
+- **Fortalezas:** flujo GGUF a bundle .photon, conservación byte a byte de pesos originales y runtime Shino; facilita estudiar conversión y empaquetado.
+- **Debilidades:** conversión no garantizada para todos los modelos; smoke test no equivale a benchmark ni valida calidad en documentos largos.
+- **Oportunidades:** construir una batería de compatibilidad de modelos y comparar el bundle con GGUF original en paridad de logits y tareas.
+- **Amenazas:** licencia Noncommercial No-Fee 1.2 declarada; divergencias entre configuración, conversión y runtime pueden producir resultados engañosos.
+
+#### Recurloop
+- **Fortalezas:** arquitectura recurrente explícita con core compartido y realimentación de estado; línea distinta de la compresión KV convencional.
+- **Debilidades:** checkpoints pequeños frente a los modelos objetivo; Parallel KV mantiene cachés por pasada y no implica por sí mismo menos memoria.
+- **Oportunidades:** investigar recurrencia, coste por pasada y persistencia de estado; contrastar con LoopCD/Cortheon sin confundir mecanismos.
+- **Amenazas:** riesgo de comparar métricas no equivalentes con Transformers estándar; licencia no confirmada en el cribado actual.
+
+#### photon-experiment
+- **Fortalezas:** implementación de referencia útil para entender el algoritmo y detectar desviaciones conceptuales; v2 corrige aspectos de v1.
+- **Debilidades:** escala experimental reducida; no reproduce el régimen de entrenamiento de cientos de millones/miles de millones de tokens del trabajo de referencia.
+- **Oportunidades:** convertirlo en implementación de referencia para tests pequeños, reproducibles y deterministas.
+- **Amenazas:** extrapolar resultados de modelos pequeños a escalas mayores; confundir fidelidad de implementación con reproducción de resultados publicados.
+
+#### verify-photon
+- **Fortalezas:** harness compatible con Transformers, baselines y métricas de evaluación; permite normalizar comparaciones.
+- **Debilidades:** no ha reproducido el entrenamiento completo ni las métricas headline del paper; la cobertura de memoria física y escenarios reales requiere ampliación.
+- **Oportunidades:** convertirlo en protocolo común de LEONES para calidad, KL, needle, latencia, memoria residente y recuperación.
+- **Amenazas:** resultados sensibles a datasets, prompts, semillas y configuración; riesgo de convertir una suite parcial en sello de validez global.
+
+#### openphoton
+- **Fortalezas:** diseño modular Rust; integra autograd, conversión, runtime, CLI y servidor OpenAI-compatible; licencia BSD-4-Clause declarada.
+- **Debilidades:** amplitud funcional aumenta la superficie de mantenimiento; claims de rendimiento/compatibilidad Metal no están reproducidos en MSI.
+- **Oportunidades:** estudiar límites modulares, contratos de conversión y API de serving; comparar arquitectura con Strata y TensorFold.
+- **Amenazas:** licencia BSD-4-Clause exige revisar sus condiciones; divergencia entre backend declarado y hardware disponible; riesgo de integrar demasiado pronto un stack completo.
+
+#### photon-plugin
+- **Fortalezas:** compresión piramidal, adaptadores externos con pesos congelados, restauración selectiva, recompute y soporte multi-turn; licencia MIT declarada.
+- **Debilidades:** overhead en prompts cortos; recuperación dispersa puede perjudicar síntesis global y coherencia si faltan fragmentos relevantes.
+- **Oportunidades:** prototipar compresión/restauración como módulo desacoplado y medir calidad frente a KV completa.
+- **Amenazas:** degradación silenciosa por selección incorrecta; coste de reconstrucción y latencia puede anular el ahorro de memoria.
+
+#### OpenPHOTON
+- **Fortalezas:** PoC de cirugía de capas y destilación por etapas; útil para estudiar conversión estructural de modelos.
+- **Debilidades:** calidad RecGen insuficiente y checkpoint experimental; no es un modelo listo para producción.
+- **Oportunidades:** extraer scripts, metodología y métricas para experimentos controlados de destilación.
+- **Amenazas:** pérdida de capacidades al reducir/cambiar capas; licencia MIT no elimina la necesidad de respetar licencias y procedencia de los pesos base.
+
+#### Photon-unofficial
+- **Fortalezas:** reúne ideas de TurboQuant/Triton, sidecar KV, speculative decoding y verificación de logits; licencia Apache-2.0 declarada.
+- **Debilidades:** cifras extraordinarias requieren auditoría física; 504 tok/s es un pico de una tarea con speculative cascade, no decode normal; media reportada de cinco tareas ronda 290 tok/s y no debe compararse sin normalizar.
+- **Oportunidades:** auditar kernels y protocolo de speculative decoding; contrastar tráfico real, ancho de banda efectivo y roofline.
+- **Amenazas:** claims de marketing o benchmarks no reproducibles; confusión entre superar ancho de banda efectivo de una baseline FP16 y superar el límite físico del hardware.
+
+#### mlx-photon
+- **Fortalezas:** FlashAttention-2 en Metal/MLX, forward/backward, packed varlen y verificación FP64/diferencias finitas/Z3.
+- **Debilidades:** no es runtime ni compresor KV; código Metal no es portable directamente a CUDA o NASM.
+- **Oportunidades:** reutilizar patrones algorítmicos y, sobre todo, metodología de verificación numérica para kernels propios.
+- **Amenazas:** coste alto de portar y mantener kernels específicos; riesgo de asumir equivalencia numérica entre backends sin tests.
+
+#### photon2 / IPC-PHOTON
+- **Fortalezas:** diseño clean-room, caché jerárquica de tres niveles, radix k8v4, NVMe y restauración exacta bajo demanda; licencia Apache-2.0 declarada.
+- **Debilidades:** no se ha clonado ni ejecutado en el conjunto local de diez repos; hooks PyTorch/C11 y almacenamiento NVMe introducen requisitos y rutas de fallo.
+- **Oportunidades:** evaluación prioritaria como referencia de caché persistente y recuperación exacta para pesos congelados.
+- **Amenazas:** confundir exactitud de restauración con mejora de calidad/rendimiento; dependencia del almacenamiento y de la política de caché; claims de benchmarks aún no reproducidos por LEONES.
+
+#### qwen4-photon-decision
+- **Fortalezas:** objetivo delimitado y medible: decisión yes/no sobre reglas largas con compresión query-guided a 384 slots; sidecar ligero.
+- **Debilidades:** especialización a tareas de decisión; no demuestra compresión general para generación libre ni razonamiento abierto.
+- **Oportunidades:** benchmark de clasificación/decisión con gold labels, FN/FP, KL y pruebas adversariales de reglas.
+- **Amenazas:** falsos negativos por descartar reglas críticas; sobreajuste al formato/dataset; extrapolación indebida a asistentes conversacionales generales.
+
+#### photon-nova
+- **Fortalezas:** la idea descrita combina conversión con aprendizaje y componentes de Shino, una posible vía de investigación interesante.
+- **Debilidades:** no hay repositorio público verificado ni código inspeccionable; las capacidades son únicamente declaraciones comunitarias.
+- **Oportunidades:** seguimiento de publicación, búsqueda de artefactos y evaluación independiente si aparece código.
+- **Amenazas:** homónimos, atribución errónea o proyecto abandonado; riesgo de incorporar claims no verificables al mapa técnico.
+
+### 15.3 Matriz cruzada: función × DAFO × aprovechamiento
+
+| Iniciativa | Función aprovechable | Fortaleza que habilita | Debilidad / amenaza que limita | Activo que merece extraerse | Destino prioritario |
+|---|---|---|---|---|---|
+| Lux | Gestión KV, paginación, prefetch y recuperación | Cobertura amplia del ciclo KV | Licencia no comercial y calidad no reproducida | Ideas, contratos y experimentos independientes; no copiar código sin revisión legal | Laboratorio LEONES; evaluación conceptual para Strata |
+| PHOTON Rebuilt | Conversión y empaquetado GGUF/.photon | Flujo de conversión y runtime Shino | Conversión/calidad no garantizadas; licencia no comercial | Matriz de compatibilidad y pruebas de paridad | Strata / laboratorio PHOTON |
+| Recurloop | Estado recurrente y core compartido | Arquitectura alternativa | Escala pequeña; KV por pasada | Diseño experimental de recurrencia y coste por paso | Investigación LoopCD/Cortheon, sin integración directa |
+| photon-experiment | Implementación de referencia | Claridad conceptual | Escala insuficiente | Casos mínimos y pruebas de fidelidad | Laboratorio PHOTON |
+| verify-photon | Evaluación y baselines | Protocolo reutilizable | Cobertura de reproducción parcial | Harness y métricas normalizadas | LEONES como validación transversal |
+| openphoton | Runtime, conversión y API | Modularidad Rust y amplitud | Superficie de mantenimiento y licencia | Interfaces, separación de módulos y patrones de serving | Strata / TensorFold como referencia arquitectónica |
+| photon-plugin | Compresión y restauración selectiva | Pesos congelados y adaptadores | Overhead y pérdida de contexto global | Algoritmo y contrato de sidecar, tras pruebas de calidad | Strata / TensorFold / LEONES |
+| OpenPHOTON | Destilación y cirugía de capas | Flujo de experimentación | Calidad de checkpoint insuficiente | Scripts y diseño de experimentos | Laboratorio LEONES |
+| Photon-unofficial | KV cuantizada y speculative decoding | Técnicas de kernels y decodificación | Métricas extraordinarias no reproducidas | Kernels/protocolos para auditoría aislada | LLM.asm como investigación, nunca port directo sin validación |
+| mlx-photon | Atención y verificación numérica | Tests rigurosos y kernels optimizados | Metal no portable | Casos de prueba, invariantes y metodología numérica | LLM.asm / laboratorio de kernels |
+| photon2 | Caché persistente y restauración exacta | Arquitectura jerárquica y clean-room | Aún no ejecutado localmente; dependencia NVMe | Diseño de caché y tests de restauración | Prioridad de evaluación LEONES; posible Strata |
+| qwen4-photon-decision | Compresión para decisión sobre reglas | Tarea concreta con métricas claras | Especialización y riesgo de FN | Dataset/protocolo de decisión y ContextChunker como baseline | Strata / TensorFold como experimento acotado |
+| photon-nova | Conversión aprendida + runtime (según mención) | Hipótesis de integración interesante | Sin código ni evidencia pública | Ninguno hasta que haya artefactos verificables | Vigilancia, sin integración |
+
+### 15.4 Líneas de trabajo de LEONES relacionadas y relación con esta auditoría
+
+Estas iniciativas son **destinos o líneas de integración**, no nuevos repositorios PHOTON ni resultados que deban atribuirse a los proyectos auditados:
+
+1. **Strata / Inkling 2 Mini GSQ-RCO:** evaluar si las ideas de compresión/restauración selectiva y caché jerárquica pueden adaptarse a un modelo recurrente/MoE, manteniendo separadas KV residente, estado recurrente, memoria de expertos y contexto recuperable. No asumir que una técnica PHOTON es compatible con Inkling sin contrato y prueba específica.
+2. **TensorFold + LoopCD/Cortheon:** estudiar sidecars y recuperación como complementos de serving, sin confundir compresión KV con recurrencia LoopCD ni con routing/verificación Cortheon. La compatibilidad real depende del backend y de la interfaz del runtime.
+3. **LLM.asm / Qwen3 FAST_Q8:** aprovechar principalmente la metodología de verificación numérica de mlx-photon y los conceptos de cuantización/speculative decoding de Photon-unofficial. No sacrificar el batched prefill ni el camino AVX-VNNI de 256 bits ya medido; cualquier kernel nuevo necesita benchmark pareado y evidencia reproducible.
+4. **Laboratorio LEONES:** adoptar verify-photon como inspiración para un protocolo común: calidad de tarea, KL/logits, needle/recall, latencia, TTFT, tokens/s, RAM/VRAM física, tráfico NVMe y coste de reconstrucción. Registrar modelo, cuantización, hardware, contexto, batch, número de pasadas y modo de decodificación en cada resultado.
+5. **HDAE y gobernanza de evidencia:** conservar estados separados REVIEWED, CLONED, TESTED, MEASURED, LICENSE-CLEARED e INTEGRATION-ACCEPTED. Una revisión documental no autoriza integración ni reutilización de código.
+
+### 15.5 Orden recomendado de evaluación
+
+| Prioridad | Iniciativa | Próximo paso verificable | Criterio de avance |
+|---|---|---|---|
+| P0 | verify-photon + photon-experiment | Normalizar un conjunto pequeño de tests y baselines | Resultados repetibles, métricas y configuración publicadas |
+| P0 | photon-plugin | Medir calidad/latencia/memoria con y sin compresión | Ahorro físico neto sin degradación inaceptable |
+| P0 | photon2 | Inspección profunda de código y pruebas de restauración exacta | Restauración demostrada y coste NVMe/CPU medido |
+| P1 | Lux | Mapear subsistemas KV y revisar licencia | Componentes aislables y ruta legal clara |
+| P1 | Photon-unofficial | Auditar kernels y reproducir una prueba acotada | Roofline y benchmark comparables, sin claims ambiguos |
+| P1 | openphoton | Evaluar modularidad y contratos de conversión/serving | Interfaz reutilizable sin arrastrar runtime completo |
+| P2 | PHOTON Rebuilt | Prueba de conversión y paridad en un modelo compatible | Bundle reproducible y paridad documentada |
+| P2 | Recurloop | Experimento de recurrencia frente a baseline Transformer | Comparación con memoria y calidad equivalentes |
+| P2 | qwen4-photon-decision | Replicar benchmark de decisión con FN/FP | Ganancia demostrada en tarea delimitada |
+| P3 | OpenPHOTON | Revisar scripts de destilación y checkpoints | Calidad superior al baseline en evaluación independiente |
+| P3 | mlx-photon | Extraer tests/invariantes para kernels no Metal | Suite numérica portable y aprobada |
+| Watch | photon-nova | Esperar repositorio, código o artefactos verificables | Inspección pública antes de cualquier adopción |
+
+### 15.6 Cierre de completitud
+
+Con esta ampliación quedan enumeradas las **13 iniciativas PHOTON relacionadas** identificadas en esta conversación: diez repositorios clonados, dos proyectos comunitarios con repositorio público y una mención sin repositorio verificado. Se incluyen sus funciones, DAFO individuales, matriz cruzada y relación con las líneas LEONES de Strata, TensorFold/LoopCD-Cortheon, LLM.asm y validación.
+
+La inclusión en el inventario no significa que las trece iniciativas estén clonadas, ejecutadas, medidas, licenciadas para reutilización ni integradas. Los únicos diez clones son los de la tabla 3.1; photon2 y qwen4-photon-decision se registran como proyectos públicos externos y photon-nova permanece como mención no verificada.
