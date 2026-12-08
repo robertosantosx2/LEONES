@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-08 (actualizado 2026-12-08 con actividad X + inventario ampliado)  
 **Estado:** investigación documental comparativa; no equivale a validación de ejecución ni a aceptación de integración.  
-**Ámbito:** diez repositorios clonados en `~/LEONES/` + dos proyectos comunitarios con repo público + una mención sin repo.  
+**Ámbito:** quince repositorios clonados en `~/LEONES/` (diez iniciales + cinco incorporados el 2026-12-08), más PHOTON-JP como reproducción/model card externa y una mención sin repo público verificado.  
 **Método:** GitHub-first, siguiendo HDAE de LEONES.  
 **Pregunta:** qué hace cada proyecto, qué fortalezas/debilidades/oportunidades/amenazas presenta y qué activos concretos merece la pena aprovechar en Strata, TensorFold/LoopCD-Cortheon, LLM.asm y el laboratorio de investigación LEONES.
 
@@ -421,3 +421,118 @@ La model card declara una reproducción independiente de PHOTON, no oficial, de 
 - PHOTON-JP model card: https://huggingface.co/ChiTako/unofficial-photon-repro-ja-250m-v4
 
 **Conclusión de esta ampliación:** los nuevos proyectos amplían el ecosistema en tres direcciones útiles para LEONES: restauración selectiva exacta (photon2), control del working set KV bajo VRAM fija (RelayKV) y selección de evidencia/memoria de sesión (PHOTON-RepoRAG). El banco kvq-bench es útil como referencia de operadores, con importantes límites de simulación. Ninguno está aceptado para integración. El estado CLONED de los cinco repositorios queda pendiente de verificación local.
+
+
+## 17. Auditoría de implementación de los cinco clones adicionales (2026-12-08)
+
+### Evidencia de clonación y alcance
+
+El usuario ejecutó la clonación secuencial en MSI y confirmó los cinco directorios bajo `~/LEONES/`. Los HEAD comunicados por el terminal son:
+
+| Proyecto | HEAD local confirmado | Repo |
+|---|---|---|
+| photon2 | `9b4663b` | https://github.com/wrong-nebula/photon2 |
+| qwen4-photon-decision | `5139548` | https://github.com/urawazakun/qwen4-photon-decision |
+| photon-mlx | `a66fb67` | https://github.com/Kewton/photon-mlx |
+| relay-kv | `9f8dc55` | https://github.com/rinsakamo/relay-kv |
+| KV-Cache-Quantization-Benchmark | `88b6722` | https://github.com/Minato-Hayakawa/KV-Cache-Quantization-Benchmark |
+
+La inspección de código se ancló a esos mismos commits abreviados. No se ejecutaron compilaciones ni tests en MSI en esta fase. La presencia de tests en un repositorio no se considera evidencia de que hayan pasado.
+
+### A. photon2 / IPC-PHOTON — revisión de implementación
+
+**Cambio respecto al análisis remoto anterior:** la revisión del commit local confirma que sí hay implementación sustancial, no solo README/SPEC.
+
+Archivos examinados:
+- `src/photon2/radix_cache.py`: árbol radix por namespace, nodos con resumen semigroup, snapshots DC, Byte-Engram, claves k8v4, RoPE layout, checkpoints recurrentes y estado de tier.
+- `csrc/photon2_core.c`: kernels portables C11 para codec k8v4, transformaciones RoPE y primitivas semigroup/hash descritas en el propio código.
+- `cpp/photon2_ggml_adapter.cpp`: adaptador C++17, layout binario PK8V4, serialización little-endian y operaciones de almacenamiento/lectura.
+- `cpp/llama_photon2_hook.cpp`: puente de tensor GGML con validación de dimensiones/strides, soporte de layouts K row-major y V transpuesto, extracción de términos/engram y bias de máscara.
+- `cpp/test_ggml_adapter.cpp`, `cpp/test_llama_hook.cpp`, `cpp/CMakeLists.txt`.
+
+**Hallazgos favorables:**
+1. El diseño tiene capas diferenciadas: núcleo C11, adaptador C++17 y hook específico de llama.cpp/GGML.
+2. El código contempla strides GGML y no presupone tensores contiguos; la validación comprueba dimensiones y offsets antes de acceder.
+3. Los tests C++ declaran casos sintéticos para spill NVMe/reload, parity de K/V, reutilización Pre-RoPE en posiciones desplazadas, integridad de padding mediante canaries, bias `log(m)`, concurrencia multi-thread y multi-secuencia.
+4. CMake configura C11/C++17, warnings como errores y dos binarios CTest (`test_ggml_adapter`, `test_llama_hook`).
+5. La caché Python implementa LRU VRAM/RAM, almacenamiento NVMe, manifiesto, fork por consulta y liberación de bloques promovidos; el código hace explícita la separación entre nodos compartidos y scratchpad de consulta.
+
+**Riesgos y límites que siguen abiertos:**
+- Los tests son pruebas sintéticas del adaptador/hook; su existencia no demuestra que la integración completa funcione con un modelo real, una revisión concreta de llama.cpp o una carga multiusuario prolongada.
+- La integración se aplica mediante patch/script a una revisión de llama.cpp fijada por el proyecto. Hay que comprobar compatibilidad de esa base con la versión que se pretenda usar, y no asumir compatibilidad upstream universal.
+- Las pruebas de fidelidad de codec deben ampliarse desde similitud de tensores a equivalencia de atención/logits y calidad de generación tras múltiples ciclos spill/restore.
+- La semántica de checkpoints recurrentes depende del modelo y de la ubicación exacta de los estados; no es portable automáticamente a cualquier arquitectura Transformer.
+- Los límites de memoria, overflow de tamaños, persistencia corrupta/interrumpida, cifrado/gestión de claves y recuperación tras crash merecen pruebas adversariales específicas.
+- El scoring de evidencia y recuperación selectiva es distinto de la fidelidad numérica del KV; ambas dimensiones deben medirse por separado.
+
+**Dictamen actualizado:** P0 de laboratorio. Es el candidato más cercano a una integración real con llama.cpp de los cinco nuevos repositorios, pero todavía no se debe integrar en Strata, TensorFold ni LLM.asm. Primero ejecutar CTest y luego un smoke aislado de llama.cpp con un modelo pequeño, baseline FullKV vs PHOTON, medición de logits/atención, latencia, RSS y bytes reales en VRAM/RAM/NVMe.
+
+### B. qwen4-photon-decision — revisión del harness C++
+
+Archivo examinado: `src/phase3_adaptive.cpp` (y referencias de implementación a `src/phase3_modes.inc`).
+
+- El código describe y ejecuta modos de investigación Phase 3 (`p3sweep`, `p3rep`, `p3dual`, entre otros) sobre llama.cpp.
+- El contrato central usa un prefijo de 384 slots: conserva `R_raw` tokens seleccionados en sus posiciones originales, resume el resto mediante vectores mean-pooled ubicados en centroides de spans y mantiene intacto el sufijo raw.
+- El archivo contiene lógica de harness, muestreo de GPU y evaluación; no debe confundirse el comentario de diseño del sidecar/entrenador con una implementación de entrenamiento general y lista para producción.
+- El objetivo experimental sigue siendo acotado: decisión Yes/No sobre documentos/reglas extensas. La compresión de contexto no prueba capacidad general de generación ni una mejora universal del backbone.
+- El sampler tiene rutas específicas de plataforma (NVML en Windows y fallback a `nvidia-smi`); conviene comprobar el comportamiento de la ruta Linux antes de confiar en los metadatos de GPU.
+
+**Dictamen:** P1 para experimentos reproducibles de clasificación/decisión. No mezclar con el KV cache jerárquico de photon2: son mecanismos y métricas diferentes. Validar primero un conjunto held-out y reproducir teacher/student con el mismo backbone, posiciones y configuración.
+
+### C. photon-mlx / PHOTON-RepoRAG — revisión del pipeline
+
+Archivo examinado: `baseline_reporag/photon_pipeline.py`.
+
+- El pipeline integra recuperación híbrida, expansión de consultas, expansión de grafo, paquetes de evidencia, estado de sesión, seguimiento de carryover y postprocesado de citas.
+- Incluye guardas explícitas de soporte de claims/citas y límites para carryover entre turnos; por tanto, el valor transferible no se limita al modelo PHOTON, también está en los contratos de evidencia y control de memoria conversacional.
+- La disponibilidad de MLX/Metal se comprueba de forma diferida; la ruta PHOTON de inferencia requiere dispositivo Metal. La ruta baseline intenta evitar importar MLX cuando no se usa.
+- No es un backend portable directamente a MSI Linux/CUDA/NASM. La reutilización razonable es conceptual o de lógica Python desacoplada, no un port directo de kernels.
+
+**Dictamen:** P1 como referencia de arquitectura RAG, trazabilidad y guardas de citas; P3 para portar el runtime MLX al MSI. Medir precisión de citas, evidencia irrelevante, omisiones, carryover incorrecto y latencia por etapa.
+
+### D. RelayKV — revisión del pipeline real
+
+Archivo examinado: `scripts/run_relaykv_pipeline.py`.
+
+- La ruta de experimento carga un modelo causal con Transformers, genera un prompt de prueba, ejecuta forward con `use_cache=True`, divide el KV en hot/cold, blockifica, construye metadata, puntúa bloques y compara salidas de atención.
+- El pipeline expone por separado working/retrieval/recent/anchor budgets, selección de bloques y políticas de VRAM/demotion.
+- La resolución de target de demotion está explícitamente condicionada por `demotion_policy_mode == "dry_run"`; el código no demuestra una política de expulsión conectada al scheduler/runtime de producción.
+- Si se pasa un target explícito por CLI, el propio resultado marca `vram_budget_to_demotion_connected=False`; si se deriva de la decisión de presupuesto, indica conexión de la decisión al target, pero eso no equivale por sí mismo a mutar el KV del motor de inferencia.
+- El pipeline es un harness de investigación con Transformers/PyTorch, no un backend de llama.cpp, Strata o TensorFold.
+
+**Dictamen:** P0 para investigar scoring y fidelidad de atención; P2 para integración. Separar tres experimentos: calidad de selección, error de atención frente a FullKV y coste de movimiento CPU/GPU. No afirmar que RelayKV ya libera VRAM de forma operativa.
+
+### E. KV-Cache-Quantization-Benchmark — revisión del microbenchmark C++
+
+Archivo examinado: `core_cpp/bench_main.cpp`.
+
+**Limitación metodológica confirmada en el código:** el bucle que imprime `Dec Time(ms)` vuelve a llamar a `compress_fn` dentro de la región cronometrada antes de llamar a `decompress_fn`. Por tanto, el valor etiquetado como tiempo de decode incluye encode + decode, no mide decode aislado. El bucle de encode sí mide compresión por separado.
+
+Otras limitaciones:
+- Dataset sintético gaussiano determinista (`mt19937`, seed 42), 10.000 vectores de dimensión 128.
+- Mide cosine similarity y MAE de reconstrucción, no error de atención ni calidad de generación.
+- Las representaciones comprimidas son las estructuras de los headers de este proyecto; estos números no prueban kernels fused ni ahorro de ancho de banda real en un motor.
+- El benchmark no ejecuta un modelo ni una secuencia KV real.
+
+**Dictamen:** P1 como colección exploratoria de codecs y microbench, pero las cifras de decode publicadas desde este harness deben tratarse como encode+decode hasta corregir el cronometraje. Recomendación técnica: precalcular los buffers comprimidos fuera de la región cronometrada, medir decode aislado, repetir con warm-up y reportar distribución/percentiles, bytes físicos y fidelidad de atención con KV real.
+
+### F. Priorización conjunta tras la revisión de código
+
+| Prioridad | Proyecto | Acción recomendada |
+|---|---|---|
+| P0 | photon2 | Ejecutar CTest; después smoke llama.cpp aislado y paridad FullKV/restore |
+| P0 | RelayKV | Reproducir selección y error de atención; verificar si alguna ruta muta realmente el cache |
+| P1 | qwen4-photon-decision | Reproducir Phase 3 held-out para tarea Yes/No, sin extrapolar a chat |
+| P1 | KV-Cache-Quantization-Benchmark | Corregir medición de decode antes de aceptar comparativas |
+| P1 | photon-mlx | Extraer patrones de RAG/citas/memoria; no portar MLX a MSI |
+
+### G. Puerta de entrada a validación MSI
+
+No ejecutar todavía una batería combinada. Secuencia mínima, aislada y con logs:
+1. photon2: compilar CMake y ejecutar solo los dos CTest; sin modelo ni descarga de pesos.
+2. Si pasa, construir/aplicar el patch sobre la revisión de llama.cpp fijada por el repo en un worktree separado; no tocar clones de trabajo existentes.
+3. Smoke con modelo pequeño y contexto corto: baseline FullKV vs PHOTON, medir logits/atención, latencia, RSS, VRAM/RAM y bytes de NVMe.
+4. RelayKV y qwen4-photon-decision solo después de revisar requisitos de dependencias/modelo y estimar memoria. No ejecutar modelos grandes en la RTX 3050 de 4 GiB.
+5. Corregir el microbenchmark KVQ en una rama/copia de investigación antes de comparar cifras.
+
+**Estado de validación:** revisión estática del código remoto anclada a los HEAD locales confirmados. No se ha compilado ni ejecutado ninguno de los cinco repositorios en esta actualización.
