@@ -536,3 +536,104 @@ No ejecutar todavía una batería combinada. Secuencia mínima, aislada y con lo
 5. Corregir el microbenchmark KVQ en una rama/copia de investigación antes de comparar cifras.
 
 **Estado de validación:** revisión estática del código remoto anclada a los HEAD locales confirmados. No se ha compilado ni ejecutado ninguno de los cinco repositorios en esta actualización.
+
+
+## 18. Auditoría profunda de photon2: radix cache, restore y hook llama.cpp (2026-12-08)
+
+### Base auditada y reproducibilidad documental
+
+- Repositorio local comunicado por el usuario: `~/LEONES/photon2`.
+- HEAD local: `9b4663b74322000308447770e3548c1cf7662466`.
+- El commit incorpora el selector adicional por similitud de valores V para consultas parafraseadas.
+- La integración llama.cpp está fijada a `ggml-org/llama.cpp` commit `882eca0e008e73a3f475e86416c10d59c6c0ca90`, fecha 2026-12-08.
+- El workflow `.github/workflows/llama-cpp-patch.yml` verifica aplicación del patch, build de `llama`, presencia del símbolo `llama_context::init_photon2_cache` y E2E con `stories15M-q4_0.gguf`. Push/PR usan el commit pin; el schedule semanal prueba `master`. Esta auditoría inspeccionó la definición del workflow, no una ejecución de Actions, por lo que no se registra CI PASS independiente.
+- El mensaje del commit declara 13/13 suites C++17 y ASan/UBSan/TSan limpios, además de validación del patch en cuatro configuraciones. Son resultados declarados por el autor en el commit; deben contrastarse con los logs de CI y reproducirse antes de aceptarlos como evidencia independiente.
+
+### 18.1 Radix cache Python: estructura y comportamiento
+
+Archivo: `src/photon2/radix_cache.py`.
+
+**Lo que sí implementa el código:**
+1. Árbol radix de prefijos left-aligned por namespace, con hijos indexados por rolling hash.
+2. Nodos que conservan rango de tokens, zona, hashes, padre, resumen semigroup, snapshot DC, índice Byte-Engram, clave k8v4 y layout RoPE.
+3. LRU separado para Tier 0 VRAM y Tier 1 RAM, con presupuesto y democión lógica a Tier 2 SSD.
+4. Match limitado por `total_tokens - trailing_window`, floor `min_prefix_tokens` y comprobación de que el objeto SSD siga vigente.
+5. Fork de índices Byte-Engram y scratchpad de consulta, con bloques raw promovidos separados de los nodos compartidos.
+6. Codec frío k8v4 y variantes, contenido direccionado para Pre-RoPE/NoPE y rotación al offset de destino cuando procede.
+7. Persistencia del árbol en manifest JSON + arrays NumPy, y reconstrucción del árbol en warm start si el backing k8v4 sigue disponible.
+
+**Hallazgos de corrección y robustez:**
+- El algoritmo de coincidencia es prefijo causal estricto; no es una búsqueda de cualquier subcadena. El reuso independiente de posición se limita a bloques Pre-RoPE/NoPE y requiere tratamiento distinto.
+- El código de persistencia sustituye primero el NPZ temporal y luego el JSON temporal. Cada fichero se renombra atómicamente por separado, pero el par no se publica como una transacción única: un crash entre ambos reemplazos puede dejar manifest y tensores de generaciones distintas.
+- El loader valida dimensiones de modelo y que exista el backing k8v4, y poda descendientes sin ancestro; no se observa en este camino una validación de versión de manifest ni de integridad/shape/index de todos los arrays antes de reconstruir. El bloque general de excepción evita el crash, pero puede convertir corrupción en pérdida silenciosa del warm start.
+- `block_text` se serializa en el manifest JSON. Activar cifrado del payload k8v4 no cifra por sí mismo ese manifest ni los textos/metadata; no se debe asumir cifrado completo de datos sensibles en reposo sin revisar el store y el modelo de amenaza.
+- El tamaño RAM/VRAM del árbol se contabiliza mediante estimaciones de los objetos/resúmenes, no como una medición completa del overhead Python, diccionarios, postings, allocator y buffers temporales. Los presupuestos no equivalen automáticamente al RSS real.
+- En el commit de nodos, si no hay SSD disponible, se conserva `ram_raw_fallback`; al agotar RAM el nodo puede quedar con tier SSD pero sin raw backing válido. El match comprueba el SSD y el restore puede fallar al intentar promover el raw. El fallback no es garantía de disponibilidad tras presión de memoria.
+- La API Python modela hit, promoción y restauración en buffers NumPy. Por sí sola no prueba que un backend de inferencia externo esté usando esos buffers en atención real.
+
+**Hallazgo crítico sobre checkpoints recurrentes:** cuando existe un milestone offset pero no se proporciona un tensor real en `recurrent_milestones`, el código crea el estado con `summary.k_summary.mean(axis=0).astype(np.float16)`. Ese vector derivado del resumen de K no es, por definición, un estado recurrente DeltaNet/Short-Conv válido. No debe contarse como checkpoint restaurable del modelo. Solo un estado real capturado por la arquitectura y asociado al offset correcto puede satisfacer ese contrato.
+
+### 18.2 Restauración: qué significa “exacta” y qué no
+
+Archivos: `cpp/photon2_ggml_adapter.hpp/.cpp`, `cpp/llama_photon2_hook.hpp/.cpp`, `cpp/test_ggml_adapter.cpp`, `cpp/test_llama_hook.cpp`, `cpp/llama_e2e/photon2_llama_e2e.cpp`.
+
+**Contratos fuertes presentes en el código:**
+- El adaptador define codecs K8V4, K8V4_FWHT_V, K4V4_FWHT_LUT y K4V4_KVLINC.
+- La restauración produce buffers K/V contiguos por capa, slots de fondo semigroup, tokens raw promovidos y bias `log(m)`.
+- La resta inclusión-exclusión elimina del resumen la masa/contribución de las hojas promovidas para evitar contar dos veces el mismo bloque.
+- El hook reconstruye el layout de celdas con posición, token y bias; conserva el orden del prefijo y permite continuar el decode en la posición posterior al prefijo.
+- Las pruebas sintéticas cubren layouts GGML con strides, F16/F32, V transpuesto, padding canary, promoción raw, bias y concurrencia.
+
+**Distinción esencial: exactitud algebraica no equivale a restore KV bit-exacto.**
+- La conservación de masa por inclusión-exclusión es un contrato algebraico que puede probarse exactamente dentro de la representación.
+- Los bloques raw recuperados desde k8v4 se cuantizan y dequantizan; no son los bytes originales F16/F32. La propia integración reporta para el E2E tiny model mean KL 0.0144, max KL 0.0765 y top-1 agreement 83.3% cuando todos los bloques se restauran raw desde el codec. Por tanto, el restore raw es aproximado frente al KV original, aunque respete posiciones y el flujo de celdas.
+- Las celdas pooled son aún más aproximadas: sustituyen varios tokens por resúmenes y usan `log(m)`; no preservan la información individual de cada token.
+- En consecuencia, no describir el sistema como “restauración exacta del KV original”. La formulación correcta es: restauración estructural/causal del prefijo con conservación de masa del pooling y recuperación cuantizada de bloques seleccionados.
+
+### 18.3 Hook llama.cpp: integración real y restricciones
+
+Archivos: `cpp/patches/llama_cpp_photon2.patch`, `cpp/scripts/apply_to_llama_cpp.sh`, `cpp/patches/LLAMA_CPP_COMMIT`, `cpp/LLAMA_CPP_INTEGRATION.md`, `.github/workflows/llama-cpp-patch.yml`.
+
+**Integración confirmada en el patch:**
+- Añade `LLAMA_PHOTON2` a CMake y enlaza `photon2::ggml`.
+- Añade miembros y hooks internos a `llama_context` y `llama_kv_cache`: init, commit, restore, captura/escritura K/V, registro de celdas y bias de atención.
+- Convierte la metadata GGML (`ne[]`, `nb[]`) y soporta K row-major y V transpuesto.
+- Usa el mask aditivo existente para inyectar `log(m)`, sin exigir un kernel CUDA/Metal nuevo.
+- El workflow automatiza apply/build/symbol/E2E contra el pin indicado.
+
+**Restricciones duras que el propio patch comprueba:**
+- Solo una memoria `llama_kv_cache` única; rechaza memoria híbrida, recurrente o iSWA.
+- Todas las capas deben compartir geometría K/V uniforme.
+- K y V deben ser F16 o F32; no admite KV cache cuantizado.
+- No admite K/V ya rotados por Hadamard, ALiBi, varias posiciones por token ni PLE.
+- El hook integrado en llama.cpp solo acepta Post-RoPE.
+- `critical_layers`/tiering por capa no se admite en el patch porque el mask/celdas son comunes a las capas.
+- No hay flag de CLI ni de servidor ni API C pública; una aplicación debe invocar los miembros C++ privados añadidos.
+- En backends donde los tensores no residen en host, el código documenta una ida/vuelta de tensor completo mediante `ggml_backend_tensor_get/set`; esto puede ser costoso y requiere medir transferencia y sincronización.
+- Una secuencia con celdas pooled no se puede serializar con `llama_state_*`: el guard falla para evitar guardar un estado que perdería el bias. Es una limitación funcional relevante para prompt-cache persistente y sesiones.
+- El hook de selección por similitud de valores decodifica primero la pregunta en la secuencia, extrae V y la elimina; esto sobrescribe logits anteriores y la pregunta se trunca a `n_batch`. El propio documento reporta 29–39 ms por restore en Metal y 83–86 ms en CPU en Qwen2.5-0.5B-Instruct.
+- El índice ValueBlockIndex se mantiene en RAM: el documento informa 1.537 bytes por token en Qwen2.5-0.5B-Instruct (capas 6/24) y 2.690 bytes/token en SmolLM2-135M-Instruct (7/30). En MSI 16 GB esto merece un gate de memoria estricto.
+
+### 18.4 Resultados publicados por el proyecto y sus límites
+
+Según `cpp/LLAMA_CPP_INTEGRATION.md` y el commit `9b4663b`:
+- E2E tiny model, 472 tokens, 448 tokens comprometidos: all-raw 448 celdas, mean KL 0.0144, max KL 0.0765, top-1 agreement 83.3%; sin prefijo mean KL 3.7775.
+- Con pooling: 195 celdas, mean KL 0.5012, max KL 1.5155, top-1 agreement 75.0%; sin bias mean KL 0.6585. El documento advierte que el modelo diminuto se evalúa muy por encima de su contexto de entrenamiento.
+- En dos documentos inventados, 45 preguntas parafraseadas: la selección por valor recoge el bloque que contiene el hecho en 35/45 frente a 14/45 por términos compartidos; respuestas correctas 14/45 frente a 7/45 con lexical-only, pero 20/45 con todos los bloques raw y 17/45 con el prefijo exacto.
+- La propia evaluación confirma que selección puede fallar y que si el bloque no se selecciona, el hecho se pierde. No hay evidencia de calidad general de conversación ni de contextos largos/modelos grandes.
+- Benchmarks publicados son Apple M1 Metal/CPU, no MSI x86/CUDA. No se debe trasladar latencia, memoria o rendimiento al RTX 3050/i7.
+
+### 18.5 Dictamen y puertas de aceptación antes de MSI
+
+**Dictamen:** mantener photon2 en P0 de auditoría, pero no conceder todavía P0 de integración. Es un prototipo de integración llama.cpp mucho más real que un simple paper/demo, aunque su contrato soportado es estrecho y la restauración KV es cuantizada/aproximada.
+
+Antes de cualquier gasto en MSI, completar por GitHub:
+1. Revisar línea por línea las rutas de error de `fork_and_restore`, carga/descifrado k8v4, validación de tamaños, overflow y ownership/lifetime de buffers.
+2. Contrastar el patch con el commit pin exacto y revisar si el workflow más reciente tiene un run verde; distinguir CI del autor de reproducción independiente.
+3. Auditar el formato de persistencia: atomicidad conjunta manifest/NPZ, validación de versión/shape/índices, recuperación ante crash, permisos y fuga de metadata en claro.
+4. Revisar si hay tests que cubran corrupción/truncado, TTL/eviction bajo presión, disco lleno, fallo de restore parcial, cancelación y carreras entre commit/restore.
+5. Diseñar protocolo de exact-prefix vs all-raw codec vs pooled, con logits y calidad, no solo cosine/KL de un tiny model.
+6. Mantener el primer gate MSI como compilación CMake + CTest standalone; no descargar modelo ni compilar llama.cpp hasta cerrar la auditoría estática y confirmar recursos/dependencias.
+7. No conectar con Strata, TensorFold ni LLM.asm en esta fase.
+
+**Estado:** revisión estática ampliada en GitHub sobre el HEAD local confirmado. No se ha ejecutado build, CTest, benchmark ni validación MSI por esta auditoría.
