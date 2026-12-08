@@ -287,3 +287,137 @@ Estas iniciativas son **destinos o líneas de integración**, no nuevos reposito
 Con esta ampliación quedan enumeradas las **13 iniciativas PHOTON relacionadas** identificadas en esta conversación: diez repositorios clonados, dos proyectos comunitarios con repositorio público y una mención sin repositorio verificado. Se incluyen sus funciones, DAFO individuales, matriz cruzada y relación con las líneas LEONES de Strata, TensorFold/LoopCD-Cortheon, LLM.asm y validación.
 
 La inclusión en el inventario no significa que las trece iniciativas estén clonadas, ejecutadas, medidas, licenciadas para reutilización ni integradas. Los únicos diez clones son los de la tabla 3.1; photon2 y qwen4-photon-decision se registran como proyectos públicos externos y photon-nova permanece como mención no verificada.
+
+
+## 16. Ampliación: proyectos japoneses, nuevos repositorios y auditoría de código (2026-12-08)
+
+### 16.1 Estado de adquisición: no confundir repositorio público con clon local
+
+Se han identificado cinco repositorios adicionales para incorporar al laboratorio:
+
+| Proyecto | URL | Estado comprobable en esta actualización |
+|---|---|---|
+| IPC-PHOTON v1 | https://github.com/wrong-nebula/photon2 | Código y especificación revisados remotamente en GitHub; clon local no confirmado |
+| PHOTON Decision Model | https://github.com/urawazakun/qwen4-photon-decision | README y `src/phase3_adaptive.cpp` revisados remotamente; clon local no confirmado |
+| PHOTON-RepoRAG / photon-mlx | https://github.com/Kewton/photon-mlx | README, overview técnico e integración RAG revisados remotamente; clon local no confirmado |
+| RelayKV | https://github.com/rinsakamo/relay-kv | README, estado actual y pipeline principal revisados remotamente; clon local no confirmado |
+| kvq-bench | https://github.com/Minato-Hayakawa/KV-Cache-Quantization-Benchmark | README y microbenchmark C++ revisados remotamente; clon local no confirmado |
+
+**Control de procedencia:** el comando de clonación secuencial de estos cinco repositorios se proporcionó en la conversación, pero no consta salida de MSI que confirme su ejecución ni HEAD locales. Por tanto, esta sección documenta una auditoría de código fuente remoto de GitHub, no una inspección de working trees locales. No se asigna el estado CLONED a estos cinco proyectos hasta verificarlo en MSI.
+
+### 16.2 Auditoría de código: hallazgos por repositorio
+
+#### A. IPC-PHOTON v1 — `wrong-nebula/photon2`
+
+**Archivos revisados:** `README.md` y `SPEC.md`.
+
+**Diseño declarado:** contrato de prefijo de cuatro zonas; radix cache de tres niveles VRAM/RAM/NVMe; Fork-on-Query; restauración selectiva de bloques KV `k8v4`; ABI C11 y hook GGML/llama.cpp; cifrado AES-256-GCM para backing NVMe.
+
+**Hallazgos técnicos y riesgos:**
+- La separación entre resumen jerárquico residente y bloques KV exactos recuperables es una arquitectura prometedora para lectura de contexto largo: evita asumir que una compresión aproximada puede contestar cualquier consulta de detalle.
+- El contrato append-only y la alineación estricta de chunks son invariantes críticos para que las claves del radix cache sigan siendo reutilizables entre turnos.
+- El propio README reconoce una limitación sustancial: en el ejemplo Qwen2.5-0.5B, la recuperación encuentra 8/8 needles cuando selecciona el bloque correcto, pero en preguntas parafraseadas el selector por valor/similitud encuentra el bloque correcto en 35/45 frente a 14/45 por términos compartidos. No es recuperación semántica resuelta.
+- La cifra de compresión de hasta ~300× se refiere a resúmenes hot, no a una reducción equivalente del coste total de almacenamiento ni a una garantía de fidelidad de atención.
+- La especificación describe varias capas, pero una especificación no prueba que todas estén conectadas en un único camino de serving. La ruta llama.cpp no dispone todavía de flags de CLI/servidor, y benchmarks multi-sesión 64K–128K aparecen como trabajo futuro.
+- El proyecto declara separación clean-room y Apache-2.0, pero documenta límites de patentes de terceros. La licencia de código no debe interpretarse como autorización sobre métodos patentados.
+
+**Dictamen:** prioridad P0 para revisión de implementación y protocolo de restauración exacta; no integrar todavía. La prueba decisiva es logits/attention equivalence tras restore, con consultas parafraseadas y bloques señuelo, seguida de estrés multi-turn y reinicio del proceso. No usar las cifras de resumen como si fueran compresión end-to-end ya medida en nuestro hardware.
+
+#### B. PHOTON-RepoRAG — `Kewton/photon-mlx`
+
+**Archivos revisados:** `README.md`, `docs/photon_technical_overview.md` y `baseline_reporag/photon_pipeline.py`.
+
+**Hallazgos de implementación:**
+- La frontera de módulos es razonablemente clara: `photon_mlx/` contiene modelo/runtime/training; `baseline_reporag/` conserva ingest, retrieval, generación y citas; `photon_pipeline.py` conecta el estado jerárquico PHOTON con la selección de evidencia.
+- El pipeline no sustituye al retriever. Combina candidatos recuperados/rerankeados con score PHOTON, memoria de sesión, evidencia de turnos anteriores y controles de citas.
+- El código incluye límites explícitos para carryover y evidencia histórica (por ejemplo, máximo de preguntas pasadas relacionadas y umbral de similitud), más heurísticas de follow-up en japonés e inglés. Esto es útil, pero introduce sensibilidad a umbrales, expresiones lingüísticas y deriva de sesión.
+- La ruta MLX exige un dispositivo Metal; el archivo usa detección lazy para evitar que las rutas baseline importen MLX cuando no lo necesitan. Por tanto, el runtime PHOTON no es portable directamente al MSI Linux/CUDA.
+- La integración contiene salvaguardas de citas y soporte de claims, pero la existencia de esas funciones no demuestra que la selección sea correcta: hacen falta conjuntos con evidencia contradictoria, preguntas elípticas y cambios bruscos de tema.
+
+**Dictamen:** prioridad P1 como referencia de memoria conversacional/evidence routing. Reutilizar primero contratos, métricas y separación de módulos; no portar código MLX a CUDA/NASM sin rediseño y pruebas. Comparar baseline RAG vs PHOTON-RAG en exactitud de citas, evidencia omitida, evidencia irrelevante, latencia y tokens de contexto.
+
+#### C. RelayKV — `rinsakamo/relay-kv`
+
+**Archivos revisados:** `README.md`, `docs/current_status.md` y `scripts/run_relaykv_pipeline.py).
+
+**Hallazgos de implementación:**
+- Existe un pipeline PyTorch que separa KV caliente/frío, hace offload frío a CPU, crea bloques/metadatos, puntúa candidatos, recupera KV, ensambla un working set y compara la atención aproximada con full KV.
+- El script carga modelos mediante Transformers y usa CUDA si está disponible; no es una integración de motor de inferencia ni un backend de atención optimizado.
+- La documentación diferencia correctamente rol del bloque (`kv_class`), precisión (`precision_level`) y residencia (`residency_level`). Esa separación es un buen contrato para un futuro backend.
+- Los documentos de estado/devlog indican que la política de selección/demotion aún no está conectada a mutación real del KV runtime, al backend de atención ni al scheduler. Parte del presupuesto VRAM y demotion sigue siendo dry-run/policy-level.
+- El propio proyecto advierte que después de aplicar RelayKV bajo presión de VRAM no debe prometerse un fallback automático a FullKV si el camino FullKV ya no está disponible. Debe bloquear, degradar de forma segura o solicitar reducción de contexto.
+- La generación de prompts sintéticos/repetitivos del pipeline limita la extrapolación a workloads reales. Es necesario usar prompts naturales y retrieval adversarial.
+
+**Dictamen:** prioridad P0 para auditoría del algoritmo de scoring y fidelidad de atención, pero P2 para integración. No confundir un controlador de working set experimental con offload real ya conectado a vLLM/llama.cpp. En MSI, empezar con una prueba CPU pequeña y datos sintéticos controlados; medir transferencia y latencia antes de tocar GPU.
+
+#### D. kvq-bench — `Minato-Hayakawa/KV-Cache-Quantization-Benchmark`
+
+**Archivos revisados:** `README.md` y `core_cpp/bench_main.cpp`.
+
+**Hallazgos de implementación:**
+- Es una comparación didáctica de cuatro aproximaciones: TurboQuant simplificado, RotorQuant por bloques 3D, HyperQuant con Hadamard+D4 y UltraQuant FP4/E2M1.
+- El README es explícito: no implementa PolarQuant+QJL fiel, calibración rotor completa, Rice coding ni integración hardware MFMA. Los `designed_bits` no equivalen a almacenamiento físico comprimido.
+- La simulación PyTorch guarda tensores cuantizados como int8; el footprint publicado es analítico. La atención se calcula tras dequantización y no hay fused kernel que materialice ahorro de ancho de banda ni decode acelerado.
+- El microbenchmark C++ crea 10.000 vectores gaussianos de dimensión 128, mide compresión/descompresión y similitud coseno/MAE. Es útil para medir coste local de operadores, pero no reproduce una distribución KV real ni mide atención/modelo.
+- Los resultados del README deben leerse como evaluación de cuantización simulada y overhead, no como speedup de inferencia. El propio benchmark informa que todos los métodos cuantizados son más lentos que FP16 en esa ruta sin kernels fusionados.
+
+**Dictamen:** prioridad P1 como banco de microkernels y pruebas numéricas. Puede ayudar a diseñar experimentos AVX2/AVX-VNNI, pero no copiar las cifras de compresión ni atribuir mejoras de decode. Antes de portar, inspeccionar los headers C++ de cada cuantizador y validar comportamiento en dimensiones no múltiplos, escalas, ceros, NaN/Inf y errores de ida/vuelta.
+
+#### E. PHOTON Decision Model — `urawazakun/qwen4-photon-decision`
+
+**Archivos revisados:** `README.md`, `DEPLOY_FOR_LLM.md` y `src/phase3_adaptive.cpp`.
+
+**Hallazgos de implementación:**
+- El código confirma un prefijo fijo de 384 slots, formado por tokens raw preservados en posiciones reales y vectores overview mean-pooled ubicados en centroides de spans, seguido por un sufijo raw intacto.
+- El sidecar descrito es document-agnostic y el backbone permanece congelado. La calibración usa KL de logits teacher/student en posiciones de sondeo y validaciones separadas de dominio general y decisión.
+- La mejor cifra publicada de Phase 3 (84.75 ± 2.17% en cuatro procesos) mejora frente a Phase 2, pero el teacher no comprimido queda en 94%; sigue habiendo una brecha de 9.2 puntos. Dual-Pass cambia el perfil FN/FP, no elimina errores.
+- El README advierte que los datos, logits del teacher y fixtures no se redistribuyen; las métricas no tienen reproducción independiente. Es una tarea de decisión yes/no, no evidencia de compresión general para generación libre.
+- La implementación usa llama.cpp y un backbone Qwen4-35B-A3B cuantizado. No debe inferirse que sus sidecars sean directamente reutilizables en otros modelos o arquitecturas.
+
+**Dictamen:** prioridad P1 para experimento de compresión de contexto acotado y calibración de sidecars; mantenerlo separado de los benchmarks de KV cache. No utilizarlo como evidencia de calidad general ni como componente de generación libre.
+
+### 16.3 Iniciativa japonesa en Hugging Face: PHOTON-JP small v4
+
+**Modelo:** https://huggingface.co/ChiTako/unofficial-photon-repro-ja-250m-v4
+
+La model card declara una reproducción independiente de PHOTON, no oficial, de 0.252B parámetros, 0.100B activos por token, jerarquía de dos niveles y contexto 1024. Declara KV de 0.945 KiB/token en HierGen y 0.195 KiB/token en RecGen (aprox. 4.8× de reducción), con 0.20B tokens de entrenamiento y 0.77 tokens por parámetro.
+
+**Limitación decisiva:** la propia ficha reconoce que el modelo está deliberadamente subentrenado y es semánticamente incoherente pese a producir japonés superficialmente fluido. La ficha también corrigió métricas Wikipedia previamente contaminadas por datos de entrenamiento; las cifras actuales son held-out, pero no deben confundirse con calidad conversacional. Es una referencia de arquitectura y código de entrenamiento, no un modelo útil para inferencia de producción.
+
+**Dictamen:** prioridad P1 para inspeccionar arquitectura, HierGen/RecGen y contabilidad KV. No descargar pesos en MSI hasta determinar si el código fuente y los tests son transferibles a nuestra investigación.
+
+### 16.4 Matriz de valor para LEONES
+
+| Proyecto | Categoría | Reutilización potencial | Principal impedimento | Prioridad |
+|---|---|---|---|---|
+| photon2 | Cache jerárquica + restauración exacta | Contrato de prefijos, radix, restore selectivo, ABI C | Riesgo de selector semántico y serving incompleto | P0 |
+| RelayKV | Working set KV por presupuesto VRAM | Scoring, bloques, demotion, política de fallback | No conectado aún a mutación runtime/attention backend | P0 investigación / P2 integración |
+| photon-mlx | Memoria de sesión y selección de evidencia | Contratos de sesión, scoring y evaluación de citas | MLX/Metal y heurísticas dependientes de dominio | P1 |
+| kvq-bench | Cuantización KV | Operadores y microbench C++ | Simulación sin packing ni kernels fusionados | P1 |
+| qwen4-photon-decision | Compresión para clasificación/decisión | Sidecar 384 slots y protocolo teacher/student | Datos no redistribuidos y tarea estrecha | P1 |
+| PHOTON-JP small v4 | Arquitectura PHOTON japonesa | Referencia HierGen/RecGen y contabilidad KV | Subentrenamiento severo y contexto 1024 | P1 investigación |
+
+### 16.5 Plan de validación y gates
+
+1. **Gate documental:** verificar licencias, dependencias, estado de código, tests, datos y checkpoints. Licencia declarada no equivale a revisión legal de patentes.
+2. **Gate de código:** clonar en directorios separados bajo `~/LEONES/`, registrar origin, branch, HEAD, árbol limpio y submódulos; no sobrescribir los diez clones existentes.
+3. **Gate CPU ligero:** ejecutar primero tests unitarios y microbenchmarks pequeños. Nada de descargar modelos grandes ni iniciar servidores.
+4. **Gate de fidelidad:** comparar FullKV vs método con logits, KL, cosine, top-1, atención y needle retrieval; añadir preguntas parafraseadas, distractores y cambios de tema.
+5. **Gate de memoria física:** medir VRAM/RAM/SSD reales, bytes almacenados, metadatos, transferencias y picos; separar ratios analíticos de medidas físicas.
+6. **Gate de rendimiento:** prefill y decode separados, warm/cold cache, contexto creciente y múltiples sesiones; publicar medianas y dispersión.
+7. **Gate de integración:** solo después de superar los anteriores evaluar Strata/TensorFold/LLM.asm. No sacrificar batched prefill ni el camino AVX-VNNI 256-bit validado.
+
+### 16.6 Fuentes primarias revisadas
+
+- photon2 README: https://github.com/wrong-nebula/photon2/blob/main/README.md
+- photon2 SPEC: https://github.com/wrong-nebula/photon2/blob/main/SPEC.md
+- photon-mlx technical overview: https://github.com/Kewton/photon-mlx/blob/main/docs/photon_technical_overview.md
+- photon-mlx RAG integration: https://github.com/Kewton/photon-mlx/blob/main/baseline_reporag/photon_pipeline.py
+- RelayKV current status: https://github.com/rinsakamo/relay-kv/blob/main/docs/current_status.md
+- RelayKV pipeline: https://github.com/rinsakamo/relay-kv/blob/main/scripts/run_relaykv_pipeline.py
+- kvq-bench README: https://github.com/Minato-Hayakawa/KV-Cache-Quantization-Benchmark/blob/main/README.md
+- kvq-bench C++ microbenchmark: https://github.com/Minato-Hayakawa/KV-Cache-Quantization-Benchmark/blob/main/core_cpp/bench_main.cpp
+- Decision Model source: https://github.com/urawazakun/qwen4-photon-decision/blob/main/src/phase3_adaptive.cpp
+- PHOTON-JP model card: https://huggingface.co/ChiTako/unofficial-photon-repro-ja-250m-v4
+
+**Conclusión de esta ampliación:** los nuevos proyectos amplían el ecosistema en tres direcciones útiles para LEONES: restauración selectiva exacta (photon2), control del working set KV bajo VRAM fija (RelayKV) y selección de evidencia/memoria de sesión (PHOTON-RepoRAG). El banco kvq-bench es útil como referencia de operadores, con importantes límites de simulación. Ninguno está aceptado para integración. El estado CLONED de los cinco repositorios queda pendiente de verificación local.
