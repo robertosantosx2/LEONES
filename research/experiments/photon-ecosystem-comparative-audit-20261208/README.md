@@ -813,3 +813,77 @@ Huecos de aceptación antes de MSI:
 - No ejecutar MSI todavía. Antes, abrir o verificar issues upstream para los defectos P0/P1 y comprobar si el autor ya tiene correcciones. Cuando se cierre esa revisión, primer gate MSI sigue siendo CMake+CTest standalone sin pesos ni patch llama.cpp. No conectar con Strata, TensorFold ni LLM.asm.
 
 **Estado de esta ampliación:** inspección estática de código y lectura de logs de Actions desde GitHub. No se ejecutó código local ni se modificó photon2.
+
+
+## 23. RelayKV: auditoría ampliada de working-set, identidad multicapa y RelayStack (2026-12-08)
+
+### 23.1 Base y estado del repositorio
+
+- Repo: https://github.com/rinsakamo/relay-kv
+- HEAD GitHub verificado: `9f8dc557493e4c875f5f05930fc9f28ce3440d66`, coincide con el HEAD local comunicado. Último commit: 2026-05-18.
+- La API de Actions no devuelve ejecuciones para este repositorio en la consulta realizada; no hay CI reciente que podamos calificar como verde.
+- El árbol ha crecido desde la primera auditoría: ahora contiene `fixed_budget_working_set.py`, `fixed_budget_block_selection.py`, `memory_pressure.py`, `memory_pressure_summary.py`, `vram_reservation.py`, `relaymem_fast_recall.py`, `relaystack_final_decision.py` y nuevos tests/reportes.
+
+### 23.2 Hallazgo P0 de contrato: identidad de bloque pierde layer/head-group
+
+La implementación original de scoring/retrieval identifica bloques con la clave compuesta `(layer_idx, block_id)`:
+- `relaykv/block_scoring.py` construye `block_map[(block.layer_idx, block.block_id)]`.
+- `relaykv/block_retrieval.py` recupera usando la misma clave compuesta.
+- `relaykv/block_metadata.py` y `BlockScore` conservan `layer_idx` junto a `block_id`.
+- `block_index.py` reinicia `block_id = 0` al construir cada lista de bloques; por tanto, el ID no es global por diseño.
+
+Sin embargo, la nueva cadena de presupuesto fijo cambia el contrato:
+- `RelayKVBlockCandidate` declara `block_id`, `layer_id` y `kv_head_group`.
+- `build_relaykv_fixed_budget_block_selection_decision()` mantiene `selected_ids: set[int]` y usa solo `candidate.block_id` en recent/anchor/retrieved, deduplicación, overflow y rejected.
+- `pipeline_candidate_export.py` ordena por `block_id`; también calcula recent/anchor y los conjuntos de IDs explícitos usando solo `block_id`, ignorando `layer_id` y `kv_head_group` para identidad.
+- El exportador deriva además el ID por defecto como `token_start // block_size`, que vuelve a producir los mismos IDs cuando las capas comparten el mismo rango de posiciones.
+
+**Impacto:** si el input contiene bloques de varias capas o KV head groups con IDs locales repetidos, el selector puede colapsar bloques distintos como si fueran el mismo, subcontar candidatos, seleccionar una sola capa/grupo y emitir contadores/rechazos incorrectos. Esto contradice el contrato composite-key que usa el pipeline anterior. El defecto no prueba una corrupción del KV en runtime porque esta cadena nueva es dry-run y no materializa KV, pero invalida el resultado del plan cuando el input es multicapa.
+
+**Cobertura ausente:** `tests/test_relaykv_fixed_budget_block_selection.py` prueba IDs sintéticos y pipeline-style con `layer_idx=0`; no hay caso con dos capas que reutilicen `block_id=0,1,…`, ni con varios `kv_head_group`. Las pruebas de unicidad verifican solo IDs enteros globales y, por tanto, no detectan el problema.
+
+**Corrección requerida antes de confiar en el plan:** introducir una identidad tipada `(layer_id, kv_head_group, block_id)` (o un `logical_block_id` realmente global y validado) y usarla consistentemente en selección, deduplicación, overflow/rejected, ordenación, marcado anchor/recent y serialización. Añadir tests multicapa con IDs locales repetidos y verificar que cada capa/grupo conserva sus candidatos y el presupuesto se contabiliza sobre la geometría real.
+
+### 23.3 Fixed working-set: presupuesto lógico, no memoria residente
+
+- `RelayKVFixedBudgetConfig` distribuye tokens entre recent/anchor/retrieved y reserva transient; las proporciones se aplican al remanente después de los presupuestos explícitos.
+- El plan redondea a bloques completos, distribuye restos con prioridad declarada y comprueba el total estimado. Los mínimos de recent/anchor pueden reequilibrar presupuestos derivados; un presupuesto explícito inferior al mínimo se conserva y se anota.
+- `transient_budget_tokens` se reserva en el cálculo pero no se materializa. Los objetos de decisión declaran `dry_run_only=True` y `no_kv_materialization=True`.
+- La selección de candidatos prioriza recent, anchor y retrieved, pero estima tokens como `n_blocks * block_size`; no consulta bytes reales, dtype, heads, capas, allocator, padding, fragmentación ni workspace.
+- El selector no escribe páginas/slots, no cambia KV y no está conectado al scheduler. Sus outputs son un plan y un artefacto JSON.
+
+### 23.4 Memory pressure y VRAM reservation: gates útiles, entradas no observadas
+
+- `decide_memory_pressure_state()` mantiene comportamiento conservador: contexto corto deshabilita RelayKV; FullKV que cabe usa FullKV; sin labels, host backup, shadow compare o estabilidad suficiente se queda en SHADOW_ONLY; una comparación fallida exige fallback; net benefit insuficiente también bloquea apply.
+- El estado `RELAYKV_ROUTED_READY` solo se alcanza cuando se han satisfecho los gates disponibles. La función no mide por sí misma presión real, calidad ni beneficio: recibe esos valores como argumentos.
+- `RelayKVVramReservation` suma reservas declaradas (pesos, TTS, ASR, avatar, safety y other) y calcula residual. No consulta CUDA allocator, memoria libre real, fragmentación, activaciones, KV ya residente, CUDA graphs ni otros procesos. El resultado es un contrato aritmético sobre inputs, no telemetría de GPU.
+- `relaystack_final_decision.py` bloquea RelayKV si el estado de presión no es `RELAYKV_ROUTED_READY`, si falta permiso o si se requiere aprobación; el gate es coherente como policy dry-run. No constituye un controlador de seguridad runtime hasta conectarlo con datos de motor y mecanismos efectivos de safe-degrade.
+
+### 23.5 RelayMEM Fast Recall: baseline lexical, no backend semántico
+
+- `search_relaymem_fast_recall()` es stdlib-only: tokeniza texto, calcula solapamiento de términos, añade prioridad fija por fuente y bonus de importancia.
+- No llama embeddings, reranker, vector DB, modelo ni servicio externo; el docstring lo define como backend ligero para smoke/policy experiments.
+- `recency_hint` se añade como evidencia, pero no interviene en la fórmula de score. La confianza se deriva de `score / 1.5` con clamp, sin calibración empírica mostrada.
+- Por tanto, es un baseline determinista y útil para probar contratos, no recuperación semántica ni un sistema de memoria de producción. La prioridad fija por fuente puede superar diferencias de overlap y debe medirse con un corpus etiquetado antes de usarla como ranking de calidad.
+
+### 23.6 Tests, CI y madurez real
+
+Cobertura positiva:
+- Tests unitarios para working-set fijo, distribución de presupuestos, límites de memoria, reservation arithmetic, gates de presión, scripts JSON, candidate export y reporting.
+- Los tests prueban invariantes de presupuesto y decisiones deterministas con candidatos sintéticos; la cadena de selección multicapa no está cubierta.
+- La primera ruta PyTorch de RelayKV aún sirve para comparar aproximación de atención con FullKV, pero mueve datos a CPU float32 y concatena tensores; no mide una implementación paginada de motor.
+
+Límites declarados en `docs/current_status.md`:
+- No hay materialización real de KV en un motor, ejecución routed en backend productivo, runtime RelayCTX, servidor OpenAI-compatible, adapter SGLang operativo ni adapter vLLM.
+- No hay política end-to-end GPU/RAM/SSD en runtime, KV comprimido ni handling integrado de safe-degrade/block/context-reduction tras apply.
+- No se puede asumir FullKV fallback después de aplicar RelayKV bajo presión; el diseño exige safe-degrade, bloqueo o reducción de contexto.
+
+### 23.7 Dictamen y puertas siguientes
+
+- **P0 de corrección de contrato:** identidad multicapa/head-group en fixed-budget selection/export; la cadena debe usar una clave compuesta o ID global inequívoco.
+- **P1 de validación:** añadir casos multicapa, grupos KV repetidos, bloques parciales y candidato duplicado con identidades distintas; verificar que summary y presupuestos no pierden capas.
+- **P1 de integración:** telemetría real de VRAM y KV, mapping a páginas/slots, máscara/posiciones y fallback/degrade efectivo antes de considerar un runtime adapter.
+- **P2 de calidad:** evaluar Fast Recall con dataset etiquetado; calibrar confidence y medir el efecto de prioridad de fuente/recencia.
+- No ejecutar MSI ni modelos para esta fase. El paso inmediato es corregir y probar por GitHub la identidad de candidatos; después diseñar una validación CPU pequeña. No conectar con Strata, TensorFold ni LLM.asm.
+
+**Estado:** ampliación de auditoría estática desde GitHub, anclada al HEAD actual del repo. No se ejecutó el pipeline ni se materializó KV.
