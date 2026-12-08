@@ -97,3 +97,8 @@ Campaña física en MSI Thin 15 B12UC / RTX 3050 Laptop 4 GiB con el mismo model
 - [Expediente llama.cpp v1.1.1/CUDA](../subprojects/llama.cpp/validation/2026-12-05-llama-cpp-v1.1.1-qwen4-cuda.md).
 - [Paquetes originales, CSV y manifiestos SHA-256](evidence/qwen4-2026-12-05/README.md).
 - [PR #310 — archivo de evidencias fusionado](https://github.com/robertosantosx2/LEONES/pull/310).
+
+
+### 20. Qwen4-35B-A3B GSQ-RCO IQ3_XXS — Strata CUDA/CPU en MSI (08-12-2026)
+
+Inferencia física completada en MSI Thin 15 B12UC / RTX 3050 Laptop 4 GiB (sm_86), Strata commit `6328e2f`. Modelo GSQ-RCO IQ3_XXS trunk40 con perfil experto 40×256 y PLE externa. Una ejecución de 320 tokens registró **15,47 tok/s prefill** y **6,34 tok/s decode** (prompt 49 tokens, contexto 512, cuatro workers). Respuesta principal en español correcta; la salida continuó después de `im_end`, por lo que la parada limpia de turno queda pendiente. Speculative decoding aceptó 0/8 borradores. Son métricas de una ejecución, no mediana ni benchmark normalizado. [Expediente y hashes](../subprojects/Strata/QWEN4-35B-A3B-GSQ-RCO-IQ3-XXS-MSI-2026-12-08.md).
