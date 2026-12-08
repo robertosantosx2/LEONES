@@ -736,3 +736,80 @@ La secuencia solicitada queda auditada en GitHub:
 - Ninguno de estos proyectos se integra todavía en Strata, TensorFold/Cortheon o LLM.asm.
 
 **Estado global:** tres auditorías de código estáticas completadas y documentadas en GitHub, ancladas a los HEAD locales confirmados. No se ha compilado ni ejecutado ninguno de los tres en MSI en esta fase.
+
+
+## 22. photon2: verificación real de Actions y auditoría de rutas de fallo (2026-12-08)
+
+### 22.1 Estado real de CI en el HEAD auditado
+
+Base: `wrong-nebula/photon2` HEAD `9b4663b74322000308447770e3548c1cf7662466`.
+
+Ejecuciones consultadas directamente en GitHub Actions:
+
+- **llama.cpp patch check:** SUCCESS, run [48115294696](https://github.com/wrong-nebula/photon2/actions/runs/48115294696). El log demuestra checkout del commit pin `882eca0e008e73a3f475e86416c10d59c6c0ca90`, dry-run correcto, aplicación del patch, build de `llama` con `LLAMA_PHOTON2=ON`, guard del símbolo `llama_context::init_photon2_cache` y E2E `ALL CHECKS PASSED` en tres configuraciones: default, `--kv-unified` y `--flash off`. Modelo de prueba: `stories15M-q4_0.gguf`, SHA-256 verificado por el workflow. Esto valida el camino CPU/CI contra el pin, no el rendimiento en MSI ni backend GPU.
+- **Build & Publish Wheels:** SUCCESS en el mismo HEAD (run 48115294639).
+- **CI general:** run [48115294377](https://github.com/wrong-nebula/photon2/actions/runs/48115294377) terminó FAILURE en el segundo intento. Ubuntu 3.11/3.13, macOS 3.13, ASan/UBSan y TSan terminaron SUCCESS. El único job no verde fue macOS 3.11, cancelado sin ejecutar steps; también figura cancelado en el intento 1 tras unos 15 minutos. No hay evidencia en los logs consultados de un fallo de código de ese job, pero el check suite global sigue siendo FAILURE y no debe presentarse como CI completamente verde.
+- El workflow CI exitoso en Ubuntu/macOS 3.13 incluye build C11, tests ABI C++17, CMake+CTest, pytest y smoke CLI. Los jobs sanitizers ejecutan los tests C++ bajo ASan/UBSan y TSan. El workflow de patch llama.cpp no ejecuta el modo `--reverse`; ese comportamiento existe en el script, pero no queda demostrado por ese run.
+
+**Conclusión CI:** integración real y reproducida por el autor con señal positiva fuerte: patch-check y wheels verdes, tests completos y sanitizers verdes en los jobs completados. Mantener anotada la matriz CI como parcialmente incompleta por cancelación persistente de macOS 3.11. No es una reproducción independiente nuestra.
+
+### 22.2 Persistencia radix: consistencia y validación de manifest
+
+Archivos: `src/photon2/radix_cache.py` (save_manifest líneas 336-420; _load_manifest 422-515).
+
+- La escritura crea `_radix_tensors.tmp.npz` y lo reemplaza sobre `_radix_tensors.npz`; después escribe y reemplaza `_radix_manifest.json`. Cada reemplazo individual es atómico en el mismo filesystem, pero el par no lo es. Un crash entre ambos reemplazos puede dejar manifest de una generación y NPZ de otra. No hay ID de generación común, checksum del par, journal ni recuperación de generaciones anteriores.
+- El manifest escribe `version: 1`, pero el loader no comprueba ese campo. Comprueba `n_kv_heads` y `head_dim`, pero no valida previamente que `idx` esté dentro de los límites de K/V/DC arrays, que los tres arrays tengan mismo número de nodos, ni shapes esperadas por nodo antes de indexar y reconstruir.
+- El loader cierra el NPZ en `finally`, pero los errores de índice/shape/metadata que ocurran durante el bucle pueden propagarse desde la inicialización; no se convierten todos en un warm-start miss controlado.
+- El manifest contiene `block_text` en claro. El cifrado AES-GCM de los blobs k8v4 no cifra este JSON ni el índice SSD. En despliegues con documentos sensibles se debe considerar metadata/texto en claro como dato persistente.
+- El milestone real se serializa en NPZ y se recupera si existe su clave, pero el fallback de commit que construye un `state_tensor` desde la media de `k_summary` cuando solo se pasa un offset sigue siendo un falso checkpoint recurrente. No es un estado DeltaNet/Short-Conv válido.
+
+### 22.3 Store k8v4: cifrado, corrupción y errores de lectura
+
+Archivo: `src/photon2/k8v4.py`.
+
+- AES-256-GCM usa AAD asociado a namespace/key y nonce aleatorio de 12 bytes. La prueba de reinicio cifrado existente suministra explícitamente la misma `encryption_key` a los dos procesos simulados; esa ruta está cubierta.
+- **Riesgo de configuración:** con `encrypt=True` y `encryption_key=None`, el constructor genera `os.urandom(32)` en memoria. Tras reiniciar el proceso, se genera otra clave y los blobs anteriores no pueden descifrarse. La API permite esa combinación sin advertir que la persistencia cifrada no será recuperable entre procesos. Debe exigirse clave estable o declarar explícitamente el modo efímero/no recuperable.
+- `get()` propaga errores de framing desconocido, ausencia de clave y fallo de autenticación GCM; no los traduce a miss/error tipado recuperable. La capa superior debe capturarlos y degradar a recompute sin tumbar la petición.
+- El índice SSD carga `rel_path` desde JSON y lo concatena con `cache_dir` sin comprobar que el path resuelto permanezca dentro del directorio ni que no atraviese symlinks. Es un riesgo de hardening local si el índice o el directorio son modificables por un tercero; validar containment y permisos antes de leer.
+- Los archivos de blobs e índices usan temporal + replace, pero no hay `fsync` explícito del archivo/directorio. No se debe equiparar replace atómico con durabilidad garantizada ante pérdida súbita de energía.
+
+### 22.4 Hook llama.cpp: restore parcial y limpieza
+
+Archivos: `cpp/llama_photon2_hook.cpp` y `cpp/patches/llama_cpp_photon2.patch`.
+
+- El hook escribe K y V por capa; un error puede ocurrir después de que algunas capas hayan sido escritas. El wrapper llama.cpp reemplaza primero la secuencia mediante `photon2_set_cells`; si falla la inicialización de vistas o la escritura posterior, llama a `kv->seq_rm(seq_id, -1, -1)`, marca `hit=false` y devuelve el error. Es una protección concreta contra celdas que apunten a KV incompleto.
+- La ruta de escritura standalone `LlamaPhoton2Hook::restore_prefix_for_slot` devuelve error y marca `hit=false` si falla `write_restored_kv`; no realiza por sí misma rollback de bytes K/V ya escritos. El llamador C++ integrado sí tiene el borrado de secuencia. Los consumidores del hook standalone deben tratar cualquier error como invalidación de toda la secuencia destino.
+- La limpieza de `active_slot_biases_` se hace mediante `release_slot(seq_id)`; revisar que todos los caminos de eliminación/reutilización de secuencia llamen a esa API para no dejar bias asociado a un seq_id reciclado.
+- El E2E CI confirma restore/decode normal, pero no fuerza fallo de escritura a mitad de capas, OOM tras `photon2_set_cells`, fallo de upload de vistas ni reutilización de seq_id después de un error parcial.
+
+### 22.5 Script de integración: operación destructiva
+
+Archivo: `cpp/scripts/apply_to_llama_cpp.sh`.
+
+Antes de aplicar el patch, el script elimina `<llama.cpp>/third_party/photon2` si ya existe como archivo/symlink/directorio; el modo `--reverse` también lo elimina después de revertir el patch. No comprueba que el contenido existente sea propiedad de photon2 ni que el symlink apunte al repo esperado. Esto puede borrar datos preexistentes del usuario. Añadir comprobación estricta de destino, backup/rename y confirmación de ownership antes de `rm -rf`; evitar ejecutar el script sobre un checkout con ese path preexistente sin inspeccionarlo.
+
+### 22.6 Cobertura de tests: lo que sí y lo que falta
+
+Cobertura presente:
+- `tests/test_persistence_and_parallel.py` incluye reinicio de una caché cifrada con la misma clave explícita y prueba de fan-out concurrente.
+- `tests/test_k8v4_and_ssd.py` cubre AES-GCM, TTL/LRU, ZDR, codecs y round-trip; no prueba recuperación con clave ausente o rotada.
+- `cpp/test_llama_hook.cpp` incluye concurrencia de cuatro slots/streams, layouts GGML, restore, bias y selección por valores.
+- CI ejecuta tests C++ y sanitizers; los jobs completados en este HEAD están verdes.
+
+Huecos de aceptación antes de MSI:
+1. Crash injection entre replace NPZ y manifest; manifest/NPZ de generaciones distintas.
+2. NPZ truncado, arrays con shape incorrecta, índices negativos/fuera de rango, claves milestone inexistentes y versión desconocida.
+3. Blobs RAW1/ENC1 truncados, tag desconocido, nonce/tag GCM corruptos, clave ausente/rotada; comprobar recompute sin tumbar la petición.
+4. Índice SSD con `../`, symlink externo, paths absolutos y permisos restrictivos.
+5. Disco lleno/ENOSPC y fallos de escritura/flush/replace.
+6. Fallo inducido en capa K/V intermedia, OOM tras reservar celdas, cleanup de seq_id y liberación de bias.
+7. Script apply/reverse con `third_party/photon2` preexistente (directorio, symlink correcto y symlink ajeno), sin pérdida de datos.
+
+### 22.7 Dictamen actualizado y siguiente puerta
+
+- **CI del autor:** patch-check PASS contra el pin llama.cpp y E2E PASS en tres modos; CI general parcial por cancelación de macOS 3.11; jobs sanitizers PASS. Evidencia útil, no sustituto de validación independiente.
+- **Riesgos P0/P1 antes de integrar:** manifest/NPZ sin generación transaccional; validación incompleta de arrays; clave AES efímera permitida con persistencia; errores de lectura corrupta que pueden propagarse; script de integración destructivo; contrato de rollback distinto entre wrapper llama.cpp y hook standalone.
+- **P2/hardening:** containment de paths del índice SSD, fsync/durabilidad y política de metadata sensible.
+- No ejecutar MSI todavía. Antes, abrir o verificar issues upstream para los defectos P0/P1 y comprobar si el autor ya tiene correcciones. Cuando se cierre esa revisión, primer gate MSI sigue siendo CMake+CTest standalone sin pesos ni patch llama.cpp. No conectar con Strata, TensorFold ni LLM.asm.
+
+**Estado de esta ampliación:** inspección estática de código y lectura de logs de Actions desde GitHub. No se ejecutó código local ni se modificó photon2.
