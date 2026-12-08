@@ -637,3 +637,102 @@ Antes de cualquier gasto en MSI, completar por GitHub:
 7. No conectar con Strata, TensorFold ni LLM.asm en esta fase.
 
 **Estado:** revisión estática ampliada en GitHub sobre el HEAD local confirmado. No se ha ejecutado build, CTest, benchmark ni validación MSI por esta auditoría.
+
+
+## 19. Auditoría de implementación RelayKV (2026-12-08)
+
+### Base auditada
+
+- Repo: https://github.com/rinsakamo/relay-kv
+- HEAD local comunicado: `9f8dc557493e4c875f5f05930fc9f28ce3440d66`.
+- Archivos examinados: `scripts/run_relaykv_pipeline.py`, `relaykv/block_scoring.py`, `block_metadata.py`, `block_retrieval.py`, `candidate_kv.py`, `working_kv.py`, `attention_compare.py`, `demotion_policy.py`, `vram_budget.py`, `tier_manager.py`, `tests/test_demotion_target_resolution.py`, `docs/current_status.md`.
+
+### 19.1 Qué hace el camino ejecutable
+
+El pipeline carga un modelo causal con Transformers, ejecuta forward con `use_cache=True`, toma `past_key_values`, divide KV en ventana hot y bloques cold, mueve el cold KV a CPU, construye metadata, puntúa bloques, recupera los elegidos, concatena candidate + hot y compara una atención simplificada con la FullKV.
+
+La implementación concreta confirma:
+- Metadata: media de K/V y normas por bloque.
+- Scoring: producto query·mean(K), variantes con norma y una ruta `query_to_block_max` que examina los K de cada bloque.
+- Retrieval: selecciona bloques completos por (layer, block_id).
+- Candidate: ordena bloques y hace `torch.cat`; conserva `selected_spans` y marca si son contiguos.
+- Working KV: mueve hot K/V al dispositivo del candidate (normalmente CPU) y concatena candidate + hot mediante `torch.cat`.
+- Comparación: mueve query, full KV y candidate KV a CPU float32 y calcula SDPA manual (QKᵀ/√d, softmax, PV) para una query de forma [1, heads, 1, head_dim].
+
+**Conclusión:** es una prueba de aproximación de atención sobre tensores PyTorch. No es aún un controlador de slots/páginas que reduzca el KV residente en un motor de inferencia. El propio `working_kv.py` lo declara explícitamente: la ruta es solo para comparar atención y no modela la implementación final SGLang, que debería seleccionar índices de páginas/slots en lugar de concatenar tensores.
+
+### 19.2 Riesgos de la evaluación y del scoring
+
+- El score `mean_only` resume un bloque entero con mean(K), por lo que puede borrar claves raras/locales; `query_to_block_max` es más expresivo pero recorre K de todos los bloques y copia query/K a CPU float32, con coste lineal y transferencias.
+- La comparación es una sola query vectorial y una SDPA simplificada; no mide una secuencia decode real, kernel fusionado, scheduler, paginación, concurrencia ni latencia end-to-end.
+- La ruta de candidate concatena bloques seleccionados, pero la función de atención de comparación no incorpora explícitamente un mapa de posiciones originales, máscara causal general, offsets de página ni un backend de atención productivo. Los spans se conservan como metadata, no son una implementación de paginación.
+- El pipeline usa prompts sintéticos/repetitivos/prosa/estructurados; sirven para control experimental, no sustituyen cargas de conversación/documentos reales.
+- El movimiento de tensores a CPU y las concatenaciones pueden dominar el coste, así que las medidas de error no implican que el sistema ahorre tiempo o VRAM.
+- La documentación actual del repo es más amplia que RelayKV: RelayMEM, RelayCTX y RelayStack tienen schemas, artefactos, probes y dry-runs; el propio `docs/current_status.md` clasifica como no implementados el runtime RelayCTX, el servidor OpenAI-compatible, la materialización real de KV en motor, ejecución en backend productivo, política runtime completa GPU/RAM/SSD, KV comprimido y adaptadores vLLM/SGLang operativos.
+
+### 19.3 Presupuesto VRAM y demotion
+
+- `vram_budget.py` calcula bytes teóricos por token como `2 * dtype_bytes * layers * kv_heads * head_dim`, multiplica por block_size y divide el presupuesto global entre concurrencia (`equal_share`). Esto deriva un número de bloques; no consulta allocator, fragmentación, activaciones, pesos, workspace, paginación ni reserva real de memoria.
+- `demotion_policy.py` crea listas keep/drop y razones; el dataclass declara por defecto `dry_run_only=True` y `demotion_applied=False`.
+- `run_relaykv_pipeline.py` solo resuelve el target si `demotion_policy_mode == "dry_run"`. Un target explícito se marca `vram_budget_to_demotion_connected=False`; un target derivado del presupuesto conecta la decisión de presupuesto con el target, pero sigue siendo dry-run.
+- La política actual solo implementa estrategia `oldest`, protege recientes, frontera y prefijo según parámetros; no realiza mutación del KV real ni coordina scheduler/backend.
+- El propio estado del proyecto advierte que después de aplicar RelayKV bajo presión VRAM no se debe prometer FullKV fallback: si FullKV ya no cabe, se necesita safe-degrade, bloqueo o reducción de contexto.
+
+**Dictamen:** mantener RelayKV como P0 de investigación sobre scoring/fidelidad y P2 de integración runtime. No invertir MSI en un modelo grande. El paso futuro útil es un test sintético CPU pequeño para comparar mean-only vs query-to-block-max y cuantificar error por capa, antes de explorar un adapter real. La puerta de integración requiere selección de slots en un backend, máscara/posiciones correctas, transferencia asíncrona y métricas de VRAM efectiva.
+
+---
+
+## 20. Auditoría de microkernels kvq-bench (2026-12-08)
+
+### Base auditada
+
+- Repo: https://github.com/Minato-Hayakawa/KV-Cache-Quantization-Benchmark
+- HEAD local comunicado: `88b6722`.
+- Archivos examinados: `core_cpp/bench_main.cpp`, `core_cpp/include/common.hpp`, `turbo_quant.hpp`, `rotor_quant.hpp`, `ultra_quant.hpp`, `lattice_quant.hpp`, `rope_tq.hpp`, y README.
+
+### 20.1 Hallazgo P0: el cronometraje de decode es incorrecto
+
+En `bench_main.cpp`, el bloque de encode cronometra `compress_fn`. Pero el bloque etiquetado como decode vuelve a llamar a `compress_fn` dentro del intervalo cronometrado y después ejecuta `decompress_fn`. Por tanto, `Dec Time(ms)` mide encode + decode, no decode aislado. No usar estas cifras como rendimiento de dequantización.
+
+Corrección metodológica propuesta: precalcular todos los buffers comprimidos y escalas fuera del cronómetro; warm-up; cronometrar únicamente `decompress_fn`; medir encode en otro tramo; repetir múltiples rondas y reportar mediana/percentiles.
+
+### 20.2 Implementaciones concretas y diferencia frente a los papers
+
+- **TurboQuant:** `TurboQuant` genera una matriz ortogonal densa a partir de hasta ocho reflexiones Householder aleatorias, aplica cuantización uniforme simétrica por vector y devuelve `vector<int8_t>`. No implementa PolarQuant ni QJL. Aunque se configura como 3-bit, cada coordenada ocupa físicamente un byte en el vector C++.
+- **RotorQuant:** el código aplica pares 2D Givens a 45° dentro de bloques configurables y escala global por vector. No implementa un rotor Clifford 3D calibrado como el método de referencia descrito por el README. Devuelve también un `vector<int8_t>`, no un flujo bit-packed de 3 bits.
+- **UltraQuant:** aplica FWHT normalizada y mapea a una tabla E2M1 de 16 valores. El índice se almacena como `uint8_t` por coordenada, es decir, un byte por valor, no dos nibbles empaquetados por byte. No hay decode fused ni uso de instrucciones FP4/MFMA.
+- **LatticeQuant:** aplica FWHT, redondeo y corrección de paridad por grupos de cuatro para aproximar una retícula D4. No implementa Rice coding; sus puntos se devuelven como `int16_t`, por lo que el tamaño físico tampoco corresponde a 3 bits/valor.
+- **RoPEAwareTurboQuant:** `rope_tq.hpp` declara constructor, compress, decompress y apply_rope, pero en el árbol de este commit no se encontró definición de esos métodos. `bench_main.cpp` instancia y llama a la clase. La búsqueda de código no encontró implementación adicional: el target C++ no debe darse por compilable/linkable hasta que se aporte esa implementación o se retire temporalmente esa fila del benchmark.
+
+El README del proyecto reconoce que son reimplementaciones simplificadas, que los datos almacenados no están bit-packed y que la huella es analítica. La inspección de headers confirma esas limitaciones y detecta además la diferencia entre el Rotor descrito y el kernel escrito.
+
+### 20.3 Qué mide realmente el microbenchmark
+
+- 10.000 vectores gaussianos sintéticos, dimensión 128, seed 42, configuración nominal 3-bit para varios métodos.
+- Métricas: cosine similarity y MAE tras quantize/dequantize.
+- No hay KV de modelo real, distribución por capa, RoPE real con posiciones variables, atención, logits, PPL ni generación.
+- El benchmark no mide footprint físico real de los buffers como ratio de compresión, ni ancho de banda ahorrado por atención.
+- Sin kernel fused, la atención se ejecuta tras dequantización a float; por diseño no puede atribuirse speedup de decode de LLM al microbenchmark.
+- La ruta TurboQuant construye y aplica una matriz densa de dimensión 128; no es una implementación optimizada de baja complejidad tipo FWHT ni una medición de kernel GPU.
+
+**Dictamen:** P1 como material educativo/prototipo de quantize-dequantize y P0 para corregir validez del benchmark antes de comparar resultados. No integrar los headers en LLM.asm ni extrapolar los tiempos. El siguiente paso de software sería arreglar el cronometraje, empaquetar realmente los bits, implementar o retirar RoPEAwareTurboQuant, añadir tests round-trip y comparar bytes físicos/MAE/cosine; solo después medir atención con KV real.
+
+---
+
+## 21. Resultado consolidado y orden de trabajo
+
+La secuencia solicitada queda auditada en GitHub:
+
+1. **photon2 — auditoría estática profunda terminada:** radix, persistencia, restauración, hook y limitaciones llama.cpp. Sigue sin build/CTest local.
+2. **RelayKV — auditoría estática terminada:** scoring, materialización candidate/working, atención simplificada, presupuesto y demotion dry-run. No hay runtime de paginación real.
+3. **kvq-bench — auditoría estática terminada:** headers de quantizers y benchmark; decode cronometrado de forma incorrecta, almacenamiento no bit-packed y clase RoPE-aware sin implementación visible en el commit.
+
+### Gating antes de MSI
+
+- **No descargar modelos ni ejecutar inferencia.**
+- Si decidimos validar photon2, primera operación MSI será únicamente CMake + CTest standalone, sin patch llama.cpp ni pesos. Después se inspeccionarán los logs.
+- RelayKV: solo pruebas CPU/sintéticas tras cerrar primero la revisión de los artefactos y decidir una métrica de error por capa.
+- KVQ: no ejecutar el benchmark como está. Corregir primero el cronometraje y resolver el símbolo RoPE sin implementación.
+- Ninguno de estos proyectos se integra todavía en Strata, TensorFold/Cortheon o LLM.asm.
+
+**Estado global:** tres auditorías de código estáticas completadas y documentadas en GitHub, ancladas a los HEAD locales confirmados. No se ha compilado ni ejecutado ninguno de los tres en MSI en esta fase.
