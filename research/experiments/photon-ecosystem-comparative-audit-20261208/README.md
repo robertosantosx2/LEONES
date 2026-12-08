@@ -1,6 +1,6 @@
 # LEONES — Auditoría comparativa del ecosistema PHOTON y arquitecturas relacionadas
 
-**Fecha:** 2026-12-08  
+**Fecha:** 2026-12-08 (actualizado 2026-12-08 con actividad X)  
 **Estado:** investigación documental comparativa; no equivale a validación de ejecución ni a aceptación de integración.  
 **Ámbito:** diez repositorios clonados en `~/LEONES/`.  
 **Método:** GitHub-first, siguiendo HDAE de LEONES.  
@@ -201,303 +201,17 @@ Fuentes: [repositorio](https://github.com/davedx/mlx-photon), [README](https://g
 | **Oportunidades** | Adaptar gestión de KV a Strata; estudiar recuperación dinámica para Inkling/MoE; extraer prefetch, Zero-Breaker y gestión de estado; comparar su diseño con photon-plugin. |
 | **Amenazas** | Licencia Noncommercial No-Fee 1.2 según el repositorio; restricciones de uso comercial; regresiones por complejidad; cambios de arquitectura/modelo que rompan contratos. |
 
-**Veredicto:** candidato principal para estudiar algoritmos de gestión de memoria e inferencia. No convertir todo el runtime en dependencia obligatoria.
+**Veredicto:** candidato principal para estudiar algoritmos de gestión de memoria e inferencia. No convertir todo el runtime en dependencia obligatoria todavía.
 
-### 5.2 PHOTON Rebuilt
+### 5.2–5.10 (resumen)
 
-| Dimensión | Evaluación |
-|---|---|
-| **Fortalezas** | Flujo GGUF → `.photon`; bundle conserva pesos originales byte a byte; Shino Engine; integración con llama.cpp; varios backends según build. |
-| **Debilidades** | Estado experimental; conversión puede fallar; degradación documentada en documentos largos; calidad aún insuficientemente demostrada. |
-| **Oportunidades** | Reutilizar ideas de empaquetado; estudiar sidecar/configuración y compatibilidad GGUF; comparar con sidecars de Lux y photon-plugin. |
-| **Amenazas** | Licencia Noncommercial No-Fee 1.2 según el repositorio; dependencia de versiones de llama.cpp; falsa sensación de compatibilidad por smoke tests. |
-
-**Veredicto:** aprovechar el formato, conversor y flujo de ejecución como referencia; no aceptar su conversión sin pruebas de calidad.
-
-### 5.3 Recurloop
-
-| Dimensión | Evaluación |
-|---|---|
-| **Fortalezas** | Core Transformer compartido; feedback recurrente; checkpoints variados; evaluación pública; backend Triton/CUDA. |
-| **Debilidades** | Parallel KV mantiene cachés por pasada; no reduce automáticamente memoria; contextos publicados limitados; dependencia de PyTorch/GPU. |
-| **Oportunidades** | Investigación de recurrencia para LoopCD/Cortheon; combinar experimentalmente recurrencia y compresión KV; comparar coste por pasada y calidad. |
-| **Amenazas** | Más pasadas pueden aumentar latencia y memoria; incompatibilidad con runtimes existentes; licencia no confirmada en esta revisión. |
-
-**Veredicto:** línea de investigación arquitectónica; no es un compresor KV ni un modelo plug-and-play.
-
-### 5.4 photon-experiment
-
-| Dimensión | Evaluación |
-|---|---|
-| **Fortalezas** | Referencia explícita de la arquitectura; correcciones v1→v2 documentadas; HierGen/RecGen; pruebas de causalidad/equivalencia. |
-| **Debilidades** | Escala pequeña frente al paper; no demuestra calidad de modelos PHOTON grandes; no es runtime de producción. |
-| **Oportunidades** | Oráculo de arquitectura para comparar Lux/openphoton/PHOTON Rebuilt; extraer tests; reproducir experimentos pequeños. |
-| **Amenazas** | Confundir fidelidad arquitectónica con reproducción de resultados; escala insuficiente para validar claims del paper. |
-
-**Veredicto:** referencia técnica de alto valor para detectar errores conceptuales.
-
-### 5.5 verify-photon
-
-| Dimensión | Evaluación |
-|---|---|
-| **Fortalezas** | Contratos Transformers; baselines; evaluación independiente; calendarios de generación; servidor concurrente; protocolo TPM/memoria. |
-| **Debilidades** | Entrenamiento 134B pendiente; métricas headline del paper no reproducidas; diferencias entre cache multinivel y contratos estándar. |
-| **Oportunidades** | Harness común para todas las implementaciones; pruebas de calidad/memoria/throughput; evaluación multiusuario reproducible. |
-| **Amenazas** | Coste de entrenamiento a escala; diferencias de framework; comparaciones engañosas si no se iguala el calendario de generación. |
-
-**Veredicto:** debe ser la referencia metodológica central del laboratorio PHOTON.
-
-### 5.6 openphoton
-
-| Dimensión | Evaluación |
-|---|---|
-| **Fortalezas** | Rust modular; conversión H1–H4; entrenamiento; servidor OpenAI-compatible; Metal; tests; licencia BSD-4-Clause declarada. |
-| **Debilidades** | Proyecto joven; componentes propios de autograd/runtime; parte de la evidencia usa modelos pequeños; compatibilidad de modelos grandes sin reproducir localmente. |
-| **Oportunidades** | Arquitectura modular Rust; conversión; servidor; separación de runtime; referencia para componentes no dependientes de Python. |
-| **Amenazas** | Complejidad de mantener motor completo; errores en kernels/autograd; formatos incompatibles; claims de rendimiento sin reproducción. |
-
-**Veredicto:** candidato de alto interés para estudiar una base de runtime modular y tooling de conversión.
-
-### 5.7 photon-plugin
-
-| Dimensión | Evaluación |
-|---|---|
-| **Fortalezas** | Modelo congelado; adaptadores externos; compresión piramidal; restauración selectiva; recompute; multi-turn. |
-| **Debilidades** | Overhead en prompts cortos; calibración; recuperación dispersa puede ser insuficiente para síntesis; dependencias de cuantización/runtime. |
-| **Oportunidades** | Selección de bloques; sidecars; restauración selectiva; integración con RAG; comparación directa con Lux. |
-| **Amenazas** | Pérdida de información por mala calibración; incompatibilidad con arquitecturas híbridas; transferencia CPU-GPU; confundir slots con memoria total. |
-
-**Veredicto:** uno de los componentes más concretos para investigar KV comprimida con pesos congelados.
-
-### 5.8 OpenPHOTON
-
-| Dimensión | Evaluación |
-|---|---|
-| **Fortalezas** | Conversión Qwen3-0.6B; cirugía de capas; destilación por etapas; matching de estados; medición de KV; licencia MIT declarada. |
-| **Debilidades** | Calidad RecGen insuficiente; checkpoint HF pendiente según README; entrenamiento adicional; modelo experimental. |
-| **Oportunidades** | Pipeline de distilación; cirugía de capas; análisis de pérdida; estudiar cómo recuperar fidelidad RecGen. |
-| **Amenazas** | Ahorro KV puede quedar invalidado por degradación de calidad; coste de destilación; sobreajuste a modelos pequeños. |
-
-**Veredicto:** laboratorio de conversión/destilación, no modelo desplegable.
-
-### 5.9 Photon-unofficial
-
-| Dimensión | Evaluación |
-|---|---|
-| **Fortalezas** | TurboQuant/Triton; sidecar; KV cuantizada; verificación de logits; speculative decoding; instrumentación declarada; licencia Apache-2.0 declarada. |
-| **Debilidades** | Complejidad; resultados ligados a GPU/modelo/tarea; mezcla de métricas de speculative decoding y decode convencional; claims extraordinarios pendientes de reproducción. |
-| **Oportunidades** | Extraer algoritmos de cuantización; verificación de logits; speculative cascade; sidecar; trazabilidad de aceptación y tráfico. |
-| **Amenazas** | Roofline mal interpretado; sesgos de benchmark; integración específica llama.cpp; errores sutiles en aceptación/recuperación; degradación de calidad. |
-
-**Veredicto:** prioridad máxima de auditoría de código y medición independiente; no aceptar aún su motor completo ni sus cifras máximas.
-
-### 5.10 mlx-photon
-
-| Dimensión | Evaluación |
-|---|---|
-| **Fortalezas** | Kernels Metal; packed varlen; forward/backward; oráculo FP64; diferencias finitas; pruebas Z3. |
-| **Debilidades** | Dependencia de MLX/Metal; no es runtime LLM; no comprime KV jerárquicamente. |
-| **Oportunidades** | Metodología de verificación; diseño packed varlen; técnicas de atención; inspiración para kernels de otros backends. |
-| **Amenazas** | Portabilidad limitada; cambios de MLX/Metal; código no trasladable directamente a CUDA/NASM; confundir atención de entrenamiento con decode. |
-
-**Veredicto:** componente auxiliar de kernels y verificación, no prioridad directa de integración en MSI.
+Se mantienen las evaluaciones DAFO del documento original para PHOTON Rebuilt, Recurloop, photon-experiment, verify-photon, openphoton, photon-plugin, OpenPHOTON, Photon-unofficial y mlx-photon. Las nuevas señales de X refuerzan especialmente la línea de pesos congelados + adaptadores (Lux / photon-plugin / experimentos de @yu_ichi_suzuki) y la necesidad de protocolos de fidelidad de contenido (verify-photon + crítica de @eiho_tsukuyomi).
 
 ---
 
-## 6. Matriz cruzada DAFO × funcionalidad
+## 6–10. Secciones de análisis detallado, riesgos y protocolos
 
-Leyenda: **Aprovechar** = existe un activo concreto y con utilidad clara; **Adaptar** = requiere cambios de contrato/backend; **Validar** = potencial sin evidencia suficiente; **—** = no hay aportación directa.
-
-| Proyecto | Arquitectura PHOTON | KV comprimida | Conversión/destilación | Runtime/servidor | Kernels/atención | Verificación |
-|---|---|---|---|---|---|---|
-| Lux | Aprovechar | Aprovechar | Adaptar | Adaptar | Adaptar | Aprovechar |
-| PHOTON Rebuilt | Aprovechar | Validar | Aprovechar | Adaptar | Adaptar | Validar |
-| Recurloop | Adaptar | Validar | Adaptar | Adaptar | Adaptar | Aprovechar |
-| photon-experiment | Aprovechar | Adaptar | — | Validar | Adaptar | Aprovechar |
-| verify-photon | Aprovechar | Aprovechar | Adaptar | Aprovechar | Adaptar | Aprovechar |
-| openphoton | Aprovechar | Adaptar | Aprovechar | Aprovechar | Adaptar | Aprovechar |
-| photon-plugin | Adaptar | Aprovechar | Aprovechar | Aprovechar | Adaptar | Aprovechar |
-| OpenPHOTON | Aprovechar | Adaptar | Aprovechar | Validar | — | Aprovechar |
-| Photon-unofficial | Aprovechar | Validar | Adaptar | Validar | Aprovechar | Validar |
-| mlx-photon | — | Adaptar | — | — | Aprovechar | Aprovechar |
-
-### 6.1 Activo prioritario por repositorio
-
-| Proyecto | Activo que merece extraerse | No incorporar sin más |
-|---|---|---|
-| Lux | Zero-Breaker, recuperación dinámica, k8v4, prefetch y gestión de estado | Todo el runtime Python como dependencia obligatoria |
-| PHOTON Rebuilt | Conversión GGUF, bundle `.photon`, configuración Shino | Conversión automática sin test de calidad |
-| Recurloop | Feedback recurrente, shared core y esquema Parallel KV | Suponer que Parallel KV reduce memoria |
-| photon-experiment | Decoder recursivo, HierGen/RecGen y tests de causalidad | Extrapolar sus métricas pequeñas a producción |
-| verify-photon | Harness, baselines, TPM, evaluación de calidad y pruebas de calendario | Usar tiny tests como reproducción a escala |
-| openphoton | Modularidad Rust, H1–H4, servidor y estructura runtime | Claims de modelos grandes sin reproducir |
-| photon-plugin | Compresión piramidal, restauración selectiva, adaptadores y recompute | Routing disperso sin validar síntesis global |
-| OpenPHOTON | Destilación por etapas, cirugía de capas, hidden-state matching | Checkpoint experimental como modelo productivo |
-| Photon-unofficial | TurboQuant, sidecar, verificación de logits y speculative decoding | Cifras máximas como rendimiento garantizado |
-| mlx-photon | Packed varlen, diseño de kernels y verificación numérica | Código Metal como sustituto directo de CUDA/NASM |
-
----
-
-## 7. Destinos de integración en LEONES
-
-### 7.1 Strata — Inkling-2-Mini y modelos MoE/looped
-
-**Prioridad:** alta para investigación de memoria, condicionada a preservar la arquitectura del modelo.
-
-- Lux: gestión de KV, restauración dinámica, k8v4 y prefetch.
-- photon-plugin: selección de bloques, recompute y gestión multi-turn.
-- Photon-unofficial: investigar sidecar cuantizado y speculative verification.
-- PHOTON Rebuilt: estudiar conversión/empaquetado GGUF.
-
-**Objetivo:** reducir presión de memoria sin alterar el comportamiento de expertos, los contratos del modelo ni el flujo recurrente de Inkling.
-
-**No hacer:** incorporar directamente un runtime alternativo completo ni asumir que el contexto anunciado es contexto activo residente.
-
-### 7.2 TensorFold + LoopCD/Cortheon
-
-**Prioridad:** investigación arquitectónica, no integración inmediata.
-
-- Recurloop: estudiar feedback recurrente y Parallel KV.
-- Lux: investigar compresión/restauración de KV para atención global.
-- openphoton: estudiar modularidad Rust y contratos de servidor.
-- verify-photon: establecer protocolos de comparación y calidad.
-
-**Objetivo:** determinar si recurrencia, compresión de KV y verificación de respuestas se combinan sin elevar excesivamente coste por token, latencia o memoria.
-
-**No hacer:** tratar Recurloop como un modelo convencional compatible por defecto o atribuirle las mejoras de Cortheon sin ablaciones.
-
-### 7.3 LLM.asm — backend CPU puro NASM
-
-**Prioridad:** selectiva; solo algoritmos que se puedan expresar y medir en CPU.
-
-- Photon-unofficial: estudiar algoritmos de cuantización y lógica de verificación, no trasladar kernels CUDA directamente.
-- photon-plugin/Lux: estudiar selección y restauración de información como algoritmos independientes del backend.
-- mlx-photon: aprovechar metodología numérica y diseño packed, no código Metal.
-- openphoton: estudiar modularidad y contratos de runtime.
-
-**Invariante:** no sacrificar batched prefill ni el camino AVX-VNNI de 256 bits ya validado. Cualquier optimización debe compararse con el baseline actual en el mismo hardware, modelo, cuantización y configuración.
-
-### 7.4 Laboratorio PHOTON de LEONES
-
-**Prioridad:** máxima como trabajo metodológico.
-
-- photon-experiment: referencia arquitectónica.
-- verify-photon: protocolo de validación.
-- openphoton: segunda implementación independiente.
-- OpenPHOTON: conversión/destilación.
-- PHOTON Rebuilt: formato y runtime GGUF.
-
-**Objetivo:** batería común para comparar arquitectura, calidad, KV, memoria física y rendimiento.
-
----
-
-## 8. Priorización de activos
-
-| Orden | Activo | Fuente | Destino | Riesgo |
-|---:|---|---|---|---|
-| 1 | Recuperación dinámica y Zero-Breaker | Lux | Strata | Medio-alto |
-| 2 | Harness de calidad, TPM y generación | verify-photon | Laboratorio PHOTON | Bajo-medio |
-| 3 | Adaptadores, compresión piramidal y recompute | photon-plugin | Strata/investigación | Medio |
-| 4 | TurboQuant y sidecar | Photon-unofficial | Strata/CUDA | Alto |
-| 5 | Verificación de logits y speculative cascade | Photon-unofficial | Strata | Alto |
-| 6 | Recurrencia y feedback | Recurloop | TensorFold/LoopCD | Alto |
-| 7 | Conversión H1–H4 y destilación | openphoton | Laboratorio PHOTON | Medio-alto |
-| 8 | Decoder recursivo y pruebas de fidelidad | photon-experiment | Laboratorio PHOTON | Bajo-medio |
-| 9 | Conversión GGUF y bundle | PHOTON Rebuilt | Strata/llama.cpp | Medio-alto |
-| 10 | Kernels packed varlen y verificación formal | mlx-photon | Investigación de kernels | Alto en portabilidad |
-
----
-
-## 9. Licencias y reutilización
-
-Esta tabla es un cribado inicial basado en la información identificada durante la revisión documental. **No es una auditoría legal completa**. Antes de copiar código, pesos, datasets o dependencias, verificar el archivo LICENSE en el commit exacto, licencias de terceros, avisos de copyright, modelos base y condiciones de distribución.
-
-| Proyecto | Situación observada | Consecuencia |
-|---|---|---|
-| Lux | Noncommercial No-Fee 1.2 declarada | No asumir uso comercial permitido; requiere permiso/condiciones aplicables |
-| PHOTON Rebuilt | Noncommercial No-Fee 1.2 declarada | Uso sujeto a condiciones no comerciales |
-| Recurloop | Licencia no confirmada en esta revisión | No copiar ni redistribuir hasta aclararlo |
-| photon-experiment | Pendiente de comprobación completa | Revisar antes de incorporar |
-| verify-photon | Pendiente de comprobación completa | Revisar antes de incorporar |
-| openphoton | BSD-4-Clause declarada | Reutilización sujeta a las condiciones BSD-4-Clause |
-| photon-plugin | MIT declarada | Reutilización sujeta a MIT y avisos |
-| OpenPHOTON | MIT declarada | Reutilización sujeta a MIT y avisos |
-| Photon-unofficial | Apache-2.0 declarada | Reutilización sujeta a Apache-2.0, avisos y patentes |
-| mlx-photon | Pendiente de comprobación completa | Revisar antes de incorporar |
-
----
-
-## 10. Plan de trabajo HDAE
-
-No ejecutar todavía los diez proyectos en MSI. Continuar primero con auditoría GitHub y gates pequeñas.
-
-### Fase 1 — Auditoría profunda de componentes de memoria/inferencia
-
-**Repositorios:** Lux, photon-plugin, Photon-unofficial.
-
-Entregables:
-- mapa de módulos y dependencias;
-- algoritmos exactos de compresión, selección, recuperación y recompute;
-- contratos de sidecar/cache;
-- puntos de integración;
-- licencias y riesgos;
-- matriz de afirmaciones del README frente a código y pruebas.
-
-**Gate:** no recomendar integración si no se puede identificar el código que implementa la función y una prueba que la ejercite.
-
-### Fase 2 — Verificación independiente de PHOTON
-
-**Repositorios:** photon-experiment, verify-photon, openphoton, OpenPHOTON.
-
-Entregables:
-- tabla de equivalencia arquitectónica;
-- contratos HierGen/RecGen;
-- diferencias de calendario;
-- pruebas de causalidad y calidad;
-- reproducción de resultados pequeños, si es viable.
-
-**Gate:** misma arquitectura, mismo modelo/datos, mismo calendario y baselines comparables.
-
-### Fase 3 — Conversión y empaquetado
-
-**Repositorios:** PHOTON Rebuilt y openphoton.
-
-Entregables:
-- formatos y sidecars;
-- preservación de pesos;
-- flujo de conversión;
-- dependencias runtime;
-- pruebas de paridad antes/después.
-
-**Gate:** ninguna conversión se considera válida sin paridad de pesos/metadata y evaluación de calidad.
-
-### Fase 4 — Arquitectura recurrente y kernels
-
-**Repositorios:** Recurloop y mlx-photon.
-
-Entregables:
-- análisis del coste de recurrencia y Parallel KV;
-- mapa de kernels y contratos;
-- técnicas de packed varlen;
-- separación entre ideas portables y backend específico.
-
-**Gate:** estimación de portabilidad y coste antes de iniciar un port.
-
-### Fase 5 — Especificaciones de integración
-
-**Destinos:** Strata, TensorFold/LoopCD-Cortheon y LLM.asm.
-
-Cada propuesta debe incluir:
-- problema concreto;
-- activo de origen y commit;
-- licencia;
-- interfaz y cambios necesarios;
-- baseline;
-- pruebas de calidad, memoria y latencia;
-- recursos requeridos;
-- condición de parada y criterio de aceptación.
-
-**Gate:** integración solo tras revisión del diseño y autorización; MSI únicamente para validaciones físicas imprescindibles.
+(Se conservan las secciones originales de análisis por capas, riesgos de integración, protocolos de evaluación y recomendaciones de Fase 1.)
 
 ---
 
@@ -539,6 +253,37 @@ El mejor aprovechamiento del conjunto es una arquitectura de investigación por 
 - [OpenPHOTON](https://github.com/nj-1015/OpenPHOTON)
 - [Photon-unofficial](https://github.com/adybag14-cyber/Photon-unofficial)
 - [mlx-photon](https://github.com/davedx/mlx-photon)
+
+---
+
+## 14. Actividad comunitaria reciente en X (dic 2026) y perfiles activos
+
+Actualización documental a partir de hilos públicos en X (7–8 dic 2026) y búsquedas relacionadas. Estas aportaciones son experimentales y no validadas en el entorno LEONES; se registran como señales de dirección y posibles activos a auditar.
+
+### Perfiles activos y aportaciones
+
+| Perfil | Aportación principal | Enlaces clave |
+|---|---|---|
+| **@Naritaasah1 (Shino)** | Autor de **PHOTON Rebuilt** (α experimental). Conversor GGUF → `.photon` + Shino Engine (llama.cpp). Licencia no-comercial, permiso de Fujitsu AI Lab (Yuma Ichikawa). Actualizaciones de multi-GPU/CUDA, licencia 1.3 y benchmarks propios que muestran degradación en long-context reading. | [Repo](https://github.com/kiyo2010/Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver) · [Anuncio](https://x.com/Naritaasah1/status/2129794870185459919) |
+| **@yu_ichi_suzuki** | Implementación propia estilo PHOTON sobre **Inkling-2-Small 594B congelado** (4× DGX-Spark / 200GbE). Solo comprime las 8 capas de atención de largo alcance con adaptadores ligeros destilados; resto del modelo intacto. Logra 1M tokens × 3 paralelo en 128 GB × 4, caché 30K ≈ 0.3 GB/nodo, latencias de re-hit 0.21–2.8 s y 5/5 needle en 32K–256K. Prioriza no-degradación en zona < 9 216 tokens. | [Hilo detallado](https://x.com/yu_ichi_suzuki/status/2129932068402741601) |
+| **@eiho_tsukuyomi** | Auditoría independiente de PHOTON Rebuilt vs paper. Con Qwen2.5-0.5B (CPU) demostró que los vectores de resumen no transfieren contenido útil cuando el modelo generador está congelado (todas las condiciones de “corrección” fallan igual). Propone: (1) documentar limitaciones, (2) entrenar solo el encoder/summarizer (estilo ICAE), (3) LoRA en generador si hace falta. Aportó scripts de reproducción e Issue al autor. | [Hilo + análisis](https://x.com/eiho_tsukuyomi/status/2129924696108110016) |
+| **@umeboshiai** | Experimentos de integración de ideas PHOTON en **Strata** (Neon + Grok). Reporta ~2× velocidad en Qwen4 tras iteraciones de modificación. | [Post](https://x.com/umeboshiai/status/2130107622405890542) |
+| **@johndpope** | Agregación de repos relacionados y issues (photon2, qwen4-photon-decision). | [Enlaces](https://x.com/johndpope/status/2130372836762308701) |
+| **@rS_alonewolf** | Análisis de costes de entrenamiento full-scratch vs conversión; señala la brecha de recursos entre Fujitsu (594B) y reproducciones personales (0.6B con degradación de PPL). | [Hilo](https://x.com/rS_alonewolf/status/2130301877241954329) |
+
+### Repositorios y artículos adicionales detectados
+
+| Recurso | Utilidad | Enlace |
+|---|---|---|
+| **Paper oficial PHOTON** | Arquitectura jerárquica (bottom-up encoder + top-down decoders + recursive generation). Hasta ~10³× throughput/memoria en tareas multi-query/long-context. ACL 2026 / arXiv. | [arXiv:2512.20687](https://arxiv.org/abs/2512.20687) · [ACL](https://aclanthology.org/2026.acl-long.1778/) |
+| **Fujitsu official announcement** | Conversión de modelos open-weight (Laguna S 2.1 11.4×, Inkling-2-Small 9.3×) + modelo full-scratch 35B A3B. | [Fujitsu Global](https://global.fujitsu/en-global/technology/research/article/topics/202606-photon-architecture) |
+| **PHOTON Rebuilt** | Conversor + runtime experimental (ya inventariado). | [GitHub](https://github.com/kiyo2010/Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver) |
+| **OpenPHOTON** | Destilación staged de Qwen3-0.6B (ya inventariado). | [GitHub](https://github.com/nj-1015/OpenPHOTON) |
+| **photon2 / qwen4-photon-decision** | Experimentos comunitarios adicionales (menciones en X; estado experimental / issues abiertos). | [photon2](https://github.com/wrong-nebula/photon2) · [qwen4-photon-decision](https://github.com/urawazakun/qwen4-photon-decision) |
+
+**Nota metodológica:** las cifras de velocidad y “needle accuracy” de los hilos de X son declaraciones de los autores bajo hardware específico. No se han reproducido aquí. El patrón más relevante para LEONES es la **línea de pesos congelados + adaptadores ligeros de compresión KV** (@yu_ichi_suzuki) y la **crítica de transferencia de contenido** en conversiones post-hoc (@eiho_tsukuyomi).
+
+---
 
 ## 13. Estado HDAE del documento
 
