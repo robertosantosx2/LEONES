@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-08 (actualizado 2026-12-08 con actividad X + inventario ampliado)  
 **Estado:** investigación documental comparativa; no equivale a validación de ejecución ni a aceptación de integración.  
-**Ámbito:** diez repositorios clonados en `~/LEONES/` + tres proyectos comunitarios adicionales detectados en X/GitHub.  
+**Ámbito:** diez repositorios clonados en `~/LEONES/` + dos proyectos comunitarios con repo público + una mención sin repo.  
 **Método:** GitHub-first, siguiendo HDAE de LEONES.  
 **Pregunta:** qué hace cada proyecto, qué fortalezas/debilidades/oportunidades/amenazas presenta y qué activos concretos merece la pena aprovechar en Strata, TensorFold/LoopCD-Cortheon, LLM.asm y el laboratorio de investigación LEONES.
 
@@ -19,7 +19,7 @@ Los proyectos no son implementaciones intercambiables de PHOTON. Cubren capas di
 - **Arquitectura Transformer recurrente no equivalente a PHOTON:** Recurloop.
 - **Kernels de atención Metal/MLX:** mlx-photon.
 - **Compresión de contexto para modelos de decisión:** qwen4-photon-decision.
-- **Reproducciones experimentales comunitarias:** photon-nova (mencionado en X).
+- **Menciones comunitarias sin repositorio público verificado:** photon-nova.
 
 **Conclusión:** no seleccionar un único ganador. Construir un mapa de componentes y contratos, preservar la separación entre arquitectura, compresión KV, conversión, runtime y kernels, y validar cualquier combinación con un protocolo común de calidad, memoria física y rendimiento.
 
@@ -43,9 +43,9 @@ Los proyectos no son implementaciones intercambiables de PHOTON. Cubren capas di
 
 ### 2.1 Qué se hizo
 
-- Se confirmó la clonación de los diez repositorios en el entorno local LEONES, a partir de las salidas de terminal aportadas por el usuario.
-- Se revisaron los README de los diez proyectos y documentación seleccionada cuando estaba disponible.
-- Se incorporaron tres proyectos comunitarios adicionales detectados en X y GitHub (photon2, qwen4-photon-decision, photon-nova).
+- Se confirmó la clonación de los diez repositorios en el entorno local LEONES.
+- Se revisaron los README de los diez proyectos y documentación seleccionada.
+- Se incorporaron photon2 y qwen4-photon-decision (repos públicos) y se documentó la mención de photon-nova.
 - Se separaron las afirmaciones de los autores de las conclusiones de esta auditoría.
 
 ### 2.2 Qué no se hizo
@@ -84,15 +84,20 @@ Por tanto, este documento es **REVIEWED — documental**, no **TESTED**, **MEASU
 | Photon-unofficial | [adybag14-cyber/Photon-unofficial](https://github.com/adybag14-cyber/Photon-unofficial) | `~/LEONES/Photon-unofficial` | `b7926bfeb0c20c4c5b85d5275c38f97252fd7039` |
 | mlx-photon | [davedx/mlx-photon](https://github.com/davedx/mlx-photon) | `~/LEONES/mlx-photon` | `4b01f2379e62a96f8c690c4f7a715ce82438e623` |
 
-### 3.2 Proyectos comunitarios adicionales (detectados 2026-12-08)
+### 3.2 Proyectos comunitarios con repositorio público (detectados 2026-12-08)
 
 | Proyecto | Repositorio | Notas / Utilidad |
 |---|---|---|
 | **photon2** (IPC-PHOTON v1) | [wrong-nebula/photon2](https://github.com/wrong-nebula/photon2) | Clean-room Apache-2.0. Motor de caché implícito PHOTON: 4-zone prefix compiler, 3-tier radix k8v4 NVMe cache, PyTorch hooks, C11 kernels, restauración exacta bajo demanda. Muy alineado con la línea de pesos congelados + recuperación dinámica. Prioritario para evaluación. |
 | **qwen4-photon-decision** | [urawazakun/qwen4-photon-decision](https://github.com/urawazakun/qwen4-photon-decision) | ContextChunker de 384 slots guiado por query para modelos de decisión (Qwen4-based). Compresión de reglas largas + sidecar. MIT. Caso de uso concreto (yes/no sobre documentos de reglas). Independiente, no afiliado a Fujitsu. |
-| **photon-nova** | (mencionado en X, sin repo público localizado aún) | Reproducción experimental de @QWEASDQWEA45925 que fusiona un convertidor con aprendizaje + parte del motor de Shino (PHOTON Rebuilt). Afirma ser más ligero, mejor en long-context y más natural. No oficial, sin relación con Fujitsu. Seguir evolución. |
 
-**Trazabilidad:** los commits de la tabla 3.1 son evidencia del estado local reportado al clonar el 2026-12-08. Los de 3.2 se añadieron a partir de actividad pública en X y GitHub el mismo día.
+### 3.3 Menciones comunitarias sin repositorio público verificado
+
+| Proyecto | Fuente | Notas |
+|---|---|---|
+| **photon-nova** | X post de @QWEASDQWEA45925 (2026-12-08) | Descripción: reproducción experimental que fusiona un convertidor con aprendizaje + parte del motor de Shino (PHOTON Rebuilt). Afirma ser más ligero, mejor en long-context y más natural. **No oficial, sin relación con Fujitsu.** Tras búsqueda exhaustiva en GitHub, X y web (nombres photon-nova / photonnova / photon_nova + PHOTON), **no se ha localizado ningún repositorio público**. Se mantiene únicamente como mención a seguir. |
+
+**Trazabilidad:** los commits de la tabla 3.1 son evidencia del estado local reportado al clonar el 2026-12-08. Los de 3.2 se añadieron a partir de actividad pública en X y GitHub el mismo día. La entrada 3.3 documenta una mención sin código público disponible.
 
 ---
 
@@ -104,16 +109,14 @@ Se mantiene la matriz original de los 10 proyectos. Añadidos breves:
 |---|---|---|---|---|---|---|
 | photon2 | IPC-PHOTON: caché jerárquica + restauración exacta k8v4 desde NVMe | No (pesos congelados) | No | Hooks PyTorch + C11 + gateway | Nativo: 3-tier radix, fork-on-query, layer-selective | Tests extensos (52+), benchmarks needle, KL, Zero-Breaker |
 | qwen4-photon-decision | ContextChunker 384-slot query-guided para Decision Model | Sidecar ligero | No | C++ harness + GGUF | Compresión de contexto a 384 slots | Benchmarks gold/KL/FN-FP en tareas de decisión |
-| photon-nova | Reproducción experimental (learning converter + Shino engine) | Parcial (convertidor) | Sí | Experimental | Long-context orientado | Solo declaración en X; sin repo público verificado |
+| photon-nova | Reproducción experimental (learning converter + Shino engine) | Parcial (convertidor) | Sí | Experimental | Long-context orientado | Solo declaración en X; **sin repo público** |
 
 ---
 
 ## 14. Actividad comunitaria reciente en X (dic 2026) y perfiles activos
 
-(Se conserva la sección anterior y se añade:)
-
-- **photon2** y **qwen4-photon-decision** fueron agregados al inventario oficial el 2026-12-08 a partir de menciones en X (@johndpope y actividad relacionada).
-- **photon-nova** permanece como mención comunitaria pendiente de repositorio público.
+- **photon2** y **qwen4-photon-decision** fueron agregados al inventario oficial el 2026-12-08.
+- **photon-nova**: mención de @QWEASDQWEA45925. Tras búsqueda, **no existe repositorio público** conocido. Se documenta como mención pendiente.
 
 **Nota metodológica:** las cifras de velocidad y “needle accuracy” de los hilos de X y de los nuevos repos son declaraciones de los autores bajo hardware específico. No se han reproducido aquí. El patrón más relevante para LEONES sigue siendo la **línea de pesos congelados + adaptadores ligeros de compresión KV** y las implementaciones clean-room con restauración exacta (photon2).
 
