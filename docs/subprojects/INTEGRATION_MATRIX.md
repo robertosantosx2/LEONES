@@ -12,6 +12,7 @@
 | Resultado | **canónico** | aporta datos | aporta datos |
 | Hardware | **registro/medición** | detecta | perfila |
 | Driver NVIDIA (kernel) | **registra procedencia y valida evidencia** | no aplica | `nvdriver` aporta módulo experimental opcional; sin integración aceptada |
+| Corpus de técnicas | **curación, contraste y evidencia propia** | consume si aplica | consume si aplica |
 | Evidencia externa | **valida** | declara | declara |
 
 ## Regla de oro

@@ -19,3 +19,6 @@
 [submodule "subprojects/nvdriver"]
 	path = subprojects/nvdriver
 	url = https://github.com/QuixiAI/nvdriver.git
+[submodule "subprojects/inference-optimization"]
+	path = subprojects/inference-optimization
+	url = https://github.com/lxe/inference-optimization.git

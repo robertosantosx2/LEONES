@@ -16,6 +16,7 @@ Los subproyectos amplían LEONES sin convertirlos en dependencias obligatorias d
 | Pithos | motor de inferencia local; expediente de validación física | [Validación Qwen4-35B-A3B 0.9.2/Vulkan](Pithos/validation/2026-12-05-pithos-0.9.2-qwen4-vulkan.md) | MSI RTX 3050: cinco muestras, telemetría y límites de memoria; evidencias archivadas |
 | llama.cpp | runtime de inferencia GGML; expediente de validación física | [Validación Qwen4-35B-A3B v1.1.1/CUDA](llama.cpp/validation/2026-12-05-llama-cpp-v1.1.1-qwen4-cuda.md) | MSI RTX 3050: build CUDA y cinco muestras válidas; comparativa con Pithos documentada por separado |
 | nvdriver | driver NVIDIA experimental para Linux (kernel-space, Rust/C) | [`nvdriver/README.md`](nvdriver/README.md) · [upstream](https://github.com/QuixiAI/nvdriver) | Submódulo fijado a `4472b75`; investigación documental; sin build, instalación ni validación física LEONES |
+| Inference Optimization | corpus de técnicas de optimización de inferencia (kernels, cuantización, caché, speculative decoding, scheduling, serving y medición) | [`inference-optimization/README.md`](inference-optimization/README.md) · [upstream](https://github.com/lxe/inference-optimization) | Submódulo fijado a `2a7b6faac1f2`; fuente externa CC0 para contenido original, avisos de terceros preservados; solo referencia documental, no runtime ni evidencia LEONES |
 
 ### Piezas relacionadas
 
@@ -78,6 +79,14 @@ La auditoría estática reconstruye un incremento aproximado de 605 MiB en el sc
 [`nvdriver/README.md`](nvdriver/README.md) → [upstream QuixiAI/nvdriver](https://github.com/QuixiAI/nvdriver) → commit fijado `4472b75ccd698fb96b6a3077d283e5a18cd63610`.
 
 El submódulo conserva el repositorio y su historial en upstream. Las afirmaciones de compatibilidad, desbloqueos y benchmarks del README upstream son declaraciones del proyecto y no resultados medidos por LEONES. La integración está en fase documental: no se ha compilado, instalado ni cargado el módulo en MSI. Antes de cualquier prueba física se requiere una gate separada de compatibilidad, seguridad, recuperación y aceptación humana.
+
+## Inference Optimization
+
+**Papel:** corpus externo consultable de técnicas de optimización de inferencia, con descripciones, resultados reportados, trade-offs y referencias a papers, repositorios e implementaciones.
+
+[`inference-optimization/README.md`](inference-optimization/README.md) → [upstream lxe/inference-optimization](https://github.com/lxe/inference-optimization) → commit fijado `2a7b6faac1f216c32977a21b7e036f0f755e7aa0`.
+
+El submódulo conserva el historial upstream y no se copia al núcleo. El contenido original declara CC0 1.0; `NOTICE.md` advierte que citas, fragmentos, código y dependencias de terceros mantienen sus propias condiciones. Las cifras y claims del corpus son evidencia externa `reported`, no mediciones LEONES. SQLite/FTS5 son artefactos generados desde Markdown; no se incorporan como fuente de verdad.
 
 ## Buddy
 
