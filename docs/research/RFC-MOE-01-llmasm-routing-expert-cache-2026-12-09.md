@@ -67,6 +67,27 @@ No reconstruir route_weight a partir de un histograma ni reordenar la reducción
 
 Primera opción para CPU: CSR (Compressed Sparse Row) por experto:
 
+- expert_counts[E]
+- expert_offsets[E+1]
+- token_slots[num_routes]
+
+Construcción en dos pasadas:
+1. contar rutas por experto;
+2. prefix sum de counts;
+3. scatter de slots en los rangos asignados.
+
+Para E muy grande y T×K pequeño, comparar con una lista compacta de expertos únicos + listas pequeñas por experto. No reservar matrices densas E × T.
+
+### 5.2 Tipos, overflow y estabilidad
+
+Los tipos y límites deben formar parte del ABI: expert_counts y expert_offsets usan enteros sin signo de ancho fijo documentado (preferentemente 64-bit para offsets; 32-bit sólo para índices si el límite máximo está validado); token_slots usa índices de slot cuyo ancho se declara. Comprobar overflow antes de calcular T×K, prefijos acumulados, tamaños de asignación y E+1. Rechazar dimensiones que excedan los límites representables antes de reservar memoria.
+
+La construcción estable se define así: conservar primero el orden original de slots; calcular counts; prefix-sum con comprobación de overflow; y scatter recorriendo los slots originales en orden ascendente. Esto produce orden estable por experto y preserva topk_slot; la mezcla final se ordena/reduce según el orden definido en §5.3.
+
+### 5.4 Determinismo
+
+Primera opción para CPU: CSR (Compressed Sparse Row) por experto:
+
 - `expert_counts[E]`
 - `expert_offsets[E+1]`
 - `token_slots[num_routes]`
@@ -145,6 +166,14 @@ Reglas:
 - soportar una configuración sin caché, donde el experto se lee/procesa desde la fuente canónica cuando sea viable.
 
 No decidir tamaño de caché ni número de expertos residentes por heurística de hardware no medida.
+
+### 7.4 Contrato de carga y frontera NASM/loader
+
+El gestor de residencia no puede asumir que NASM realiza mmap o E/S implícita. Definir una interfaz estrecha entre el núcleo NASM y el loader ya existente: resolver descriptor/offset/longitud, solicitar una ventana o buffer alineado, recibir resultado/error explícito y liberar el handle. Si la implementación usa syscalls Linux directas, enumerarlas y documentar ABI, códigos de error, alineación y ownership; si delega en el loader, documentar su ABI y ciclo de vida. No introducir libc, runtime C ni una biblioteca de terceros como dependencia del núcleo. El archivo canónico sigue siendo la fuente de verdad.
+
+### 7.5 Falta de presupuesto para un batch
+
+Si no cabe el conjunto de expertos solicitado, el gestor no debe entrar en un ciclo de evicción/recarga ilimitado. Política inicial: calcular el working set y reservar antes de ejecutar; si no cabe, devolver un error de capacidad explícito. Una fase posterior podrá dividir el batch en microbatches o ejecutar expertos secuencialmente, pero sólo con orden de mezcla determinista y límites de memoria demostrados. No degradar silenciosamente a lecturas SSD por token.
 
 ## 8. Concurrencia y fallos
 
