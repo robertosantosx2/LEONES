@@ -84,7 +84,6 @@ Los tipos y límites deben formar parte del ABI: expert_counts y expert_offsets 
 
 La construcción estable se define así: conservar primero el orden original de slots; calcular counts; prefix-sum con comprobación de overflow; y scatter recorriendo los slots originales en orden ascendente. Esto produce orden estable por experto y preserva topk_slot; la mezcla final se ordena/reduce según el orden definido en §5.3.
 
-### 5.4 Determinismo
 
 Primera opción para CPU: CSR (Compressed Sparse Row) por experto:
 
@@ -99,7 +98,7 @@ Construcción en dos pasadas:
 
 Para E muy grande y T×K pequeño, comparar con una lista compacta de expertos únicos + listas pequeñas por experto. No reservar matrices densas `E × T`.
 
-### 5.3 Determinismo
+### 5.4 Determinismo
 
 El resultado debe poder reproducirse con orden estable por experto y por slot. La acumulación final por token debe conservar un orden definido (por ejemplo, topk_slot ascendente) si la paridad de logits depende de ello. No usar atomics como solución de concurrencia.
 
@@ -153,6 +152,10 @@ RESIDENT + pin_count>0 significa residente y en uso. EVICT_PENDING sólo puede t
 
 Transiciones y errores deben definirse antes de codificar. La publicación de RESIDENT sólo ocurre después de validar longitud, alineación y formato. La carga fallida libera buffers parciales y publica FAILED sin exponer punteros incompletos.
 
+### 7.4 Contrato de carga y frontera NASM/loader
+
+El gestor de residencia no puede asumir que NASM realiza mmap o E/S implícita. Definir una interfaz estrecha entre el núcleo NASM y el loader ya existente: resolver descriptor/offset/longitud, solicitar una ventana o buffer alineado, recibir resultado/error explícito y liberar el handle. Si la implementación usa syscalls Linux directas, enumerarlas y documentar ABI, códigos de error, alineación y ownership; si delega en el loader, documentar su ABI y ciclo de vida. No introducir libc, runtime C ni una biblioteca de terceros como dependencia del núcleo. El archivo canónico sigue siendo la fuente de verdad.
+
 ### 7.5 Admisión y expulsión
 
 Primera política recomendada: LRU aproximado con protección de expertos activos y presupuesto fijo de RAM. Evaluar LFU/frecuencia por ventana sólo con trazas que demuestren ventaja.
@@ -165,10 +168,6 @@ Reglas:
 - soportar una configuración sin caché, donde el experto se lee/procesa desde la fuente canónica cuando sea viable.
 
 No decidir tamaño de caché ni número de expertos residentes por heurística de hardware no medida.
-
-### 7.4 Contrato de carga y frontera NASM/loader
-
-El gestor de residencia no puede asumir que NASM realiza mmap o E/S implícita. Definir una interfaz estrecha entre el núcleo NASM y el loader ya existente: resolver descriptor/offset/longitud, solicitar una ventana o buffer alineado, recibir resultado/error explícito y liberar el handle. Si la implementación usa syscalls Linux directas, enumerarlas y documentar ABI, códigos de error, alineación y ownership; si delega en el loader, documentar su ABI y ciclo de vida. No introducir libc, runtime C ni una biblioteca de terceros como dependencia del núcleo. El archivo canónico sigue siendo la fuente de verdad.
 
 ### 7.6 Falta de presupuesto para un batch
 
