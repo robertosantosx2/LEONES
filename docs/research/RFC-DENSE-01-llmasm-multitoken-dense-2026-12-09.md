@@ -46,6 +46,14 @@ Para una proyección (Y = X W^T):
 
 El kernel recibe punteros, dimensiones, strides y rango de filas. No debe inferir el layout a partir de un modelo específico ni depender de offsets globales implícitos.
 
+### 3.1 Contrato binario Q8_0 obligatorio
+
+Antes de escribir un kernel, documentar desde el parser/loader real (no desde una suposición del RFC) el descriptor exacto del bloque: número de elementos por bloque, bytes totales, offset y tipo de escala, representación de los valores cuantizados, alineación y reglas para K parcial. El kernel recibe un descriptor validado o consume exactamente el layout ya normalizado por el loader; no debe reinterpretar cabeceras .asmbin ni asumir que v1 y v2 tienen la misma escala. Añadir tests de bytes/offsets contra fixtures reales para v1 y v2. Si el formato actual no admite un K parcial, el caller debe aplicar el padding/dispatch ya definido; no leer fuera de límites.
+
+### 3.2 Política aritmética
+
+Especificar en el contrato dónde se aplica la escala de cada bloque, la anchura y tipo de acumuladores, el orden de reducción, el redondeo/conversión de salida y el comportamiento ante valores no finitos. La referencia escalar define la semántica. AVX2 y AVX-VNNI deben documentar cualquier diferencia de orden de suma y medirse con tolerancias explícitas; no afirmar bit-exactness sin pruebas. Las escalas FP32 de v1 y FP16 de v2 deben convertirse/aplicarse según el loader y el kernel de referencia existentes.
+
 ## 4. Diseño de ejecución
 
 ### 4.1 Descomposición por tiles
@@ -115,7 +123,7 @@ Matriz mínima de casos:
 
 **Gate D0 — contrato:** documentar ABI, layout, strides y semántica de escala; no tocar código.
 
-**Gate D1 — microbench:** medir T=1/2/4/8 en cada kernel y tile, con ciclos/token, bytes leídos, tiempo y dispersión.
+**Gate D1 — microbench:** medir T=1/2/4/8 en cada kernel y tile, con ciclos/token, bytes leídos, tiempo y dispersión. T=1 es el control obligatorio de overhead aunque el dispatcher conserve el kernel actual. Instrumentar o inspeccionar el loop para demostrar que cada bloque de pesos se carga una vez por tile M y alimenta varias filas; una envoltura que invoque M veces el kernel T=1 no satisface el objetivo. Registrar también spills y tamaño de código cuando sea posible.
 
 **Gate D2 — parity:** referencia escalar y kernel actual; logits y tokens greedy en los modelos de prueba.
 
