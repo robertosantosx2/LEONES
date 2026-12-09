@@ -78,7 +78,7 @@ Construcción en dos pasadas:
 
 Para E muy grande y T×K pequeño, comparar con una lista compacta de expertos únicos + listas pequeñas por experto. No reservar matrices densas E × T.
 
-### 5.2 Tipos, overflow y estabilidad
+### 5.3 Tipos, overflow y estabilidad
 
 Los tipos y límites deben formar parte del ABI: expert_counts y expert_offsets usan enteros sin signo de ancho fijo documentado (preferentemente 64-bit para offsets; 32-bit sólo para índices si el límite máximo está validado); token_slots usa índices de slot cuyo ancho se declara. Comprobar overflow antes de calcular T×K, prefijos acumulados, tamaños de asignación y E+1. Rechazar dimensiones que excedan los límites representables antes de reservar memoria.
 
@@ -142,19 +142,18 @@ Cada experto debe tener metadatos mínimos:
 
 Los metadatos no deben duplicar tensores ni depender de punteros GPU.
 
-### 7.3 Máquina de estados
+### 7.3 Estado de carga y fijación (dimensiones separadas)
 
-Estados propuestos:
-- `ABSENT`: no residente; existe referencia canónica válida.
-- `LOADING`: carga en curso; no se puede ejecutar todavía.
-- `RESIDENT`: listo para CPU.
-- `PINNED`: residente y en uso; no evictable.
-- `EVICT_PENDING`: expulsión solicitada pero bloqueada por referencias activas.
-- `FAILED`: carga fallida; puede reintentarse con política explícita.
+No modelar PINNED como estado excluyente de RESIDENT. Cada descriptor mantiene dos dimensiones:
 
-Transiciones válidas y errores deben quedar definidos antes de codificar. Una entrada con refcount > 0 nunca se libera. La publicación del estado RESIDENT sólo ocurre después de validar longitud, alineación y formato.
+- load_state: ABSENT, LOADING, RESIDENT, EVICT_PENDING o FAILED.
+- active_refs/pin_count: contador independiente, inicialmente cero; un valor mayor que cero impide la expulsión.
 
-### 7.4 Admisión y expulsión
+RESIDENT + pin_count>0 significa residente y en uso. EVICT_PENDING sólo puede transicionar a liberación cuando pin_count==0; si se solicita expulsión mientras está fijado, se marca pendiente y permanece accesible hasta liberar la última referencia. Un handle incluye generación/version para detectar referencias obsoletas tras una expulsión y recarga.
+
+Transiciones y errores deben definirse antes de codificar. La publicación de RESIDENT sólo ocurre después de validar longitud, alineación y formato. La carga fallida libera buffers parciales y publica FAILED sin exponer punteros incompletos.
+
+### 7.5 Admisión y expulsión
 
 Primera política recomendada: LRU aproximado con protección de expertos activos y presupuesto fijo de RAM. Evaluar LFU/frecuencia por ventana sólo con trazas que demuestren ventaja.
 
@@ -171,7 +170,7 @@ No decidir tamaño de caché ni número de expertos residentes por heurística d
 
 El gestor de residencia no puede asumir que NASM realiza mmap o E/S implícita. Definir una interfaz estrecha entre el núcleo NASM y el loader ya existente: resolver descriptor/offset/longitud, solicitar una ventana o buffer alineado, recibir resultado/error explícito y liberar el handle. Si la implementación usa syscalls Linux directas, enumerarlas y documentar ABI, códigos de error, alineación y ownership; si delega en el loader, documentar su ABI y ciclo de vida. No introducir libc, runtime C ni una biblioteca de terceros como dependencia del núcleo. El archivo canónico sigue siendo la fuente de verdad.
 
-### 7.5 Falta de presupuesto para un batch
+### 7.6 Falta de presupuesto para un batch
 
 Si no cabe el conjunto de expertos solicitado, el gestor no debe entrar en un ciclo de evicción/recarga ilimitado. Política inicial: calcular el working set y reservar antes de ejecutar; si no cabe, devolver un error de capacidad explícito. Una fase posterior podrá dividir el batch en microbatches o ejecutar expertos secuencialmente, pero sólo con orden de mezcla determinista y límites de memoria demostrados. No degradar silenciosamente a lecturas SSD por token.
 
