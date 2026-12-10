@@ -8,6 +8,7 @@ These repositories are tracked as pinned Git submodules so LEONES can inspect an
 | Magnitude | https://github.com/magnitudedev/magnitude | `c3ace06488737be5383087d965d0e4e629f4f00b` | Hardware profiling, model selection and agent runtime |
 | Buddy | https://github.com/juanje/buddy | `71ec96885dabdf8c19054450f0320fd1714d4174` | Reference agent harness |
 | DeepSeek Harness | https://github.com/deepseek-ai/deepseek-harness | `141eb6fef83422698aef7a981029e843e8161534` | Reference agent harness |
+| stream-block-nca | https://github.com/Miyamoto-Renya/stream-block-nca | `dd46120ae8fb291a9e72cc1ca2ce82252993a825` | Research reference: stream/block NCA and multi-LLM convergence |
 
 ## Policy
 

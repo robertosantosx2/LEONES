@@ -22,3 +22,6 @@
 [submodule "subprojects/inference-optimization"]
 	path = subprojects/inference-optimization
 	url = https://github.com/lxe/inference-optimization.git
+[submodule "subprojects/stream-block-nca"]
+	path = subprojects/stream-block-nca
+	url = https://github.com/Miyamoto-Renya/stream-block-nca.git
