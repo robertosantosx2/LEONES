@@ -235,3 +235,85 @@ En una tarjeta de clase V100, pack q4_lite GSQ-IQ3_XXS y prefill frío, la tabla
 - **Estado HDAE LEONES:** **UPSTREAM-DOCUMENTED / NOT TESTED / NOT MEASURED / NOT INTEGRATION-ACCEPTED**. No se afirma que la rama esté fusionada ni que la función se haya ejecutado en el hardware LEONES.
 
 **Decisión:** añadir Strata PHOTON v3 post-L2 como candidato de investigación específico para acelerar prefill largo de Qwen4-35B-A3B/q4_lite. No incorporarlo todavía como solución general de KV, offload o gestión de expertos, y no trasladar sus cifras a nuestro hardware sin reproducción.
+
+## 18. Fujitsu OneCompression — framework integral de compresión y cuantización de LLM
+
+**Repositorio:** [FujitsuResearch/OneCompression](https://github.com/FujitsuResearch/OneCompression) · **Documentación:** [Fujitsu One Compression](https://FujitsuResearch.github.io/OneCompression/) · **Informe técnico:** [arXiv:2603.28845](https://arxiv.org/abs/2603.28845) · **Licencia declarada:** MIT (verificar también las licencias de dependencias y artefactos).
+
+### 18.1 Qué es y qué problema resuelve
+
+OneCompression (OneComp) es una biblioteca Python de Fujitsu Research para compresión de modelos generativos mediante post-training quantization (PTQ) y procesos posteriores de recuperación de calidad. Su flujo automático puede detectar la VRAM disponible, estimar una asignación de precisión por capa, cuantizar, evaluar y guardar el resultado mediante CLI (`onecomp <model>`) o API (`Runner.auto_run`). También permite controlar cada etapa por separado.
+
+No es un motor de inferencia alternativo ni una arquitectura recurrente como PHOTON. Su función principal es producir checkpoints cuantizados y optimizados que después se ejecutan mediante Transformers, vLLM o, en determinadas rutas, llama.cpp.
+
+### 18.2 Inventario funcional: qué hace cada subsistema
+
+- **GPTQ:** cuantización post-entrenamiento por capa basada en información de segundo orden/Hessiano. Es una ruta convencional de cuantización de pesos, con soporte de empaquetado de bits y exportación compatible con Hugging Face.
+- **RTN (Round-To-Nearest):** cuantización directa por redondeo, útil como baseline y como ruta sencilla de preprocesamiento.
+- **QEP (Quantization Error Propagation):** corrige el error de cuantización propagándolo a capas posteriores, en lugar de tratar cada capa como un problema aislado. Busca recuperar precisión después de cuantizar y puede combinarse con GPTQ y otros cuantizadores compatibles.
+- **LPCD (Layer-Projected Coordinate Descent):** marco PTQ que amplía la optimización desde capas completas a submódulos arbitrarios, optimizando objetivos relajados y proyectando después las soluciones sobre cuantizadores por capa.
+- **JointQ:** optimiza conjuntamente asignaciones enteras de cuantización y parámetros de escala, incluyendo cuantización por grupos (por ejemplo, 4 bits y group size 128). Es una alternativa a tratar escalas y valores cuantizados como decisiones separadas.
+- **DBF (Double Binary Factorization):** representa matrices de pesos mediante factores binarios y escalas, buscando reducir el coste de almacenamiento con una representación de baja precisión.
+- **MDBF (Multi-Envelope Double Binary Factorization):** amplía DBF con múltiples rutas binarias y envolventes FP16 multiescala. Está orientado a compresión agresiva, incluso por debajo de un bit efectivo en determinados esquemas, e incluye refinamiento ADMM/gradiente, inicialización sensible a activaciones y una ruta de inferencia de 1 bit acelerada por GemLite.
+- **AutoBit:** asigna precisión mixta por capa mediante optimización ILP. Estima un presupuesto de bits a partir de la VRAM objetivo y busca minimizar el error de cuantización respetando el presupuesto de memoria. Es una política de asignación, no un kernel de inferencia ni una garantía de que cualquier modelo vaya a caber en cualquier GPU.
+- **Calibración configurable:** permite proporcionar conjuntos de calibración y parámetros propios para adaptar el proceso a la distribución de entrada esperada.
+- **Block-wise PTQ:** aplica destilación post-cuantización a granularidad de bloque Transformer, minimizando el MSE de representaciones intermedias respecto a un profesor FP16. Incluye una primera fase de optimización greedy por bloque y CBQ, que optimiza ventanas deslizantes entre bloques.
+- **Global PTQ:** optimiza globalmente escalas/ceros GPTQ, factores DBF y amplitudes MDBF mediante destilación KL frente a un profesor de precisión completa. Puede incorporar entrenamiento de factores binarios MDBF con STE y ejecución en un dispositivo o distribuida con DeepSpeed.
+- **Fine-tuning del router MoE:** después de cuantizar expertos, permite ajustar únicamente los parámetros del router con pérdida next-token, manteniendo congelados expertos y resto de pesos. Es especialmente interesante para estudiar degradación de routing causada por cuantización.
+- **LoRA SFT post-proceso:** permite recuperar calidad o inyectar conocimiento específico mediante adaptadores LoRA sobre el modelo cuantizado; incluye SFT, destilación del profesor y alineamiento de bloques intermedios.
+- **Rotation preprocessing:** aplica transformaciones de rotación inspiradas en SpinQuant/OstQuant antes de cuantizar, absorbiendo matrices de rotación/escala en los pesos y registrando hooks Hadamard online cuando corresponde. La documentación menciona soporte para Llama y Qwen3.
+- **Persistencia y ciclo de vida:** guarda y recarga checkpoints cuantizados, permite recargar → aplicar post-procesos → volver a guardar, conserva metadatos de post-proceso y ofrece salidas safetensors compatibles con Hugging Face.
+- **Plugins vLLM:** GPTQ, JointQ y RTN pueden usar la integración GPTQ incorporada en vLLM; DBF y Mixed-GPTQ disponen de plugins propios de OneComp. Hay guías y ejemplos específicos para GPT-OSS y modelos MoE.
+- **Exportación GGUF y CPU:** puede exportar determinadas rutas GPTQ/Mixed-GPTQ a GGUF para ejecución CPU con llama.cpp. El alcance de arquitecturas y formatos depende de la ruta concreta; no debe asumirse que cualquier cuantizador o modelo se exporta sin restricciones.
+- **Dashboard HPC:** interfaz web para lanzar trabajos de cuantización, desplegar modelos y validar inferencia conversacional en entornos HPC.
+- **Context compaction / ARC:** el repositorio también incluye ejemplos de Addressable Recall Compaction para agentes: archiva observaciones/historial largos y permite recuperarlos mediante herramientas de búsqueda/recall. Esta función opera sobre el historial/contexto de un agente, no equivale a cuantizar pesos ni a comprimir la KV cache interna del Transformer.
+- **Reasoning compression:** incluye políticas para comparar no comprimir, políticas fijas, presupuestos por prompt y métodos como ThinkBrake/DEER, además de ejemplos de inferencia con vLLM por petición. Es compresión/control de trazas de razonamiento, distinta de la compresión de pesos y de KV.
+- **Integración MCP y ejemplos:** incorpora un cliente MCP mínimo y notebooks/ejemplos de calibración, cuantización, post-proceso, exportación, inferencia y compaction.
+
+### 18.3 Arquitecturas y compatibilidad declarada
+
+El README del repositorio declara verificación con:
+- Llama: TinyLlama, Llama 2 y Llama 3.
+- Qwen3: tamaños 0.6B–32B.
+- Gemma: Gemma 2, Gemma 3 y Gemma 4.
+- GPT-OSS: 20B y 120B.
+- Qwen3.6: 27B y 35B-A3B MoE.
+
+La compatibilidad declarada es específica de las rutas probadas y no garantiza que todos los algoritmos, plugins, formatos de exportación y backends estén disponibles para cada arquitectura. La tabla de modelos verificados del README debe tratarse como evidencia upstream, no como validación independiente de LEONES.
+
+### 18.4 Relación con PHOTON: complementariedad, no equivalencia
+
+OneComp debe aparecer en el mapa del ecosistema como **framework de compresión de pesos / PTQ y optimización posterior**, no como implementación PHOTON.
+
+| Dimensión | OneCompression | PHOTON / líneas de este informe |
+|---|---|---|
+| Objeto principal | Pesos del modelo; también historial de agentes y políticas de razonamiento en módulos separados | Estado/contexto y KV según la implementación; en Strata §17, compresión del prefill post-L2 |
+| Momento | Preparación offline del checkpoint y post-procesado; algunas funciones actúan en serving | Puede actuar en prefill/decode o en recuperación de KV durante inferencia |
+| Técnicas | GPTQ, RTN, QEP, LPCD, JointQ, DBF/MDBF, AutoBit, destilación y LoRA | Adaptadores/compresores de contexto, selección/restauración de estado y mecanismos específicos PHOTON |
+| Resultado típico | Checkpoint cuantizado, mixto o post-procesado, plugins y artefactos exportables | Representación comprimida del contexto/KV o ruta de prefill optimizada |
+| No debe confundirse con | Gestor de KV, offload de expertos o arquitectura PHOTON | Cuantización general de pesos o sustituto directo de GPTQ |
+
+La combinación potencial sería ortogonal: partir de un checkpoint cuantizado/optimizado con OneComp y estudiar si una implementación PHOTON compatible puede reducir además el coste del contexto/KV. No se debe asumir compatibilidad automática: hay que validar formatos de pesos, escalas, kernels, hooks, geometría del modelo, calibración y calidad conjuntamente.
+
+### 18.5 Valor para LEONES y líneas de trabajo
+
+1. **Strata / Qwen4-35B-A3B:** estudiar AutoBit y Mixed-GPTQ como referencias para asignación de precisión y presupuesto de memoria en MoE; revisar el fine-tuning de router tras cuantizar expertos. La compatibilidad declarada con Qwen3.6-35B-A3B no prueba compatibilidad con Qwen4 ni con el formato/receta concreta usada en Strata.
+2. **LLM.asm:** extraer ideas algorítmicas —asignación mixta por capa, propagación del error, calibración reproducible, métricas por bloque y metadatos de cuantización—, pero no importar dependencias Python/PyTorch ni convertir OneComp en runtime. Cualquier implementación debe respetar las reglas de LLM.asm y sus contratos NASM.
+3. **Comparativas de cuantización:** usar GPTQ/RTN como baselines; QEP/LPCD/JointQ como métodos de recuperación/optimización; DBF/MDBF como candidatos de compresión extrema. Medir calidad y tamaño real del checkpoint, no solo bits nominales.
+4. **MoE:** evaluar por separado cuantización de expertos, asignación de bits por experto/capa y ajuste del router. Registrar distribución de activaciones, expertos seleccionados, pérdida de routing y calidad final.
+5. **CPU/GGUF:** investigar las rutas de exportación para modelos que entren en los formatos soportados y compararlas con los artefactos FAST_Q8/NASM de LEONES; no asumir que el GGUF exportado conserva las ventajas de kernels especializados.
+6. **Agentes/contexto:** ARC puede ser relevante para compactar historial externo de agentes y mantener recall direccionable. No sustituye a la KV cache del modelo ni a un algoritmo PHOTON de recuperación exacta.
+
+### 18.6 Riesgos, límites y plan de validación
+
+- OneComp es principalmente un toolkit Python/PyTorch; no es directamente portable a NASM ni constituye un backend de inferencia ligero.
+- Cuantizar un modelo no demuestra que pueda ejecutarse dentro de 4 GiB de VRAM: hay que contabilizar pesos residentes, activaciones, workspace de kernels, KV cache, fragmentación y memoria del runtime. AutoBit estima/asigna un presupuesto, pero no elimina esos costes.
+- Los resultados publicados dependen de modelo, calibración, hardware, kernels y backend. No trasladar métricas de vLLM/HPC a la RTX 3050 Laptop ni compararlas directamente con tokens/s de Strata o LLM.asm.
+- La cuantización extrema puede aumentar el error, degradar expertos o alterar decisiones del router. QEP, destilación y LoRA son mecanismos de recuperación, no garantías de paridad.
+- Revisar licencias de código, pesos, datasets y dependencias por separado. La licencia MIT del repositorio no relicencia modelos o dependencias externas.
+- La compatibilidad de exportación GGUF, vLLM y CPU es específica de cada método y arquitectura; confirmar el camino exacto antes de diseñar una integración.
+
+**Validación propuesta (GitHub-first):** auditoría de código por algoritmo y backend; fijar commit, dependencias y configuración; seleccionar un modelo denso y uno MoE; ejecutar baseline FP16/BF16 y cuantizaciones comparables; registrar perplexity, tareas de calidad, error por capa/bloque, tamaño de artefacto, VRAM/RAM pico, tiempo de cuantización, TTFT y tokens/s; comprobar carga/guardado y reproducibilidad. Solo después decidir si procede una prueba local imprescindible.
+
+**Estado HDAE:** `UPSTREAM-DOCUMENTED / REVIEWED-DOCUMENTATION / NOT TESTED BY LEONES / NOT MEASURED / NOT INTEGRATION-ACCEPTED`. El repositorio se incorpora al inventario documental; no se declara clonado, ejecutado ni integrado.
+
