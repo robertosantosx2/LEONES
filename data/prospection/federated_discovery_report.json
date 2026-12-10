@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T17:58:39.054160+00:00",
+  "generated_at": "2026-12-10T19:47:09.098467+00:00",
   "sources_total": 25,
   "registered_sources": 24,
   "discovered_instance_batch": 2,
@@ -21,8 +21,8 @@
     "gitlab-ce": 0,
     "gnu-savannah": 0,
     "gogs": 0,
-    "huggingface": 40,
-    "huggingface-papers": 30,
+    "huggingface": 39,
+    "huggingface-papers": 31,
     "kallithea": 0,
     "notabug": 0,
     "onedev": 0,
