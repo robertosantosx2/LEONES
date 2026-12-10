@@ -236,3 +236,85 @@ On a V100-class card, q4_lite GSQ-IQ3_XXS pack, cold prefill, the author's table
 - **LEONES HDAE status:** **UPSTREAM-DOCUMENTED / NOT TESTED / NOT MEASURED / NOT INTEGRATION-ACCEPTED**. This audit does not claim that the branch has merged or that the feature has run on LEONES hardware.
 
 **Decision:** add Strata PHOTON v3 post-L2 as a targeted research candidate for long-prefill acceleration on Qwen4-35B-A3B/q4_lite. Do not treat it as a general KV, offload, or expert-management solution, and do not transfer its performance figures to our hardware without reproduction.
+
+## 18. Fujitsu OneCompression — comprehensive LLM compression and quantization framework
+
+**Repository:** [FujitsuResearch/OneCompression](https://github.com/FujitsuResearch/OneCompression) · **Documentation:** [Fujitsu One Compression](https://FujitsuResearch.github.io/OneCompression/) · **Technical report:** [arXiv:2603.28845](https://arxiv.org/abs/2603.28845) · **Declared license:** MIT (also review dependency and model-artifact licenses).
+
+### 18.1 What it is and what problem it solves
+
+OneCompression (OneComp) is a Fujitsu Research Python library for compressing generative models through post-training quantization (PTQ) and subsequent quality-recovery processes. Its automated workflow can detect available GPU VRAM, estimate a per-layer precision allocation, quantize, evaluate, and save the result through a CLI (`onecomp <model>`) or API (`Runner.auto_run`). Each stage can also be configured independently.
+
+It is not an alternative inference engine or a recurrent architecture such as PHOTON. Its primary role is to produce quantized and optimized checkpoints that can then run through Transformers, vLLM, or, for selected paths, llama.cpp.
+
+### 18.2 Functional inventory: what each subsystem does
+
+- **GPTQ:** second-order/Hessian-informed layer-wise post-training weight quantization. It is a conventional weight-quantization path with bit packing and Hugging Face-compatible export support.
+- **RTN (Round-To-Nearest):** direct rounding-based quantization, useful as a baseline and as a straightforward preprocessing path.
+- **QEP (Quantization Error Propagation):** corrects quantization error by propagating it into subsequent layers instead of treating every layer as an isolated problem. It aims to recover accuracy after quantization and can be combined with GPTQ and other supported quantizers.
+- **LPCD (Layer-Projected Coordinate Descent):** a PTQ framework extending optimization from whole layers to arbitrary submodules, optimizing relaxed objectives and projecting solutions onto layer-wise quantizers.
+- **JointQ:** jointly optimizes integer quantization assignments and scale parameters, including group-wise quantization (for example, 4-bit with group size 128). It avoids treating scales and quantized values as wholly separate decisions.
+- **DBF (Double Binary Factorization):** represents weight matrices using binary factors and scales to reduce storage through low-precision representations.
+- **MDBF (Multi-Envelope Double Binary Factorization):** extends DBF with multiple binary paths and multi-scale FP16 envelopes. It targets aggressive compression, including sub-one-bit effective schemes in selected configurations, and includes ADMM/gradient refinement, activation-aware initialization, and a GemLite-accelerated 1-bit inference path.
+- **AutoBit:** assigns mixed precision per layer through integer linear programming (ILP). It estimates a bit budget from the target VRAM and seeks to minimize quantization error within the memory budget. It is an allocation policy, not an inference kernel or a guarantee that every model will fit on every GPU.
+- **Configurable calibration:** accepts custom calibration datasets and parameters to adapt quantization to the expected input distribution.
+- **Block-wise PTQ:** performs post-quantization distillation at Transformer-block granularity, minimizing intermediate-representation MSE against an FP16 teacher. It includes a greedy per-block optimization phase and CBQ, which optimizes sliding windows across blocks.
+- **Global PTQ:** globally optimizes GPTQ scales/zeros, DBF scaling factors, and MDBF amplitudes through KL distillation against a full-precision teacher. It can include MDBF binary-factor training with STE and single-device or DeepSpeed-distributed execution.
+- **MoE router fine-tuning:** after expert quantization, it can tune only router parameters using next-token loss while keeping experts and all other weights frozen. This is particularly relevant for studying routing degradation caused by quantization.
+- **LoRA SFT post-processing:** can recover accuracy or inject domain-specific knowledge through LoRA adapters on a quantized model; supported paths include SFT, teacher distillation, and intermediate-block alignment.
+- **Rotation preprocessing:** applies SpinQuant/OstQuant-inspired rotations before quantization, absorbing rotation/scaling matrices into model weights and registering online Hadamard hooks where required. The documentation lists Llama and Qwen3 support.
+- **Checkpoint lifecycle:** saves and reloads quantized checkpoints, supports reload → post-process → save workflows, preserves post-processing metadata, and provides Hugging Face-compatible safetensors outputs.
+- **vLLM plugins:** GPTQ, JointQ, and RTN can use vLLM's built-in GPTQ integration; DBF and Mixed-GPTQ have OneComp-specific plugins. Dedicated guides and examples cover GPT-OSS and MoE models.
+- **GGUF and CPU export:** selected GPTQ/Mixed-GPTQ paths can be exported to GGUF for CPU execution with llama.cpp. Supported architectures and formats depend on the exact path; do not assume every quantizer or model can be exported without restrictions.
+- **HPC dashboard:** a web interface for launching quantization jobs, deploying models, and validating chat inference in HPC environments.
+- **Context compaction / ARC:** the repository also includes Addressable Recall Compaction examples for agents: long observations/history are archived and later retrieved through search/recall tools. This operates on an agent's external history; it is not weight quantization and is not the Transformer's internal KV-cache compression.
+- **Reasoning compression:** includes policies to compare no compression, fixed policies, prompt budgets, and methods such as ThinkBrake/DEER, plus per-request vLLM inference examples. This concerns reasoning traces/policies and is distinct from weight compression and KV compression.
+- **MCP integration and examples:** includes a minimal MCP client and notebooks/examples for calibration, quantization, post-processing, export, inference, and compaction.
+
+### 18.3 Declared model and architecture coverage
+
+The repository README lists verification for:
+- Llama: TinyLlama, Llama 2, and Llama 3.
+- Qwen3: 0.6B–32B.
+- Gemma: Gemma 2, Gemma 3, and Gemma 4.
+- GPT-OSS: 20B and 120B.
+- Qwen3.6: 27B and 35B-A3B MoE.
+
+Declared support is specific to the tested paths and does not guarantee that every algorithm, plugin, export format, and backend is available for every architecture. The README's verified-model table is upstream evidence, not independent validation by LEONES.
+
+### 18.4 Relationship to PHOTON: complementary, not equivalent
+
+OneComp belongs in the ecosystem map as a **weight-compression / PTQ and post-quantization optimization framework**, not as a PHOTON implementation.
+
+| Dimension | OneCompression | PHOTON / work covered in this report |
+|---|---|---|
+| Primary target | Model weights; separate modules also handle agent history and reasoning policies | Context/state and KV, depending on implementation; Strata §17 specifically compresses post-L2 prefill |
+| Timing | Offline checkpoint preparation and post-processing; some functions also affect serving | May operate during prefill/decode or KV retrieval during inference |
+| Techniques | GPTQ, RTN, QEP, LPCD, JointQ, DBF/MDBF, AutoBit, distillation, and LoRA | Context/KV compressors and adapters, state selection/restoration, and PHOTON-specific mechanisms |
+| Typical output | Quantized/mixed-precision/post-processed checkpoint, plugins, and exportable artifacts | Compressed context/KV representation or optimized prefill path |
+| Must not be confused with | KV manager, expert offloader, or PHOTON architecture | General-purpose weight quantization or a direct GPTQ replacement |
+
+A potential combination is orthogonal: start from a checkpoint quantized/optimized with OneComp, then study whether a compatible PHOTON implementation can additionally reduce context/KV cost. Compatibility must not be assumed; weight formats, scales, kernels, hooks, model geometry, calibration, and quality need joint validation.
+
+### 18.5 Value for LEONES and its workstreams
+
+1. **Strata / Qwen4-35B-A3B:** study AutoBit and Mixed-GPTQ as references for mixed-precision allocation and memory budgets in MoE; review router fine-tuning after expert quantization. The declared Qwen3.6-35B-A3B support does not prove Qwen4 compatibility or compatibility with the exact Strata format/recipe.
+2. **LLM.asm:** extract algorithmic ideas—per-layer mixed-precision allocation, error propagation, reproducible calibration, block-level metrics, and quantization metadata—but do not import Python/PyTorch dependencies or turn OneComp into a runtime. Any implementation must respect LLM.asm's NASM contracts and rules.
+3. **Quantization comparisons:** use GPTQ/RTN as baselines; QEP/LPCD/JointQ as recovery/optimization methods; DBF/MDBF as extreme-compression candidates. Measure quality and actual checkpoint size, not nominal bit width alone.
+4. **MoE:** evaluate expert quantization, per-expert/layer bit allocation, and router adjustment separately. Record activation distributions, selected experts, routing loss, and final quality.
+5. **CPU/GGUF:** investigate export paths for models that fit supported formats and compare them with LEONES FAST_Q8/NASM artifacts; do not assume exported GGUF preserves specialized-kernel advantages.
+6. **Agents/context:** ARC may be useful for compacting external agent history while retaining addressable recall. It does not replace the model's KV cache or a PHOTON exact-retrieval algorithm.
+
+### 18.6 Risks, limits, and validation plan
+
+- OneComp is primarily a Python/PyTorch toolkit; it is not directly portable to NASM and is not a lightweight inference backend.
+- Quantizing a model does not prove it can run within 4 GiB of VRAM: resident weights, activations, kernel workspaces, KV cache, fragmentation, and runtime memory must all be counted. AutoBit estimates/allocates a budget but does not remove these costs.
+- Published results depend on model, calibration, hardware, kernels, and backend. Do not transfer vLLM/HPC metrics to the RTX 3050 Laptop or compare them directly with Strata/LLM.asm tokens/s.
+- Extreme quantization may increase error, degrade experts, or alter router decisions. QEP, distillation, and LoRA are recovery mechanisms, not guarantees of parity.
+- Review code, weights, datasets, and dependencies under their respective licenses. The repository's MIT license does not relicense external models or dependencies.
+- GGUF, vLLM, and CPU export support is specific to each method and architecture; confirm the exact path before designing an integration.
+
+**Proposed validation (GitHub-first):** audit code by algorithm and backend; pin commit, dependencies, and configuration; select one dense and one MoE model; run FP16/BF16 baselines and comparable quantizations; record perplexity, task quality, per-layer/block error, artifact size, peak VRAM/RAM, quantization time, TTFT, and tokens/s; verify save/load and reproducibility. Only then decide whether a local hardware test is necessary.
+
+**HDAE status:** `UPSTREAM-DOCUMENTED / REVIEWED-DOCUMENTATION / NOT TESTED BY LEONES / NOT MEASURED / NOT INTEGRATION-ACCEPTED`. The repository is added to the documentary inventory; it is not declared cloned, executed, or integrated.
+
