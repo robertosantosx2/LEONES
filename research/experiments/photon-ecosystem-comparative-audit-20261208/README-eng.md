@@ -202,3 +202,37 @@ A brief observation that the number of personal PHOTON reimplementations demonst
 
 **Methodological note:** The most active discussion is concentrated in the Japanese community (especially around Shino / PHOTON Rebuilt, kusurichan, rS_alonewolf, and yu_ichi_suzuki). There is relatively little deep technical discussion in English so far, beyond media announcements. The figures and results cited in these threads are author claims under specific hardware conditions and have not been reproduced in the LEONES environment.
 
+
+
+## 17. Strata — PHOTON v3 post-L2 prefill compression (`feat/add-photon-support` branch)
+
+**Primary source:** [`docs/PHOTON.md`]( https://github.com/rcmorano/Strata/blob/feat/add-photon-support/docs/PHOTON.md ) in [rcmorano/Strata](https://github.com/rcmorano/Strata), branch `feat/add-photon-support`. This is distinct from PHOTON-Hopfield decode/KV proposals: it compresses prefill after Layer 2 to accelerate long prompts. The guide describes an opt-in sidecar path that leaves base model weights untouched and is enabled with `--photon <path.hfp>`.
+
+### 17.1 Contract and scope
+
+- Requires a pre-distilled `.hfp` adapter; Strata does not generate it. PHOTON v3 uses `HFP5` magic (header version 2 as documented), while v2 uses `HFP4` (version 1). The published example is `photon_qwen4_adapter_v3.hfp` (~112 MiB) for the Qwen4-35B-A3B q4_lite geometry.
+- The loader validates model dimensions and geometry (hidden size 2048, 4 streams, 8× compression, chunk gate 256, refine 512, skip output 1152, 30 GDN layers, and 10 QSA layers). This is not a generic adapter for arbitrary models.
+- The path activates only when a prefill contains at least 8,192 fresh, non-cached tokens. In serve mode, small incremental turns usually stay on the stock path; benefits target the first large prefill and one-shot RAG, summarization, or large-file QA prompts.
+- While armed, the guide limits PHOTON to a single GPU and requires the non-split prefill path (no layer split). It composes with the normal drafter (MTP/dflash2) and KV settings.
+
+### 17.2 Exact prompt layout
+
+1. **Exact front anchor:** first 512 tokens, preserving BOS/attention sinks.
+2. **8× compressed middle:** windows aligned to multiples of 8; exact L0–L2, C=8 chunker, then a coarse GDN/QSA sweep from layer 3.
+3. **Exact tail:** last at least 1,024 tokens run through the stock path with drafter taps intact; it absorbs the alignment remainder.
+
+The guide warns not to compress the anchor: doing so removes sinks needed by the first decode window. It also requires L2 normalization of coarse GDN keys after convolution and before `v_scale`; omitting it can destabilize the recurrence and produce non-finite logits (#879). With both fixes, the author reports token-for-token matching on short prompts and the expected compression error on long prompts.
+
+### 17.3 Published performance and limitations
+
+On a V100-class card, q4_lite GSQ-IQ3_XXS pack, cold prefill, the author's table reports approximately: 2K tokens 1750 stock / 1790 PHOTON; 4K 2320 / 1850; 9K 2850 / 4000; 32K 3050 / 7065. The crossover is around 6–8K, consistent with the fixed 8,192-token gate. These are upstream figures not reproduced by LEONES and must not be extrapolated to an RTX 3050 or other models/backends. Do not lower the threshold for short prompts: fixed overhead can make them slower. Suspiciously high speedups require checking for non-finite logits or collapsed MoE routing.
+
+### 17.4 Relevance to LEONES / Strata
+
+- **Reusable idea:** hybrid prefill with exact anchor and tail, windowed compression of the middle, and a gate based on fresh token count. This is a prefill acceleration path, not a general RAM/VRAM/SSD offload policy or expert manager.
+- **Keep mechanisms separate:** this post-L2 PHOTON is not the same mechanism as the PHOTON-Hopfield/QSA decode residual or GQA-shared Hopfield KV/offload described in PR #8511 and #8510. They share the PHOTON name and opt-in philosophy but operate in different phases.
+- **Dependency:** the pre-distilled adapter and its model-specific geometry are mandatory. Without a compatible `.hfp`, the flag cannot provide compression.
+- **Pre-integration gate:** identify the exact commit and branch/PR status; verify model/adapter compatibility; run short-prompt token parity, long-context quality/needle, finite checks, TTFT/prefill, and physical-memory tests; validate threshold and stock fallback. Keep the normal path unchanged.
+- **LEONES HDAE status:** **UPSTREAM-DOCUMENTED / NOT TESTED / NOT MEASURED / NOT INTEGRATION-ACCEPTED**. This audit does not claim that the branch has merged or that the feature has run on LEONES hardware.
+
+**Decision:** add Strata PHOTON v3 post-L2 as a targeted research candidate for long-prefill acceleration on Qwen4-35B-A3B/q4_lite. Do not treat it as a general KV, offload, or expert-management solution, and do not transfer its performance figures to our hardware without reproduction.
