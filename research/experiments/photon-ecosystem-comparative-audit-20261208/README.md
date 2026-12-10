@@ -201,3 +201,37 @@ Observación breve de que ver tantas reimplementaciones personales de PHOTON dem
 | https://x.com/Naoki_Kouda/status/2130310688287637992 | @Naoki_Kouda | Elogio de la filosofía de diseño de PHOTON (reducción de KV y cómputo sin destilación). |
 
 **Nota metodológica:** La conversación más activa se concentra en la comunidad japonesa (especialmente alrededor de Shino / PHOTON Rebuilt, kusurichan, rS_alonewolf y yu_ichi_suzuki). Hay relativamente poco debate técnico profundo en inglés todavía, más allá de los anuncios de medios. Las cifras y resultados citados en estos hilos son declaraciones de los autores bajo hardware específico y no han sido reproducidos en el entorno LEONES.
+
+
+## 17. Strata — PHOTON v3 post-L2 prefill compression (rama `feat/add-photon-support`)
+
+**Fuente primaria:** [`docs/PHOTON.md`]( https://github.com/rcmorano/Strata/blob/feat/add-photon-support/docs/PHOTON.md ) en [rcmorano/Strata](https://github.com/rcmorano/Strata), rama `feat/add-photon-support`. Esta línea es distinta de las propuestas PHOTON-Hopfield de decode/KV: implementa compresión del prefill después de Layer 2 para acelerar prompts largos. La documentación describe una ruta opt-in, sin modificar los pesos base, activada mediante `--photon <path.hfp>`.
+
+### 17.1 Contrato y alcance
+
+- Requiere un sidecar/adapter pre-destilado `.hfp`; Strata no genera el adapter. PHOTON v3 usa magic `HFP5` (versión 2 en el encabezado descrito) y v2 `HFP4` (versión 1). El ejemplo publicado es `photon_qwen4_adapter_v3.hfp` (~112 MiB) para geometría q4_lite de Qwen4-35B-A3B.
+- El loader valida dimensiones y geometría (hidden size 2048, 4 streams, compresión 8×, chunk gate 256, refine 512, skip output 1152, 30 capas GDN y 10 QSA). No debe tratarse como adapter genérico para otros modelos.
+- La ruta solo se activa cuando el prefill contiene al menos 8192 tokens frescos no cacheados. En serve, los turnos incrementales pequeños suelen permanecer en el camino stock; el beneficio se concentra en el primer prefill grande y prompts one-shot de RAG, resumen o QA de archivos extensos.
+- Mientras PHOTON está armado, la documentación limita la ruta a una sola GPU y exige el camino de prefill no dividido (sin layer split). Convive con el drafter habitual (MTP/dflash2) y la configuración KV normal.
+
+### 17.2 Distribución exacta del prompt
+
+1. **Ancla inicial exacta:** primeros 512 tokens, para conservar BOS/attention sinks.
+2. **Tramo central comprimido 8×:** ventanas alineadas a múltiplos de 8; L0–L2 exactas, chunker C=8 y barrido coarse de GDN/QSA desde la capa 3.
+3. **Cola exacta:** últimos al menos 1024 tokens ejecutados por el camino stock, manteniendo taps del drafter y absorbiendo el resto de alineación.
+
+La documentación advierte que no se debe comprimir el ancla: elimina los sinks que necesita la primera ventana de decode. También exige aplicar normalización L2 a las claves del coarse GDN tras la convolución y antes de `v_scale`; omitirla puede hacer divergir la recurrencia y producir logits no finitos (#879). Tras ambas correcciones, el autor informa paridad token a token en prompts cortos y el error de compresión habitual en prompts largos.
+
+### 17.3 Rendimiento publicado y límites
+
+En una tarjeta de clase V100, pack q4_lite GSQ-IQ3_XXS y prefill frío, la tabla del autor informa aproximadamente: 2K tokens 1750 stock / 1790 PHOTON; 4K 2320 / 1850; 9K 2850 / 4000; 32K 3050 / 7065. El punto de cruce se sitúa alrededor de 6–8K, coherente con el umbral fijo de 8192. Son cifras upstream no reproducidas por LEONES y no deben extrapolarse a RTX 3050 ni a otros modelos/backends. No bajar el umbral para prompts cortos: el overhead fijo puede hacerlos más lentos. Un resultado sospechosamente rápido exige comprobar que no haya logits no finitos o colapso del routing MoE.
+
+### 17.4 Relevancia para LEONES / Strata
+
+- **Activo aprovechable:** diseño de prefill híbrido con ancla y cola exactas, compresión por ventanas del tramo intermedio y gate por número de tokens frescos. Es una línea de aceleración de prefill, no una política general de offload RAM/VRAM/SSD ni un gestor de expertos.
+- **Separar mecanismos:** este PHOTON post-L2 no es el mismo mecanismo que PHOTON-Hopfield/QSA residual de decode o GQA-shared Hopfield KV/offload descritos en PR #8511 y #8510. Comparten nombre y opt-in, pero actúan en fases diferentes.
+- **Dependencias:** el adapter pre-destilado y su geometría específica son requisito. Sin un `.hfp` compatible, activar el flag no aporta compresión.
+- **Gate antes de integrar:** identificar commit exacto y estado de la rama/PR; verificar compatibilidad del modelo y adapter; ejecutar pruebas de paridad token a token en prompts cortos, calidad/needle en largos, finite checks, TTFT/prefill y memoria física; probar umbral y fallback stock. Mantener el camino normal intacto.
+- **Estado HDAE LEONES:** **UPSTREAM-DOCUMENTED / NOT TESTED / NOT MEASURED / NOT INTEGRATION-ACCEPTED**. No se afirma que la rama esté fusionada ni que la función se haya ejecutado en el hardware LEONES.
+
+**Decisión:** añadir Strata PHOTON v3 post-L2 como candidato de investigación específico para acelerar prefill largo de Qwen4-35B-A3B/q4_lite. No incorporarlo todavía como solución general de KV, offload o gestión de expertos, y no trasladar sus cifras a nuestro hardware sin reproducción.
