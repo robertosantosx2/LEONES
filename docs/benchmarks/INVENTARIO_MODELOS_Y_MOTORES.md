@@ -1,6 +1,6 @@
 # Inventario maestro de modelos, motores y pruebas locales
 
-**Última consolidación:** 2026-12-05 (incorporadas las campañas Pithos 0.9.2/Qwen4-35B-A3B Vulkan, llama.cpp v1.1.1/Qwen4-35B-A3B CUDA y la nueva campaña llm.asm/Qwen3-8B AVX2 vs AVX-VNNI; el relanzamiento corregido de esta última queda pendiente de resultado)
+**Última consolidación:** 2026-12-08 (incorporada la inferencia Strata/Qwen4-35B-A3B GSQ-RCO IQ3_XXS en MSI; incorporadas las campañas Pithos 0.9.2/Qwen4-35B-A3B Vulkan, llama.cpp v1.1.1/Qwen4-35B-A3B CUDA y la nueva campaña llm.asm/Qwen3-8B AVX2 vs AVX-VNNI; el relanzamiento corregido de esta última queda pendiente de resultado)
 **Repositorio:** [robertosantosx2/LEONES](https://github.com/robertosantosx2/LEONES)  
 **Equipo principal de referencia:** MSI Thin 15 B12UC · Intel Core i7-12650H · 14 GiB RAM · NVIDIA RTX 3050 Laptop 4 GiB · Ubuntu · driver 580.178.04 · CUDA 13.0.
 
@@ -1394,3 +1394,12 @@ Dos campañas completas sobre el mismo modelo, binarios identificados por SHA-25
 - **Relanzamiento corregido:** se lanzó después un segundo proceso (PID 70037) para corregir la indexación/recogida del benchmark; el resultado final no estaba recuperado al consolidar este inventario. Se registra como **PENDIENTE**, sin sustituir ni mezclar sus datos con la tanda inicial. Rutas locales comunicadas: `~/logs/llm-asm-avx-vnni-bench-20261205/`; log `bench-horizontal-adds.log` y `exit-code`. No consta aún un informe experimental publicado en LEONES para esta tanda.
 - La inspección textual de `VPDPBUSD` en binarios devolvió cero coincidencias en ambas variantes y fue considerada inconclusa; no usarla como prueba de que VNNI no se ejecutó. El test diferencial PASS acredita el contrato numérico para los tamaños indicados, no por sí solo la ruta de instrucciones del benchmark.
 - Desarrollo relacionado: [llm.asm PR #146 — optimización A5, draft](https://github.com/alesha-pro/llm.asm/pull/146). No confundir este ensayo con la integración de prefill batched + AVX-VNNI de tres parejas del 03-12-2026 (§9.7), que usó ocho hilos, contexto 1024 y prompt de 572 tokens.
+
+
+### 10. Strata — Qwen4-35B-A3B GSQ-RCO IQ3_XXS (08-12-2026)
+
+- Estado: inferencia física completada y medida en MSI Thin 15 B12UC, RTX 3050 Laptop 4 GiB, sm_86; Strata CUDA/CPU híbrido.
+- Mejor ejecución observada: prompt 49 tokens, contexto 512, 320 tokens generados; **prefill 15,47 tok/s**, **decode 6,34 tok/s**, TTFT 7,97 s, exit 0.
+- Modelo GGUF IQ3_XXS 3,25 bpw, trunk40; perfil experto 40×256 y PLE externa. Caché de expertos page-locked 4,26 GiB + 528 slots GPU en la tercera ejecución.
+- Respuesta principal semánticamente correcta en español (definición y dos limitaciones). Salida adicional después de `im_end`: terminación limpia pendiente. Speculative decoding: 0 borradores aceptados de 8.
+- Cifras de una ejecución individual; no mediana ni comparación controlada. [Expediente, hashes, configuración y límites](../subprojects/Strata/QWEN4-35B-A3B-GSQ-RCO-IQ3-XXS-MSI-2026-12-08.md).
