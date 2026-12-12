@@ -58,9 +58,9 @@ Fuentes:
 - https://github.com/Betelgeuse-AI/Betelgeuse/tree/main/tools/inkling2/benchmarks/learned-routing-oracle
 - https://github.com/Betelgeuse-AI/Betelgeuse/tree/main/tools/inkling2/benchmarks/dspark-predictive-conveyor
 
-### 3.2 STRATA: componentes ya existentes
+### 3.2 STRATA main@c234: componentes de Flash-Next (no Qwen4)
 
-Auditoría de `robertosantosx2/Strata@c234774038d1c9249cb33637d27b895d47b39786`:
+Esta fue la primera auditoría remota, sobre `robertosantosx2/Strata@c234774038d1c9249cb33637d27b895d47b39786`. Es una línea Flash-Next y sirve como referencia de arquitectura, pero **no es el motor Qwen4 objetivo**. Para el mapa Qwen4 real, consultar las secciones 13 y 14:
 
 | Componente | Ruta | Función existente | Implicación |
 |---|---|---|---|
