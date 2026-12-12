@@ -2,25 +2,20 @@
 
 **Fecha:** 2026-12-12  
 **Clasificación:** investigación de arquitectura; no es una autorización de merge ni una afirmación de mejora medida.  
-**Repositorio objetivo auditado:** [robertosantosx2/Strata](https://github.com/robertosantosx2/Strata), `main` en `c234774038d1c9249cb33637d27b895d47b39786`.  
+**Repositorio y base Qwen4 objetivo:** [robertosantosx2/Strata](https://github.com/robertosantosx2/Strata), rama `docs/qwen4-omp-mtp-msi-experiment-2026-12-08` en `a763751573446fdccbdb33922fc8bed6ca00f166`. El `main` en `c234774038d1c9249cb33637d27b895d47b39786` es una línea anterior Flash-Next y no se usa como baseline del motor Qwen4.  
 **Fuente:** [Betelgeuse-AI/Betelgeuse](https://github.com/Betelgeuse-AI/Betelgeuse), `main` en `957ba270805487823396c59ea4e09339bb4680b5`.  
 **Plataforma de referencia:** MSI Thin 15 B12UC, i7-12650H, 16 GiB RAM, RTX 3050 Laptop 4 GiB SM86, AVX2 + AVX-VNNI.
 
 ## 1. Decisión ejecutiva
 
-Betelgeuse merece una línea de investigación para STRATA, pero la transferencia correcta **no es portar su motor ni duplicar sus subsistemas**. La auditoría remota confirma que STRATA ya contiene piezas importantes:
+Betelgeuse merece una línea de investigación para STRATA, pero la transferencia correcta **no es portar su motor ni duplicar sus subsistemas**. La rama Qwen4 objetivo contiene ya router exacto top-16, ExpertHeat para frecuencia/evicción, PcieModel para el reparto CPU/GPU de misses y ExpertSlices con staging pinned y copias asíncronas por capa. La carencia identificada es distinta: no se ha encontrado predicción aprendida de expertos futuros ni prefetch anticipado de sus páginas antes de conocer el route exacto.
 
-- predicción de routing determinista L+1/L+2;
-- planificación de waves de expertos;
-- caché y tabla de residencia de expertos;
-- scheduler NVMe con prioridad de demanda/prefetch, lectura por chunks, preemption, descarte de predicciones obsoletas y late binding;
-- prefetch de KV entre capas durante prefill;
-- aproximación KVA para acelerar determinados prompts largos.
+La línea prioritaria es evaluar un Routing Oracle específico de Qwen4 y conectarlo primero a la page cache del host, sin reservar VRAM ni alterar el propietario actual de ExpertSlices. Después, y sólo si hay mejora, estudiar promoción a staging pinned y una señal de futuro uso separada de ExpertHeat.
 
-La oportunidad es medir los huecos entre estas piezas y añadir únicamente algoritmos que demuestren valor: predictor aprendido de rutas no residentes, priorización con deadlines/bytes, coordinación de colas, y políticas de KV/memoria compatibles con los propietarios existentes.
+El `main` antiguo (`c234774...`) sí contiene router lookahead L+1/L+2, wave planner, expert cache y SSD scheduler, pero pertenece a la ruta Flash-Next; no se deben trasladar sus resultados al motor Qwen4 sin una prueba de integración explícita.
 
-**Primera prioridad:** una evaluación *shadow* del Routing Oracle, reutilizando la telemetría y los contratos actuales de STRATA.  
-**Segunda prioridad:** conectar predicciones verificables con el scheduler/residency existente, no crear un segundo scheduler ni una segunda caché.  
+**Primera prioridad:** Oracle aprendido Qwen4 en modo shadow, comparado con ExpertHeat/profile y la ruta exacta.  
+**Segunda prioridad:** prefetch de host pages con presupuesto acotado y late binding; no crear un segundo scheduler ni una segunda caché.  
 **Tercera prioridad:** evaluar KV y speculative decoding después de resolver solapamientos con las líneas actuales.
 
 ## 2. Alcance y no-objetivos
@@ -87,24 +82,24 @@ Documentos:
 
 ### 3.3 Implicaciones para la transferencia
 
-1. **Routing Oracle:** la novedad no es “predecir L+1/L+2” en general; STRATA ya lo hace con router weights. La pregunta de investigación es si un predictor pequeño entrenado con trazas puede anticipar expertos no residentes con mayor lead time y menor coste que el lookahead actual, especialmente a través de saltos/taps de capas.
-2. **Expert Conveyor:** STRATA ya tiene el mecanismo de transporte y control básico. El trabajo es evaluar un contrato de predicción → ticket de prefetch, con coste en bytes, deadline, confianza, generación y cancelación. La ruta exacta del router siempre confirma o descarta.
+1. **Routing Oracle Qwen4:** la ruta Qwen4 no usa el `router_lookahead_v2`/`FNX_PREFETCH_PROBE` de Flash-Next. Su baseline real es router sigmoid top-16 exacto, ExpertHeat online y PcieModel para decidir CPU/GPU de los misses. El predictor aprendido debe demostrar utilidad adicional frente a frecuencia/perfil y route exacto.
+2. **Expert prefetch Qwen4:** `ExpertSlices` ya tiene staging pinned y transferencia asíncrona, pero el camino auditado recibe los IDs exactos del bloque actual antes de llamar a `plan_slots()`/`stage_async()`. La primera transferencia debe calentar páginas de expertos futuros en la page cache del host; sólo después estudiar staging pinned separado y late binding.
 3. **BasinKV:** la evidencia localizada es QSA-específica y experimental, no una solución genérica de KV tiering. `q3.25-gsq-basin-prefill.md` estudia recuperación de prefill Qwen4 con capacidad 512K; `q3.4-nvme-backing.md` estudia overflow NVMe de historia QSA y registra decode muy penalizado (4K: 24,79→4,51 tok/s; 16K: 20,03→1,94 tok/s), aunque conserva tokens exactos. No portar ni priorizar como aceleración. Mantenerlo en P2/capacidad hasta auditar el propietario QSA/selector y demostrar un caso de uso sin regresión inaceptable. Primero inventariar KV owner, DMA, staging, growth y persistence en STRATA. Separar KV prefill prefetch, KV decode offload, KV quantization y persistencia; son problemas diferentes.
 4. **Memory lifecycle:** localizar allocations por fase y eventos CUDA antes de diseñar reclamación. No liberar memoria hasta demostrar que ningún stream/kernel conserva referencias.
-5. **DFlash2/DSpark:** investigar como línea separada del predictor de residencia. El draft/verify debe coordinarse con MTP y DraftKV existentes; preservar reject/rollback causal.
+5. **DFlash2/DSpark:** DFlash2 ya está integrado y medido en la rama Qwen4. No portar otra implementación. Comparar únicamente sus resultados con la línea MTP #8891, manteniendo speculative decoding separado del predictor de residencia.
 6. **MLA/CISA:** aparcar hasta disponer de una suite de recuperación/calidad reproducible.
 
 ## 4. Prioridad de investigación
 
 | Prioridad | Línea | Hipótesis verificable | Decisión inicial |
 |---|---|---|---|
-| P0 | Oracle learned vs router lookahead | Puede anticipar más bytes de expertos que serán realmente necesarios, con suficiente lead time y coste bajo | Shadow-only |
-| P0 | Oracle → SSD scheduler | Los tickets predictivos pueden reducir demanda tardía sin degradar demanda ni inundar NVMe/PCIe | Replay/simulator primero |
-| P1 | Residency/conveyor policy | Scoring por deadline/bytes supera recencia/frecuencia en cargas held-out | Comparativa offline |
-| P1 | KV lifecycle/tiering (STRATA nativo) | Política coordinada reduce picos o esperas de KV sin alterar recuperación | Auditoría de ownership antes de código; no importar BasinKV como solución genérica |
-| P1 | Prefill/decode buffer lifecycle | Workspace temporal recuperable reduce pico de memoria o fragmentación | Instrumentación primero |
+| P0 | Qwen4 learned Routing Oracle | Predice top-16 futuro con más bytes útiles no residentes que ExpertHeat/profile, con lead time suficiente | Shadow-only, dataset específico Qwen4 |
+| P0 | Oracle → host page-cache prefetch | Calentar páginas de expertos futuros reduce lectura fría expuesta antes de la demanda | Replay primero; luego page-cache-only, bounded |
+| P1 | Predictive cache admission | Future-use score mejora ExpertHeat sin expulsar lectores ni expertos activos | Offline simulation; separado de heat exacta |
+| P2 | KV lifecycle/tiering Qwen4 | Reducir presión KV sin degradar recuperación | Auditar primero; BasinKV no es genérico |
+| P2 | Prefill/decode buffer lifecycle | Workspace temporal recuperable reduce pico/fragmentación | Sólo si profiling muestra cuello de botella |
 | P2 | BasinKV/QSA NVMe | Puede ampliar capacidad de estado QSA, pero el overflow NVMe medido penaliza decode fuertemente | Investigación secundaria; exigir perfil de carga y umbral de regresión |
-| P2 | DFlash2 / batched verification | Aumenta tokens confirmados por segundo frente a decode y MTP baseline | Rama aislada |
+| P2 | DFlash2 / batched verification | Ya existe DFlash2 en la rama Qwen4; evaluar frente a MTP, no portar desde Betelgeuse | Benchmark separado; no duplicar |
 | P3 | MLA / CISA | Retrieval comprimido/esparso mantiene exactitud útil | No iniciar implementación |
 
 ## 5. Plan de ejecución por gates
@@ -112,8 +107,9 @@ Documentos:
 ### Gate 0 — Baseline de repositorios y procedencia (remota)
 
 - [x] Verificar Betelgeuse repo, licencia MIT, main SHA y handover.
-- [x] Verificar STRATA repo y main SHA.
-- [x] Inspeccionar código de router lookahead, wave planner, expert cache y SSD scheduler.
+- [x] Verificar el fork y la rama Qwen4 objetivo en SHA `a763751573446fdccbdb33922fc8bed6ca00f166`.
+- [x] Inspeccionar router, ExpertHeat, PcieModel, ExpertSlices, route dump y staging del motor Qwen4.
+- [x] Distinguir la línea `main@c234774...` Flash-Next de la rama Qwen4; no mezclar sus `FNX_ROUTE_TRACE`/`FNX_PREFETCH_PROBE` con Qwen4.
 - [x] Inspeccionar documentación de KV prefetch y KVA.
 - [x] Resolver la identidad del checkout: el objetivo de desarrollo/integración es `robertosantosx2/Strata`; la rama Qwen4 es `docs/qwen4-omp-mtp-msi-experiment-2026-12-08` en `a763751573446fdccbdb33922fc8bed6ca00f166`, asociada al upstream PR #8891. El informe de benchmark LEONES cita además `alesha-pro/Strata@6328e2f1e9a0a959a34080ea510818c6107efbd3`, otro fork del mismo upstream `Niko1221/Strata`; se conserva como procedencia del benchmark, no como base de integración.
 - [x] Inventariar ramas y PR relevantes. En `robertosantosx2/Strata`, `main` está en `c234774038d1c9249cb33637d27b895d47b39786`; existe PR local #4 (instrumentación baseline KV), y ramas de trabajo para GGUF ColdStore, KV tiering, MFlashKV, Qwen4 MTP y managed trunk.
@@ -203,12 +199,12 @@ Descartar una innovación si: no supera el baseline held-out; no dispone de lead
 
 ## 8. Estado inicial y siguiente acción
 
-**Estado:** GATE 0 COMPLETADA; GATE 1 RFC PREPARADO (diseño remoto, aún sin instrumentación ni dataset).  
+**Estado:** GATE 0 COMPLETADA para el motor Qwen4; GATE 1 RFC Qwen4 PREPARADO (diseño remoto, aún sin instrumentación ni dataset).  
 **Objetivo de integración:** `robertosantosx2/Strata`; upstream de referencia `Niko1221/Strata`. El fork alternativo `alesha-pro/Strata` queda identificado como procedencia de la campaña MSI documentada, sin asumir equivalencia de código.  
 **Evidencia:** commits, ramas, PRs y rutas de código indicados en este expediente.  
 **No ejecutado:** cambios de código de runtime, builds, CI, benchmarks o prueba física MSI.
 
-Siguiente gate: Gate A de STRATA — inspeccionar el writer real de `--dump-routing`, confirmar geometría Qwen4 en el checkout objetivo y localizar un tap hidden-state sin alterar cómputo. El RFC ya está archivado en la rama `research/betelgeuse-routing-oracle-20261212` de STRATA, commit `3073702fced6d6adb6d0fe05fc49ad15e7d2aeea`. La fase sigue siendo shadow-only: sin tickets ni I/O predictivo.
+Siguiente gate: Gate A Qwen4 — diseñar la captura de `f_cur_in`/MatIn en taps seleccionados junto con las rutas exactas del bloque objetivo, evitando el callback síncrono como recolector normal. El RFC específico está en `robertosantosx2/Strata` rama `research/betelgeuse-qwen4-oracle-20261212`, commit `278c374403377cc6b38c2506f824c5d640bb7611`, basada en la rama Qwen4 `a763751...`. La fase sigue siendo shadow-only: sin tickets ni I/O predictivo.
 
 ## 9. Referencias
 
@@ -228,9 +224,9 @@ Siguiente gate: Gate A de STRATA — inspeccionar el writer real de `--dump-rout
 
 ### Repositorios y commits
 
-- **Target de desarrollo:** [robertosantosx2/Strata](https://github.com/robertosantosx2/Strata), fork de `Niko1221/Strata`; main auditado en `c234774038d1c9249cb33637d27b895d47b39786`.
-- **Rama de investigación Qwen4:** `docs/qwen4-omp-mtp-msi-experiment-2026-12-08` en `a763751573446fdccbdb33922fc8bed6ca00f166`; corresponde a [upstream PR #8891](https://github.com/Niko1221/Strata/pull/8891).
-- **Benchmark MSI alternativo:** [alesha-pro/Strata@6328e2f](https://github.com/alesha-pro/Strata/commit/6328e2f1e9a0a959a34080ea510818c6107efbd3), también fork del upstream Niko1221. No se toma como base de integración ni se mezclan sus resultados con el código de la rama objetivo sin comparación explícita.
+- **Target de desarrollo Qwen4:** [robertosantosx2/Strata](https://github.com/robertosantosx2/Strata), rama `docs/qwen4-omp-mtp-msi-experiment-2026-12-08` en `a763751573446fdccbdb33922fc8bed6ca00f166`, asociada a [upstream PR #8891](https://github.com/Niko1221/Strata/pull/8891). Esta rama contiene el motor Qwen4 `hy4flash_gguf` completo.
+- **Main antiguo:** `robertosantosx2/Strata@c234774038d1c9249cb33637d27b895d47b39786`, ruta Flash-Next; sus componentes FNX no son baseline del Qwen4.
+- **Benchmark MSI alternativo:** [alesha-pro/Strata@6328e2f](https://github.com/alesha-pro/Strata/commit/6328e2f1e9a0a959a34080ea510818c6107efbd3), otro fork del upstream. Se compararon blobs del código Qwen4 y son idénticos en `expert_heat.hpp`, `pcie_model.hpp`, `own/router.cu`, `forward.cu` y `engine.cpp`; por tanto, el benchmark y la rama objetivo comparten esos componentes exactos.
 - **Betelgeuse:** main auditado en `957ba270805487823396c59ea4e09339bb4680b5`.
 
 ### Solapamientos upstream comprobados
@@ -245,7 +241,7 @@ Siguiente gate: Gate A de STRATA — inspeccionar el writer real de `--dump-rout
 | [#8512](https://github.com/Niko1221/Strata/pull/8512) | Open; engine | Snapshots/persistencia y restore NVMe; distinto de live KV tiering |
 | [#8891](https://github.com/Niko1221/Strata/pull/8891) | Open; docs/experiment | MTP Qwen4; coordinar speculative decoding por separado |
 
-La consulta de `robertosantosx2/Strata` devuelve además PR local #4 abierto: instrumentación de baseline de lecturas KV. STRATA sí dispone de captura de rutas mediante `terminal/tools/collect_profile_traces.py --mode routing`, que invoca `--dump-routing`, y de parser en `terminal/tools/make_profile.py`. El formato actual registra capa, k, IDs de expertos y pesos; la utilidad de colección captura rutas del texto generado (decode), no los vectores hidden-state, la residencia al predecir, bytes, timestamps ni deadlines que requiere un Oracle aprendido. Es reutilizable como ground truth, pero no basta para entrenarlo.
+La consulta del fork también muestra PR local #4 para instrumentación KV. Para Qwen4, el mecanismo de captura realmente auditado es `HY4_FLASH_ROUTING_DUMP`: filas de texto `step block expert[16]`. El callback realiza D2H síncrono y `forward.cu` sincroniza el stream; además invalida algunas rutas optimizadas. Sirve como ground truth diagnóstico, no como benchmark de rendimiento ni como recolector siempre activo. `FNX_ROUTE_TRACE`/`FNX_PREFETCH_PROBE` y el helper genérico `--dump-routing` pertenecen a rutas/formatos distintos; su compatibilidad con Qwen4 no está establecida.
 
 ### Conclusión de Gate 0
 
@@ -273,3 +269,35 @@ Decisión revisada: BasinKV deja de ser candidata P1 de transferencia directa. S
 Fuentes:
 - https://github.com/Betelgeuse-AI/Betelgeuse/blob/main/research/qwen4/q3.25-gsq-basin-prefill.md
 - https://github.com/Betelgeuse-AI/Betelgeuse/blob/main/research/qwen4/q3.4-nvme-backing.md
+
+## 13. Auditoría específica del motor Qwen4 y ajuste de prioridad (2026-12-12)
+
+### Código y estado real
+
+- El motor Qwen4 vive en `engine/src/hy4flash_gguf/`; su rama objetivo es `docs/qwen4-omp-mtp-msi-experiment-2026-12-08` (`a763751...`). La documentación fija 40 bloques de trunk + el bloque MTP del archivo y un perfil de expertos 40 × 256; el router CUDA es sigmoid + selection bias, top-16.
+- `engine/include/strata/hy4flash_gguf/expert_heat.hpp`: `ExpertHeat` sólo observa IDs ya seleccionados; decae la frecuencia a la mitad cada 100 tokens y usa una muestra acotada de hasta 32 slots para elegir víctimas. No predice rutas futuras.
+- `engine/include/strata/hy4flash_gguf/pcie_model.hpp`: ajusta un modelo de coste CPU/GPU para distribuir misses actuales; no predice qué experto se seleccionará.
+- `engine/src/hy4flash_gguf/forward.cu`: `ExpertSlices::plan_slots()` recibe IDs exactos del bloque actual; `stage_async()` obtiene gate/up/down desde mmap/pread, usa staging pinned y una CUDA copy stream. Es una ruta de miss demand-driven, no se encontró prefetch de expertos futuros.
+- `engine/src/hy4flash_gguf/engine.cpp`: `HY4_FLASH_ROUTING_DUMP` registra `step`, `block` y 16 IDs. `forward.cu` sincroniza el stream antes de ejecutar el callback; la instrumentación es diagnóstica y puede invalidar graph/async/window paths.
+- `docs/QWEN4_35B.md` documenta DFlash2 y sus experimentos en esta rama. No se debe portar DFlash2 de Betelgeuse como si faltara. MTP Qwen4 sigue siendo una línea separada asociada a PR #8891.
+- Los archivos Qwen4 clave de la rama `a763751...` tienen los mismos blob SHAs que `alesha-pro/Strata@6328e2f...` en `expert_heat.hpp`, `pcie_model.hpp`, `own/router.cu`, `forward.cu` y `engine.cpp`; se ha establecido equivalencia de esos componentes, no de todo el repositorio.
+
+### Prioridad revisada
+
+1. **P0 — learned Oracle Qwen4:** predictor INT8 entrenado para los taps Qwen4, con salida de probabilidad/ranking de los 256 expertos del bloque objetivo; comparar contra ExpertHeat y perfiles estáticos.
+2. **P0 — host-page prefetch:** primera integración sólo calienta páginas de expertos futuros en el page cache del host, con byte budget, dedupe, generation y cancelación. No reserva slots VRAM ni altera `ExpertSlices`.
+3. **P1 — pinned staging prefetch:** sólo si el page-cache prefetch demuestra reducir lecturas frías; crear pool separado y hacer late binding tras el route exacto. No ocupar las 16 × 3 staging ways de demanda.
+4. **P1 — predictive admission:** sólo después; separar puntuación futura de `ExpertHeat` exacta y validar que no expulsa lectores/slots activos.
+5. **P2 — BasinKV/QSA:** experimento específico de capacidad, no aceleración general; mantener fuera de la primera integración.
+6. **No portar — DFlash2:** ya existe en la rama Qwen4. Comparar, no duplicar.
+
+### Gate A — siguiente ejecución
+
+- [x] Localizar el punto de ruta exacta: `LatentMoeTrace` en `forward.cu`, IDs top-16; `HY4_FLASH_ROUTING_DUMP` es síncrono.
+- [x] Localizar candidato de feature tap: `f_cur_in` (MatIn real que alimenta las proyecciones) pasado a `latent_moe`.
+- [x] Identificar el propietario de residencia/staging: `ExpertSlices`; no crear otro.
+- [ ] Diseñar captura bounded de `f_cur_in` y route IDs futuros con ring buffer + writer asíncrono, sin modificar la ruta numérica.
+- [ ] Auditar API GGUF mmap/pread para elegir `madvise`/`posix_fadvise`/`readahead` sin duplicar ownership de archivo.
+- [ ] Recoger dataset diagnóstico Qwen4, medir overhead de instrumentación y crear splits por prompt/sesión.
+
+**RFC específico:** https://github.com/robertosantosx2/Strata/tree/research/betelgeuse-qwen4-oracle-20261212
