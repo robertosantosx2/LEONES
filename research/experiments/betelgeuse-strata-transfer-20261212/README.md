@@ -10,7 +10,7 @@
 
 Betelgeuse merece una línea de investigación para STRATA, pero la transferencia correcta **no es portar su motor ni duplicar sus subsistemas**. La rama Qwen4 objetivo contiene ya router exacto top-16, ExpertHeat para frecuencia/evicción, PcieModel para el reparto CPU/GPU de misses y ExpertSlices con staging pinned y copias asíncronas por capa. La carencia identificada es distinta: no se ha encontrado predicción aprendida de expertos futuros ni prefetch anticipado de sus páginas antes de conocer el route exacto.
 
-La línea prioritaria es evaluar un Routing Oracle específico de Qwen4 y conectarlo primero a la page cache del host, sin reservar VRAM ni alterar el propietario actual de ExpertSlices. Después, y sólo si hay mejora, estudiar promoción a staging pinned y una señal de futuro uso separada de ExpertHeat.
+La línea prioritaria es evaluar un Routing Oracle específico de Qwen4 frente al lookahead determinista genérico y ExpertHeat. STRATA ya tiene en `ExpertSource` un `RouterLookahead`, `warm_scored`, page warming, deadlines, presupuestos y métricas; no debemos recrear esa infraestructura. El hueco es adaptar/reutilizar esos contratos en `hy4flash_gguf`, que hoy usa `ExpertSlices` como propietario distinto. Primera integración: sólo host-page warming, sin reservar VRAM.
 
 El `main` antiguo (`c234774...`) sí contiene router lookahead L+1/L+2, wave planner, expert cache y SSD scheduler, pero pertenece a la ruta Flash-Next; no se deben trasladar sus resultados al motor Qwen4 sin una prueba de integración explícita.
 
@@ -93,8 +93,9 @@ Documentos:
 
 | Prioridad | Línea | Hipótesis verificable | Decisión inicial |
 |---|---|---|---|
-| P0 | Qwen4 learned Routing Oracle | Predice top-16 futuro con más bytes útiles no residentes que ExpertHeat/profile, con lead time suficiente | Shadow-only, dataset específico Qwen4 |
-| P0 | Oracle → host page-cache prefetch | Calentar páginas de expertos futuros reduce lectura fría expuesta antes de la demanda | Replay primero; luego page-cache-only, bounded |
+| P0 | Qwen4 learned Routing Oracle | Predice top-16 futuro con más bytes útiles no residentes que ExpertHeat y un lookahead determinista Qwen4-correcto | Shadow-only, dataset específico Qwen4 |
+| P0 | Adaptar `warm_scored` al `ExpertSlices` | Reutilizar confianza, ahead/deadline, budget, dedupe y métricas existentes sin duplicar scheduler | Primero adapter/contrato; host-page warming únicamente |
+| P1 | Pinned staging prefetch | Si host-page warming reduce lectura fría, adelantar también la lectura a staging acotado | Pool separado; late binding; no usar slots de demanda |
 | P1 | Predictive cache admission | Future-use score mejora ExpertHeat sin expulsar lectores ni expertos activos | Offline simulation; separado de heat exacta |
 | P2 | KV lifecycle/tiering Qwen4 | Reducir presión KV sin degradar recuperación | Auditar primero; BasinKV no es genérico |
 | P2 | Prefill/decode buffer lifecycle | Workspace temporal recuperable reduce pico/fragmentación | Sólo si profiling muestra cuello de botella |
@@ -284,10 +285,11 @@ Fuentes:
 
 ### Prioridad revisada
 
-1. **P0 — learned Oracle Qwen4:** predictor INT8 entrenado para los taps Qwen4, con salida de probabilidad/ranking de los 256 expertos del bloque objetivo; comparar contra ExpertHeat y perfiles estáticos.
-2. **P0 — host-page prefetch:** primera integración sólo calienta páginas de expertos futuros en el page cache del host, con byte budget, dedupe, generation y cancelación. No reserva slots VRAM ni altera `ExpertSlices`.
-3. **P1 — pinned staging prefetch:** sólo si el page-cache prefetch demuestra reducir lecturas frías; crear pool separado y hacer late binding tras el route exacto. No ocupar las 16 × 3 staging ways de demanda.
-4. **P1 — predictive admission:** sólo después; separar puntuación futura de `ExpertHeat` exacta y validar que no expulsa lectores/slots activos.
+1. **P0 — learned Oracle Qwen4:** predictor INT8 entrenado para los taps Qwen4, con salida de probabilidad/ranking de los 256 expertos del bloque objetivo; comparar contra ExpertHeat y un lookahead determinista Qwen4-correcto.
+2. **P0 — puente a `warm_scored`:** reutilizar del subsistema genérico `ExpertSource` la política de confianza, anticipación/deadline, presión de cola, presupuesto por ventana y contadores. El camino Qwen4 no llama actualmente a ese subsistema, así que primero decidir entre adapter de `ExpertSlices` o extraer una cola compartida pequeña; no duplicar scheduler.
+3. **P1 — host-page warming:** activar el `warm`/`warm_scored` equivalente sobre las páginas GGUF del experto futuro; no reservar slots VRAM ni alterar `ExpertSlices`.
+4. **P1 — pinned staging prefetch:** sólo si el page-cache prefetch demuestra reducir lecturas frías; crear pool separado y hacer late binding tras el route exacto. No ocupar las 16 × 3 staging ways de demanda.
+5. **P1 — predictive admission:** sólo después; separar puntuación futura de `ExpertHeat` exacta y validar que no expulsa lectores/slots activos.
 5. **P2 — BasinKV/QSA:** experimento específico de capacidad, no aceleración general; mantener fuera de la primera integración.
 6. **No portar — DFlash2:** ya existe en la rama Qwen4. Comparar, no duplicar.
 
@@ -301,3 +303,25 @@ Fuentes:
 - [ ] Recoger dataset diagnóstico Qwen4, medir overhead de instrumentación y crear splits por prompt/sesión.
 
 **RFC específico:** https://github.com/robertosantosx2/Strata/tree/research/betelgeuse-qwen4-oracle-20261212
+
+## 14. Reutilización del prefetch genérico de STRATA (2026-12-12)
+
+Se inspeccionó `engine/include/strata/core/expert_source.hpp` y `engine/src/core/expert_source.cpp` en la rama Qwen4. STRATA ya tiene un subsistema de prefetch más completo que el que sugería la auditoría inicial:
+
+- `RouterLookahead`: worker CPU que aplica el router BF16 de la siguiente capa a la activación de la capa actual; soporta profundidad 1–4, AVX2/AVX1 y estadísticas de top-k/top-k+4/top-k+10 frente a IDs exactos no residentes.
+- `ExpertSource::warm_scored(layer, experts, conf, n, ahead)`: interfaz de predicción con confianza y distancia/deadline.
+- `FileExpertSource::warm_scored`: admisión por confianza ajustada a presión de cola, presupuesto de bytes especulativos por ventana, deduplicación y deadline basado en el reloj de capas.
+- `FileExpertSource::warm`: warming de páginas con `madvise(MADV_WILLNEED)` en Linux / PrefetchVirtualMemory en Windows.
+- Contadores existentes: `pf_bytes`, `pf_used_bytes`, `pf_late`, `pf_rej_conf`, `pf_rej_budget`, `pf_budget_bytes`, `crit_us`, además de `pf_used`/`pf_unused`.
+
+Este subsistema genérico no está conectado al motor `hy4flash_gguf`: no se encontraron referencias a `RouterLookahead`, `warm_scored` ni `ExpertSource` en `hy4flash_gguf/forward.cu` o `engine.cpp`. `hy4flash_gguf` usa `ExpertSlices` con su propio owner, staging y copy stream. Por ello, el trabajo no es escribir otro scheduler: es conectar el predictor a la política existente mediante un adapter o extraer un contrato/cola compartida pequeña.
+
+El `RouterLookahead` genérico tampoco se puede usar sin adaptación: calcula raw BF16 dot-product top-k. El router Qwen4 aplica sigmoid + `exp_probs_b.bias` y selecciona top-16. Se debe implementar un baseline determinista que respete exactamente esa transformación y compararlo con el Oracle aprendido.
+
+Decisión: reutilizar semántica y métricas de `warm_scored`, no duplicar scheduler; comparar `ExpertHeat`, lookahead Qwen4-correcto y Oracle aprendido; no asumir que `FileExpertSource` puede leer directamente los tensores latentes `ffn_routed_up/down` sin adaptar su layout.
+
+Fuentes de código:
+- https://github.com/robertosantosx2/Strata/blob/docs/qwen4-omp-mtp-msi-experiment-2026-12-08/engine/include/strata/core/expert_source.hpp
+- https://github.com/robertosantosx2/Strata/blob/docs/qwen4-omp-mtp-msi-experiment-2026-12-08/engine/src/core/expert_source.cpp
+- https://github.com/robertosantosx2/Strata/blob/docs/qwen4-omp-mtp-msi-experiment-2026-12-08/engine/tests/core/file_expert_source_test.cpp
+- https://github.com/robertosantosx2/Strata/blob/docs/qwen4-omp-mtp-msi-experiment-2026-12-08/engine/src/hy4flash_gguf/forward.cu
