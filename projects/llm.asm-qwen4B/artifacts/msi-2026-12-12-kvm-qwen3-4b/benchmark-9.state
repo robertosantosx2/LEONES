@@ -1,0 +1,21 @@
+START=2026-12-12T10:25:36+01:00
+RUN round=1 threads=2 START=2026-12-12T10:25:36+01:00
+RUN round=1 threads=2 prefill=19.36 decode=7.94 exit=0 finished=2026-12-12T13:09:19+01:00
+RUN round=1 threads=4 START=2026-12-12T13:09:19+01:00
+RUN round=1 threads=4 prefill=29.71 decode=9.54 exit=0 finished=2026-12-12T13:15:42+01:00
+RUN round=1 threads=8 START=2026-12-12T13:15:42+01:00
+RUN round=1 threads=8 prefill=24.29 decode=9.38 exit=0 finished=2026-12-12T13:22:07+01:00
+RUN round=2 threads=2 START=2026-12-12T13:22:07+01:00
+RUN round=2 threads=2 prefill=17.98 decode=7.74 exit=0 finished=2026-12-12T13:28:32+01:00
+RUN round=2 threads=4 START=2026-12-12T13:28:32+01:00
+RUN round=2 threads=4 prefill=21.69 decode=8.67 exit=0 finished=2026-12-12T13:34:57+01:00
+RUN round=2 threads=8 START=2026-12-12T13:34:57+01:00
+RUN round=2 threads=8 prefill=24.51 decode=9.48 exit=0 finished=2026-12-12T13:41:22+01:00
+RUN round=3 threads=2 START=2026-12-12T13:41:22+01:00
+RUN round=3 threads=2 prefill=16.19 decode=7.73 exit=0 finished=2026-12-12T13:47:46+01:00
+RUN round=3 threads=4 START=2026-12-12T13:47:46+01:00
+RUN round=3 threads=4 prefill=22.59 decode=8.84 exit=0 finished=2026-12-12T13:54:13+01:00
+RUN round=3 threads=8 START=2026-12-12T13:54:13+01:00
+RUN round=3 threads=8 prefill=20.88 decode=7.86 exit=0 finished=2026-12-12T14:00:39+01:00
+END=2026-12-12T14:00:39+01:00
+BENCHMARK_FINISHED=YES
