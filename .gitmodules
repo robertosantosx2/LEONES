@@ -25,3 +25,7 @@
 [submodule "subprojects/stream-block-nca"]
 	path = subprojects/stream-block-nca
 	url = https://github.com/Miyamoto-Renya/stream-block-nca.git
+[submodule "subprojects/Strata"]
+	path = subprojects/Strata
+	url = https://github.com/robertosantosx2/Strata.git
+	branch = research/watch-your-norms-qwen4-q4lite-2026-12-12
