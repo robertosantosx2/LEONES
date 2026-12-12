@@ -779,3 +779,55 @@ Expediente: `projects/llm.asm-qwen4B/artifacts/msi-2026-12-12-kvm-qwen3-4b/`.
 Incluye README metodológico, `benchmark-9.tsv` y `benchmark-9.state` con las nueve filas y timestamps. El modelo de 4,28 GB y las imágenes de VM no se versionan; quedan identificados por tamaño y SHA-256.
 
 La siguiente prueba debe usar prompts sustancialmente más largos y generación de 64/128 tokens, con warm-up, 2/4/8 vCPU, rondas intercaladas y telemetría térmica/frecuencia para evaluar si el resultado de cuatro vCPU se mantiene bajo carga más representativa.
+
+
+## 17. Segunda campaña KVM con prompt largo y generación de 128 tokens — 2026-12-12
+
+Se completó una segunda campaña de nueve ejecuciones con el mismo Qwen3-4B Q8_0 ASMBIN v2 real, manteniendo el contexto 1024 y comparando 2, 4 y 8 vCPU invitadas. Esta vez se amplió la carga de trabajo para evitar que el prompt y la generación fueran demasiado cortos.
+
+### Protocolo y validez
+
+- Inicio: 2026-12-12 15:50:35 +01:00. Fin: 16:51:37 +01:00.
+- OVMF + QEMU/KVM, -cpu host -m 8G; SMP invitado 2/4/8.
+- Tres rondas en orden 2 → 4 → 8 vCPU.
+- Prompt idéntico: 729 bytes, 181 tokens; SHA-256: 7dfe8b334270df3ae7fa8d05676658ed028144c2adb2af9660669d06d34a7e7f.
+- Generación greedy con límite 128; las nueve ejecuciones generaron 128 tokens.
+- En las nueve: SMP esperado, LLM_STATUS ready=true, contexto 309/1024 y QEMU exit 0 después de /halt.
+
+### Datos por ejecución
+
+| Ronda | vCPU | Prefill ms | Prefill tok/s | Tokens generados | Decode ms | Decode tok/s |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 2 | 10561.37 | 17.14 | 128 | 17155.57 | 7.40 |
+| 1 | 4 | 9302.20 | 19.46 | 128 | 13478.14 | 9.42 |
+| 1 | 8 | 7719.09 | 23.45 | 128 | 13696.13 | 9.27 |
+| 2 | 2 | 11597.64 | 15.61 | 128 | 17226.70 | 7.37 |
+| 2 | 4 | 7940.12 | 22.80 | 128 | 13111.65 | 9.69 |
+| 2 | 8 | 7710.50 | 23.47 | 128 | 13194.43 | 9.63 |
+| 3 | 2 | 11662.35 | 15.52 | 128 | 17320.11 | 7.33 |
+| 3 | 4 | 8134.06 | 22.25 | 128 | 13169.72 | 9.64 |
+| 3 | 8 | 8497.16 | 21.30 | 128 | 14643.27 | 8.67 |
+
+### Estadística (media ± desviación estándar muestral, n=3)
+
+| vCPU | Prefill tok/s | Decode tok/s | CV prefill | CV decode |
+|---:|---:|---:|---:|---:|
+| 2 | 16.09 ± 0.91 | 7.37 ± 0.04 | 5.66% | 0.48% |
+| 4 | 21.50 ± 1.79 | 9.58 ± 0.14 | 8.33% | 1.50% |
+| 8 | 22.74 ± 1.25 | 9.19 ± 0.48 | 5.48% | 5.28% |
+
+Respecto a 2 vCPU, 4 vCPU mejora +33.6% en prefill y +30.1% en decode. Ocho vCPU mejora +41.3% en prefill y +24.8% en decode. Respecto a 4 vCPU, ocho obtiene +5.8% en prefill, pero -4.1% en decode. Cuatro vCPU es el mejor equilibrio observado; ocho vCPU ofrece el prefill medio más alto.
+
+### Telemetría térmica y limitaciones
+
+Los snapshots facilitados registraron hasta 95 °C en coretemp Package/Core 8 y 97 °C en un sensor ACPI separado. Son muestras puntuales inmediatamente antes/después de ejecuciones, no series temporales. Las frecuencias scaling_cur_freq también son instantáneas y no representan frecuencias medias por ejecución.
+
+El orden fue fijo (2 → 4 → 8) y no hubo enfriamiento controlado entre ejecuciones. Por ello, temperatura y frecuencia son posibles factores de confusión, especialmente en las últimas pruebas. No se recogieron contadores de throttling ni trazas continuas; no se puede afirmar ni descartar thermal throttling. El sensor ACPI mostró cambios abruptos respecto a coretemp y debe tratarse como una lectura separada.
+
+### Conclusión y alcance
+
+Para este prompt de 181 tokens y generación de 128 tokens, cuatro vCPU ofrecen la mejor combinación de prefill y decode. Ocho vCPU solo aportan una mejora moderada en prefill y empeoran el decode medio y su variabilidad. La conclusión es preliminar (n=3 por configuración), no un óptimo universal.
+
+La ejecución es inferencia del modelo real dentro del kernel bare-metal del proyecto bajo virtualización acelerada por KVM. No demuestra arranque UEFI nativo, inferencia Linux-host, inferencia GPU/CUDA ni paridad con Hugging Face. Los resultados no deben mezclarse con los de TCG ni con el benchmark corto anterior.
+
+Expediente actualizado: projects/llm.asm-qwen4B/artifacts/msi-2026-12-12-kvm-qwen3-4b/ (benchmark-long-9.tsv, prompt.txt, prompt.sha256, thermal-summary.md).
