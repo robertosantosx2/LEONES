@@ -549,3 +549,421 @@ El mejor aprovechamiento del conjunto es una arquitectura de investigación por 
 - **LICENSE-CLEARED:** no; cribado inicial, quedan comprobaciones.
 - **INTEGRATION-ACCEPTED:** no.
 - **Siguiente checkpoint:** Fase 1, auditoría profunda de Lux, photon-plugin y Photon-unofficial.
+
+---
+
+# AMPLIACIÓN 2026-12-12 — Ecosistema Fujitsu, iniciativas relacionadas y conversaciones comunitarias
+
+**Fecha:** 2026-12-12  
+**Estado:** REVIEWED — investigación documental ampliada. No equivale a TESTED, MEASURED, LICENSE-CLEARED ni INTEGRATION-ACCEPTED.  
+**Relación con el documento base:** se conserva íntegro el inventario original y se añade el contexto académico e industrial de Fujitsu, proyectos comunitarios adicionales, debates públicos, recursos de Hugging Face y conexiones de investigación con Strata, TensorFold/LoopCD-Cortheon y LLM.asm.
+
+## 14. Resumen ejecutivo de la ampliación
+
+PHOTON debe estudiarse como una parte de un ecosistema de tecnologías, no como un runtime aislado. Las líneas que convergen son:
+
+1. **Representación y acceso contextual:** PHOTON, HierGen/RecGen y arquitecturas de contexto jerárquico.
+2. **Compresión y recuperación de KV:** Lux, photon-plugin, photon2/IPC-PHOTON y experimentos con pesos congelados.
+3. **Compresión de pesos:** OneCompression, QEP, LPCD, JointQ, DBF/MDBF y AutoBit.
+4. **Razonamiento recurrente:** Recurloop y la investigación propia de bucles/LoopCD.
+5. **Planificación y ejecución multiagente:** Fujitsu Multi AI Agent Framework (MAAF), Multi LLM Orchestrator y Cortheon.
+6. **Evaluación, seguridad y adaptación:** verify-photon, benchmarks de agentes, red-team de RAG y hojas de ruta Kozuchi.
+7. **Infraestructura soberana y física:** Kozuchi, Takane, MONAKA, AI Computing Broker, Physical OS y BRAIN.
+
+La hipótesis central para LEONES es que la productividad de tareas completas puede mejorar si se combinan optimizaciones de memoria/contexto, razonamiento recurrente, planificación adaptativa y verificación. Esto no implica que exista ya una integración funcional entre estos proyectos.
+
+### 14.1 Separación obligatoria de conceptos
+
+No confundir:
+
+- PHOTON como arquitectura jerárquica de modelado/generación.
+- PHOTON 35B A3B como modelo anunciado por Fujitsu.
+- El conversor industrial de Fujitsu como herramienta para transformar modelos existentes.
+- PHOTON Rebuilt, openphoton, OpenPHOTON y otros proyectos como implementaciones independientes.
+- La compresión de KV con pesos congelados como una familia de técnicas relacionada, pero no necesariamente idéntica al entrenamiento/conversión PHOTON.
+- Multi LLM Orchestrator como capa de planificación/selección de modelos, no como una variante de PHOTON.
+
+Cada cifra publicada debe conservar su métrica, hardware, contexto, concurrencia, tasa de aciertos de caché y definición de throughput. No convertir throughput agregado por GPU en una afirmación de aceleración de latencia por petición.
+
+## 15. PHOTON académico e industrial de Fujitsu
+
+### 15.1 Paper y arquitectura
+
+**Referencia académica:** [PHOTON — arXiv:2512.20687](https://arxiv.org/abs/2512.20687), *Hierarchical Autoregressive Modeling for Lightspeed and Memory-Efficient Language Generation*.
+
+El trabajo propone una arquitectura jerárquica para el modelado autoregresivo. La motivación es reducir el coste asociado al procesamiento y acceso a contextos extensos mediante representaciones a distintas resoluciones y generación jerárquica. El trabajo fue presentado como oral en ACL 2026 según las referencias recopiladas en esta auditoría.
+
+La cifra de hasta 475× citada en comunicaciones del ecosistema debe tratarse como un resultado de un escenario específico de throughput/memoria y concurrencia; no es una aceleración universal de decode ni una promesa de 475× en tok/s para una petición individual.
+
+**Conexión con el inventario:** photon-experiment y verify-photon son importantes para separar fidelidad arquitectónica, calendario de generación, calidad y rendimiento. PHOTON Rebuilt y los conversores independientes exploran empaquetado y transformación de modelos, pero no demuestran por sí mismos equivalencia con el paper.
+
+### 15.2 Anuncio industrial del 4 de diciembre de 2026
+
+Fujitsu anunció la industrialización de Fujitsu Kozuchi PHOTON y varias piezas complementarias:
+
+- Conversión de modelos Transformer open-weight existentes a la arquitectura PHOTON.
+- Resultados comunicados de hasta **11,4×** para Laguna S 2.1 y **9,3×** para Inkling 2 Small (594B), en condiciones de contexto largo próximas a un millón de tokens y con configuraciones de evaluación específicas.
+- El modelo **PHOTON 35B A3B**, entrenado desde cero.
+- **Multi LLM Orchestrator**, para selección de modelos y planificación de workflows con varios LLM.
+- Inicio de pruebas de concepto con clientes.
+
+Estas cifras son afirmaciones de Fujitsu y deben conservarse como resultados publicados por el proveedor. No han sido reproducidas en hardware LEONES ni verificadas de forma independiente en este documento. Las comparaciones requieren igualar modelo/tarea, hardware, contexto, ratio entrada/salida, concurrencia, cache hit-rate, calidad y métrica de throughput.
+
+**Fuentes:**
+- [Comunicado de Fujitsu — 4 diciembre 2026](https://global.fujitsu/en-global/pr/news/2026/12/04-02)
+- [Cobertura técnica y explicación del Orchestrator](https://blog-en.fltech.dev/entry/2026/12/09/fujitsu-kozuchi-multi-llm-orchestrator-en)
+
+### 15.3 PHOTON 35B A3B
+
+El modelo anunciado tiene 35B parámetros totales y 3B activos (A3B), según la nomenclatura comunicada. Fujitsu publicó una comparación con Gemma 4 26B A4B: media geométrica de 56,5 % frente a 37,6 %, con mejor resultado declarado en 21 de 26 benchmarks. También se ha comunicado una cifra de throughput de hasta 8,3× en condiciones específicas.
+
+La cobertura y comentarios atribuidos a investigadores de Fujitsu describen el uso de selección de datos, un modelo pequeño como apoyo a esa selección, optimización de Sonic MoE y entrenamiento asistido por agentes. Debe conservarse como explicación pública atribuida, no como receta técnica completamente reproducible ni como prueba independiente de causalidad.
+
+**Conexión con LEONES:** separar la investigación sobre arquitectura PHOTON de la investigación sobre entrenamiento de MoE, selección de datos y calidad de modelos. Sonic MoE y el pipeline de datos pueden constituir líneas de estudio independientes.
+
+## 16. Iniciativas Fujitsu relacionadas
+
+### 16.1 Kozuchi
+
+Kozuchi es la plataforma/portfolio de tecnologías de IA de Fujitsu, no un único modelo. Agrupa modelos generativos, agentes, análisis, RAG/conocimiento empresarial, seguridad e infraestructura.
+
+**Relación:** sería el plano de plataforma donde encajan PHOTON, Takane, MAAF y el Orchestrator. Para LEONES es una referencia de arquitectura de servicios, no una dependencia que deba incorporarse.
+
+### 16.2 Takane y Enterprise AI Factory
+
+Takane es la línea de modelos lingüísticos empresariales de Fujitsu, desarrollada con Cohere y orientada a necesidades empresariales y lingüísticas específicas. La estrategia Enterprise AI Factory aborda adaptación, especialización, despliegue y operación de modelos.
+
+**Relación:** Takane representa la construcción/adaptación del modelo; PHOTON aborda eficiencia de ejecución y contexto. Son capas complementarias, no tecnologías equivalentes.
+
+### 16.3 Multi AI Agent Framework (MAAF)
+
+El framework de agentes múltiples de Fujitsu persigue construir equipos de agentes especializados, incorporar feedback y mejorar workflows a partir de resultados y conocimiento empresarial.
+
+**Relación con Cortheon:** ambos plantean que la unidad de trabajo no sea una única respuesta del LLM, sino una operación compuesta por pasos, herramientas, agentes y comprobaciones. La comparación debe centrarse en contratos de tareas, estado, recuperación, feedback y evaluación; no asumir que sus mecanismos internos son iguales.
+
+### 16.4 Multi LLM Orchestrator
+
+El Orchestrator introduce dos funciones diferenciadas:
+
+- **Worker Selection:** seleccionar el modelo adecuado para cada suboperación según capacidades, coste, latencia, contexto y herramientas.
+- **Workflow Planning:** descomponer una tarea en pasos, decidir qué modelo ejecuta cada paso, transmitir los resultados necesarios y paralelizar cuando proceda.
+
+La estrategia descrita como *learning-free* ajusta selección/workflows mediante perfiles y condiciones operativas, sin requerir necesariamente reentrenar un selector.
+
+Fujitsu ha comunicado mejoras en evaluaciones de programación al combinar respuestas de varios modelos (por ejemplo, LiveCodeBench de 90,2 % a 92,2 % en una comparación publicada). Es un resultado atribuido a su evaluación y no debe generalizarse a otras mezclas de modelos o tareas.
+
+**Relación con LEONES:** es la conexión industrial más directa con la planificación de Cortheon y la selección adaptativa de bifurcaciones. Una rama de verificación puede ser asignada a un modelo distinto del que ejecutó la tarea principal. Debe medirse si la mejora de calidad compensa el coste adicional de las llamadas.
+
+### 16.5 Soberanía de IA
+
+La estrategia diferencia soberanía de datos, modelos e infraestructura. La propuesta permite combinar modelos externos con ejecución privada para operaciones y datos sensibles.
+
+Fujitsu ha presentado ejemplos de reducción del volumen de tokens enviados a servicios externos mediante planificación y separación de información.
+
+**Relación:** una arquitectura LEONES podría mantener el contexto privado en el entorno local y enviar a servicios externos únicamente tareas abstraídas o no sensibles. Requiere análisis de amenazas, filtración indirecta, trazabilidad y políticas de datos; no basta con reducir tokens.
+
+### 16.6 OneCompression y compresión de pesos
+
+[Repositorio FujitsuResearch/OneCompression](https://github.com/FujitsuResearch/OneCompression).
+
+OneCompression agrupa investigación y herramientas de compresión de modelos. Entre los conceptos y trabajos asociados figuran:
+
+- **QEP:** propagación/compensación del error de cuantización.
+- **LPCD:** marco unificado desde cuantización por capas hasta submódulos.
+- **JointQ:** optimización conjunta de escalas y cuantización.
+- **DBF/MDBF:** factorización binaria y variantes con múltiples envolventes.
+- **AutoBit:** asignación automática de precisión.
+- **GPTQ/RTN:** métodos de cuantización post-entrenamiento.
+- **LoRA/SFT:** recuperación de calidad o adaptación cuando corresponda.
+
+**Relación:** OneCompression optimiza los pesos; PHOTON optimiza la representación/acceso al contexto; Lux y photon-plugin trabajan sobre gestión de KV. Son ejes potencialmente complementarios, pero la compatibilidad, orden de aplicación y efecto conjunto deben medirse.
+
+### 16.7 Amalgamation AI for Vision
+
+Iniciativa para generar y adaptar workflows de visión a partir de instrucciones y ejemplos limitados, utilizando blueprints y componentes de procesamiento.
+
+**Relación:** comparte con Cortheon la idea de convertir objetivos en pipelines verificables, aunque el dominio sea visión y no inferencia lingüística.
+
+### 16.8 Physical OS, BRAIN y coordinación multi-robot
+
+Fujitsu anunció Physical OS V1.0 y líneas relacionadas con:
+
+- **Brain Intelligence:** ejecución y adaptación de modelos robóticos.
+- **World Intelligence:** representación espacial y gemelos digitales.
+- **Multi-robot Coordination:** asignación y coordinación de tareas entre robots.
+- Seguridad mediante simulación y análisis de comportamientos peligrosos.
+
+Se han comunicado mejoras de rendimiento en movimiento y coordinación en entornos de prueba. Deben citarse como métricas del proveedor, con sus escenarios y condiciones, no como resultados generales de robótica.
+
+**Relación:** amplía la filosofía de planificación y optimización de operaciones completas desde el software al mundo físico. No es una integración LLM inmediata para LEONES.
+
+### 16.9 Hoja de ruta Kozuchi 2.0–6.0
+
+La hoja de ruta estratégica describe una evolución desde modelos ligeros y frameworks de agentes hacia multimodalidad, adaptación colaborativa, planificación estratégica/autocomprobación y autoorganización/meta-learning.
+
+- **Kozuchi 2.0:** modelos especializados ligeros y framework de agentes.
+- **Kozuchi 3.0:** fusión multimodal y comprensión de datos empresariales.
+- **Kozuchi 4.0:** adaptación a cambios y aprendizaje colaborativo.
+- **Kozuchi 5.0:** planificación, generación de hipótesis y autocomprobación.
+- **Kozuchi 6.0:** meta-learning, autoevolución y autoorganización.
+
+Estas etiquetas describen una hoja de ruta, no una lista de capacidades ya desplegadas. La relación más interesante para LEONES es Kozuchi 5.0 con bifurcaciones y verificación, y Kozuchi 6.0 con aprendizaje de políticas de ejecución.
+
+### 16.10 Infraestructura, seguridad y redes
+
+Líneas relacionadas identificadas:
+
+- LLM Scanner, guardrails y AI Threat Hunting.
+- Secure Inter-Agent Gateway.
+- Confidential Computing.
+- AI Computing Broker y gestión de recursos.
+- FUJITSU-MONAKA, CPU con orientación a eficiencia de IA.
+- AI-RAN y All Photonics Network.
+
+**Relación:** AI Computing Broker puede inspirar selección de backend/modelo según coste y capacidad; MONAKA y las redes fotónicas son referencias de infraestructura. No implican compatibilidad directa con el MSI ni con el backend NASM actual.
+
+## 17. Proyectos comunitarios adicionales y debates técnicos
+
+### 17.1 photon2 — IPC-PHOTON
+
+[wrong-nebula/photon2](https://github.com/wrong-nebula/photon2).
+
+Proyecto descrito como implementación clean-room de caché jerárquica/implícita, con compilación de prefijos por zonas, caché radix multinivel, cuantización k8v4, almacenamiento NVMe y restauración exacta bajo demanda.
+
+**Relación:** coincide con la línea de pesos congelados, recuperación dinámica y restauración selectiva. Su licencia declarada debe verificarse en el commit que se pretenda utilizar; no asumir que la etiqueta Apache-2.0 cubre todas las dependencias, modelos o datos.
+
+### 17.2 qwen4-photon-decision
+
+[urawazakun/qwen4-photon-decision](https://github.com/urawazakun/qwen4-photon-decision).
+
+Caso de uso de compresión contextual orientada a decisiones, con ContextChunker guiado por consulta y 384 slots para reglas largas/decisiones binarias según la descripción del proyecto.
+
+**Relación:** puede inspirar gates de Cortheon para validar criterios de aceptación, políticas y restricciones. Es necesario medir precisión, falsos positivos/negativos y robustez ante reglas contradictorias; el número de slots por sí solo no demuestra calidad.
+
+### 17.3 photon-nova
+
+Mencionado en X por @QWEASDQWEA45925 como experimento/conversor que combina ideas de conversión PHOTON y Shino. En la búsqueda recogida no se confirmó un repositorio público verificable.
+
+**Estado:** mención comunitaria pendiente de identificar; no contar como código disponible ni como implementación auditada.
+
+### 17.4 Compresión con pesos congelados sobre Inkling-2-Small
+
+El hilo de @yu_ichi_suzuki describe un experimento sobre Inkling-2-Small de 594B que congela los pesos y añade adaptadores ligeros en capas de atención global, con compresión de KV y restauración dinámica bajo demanda desde GPU/NVMe.
+
+La descripción pública menciona compresión 8:1, contexto largo concurrente y pruebas needle-in-a-haystack, además de una región corta sin degradación por bypass del adaptador.
+
+**Estado:** afirmaciones del autor en X; no reproducidas por LEONES. La descripción de 1M tokens × 3 y la configuración de memoria/hardware deben verificarse directamente en el hilo completo antes de utilizarse como benchmark comparable.
+
+**Relación:** es una línea muy cercana a photon-plugin, Lux y photon2: mantener pesos base congelados y aprender/añadir únicamente mecanismos auxiliares de compresión y recuperación.
+
+### 17.5 Limitaciones estructurales de reimplementaciones personales
+
+El hilo de @rS_alonewolf (8 de diciembre) sostiene que el principal cuello de botella de la reproducción no es escribir el runtime, sino disponer de recursos de entrenamiento suficientes. Compara el coste de entrenamiento descrito en el paper con los resultados de OpenPHOTON sobre Qwen3-0.6B y señala una degradación de PPL de aproximadamente 7× en una PoC, pese a reducir KV.
+
+**Relación:** refuerza las reglas de la sección 2.3 y el veredicto sobre OpenPHOTON: reducción de slots o memoria no sirve si la pérdida de calidad invalida la tarea. Los números citados son los del hilo y requieren contraste con paper, configuración y artefactos.
+
+### 17.6 Licencias y legitimidad de reimplementaciones
+
+El hilo de @kusurichan_ discute la publicación de PHOTON Rebuilt bajo condiciones no comerciales/investigación y diferencia la licencia del código propio de posibles derechos de patentes o de terceros.
+
+**Relación:** complementa la sección 9. La reproducción académica, la licencia del repositorio, los derechos sobre marcas/patentes, los pesos y las dependencias son cuestiones distintas. Una licencia de código no resuelve automáticamente las demás.
+
+### 17.7 Otras referencias comunitarias
+
+- @Naritaasah1: releases y evolución de PHOTON Rebuilt/Shino, incluidos cambios como el flag --header-first.
+- @rinder_alpha: optimizaciones/forks de empaquetado MTP mencionados en la comunidad.
+- @johndpope y @AgentSparko: referencias comunitarias a photon2 y otros proyectos de caché.
+- @QWEASDQWEA45925: mención de photon-nova.
+- @sturoxcompany, @choblin29 y @AxelGarciaK: cobertura/comentarios del anuncio de Fujitsu.
+- @hazingvoid01 y @Naoki_Kouda: debates sobre licencia, reproducción y filosofía de eficiencia.
+
+Estas referencias se conservan como pistas de investigación social/técnica; no constituyen prueba de código, benchmark ni aval oficial.
+
+## 18. Conversaciones comunitarias en Reddit y evaluación pública
+
+Se identifican tres conversaciones que ayudan a comprender qué preguntas está haciendo la comunidad:
+
+1. **r/LocalLLaMA — PHOTON y gestión jerárquica del contexto:** discusión sobre sustitución de KV densa, pérdida de información, restauración, similitudes conceptuales con estructuras jerárquicas de búsqueda y disponibilidad de implementaciones.
+2. **r/LocalLLaMA — PHOTON 35B A3B:** debate sobre la diferencia entre el modelo PHOTON y la arquitectura/conversor, comparabilidad de benchmarks, pesos públicos y reproducibilidad.
+3. **r/singularity — aceleración de inferencia:** debate sobre throughput frente a latencia, speculative decoding, reutilización de prefijos, coste de construcción de jerarquías y dependencia de concurrencia.
+
+**Regla de interpretación:** Reddit es evidencia de preguntas, recepción y problemas percibidos por la comunidad, no fuente primaria para validar resultados técnicos. Las afirmaciones de usuarios deben comprobarse contra papers, código, documentación y mediciones.
+
+## 19. Recursos de Hugging Face, Kaggle y Substack
+
+### 19.1 Hugging Face
+
+No se ha identificado en la búsqueda una publicación pública inequívoca de los pesos del PHOTON 35B A3B ni del conversor industrial oficial. Sí se han localizado recursos de Fujitsu relacionados con agentes, conocimiento y evaluación:
+
+- [PHOTON en Hugging Face Papers](https://huggingface.co/papers/2512.20687)
+- [agentic-rag-redteam-bench](https://huggingface.co/datasets/Fujitsu/agentic-rag-redteam-bench)
+- [FieldWorkArena_Dataset](https://huggingface.co/datasets/Fujitsu/FieldWorkArena_Dataset)
+- [FieldWork_Knowledge_Dataset](https://huggingface.co/datasets/Fujitsu/FieldWork_Knowledge_Dataset)
+- [ForQA_Knowledge_Dataset](https://huggingface.co/datasets/Fujitsu/ForQA_Knowledge_Dataset)
+- [ManufacturingRCA_Knowledge_Dataset](https://huggingface.co/datasets/Fujitsu/ManufacturingRCA_Knowledge_Dataset)
+- [Kozuchi Mini SWE Agent — Qwen3.5-27B](https://huggingface.co/datasets/Fujitsu/20260429_kozuchi-mini-swe-agent_qwen3.5-27b)
+
+**Relación:** estos datasets y recursos son útiles para evaluar agentes, RAG, conocimiento empresarial, seguridad y automatización SWE, aunque no sean implementaciones PHOTON. Revisar fichas, licencias, restricciones de acceso y condiciones de uso antes de incorporarlos.
+
+### 19.2 Kaggle
+
+En la búsqueda documental realizada no se identificó un notebook, dataset o benchmark de Kaggle que pudiera vincularse con suficiente confianza a PHOTON o a las iniciativas Fujitsu descritas. Registrar como **sin coincidencia verificable localizada**, no como prueba de inexistencia.
+
+### 19.3 Substack
+
+Se identificaron publicaciones de divulgación/resumen y análisis de contexto industrial:
+
+- ArXivIQ — PHOTON: resumen divulgativo del trabajo académico; usar el paper como fuente primaria. [ArXivIQ en Substack](https://arxiviq.substack.com/)
+- The State of Tech — European Edition, 5 December 2026: contexto de eficiencia, coste energético y soberanía tecnológica. [Substack](https://substack.com/)
+
+La presencia en Substack es secundaria y no sustituye las fuentes originales. La URL genérica de una publicación no debe citarse como artículo concreto hasta localizar el permalink exacto.
+
+## 20. Síntesis técnica para LEONES: arquitectura de investigación por capas
+
+| Capa | Tecnologías/proyectos | Función que se estudia |
+|---|---|---|
+| Pesos | OneCompression, QEP, LPCD, MDBF, AutoBit | Reducir memoria de parámetros y controlar error |
+| Contexto | PHOTON, photon-experiment, PHOTON Rebuilt | Representación jerárquica y generación |
+| KV y recuperación | Lux, photon-plugin, photon2, Inkling frozen-weight compression | Comprimir, recuperar y restaurar información |
+| Recurrencia | Recurloop, LoopCD y bucles LEONES | Refinar estados/respuestas con pasadas adicionales |
+| Planificación | Multi LLM Orchestrator, MAAF, Cortheon | Dividir y asignar suboperaciones |
+| Verificación | verify-photon, gates y bifurcaciones finales | Medir fidelidad, calidad y cumplimiento |
+| Infraestructura | AI Computing Broker, MONAKA, GPU/CPU locales | Asignar recursos según coste y capacidad |
+| Seguridad | Guardrails, red-team RAG, gateways | Proteger datos, herramientas y agentes |
+
+### 20.1 Hipótesis de integración
+
+**Hipótesis A — PHOTON + LoopCD + Cortheon:** una representación contextual más eficiente podría reducir el coste de las iteraciones y de las bifurcaciones de verificación. Debe medirse coste total por tarea, no solo tok/s.
+
+**Hipótesis B — PHOTON + Lux/photon2:** jerarquía contextual y recuperación exacta podrían combinarse para reducir memoria residente sin perder detalles relevantes. Primero hay que definir quién es propietario de cada nivel de caché y evitar compresión duplicada.
+
+**Hipótesis C — OneCompression + PHOTON:** compresión de pesos y compresión contextual podrían reducir componentes distintos del footprint. Medir memoria total, calidad, latencia y coste de descompresión/conversión.
+
+**Hipótesis D — MAAF/Orchestrator + Cortheon:** selección de modelos y planificación adaptativa podrían determinar qué agente ejecuta una tarea, qué ramas se abren y qué verificaciones se necesitan. No asumir que más modelos o más ramas siempre mejoran la productividad.
+
+**Hipótesis E — aprendizaje de políticas:** registrar éxito, coste, latencia, errores y necesidad de intervención para ajustar la selección futura de workflows. Mantener separación entre memoria de experiencias y modificación de pesos del modelo.
+
+### 20.2 Métrica de éxito
+
+La métrica principal de LEONES debe seguir siendo productividad de tareas completas (por ejemplo, exits/hora), acompañada de:
+
+- tasa de finalización correcta;
+- calidad/aceptación de resultados;
+- coste total de tokens y llamadas;
+- latencia p50/p95 por tarea;
+- tiempo de verificación y retrabajo;
+- memoria física pico (RAM/VRAM);
+- bytes leídos/escritos y tráfico de caché;
+- número de iteraciones/bucles;
+- número de bifurcaciones y tasa de ramas útiles;
+- tasa de intervención humana.
+
+No declarar una mejora de productividad si aumenta exits/hora a costa de una caída material de corrección o de cumplimiento.
+
+### 20.3 Prioridades actualizadas
+
+1. **Protocolo de evaluación:** verify-photon + tareas LEONES con calidad, memoria física y coste por tarea.
+2. **Auditoría de caché/recuperación:** Lux, photon-plugin y photon2.
+3. **Fidelidad de arquitectura:** photon-experiment y contraste con PHOTON Rebuilt/openphoton.
+4. **Orquestación:** comparar Multi LLM Orchestrator/MAAF como referencias de diseño para Cortheon.
+5. **Compresión de pesos:** OneCompression, empezando por los métodos cuyo código y licencia estén claros.
+6. **Recurrencia:** Recurloop frente a bucles actuales, con ablaciones de memoria/latencia.
+7. **Modelos de decisión:** qwen4-photon-decision como caso de estudio para gates, no como componente aceptado.
+
+Mantener la regla operativa de LEONES: GitHub-first para análisis y documentación; MSI solo para validaciones imprescindibles, pequeñas y con estimación de duración/consulta de resultados.
+
+## 21. Registro de evidencia y limitaciones de esta ampliación
+
+- Los anuncios y cifras de Fujitsu se atribuyen al proveedor.
+- Los resultados descritos en hilos de X se atribuyen a sus autores y no se consideran reproducidos.
+- Reddit se utiliza para registrar debates y preguntas comunitarias, no como validación.
+- Los recursos de Hugging Face se consideran artefactos de datos/evaluación; no equivalen a pesos PHOTON.
+- Kaggle: no se encontró una coincidencia verificable en la búsqueda realizada.
+- Substack: material secundario; localizar la publicación exacta antes de usarla como soporte de cifras.
+- La disponibilidad pública de repositorios no implica permiso comercial ni compatibilidad de licencias.
+- No se ejecutó código, no se midió hardware y no se modificaron Strata, TensorFold, LoopCD/Cortheon ni LLM.asm.
+
+---
+
+## 22. Referencias de X.com — publicaciones y conversaciones (añadidas al final)
+
+**Criterio:** se conservan los enlaces directos facilitados/identificados durante la investigación. Los posts son fuentes primarias de las declaraciones de sus autores, pero las métricas y conclusiones técnicas siguen pendientes de reproducción independiente. Cuando se menciona un hilo, revisar respuestas, citas y posts enlazados antes de extraer una conclusión.
+
+### 22.1 Anuncio oficial y cobertura de Fujitsu
+
+- **@fujitsulabs** — publicaciones y cobertura del anuncio de Fujitsu Kozuchi PHOTON del 4 de diciembre de 2026. Seguir el hilo oficial y contrastarlo con el [comunicado de Fujitsu](https://global.fujitsu/en-global/pr/news/2026/12/04-02).
+- **@choblin29** — cobertura/comentarios comunitarios del anuncio y de los resultados.
+- **@AxelGarciaK** — cobertura/comentarios sobre PHOTON y la iniciativa Fujitsu.
+- **@sturoxcompany** — cobertura/comentarios sobre el anuncio industrial.
+
+**Relación con LEONES:** origen de las afirmaciones de conversión, throughput y lanzamiento del Orchestrator. Para cifras, utilizar primero el comunicado/documentación oficial; X sirve para localizar contexto, preguntas y aclaraciones.
+
+### 22.2 PHOTON Rebuilt, Shino y licencia
+
+- **@Naritaasah1** — releases de PHOTON Rebuilt/Shino, incluidas versiones α1.x y cambios de conversión/ejecución como el flag --header-first mencionado el 11 de diciembre.
+- **@Naritaasah1** — [anuncio/cambio de licencia a versión 1.3](https://x.com/Naritaasah1/status/2130279250465055023).
+- **@rinder_alpha** — menciones a forks y optimizaciones de empaquetado, incluido speedup-mtp-packing.
+
+**Relación con LEONES:** amplía el punto 7 de las decisiones preliminares y la sección de PHOTON Rebuilt. Las releases y smoke tests no demuestran paridad de calidad en long-context. Revisar el texto exacto de la licencia en el commit utilizado.
+
+### 22.3 Limitaciones de reimplementaciones personales
+
+- **@rS_alonewolf, 8 diciembre 2026:** [análisis de coste de entrenamiento y brecha de calidad](https://x.com/rS_alonewolf/status/2130301877241954329).
+
+El hilo argumenta que el cuello de botella de reproducir PHOTON no es solo implementar el runtime, sino disponer de recursos de entrenamiento suficientes. Compara el coste descrito para el paper (modelos de 600M–1.2B, 8×H200 y alrededor de 134B tokens, según el hilo) con resultados de OpenPHOTON sobre Qwen3-0.6B y una degradación de PPL aproximada de 7× en una PoC, pese a reducir KV.
+
+**Relación con LEONES:** refuerza las secciones 2.3, 4.1.8 y 5.8. No confundir reducción de slots KV con mejora útil si la calidad se degrada. Contrastar números y condiciones con paper, repositorio y configuración original.
+
+### 22.4 Debate de legitimidad, licencias y reproducción
+
+- **@kusurichan_** — [debate sobre PHOTON Rebuilt, investigación no comercial y licencias](https://x.com/kusurichan_/status/2130261681356124426).
+- **@urawazakun** — intervención/respuesta en el debate sobre proliferación de implementaciones independientes y percepción del proyecto original.
+- **@hazingvoid01** — [debate relacionado con licencia del paper y reimplementaciones](https://x.com/hazingvoid01/status/2130297622380581014).
+- **@Naoki_Kouda** — [comentario sobre la filosofía de reducción de KV/cómputo](https://x.com/Naoki_Kouda/status/2130310688287637992).
+
+**Relación con LEONES:** complementa la sección 9. Diferenciar licencia del repositorio, licencia de modelos/datasets, patentes, marcas, derechos de terceros y permisos comerciales. Las opiniones de X no sustituyen asesoramiento legal ni el texto de las licencias.
+
+### 22.5 Compresión KV con pesos congelados sobre Inkling-2-Small
+
+- **@yu_ichi_suzuki** — [hilo principal del experimento](https://x.com/yu_ichi_suzuki/status/2129932068402741601).
+- **@yu_ichi_suzuki** — [detalle técnico adicional](https://x.com/yu_ichi_suzuki/status/2129932244630520271).
+
+El autor describe un experimento sobre Inkling-2-Small 594B que mantiene congelados los pesos y añade adaptadores ligeros de compresión KV en capas de atención de largo alcance, con restauración dinámica GPU/NVMe. El hilo menciona compresión 8:1, pruebas de contexto largo/concurrencia, needle-in-a-haystack y bypass de adaptador para una región inicial corta.
+
+**Relación con LEONES:** coincide con la línea prioritaria de photon-plugin, Lux y photon2: pesos congelados, sidecars/adaptadores y recuperación exacta bajo demanda. Todas las cifras deben etiquetarse como declaraciones del autor hasta reproducirlas con definición de memoria, hardware, calidad y tráfico físico.
+
+### 22.6 photon2 y referencias comunitarias cruzadas
+
+- **@johndpope** — menciones/enlaces a PHOTON Rebuilt, photon2 y qwen4-photon-decision en conversaciones sobre reimplementaciones.
+- **@AgentSparko** — menciones comunitarias a photon2/IPC-PHOTON y caché jerárquica.
+- **@johndpope** — respuesta al hilo de @rS_alonewolf con referencias a proyectos alternativos.
+
+**Relación con LEONES:** pistas para seguir la evolución de photon2 y sus comparaciones con Lux y photon-plugin. El repositorio y sus commits son la evidencia primaria de implementación.
+
+### 22.7 qwen4-photon-decision y photon-nova
+
+- **@QWEASDQWEA45925** — [mención de photon-nova](https://x.com/QWEASDQWEA45925/status/2130224414591795246).
+- **@urawazakun** — proyecto [qwen4-photon-decision](https://github.com/urawazakun/qwen4-photon-decision), enlazado en respuestas comunitarias sobre compresión contextual para decisiones.
+
+**Relación con LEONES:** qwen4-photon-decision es un caso de estudio para compresión guiada por consulta y gates de decisión. photon-nova queda como mención de X sin repositorio público verificable localizado.
+
+### 22.8 Índice de URLs X citadas
+
+1. https://x.com/rS_alonewolf/status/2130301877241954329
+2. https://x.com/kusurichan_/status/2130261681356124426
+3. https://x.com/yu_ichi_suzuki/status/2129932068402741601
+4. https://x.com/yu_ichi_suzuki/status/2129932244630520271
+5. https://x.com/Naritaasah1/status/2130279250465055023
+6. https://x.com/QWEASDQWEA45925/status/2130224414591795246
+7. https://x.com/hazingvoid01/status/2130297622380581014
+8. https://x.com/Naoki_Kouda/status/2130310688287637992
+
+## 23. Estado HDAE tras la ampliación
+
+- **REVIEWED:** sí, ampliación documental.
+- **CLONED:** se conserva la evidencia de los diez repositorios del informe original; los proyectos adicionales requieren clonación/verificación si se seleccionan.
+- **TESTED:** no.
+- **MEASURED:** no.
+- **LICENSE-CLEARED:** no; revisión legal y de dependencias pendiente.
+- **INTEGRATION-ACCEPTED:** no.
+- **Decisión:** conservar el mapa ampliado como guía de investigación; priorizar auditoría de código y protocolo común antes de proponer cambios en Strata, TensorFold/LoopCD-Cortheon o LLM.asm.
