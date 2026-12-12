@@ -421,7 +421,7 @@ La issue de SGLang se encontraba en estado Backlog en la consulta de referencia.
 **Base:** upstream `Niko1221/Strata` commit `7db50583baa0cb355bcb156cd51651260c771546`.
 
 **Commit inicial de implementación:** [`efd6caa`](https://github.com/robertosantosx2/Strata/commit/efd6caaa07b25084aee24724d8a56661f7ce9401).  
-**HEAD actualizado tras añadir el contrato matemático y su test host:** [`e6503d5`](https://github.com/robertosantosx2/Strata/commit/e6503d5830e19f5cb4f25a5d3fb87d2b56acafba).
+**HEAD actualizado tras añadir el contrato matemático, registrar su test en la suite GPU y corregir precisión del helper:** [`5b30e13`](https://github.com/robertosantosx2/Strata/commit/5b30e13204984e3efa25adfa6d1919cc401dc7bc).
 
 ### Código incorporado
 
@@ -438,7 +438,7 @@ La issue de SGLang se encontraba en estado Backlog en la consulta de referencia.
 ### Pruebas añadidas (todavía no ejecutadas)
 
 - `router_top10_parity.cpp`: K=4/8/16, identidad K=8, forma Qwen4 256 expertos/Top-8, ruta de prefill y combine dinámico.
-- `watch_your_norms.hpp` + `watch_your_norms_test.cpp`: contrato host-only para validar configuración, identidad K=8, masa conservada con K=4, K=16 y clamp 2^-14; registrado en CMake.
+- `watch_your_norms.hpp` + `watch_your_norms_test.cpp`: contrato host-only para validar configuración, identidad K=8, masa conservada con K=4, K=16 y clamp 2^-14; registrado junto a los tests GPU en `engine/cmake/strata_gpu_engine.cmake` (no se compila por defecto en builds sin test suite).
 - `native_moe_gated_test.cu`: nuevos casos K=4 y K=16.
 - CMake enlaza el test de router con `strata_prefill` para cubrir el router de prompt.
 
@@ -446,7 +446,7 @@ La issue de SGLang se encontraba en estado Backlog en la consulta de referencia.
 
 | Validación | Estado |
 |---|---|
-| Diff/archivos en GitHub | PASS — rama aislada y basada en el SHA upstream indicado; 4 commits ahead, 0 behind al último chequeo |
+| Diff/archivos en GitHub | PASS — rama aislada y basada en el SHA upstream indicado; 7 commits ahead, 0 behind al último chequeo |
 | Compilación CUDA/HIP | NOT RUN |
 | Tests de paridad router/prefill/combine | NOT RUN |
 | Tests MTP | NOT RUN |
