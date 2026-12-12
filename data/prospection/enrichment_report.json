@@ -1,10 +1,10 @@
 {
   "input": "data/prospection/discovery_input.ndjson",
   "output": "data/prospection/enriched_discoveries.ndjson",
-  "repositories_processed": 253,
-  "enriched_ok": 78,
-  "non_github_preserved": 166,
-  "errors": 9,
+  "repositories_processed": 226,
+  "enriched_ok": 76,
+  "non_github_preserved": 139,
+  "errors": 11,
   "github_token_used": true,
   "diagnostics": [
     {
@@ -55,6 +55,13 @@
       "error_type": "HTTP 404",
       "message": "Not Found",
       "rate_limit_remaining": "4939"
+    },
+    {
+      "repository": "nathandywrbennett4919/adam-local-ai-executor",
+      "status": 404,
+      "error_type": "HTTP 404",
+      "message": "Not Found",
+      "rate_limit_remaining": "4937"
     },
     {
       "repository": "dong382258137/claw-code",
