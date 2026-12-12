@@ -202,11 +202,12 @@ Descartar una innovación si: no supera el baseline held-out; no dispone de lead
 
 ## 8. Estado inicial y siguiente acción
 
-**Estado:** AUDIT IN PROGRESS.  
-**Remoto completado:** inventario inicial de componentes y lectura de los documentos principales.  
-**No ejecutado:** cambios de código en STRATA, builds, CI, benchmark o prueba física MSI.
+**Estado:** GATE 0 COMPLETADA (auditoría documental y de código remoto).  
+**Objetivo de integración:** `robertosantosx2/Strata`; upstream de referencia `Niko1221/Strata`. El fork alternativo `alesha-pro/Strata` queda identificado como procedencia de la campaña MSI documentada, sin asumir equivalencia de código.  
+**Evidencia:** commits, ramas, PRs y rutas de código indicados en este expediente.  
+**No ejecutado:** cambios de código de runtime, builds, CI, benchmarks o prueba física MSI.
 
-Siguiente acción acotada: completar Gate 0 — reconciliar la identidad del checkout, mapear branches/PRs y comparar las interfaces reales de routing/residency/scheduler con el predictor de Betelgeuse. Después preparar el diseño de Gate 1 en una rama de investigación; no modificar producción.
+Siguiente gate: abrir una rama de investigación separada en `robertosantosx2/Strata` para especificar y ejecutar la evaluación *shadow* del Routing Oracle. Mantener router exacto, cache owner y scheduler actuales; no modificar producción ni activar I/O predictivo en esta fase.
 
 ## 9. Referencias
 
@@ -221,3 +222,30 @@ Siguiente acción acotada: completar Gate 0 — reconciliar la identidad del che
 - STRATA KV prefetch: https://github.com/robertosantosx2/Strata/blob/main/docs/KV_PREFETCH.md
 - STRATA KVA: https://github.com/robertosantosx2/Strata/blob/main/docs/KVA.md
 - LEONES Strata subproject: https://github.com/robertosantosx2/LEONES/tree/main/docs/subprojects/Strata
+
+## 10. Gate 0 — resultado de reconciliación (2026-12-12)
+
+### Repositorios y commits
+
+- **Target de desarrollo:** [robertosantosx2/Strata](https://github.com/robertosantosx2/Strata), fork de `Niko1221/Strata`; main auditado en `c234774038d1c9249cb33637d27b895d47b39786`.
+- **Rama de investigación Qwen4:** `docs/qwen4-omp-mtp-msi-experiment-2026-12-08` en `a763751573446fdccbdb33922fc8bed6ca00f166`; corresponde a [upstream PR #8891](https://github.com/Niko1221/Strata/pull/8891).
+- **Benchmark MSI alternativo:** [alesha-pro/Strata@6328e2f](https://github.com/alesha-pro/Strata/commit/6328e2f1e9a0a959a34080ea510818c6107efbd3), también fork del upstream Niko1221. No se toma como base de integración ni se mezclan sus resultados con el código de la rama objetivo sin comparación explícita.
+- **Betelgeuse:** main auditado en `957ba270805487823396c59ea4e09339bb4680b5`.
+
+### Solapamientos upstream comprobados
+
+| PR | Estado observado | Impacto para esta investigación |
+|---|---|---|
+| [#9415](https://github.com/Niko1221/Strata/pull/9415) | Open; research/doc | Contrato de source adapter GGUF; reutilizarlo para no duplicar lectores |
+| [#7552](https://github.com/Niko1221/Strata/pull/7552) | Open; engine | Expert ColdStore GGUF acotado; compartir límites de memoria y reader |
+| [#7448](https://github.com/Niko1221/Strata/pull/7448) | Open; engine | Mantiene offsets nativos separados de adapters |
+| [#7449](https://github.com/Niko1221/Strata/pull/7449) | Open; engine | Placement de trunk gestionado; no mezclar con Oracle |
+| [#9035](https://github.com/Niko1221/Strata/pull/9035) | Open; research/doc | Live KV tiering; coordinar políticas de residencia |
+| [#8512](https://github.com/Niko1221/Strata/pull/8512) | Open; engine | Snapshots/persistencia y restore NVMe; distinto de live KV tiering |
+| [#8891](https://github.com/Niko1221/Strata/pull/8891) | Open; docs/experiment | MTP Qwen4; coordinar speculative decoding por separado |
+
+La consulta de `robertosantosx2/Strata` devuelve además PR local #4 abierto: instrumentación de baseline de lecturas KV. No sustituye a la telemetría de routing ni justifica asumir que el trace de Oracle ya existe.
+
+### Conclusión de Gate 0
+
+La mayor parte de la infraestructura de transporte/residencia ya existe en STRATA. El hueco principal es una evaluación de señal predictiva aprendida que complemente —y demuestre superar en utilidad/lead time— al lookahead basado en router weights. La integración debe consumir el scheduler/residency existente y respetar los contratos de los PR de ColdStore.
