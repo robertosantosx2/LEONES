@@ -465,3 +465,51 @@ La implementación está en fase de desarrollo, no lista para revisión upstream
 - El informe de la campaña está en [QWEN4-35B-A3B-GSQ-RCO-IQ3-XXS-MSI-2026-12-08.md](QWEN4-35B-A3B-GSQ-RCO-IQ3-XXS-MSI-2026-12-08.md).
 
 El A/B previsto mantiene exactamente los mismos artefactos, configuración, prompts, semillas y límites: baseline Strata con K=8; WYN K=8 como control de identidad; WYN K=4 y K=16 como variantes. Las cifras históricas son referencia, no resultado de una nueva repetición.
+
+
+## 16. Validación CUDA SM86 en MSI (2026-12-12)
+
+**Entorno:** MSI Thin 15 B12UC, NVIDIA RTX 3050 Laptop (SM86, 4 GiB), CUDA build separado `~/build-strata-wyn-sm86`, geometría `q4_lite`, CUDA y tests activados.  
+**Checkout:** `~/Strata-wyn-q4lite`, rama `research/watch-your-norms-qwen4-q4lite-2026-12-12`.  
+**HEAD local durante la validación:** `f44be0b7c` (`fix(wyn): expose core headers to calibration test`). Este commit era local y estaba un commit por delante de la referencia remota conocida; no se afirma que estuviera publicado en GitHub en el momento de la prueba.
+
+### Compilación y pruebas
+
+La compilación previa de los targets `strata`, `watch_your_norms_test` y `router_top10_parity` terminó con código 0. Después se construyeron/verificaron los targets `strata`, `native_expert_parity`, `native_grouped_parity`, `native_expert_down_ref_test`, `shared_expert_parity`, `watch_your_norms_test` y `router_top10_parity`; Ninja informó `no work to do`.
+
+CTest terminó con **6/6 PASS**, código de salida 0, en 16,38 s:
+
+| Test | Resultado | Tiempo |
+|---|---:|---:|
+| `native_grouped_parity` | PASS | 9,48 s |
+| `native_expert_down_ref_test` | PASS | 4,59 s |
+| `shared_expert_parity` | PASS | 0,40 s |
+| `watch_your_norms_test` | PASS | 0,00 s |
+| `router_top10_parity` | PASS | 0,29 s |
+| `native_expert_parity_q4ista_iq3_xxs_iq3_xxs` | PASS | 1,61 s |
+
+El caso `native_expert_parity_q4ista_iq3_xxs_iq3_xxs` es una prueba sintética de paridad de kernels para la pareja de formatos IQ3_XXS/IQ3_XXS; no es una carga del modelo completo. `router_top10_parity` valida el oráculo del router, incluyendo la forma Qwen4 256 expertos / K_train=8, r=4/8/16, ruta de prefill, identidad y casos de empate. Las pruebas de expertos agrupados/down/shared validan componentes CUDA adicionales, no la inferencia end-to-end.
+
+### Auditoría de dispatch tras las pruebas
+
+La inspección de la rama confirma que `layer.cpp` y las dos rutas core de `mtp.cpp` evitan el fast path nativo Qwen4 256x8 cuando `router_top10_token_alpha_active(k)` es verdadero; el dispatch cae al router genérico calibrado. El camino de prefill llama a `prefill::route` con `k_train` separado de K runtime. Esto es coherente con el requisito de no usar la normalización Top-r del fast path cuando r difiere de K_train.
+
+**Limitación de alcance:** el motor independiente `engine/src/q4lite/q4_engine.cu` sigue dimensionando buffers y grupos con `c.top_k` del manifest. Estos resultados no prueban WYN K=4/16 en ese motor independiente. La validación objetivo para el artefacto GSQ-RCO debe seguir el motor principal `strata` con geometría Q4Lite, y su selección real debe confirmarse mediante logs/runtime antes de cualquier A/B.
+
+### Estado actualizado
+
+| Validación | Estado |
+|---|---|
+| Compilación CUDA SM86 de targets principales/WYN | PASS |
+| Contrato host de Watch Your Norms | PASS |
+| Router CUDA/prefill y paridad K=4/8/16 | PASS |
+| Paridad CUDA expertos agrupados/down/shared | PASS |
+| Paridad sintética Q4ISTA IQ3_XXS/IQ3_XXS | PASS |
+| MTP con ejecución real del modelo | NOT RUN |
+| CUDA Graph capture/replay específico WYN | NOT RUN |
+| Sanitizers / bounds / races | NOT RUN |
+| Selección del motor principal vs ejecutable Q4Lite independiente en runtime | NOT VERIFIED |
+| Inferencia funcional GSQ-RCO IQ3_XXS | NOT RUN |
+| A/B Strata vs Strata+WYN | NOT RUN |
+
+Los resultados elevan la implementación de “tests no ejecutados” a validación CUDA sintética satisfactoria, pero no demuestran todavía estabilidad end-to-end, mejora de calidad ni mejora de rendimiento.
