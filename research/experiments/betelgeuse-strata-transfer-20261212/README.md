@@ -114,9 +114,9 @@ Documentos:
 - [x] Verificar STRATA repo y main SHA.
 - [x] Inspeccionar código de router lookahead, wave planner, expert cache y SSD scheduler.
 - [x] Inspeccionar documentación de KV prefetch y KVA.
-- [ ] Resolver la identidad del checkout usado en MSI: LEONES documenta una campaña con `alesha-pro/Strata@6328e2f...`, mientras la auditoría de este expediente examina `robertosantosx2/Strata@c234774...`. No mezclar commits ni asumir equivalencia.
-- [ ] Inventariar todas las ramas/PR relevantes y confirmar cuáles son código activo, investigación o ramas históricas.
-- [ ] Comparar el código de Qwen4/Inkling en el checkout exacto que se usará para integrar.
+- [x] Resolver la identidad del checkout: el objetivo de desarrollo/integración es `robertosantosx2/Strata`; la rama Qwen4 es `docs/qwen4-omp-mtp-msi-experiment-2026-12-08` en `a763751573446fdccbdb33922fc8bed6ca00f166`, asociada al upstream PR #8891. El informe de benchmark LEONES cita además `alesha-pro/Strata@6328e2f1e9a0a959a34080ea510818c6107efbd3`, otro fork del mismo upstream `Niko1221/Strata`; se conserva como procedencia del benchmark, no como base de integración.
+- [x] Inventariar ramas y PR relevantes. En `robertosantosx2/Strata`, `main` está en `c234774038d1c9249cb33637d27b895d47b39786`; existe PR local #4 (instrumentación baseline KV), y ramas de trabajo para GGUF ColdStore, KV tiering, MFlashKV, Qwen4 MTP y managed trunk.
+- [x] Mapear PR upstream que se solapan: #9415 (GGUF source adapter, research/doc), #7552 (bounded GGUF cold experts), #7448 (adapter offsets), #7449 (managed trunk), #9035 (live KV tiering), #8512 (persistencia/restauración de prefijos KV) y #8891 (Qwen4 MTP). Todos siguen abiertos en la consulta del 2026-12-12; no se deben tratar como integrados ni aceptados.
 
 **Aceptación:** tabla de procedencia con repositorio, branch, SHA, relación fork/upstream, estado de PR y ruta de integración.
 
@@ -202,12 +202,12 @@ Descartar una innovación si: no supera el baseline held-out; no dispone de lead
 
 ## 8. Estado inicial y siguiente acción
 
-**Estado:** GATE 0 COMPLETADA (auditoría documental y de código remoto).  
+**Estado:** GATE 0 COMPLETADA; GATE 1 RFC PREPARADO (diseño remoto, aún sin instrumentación ni dataset).  
 **Objetivo de integración:** `robertosantosx2/Strata`; upstream de referencia `Niko1221/Strata`. El fork alternativo `alesha-pro/Strata` queda identificado como procedencia de la campaña MSI documentada, sin asumir equivalencia de código.  
 **Evidencia:** commits, ramas, PRs y rutas de código indicados en este expediente.  
 **No ejecutado:** cambios de código de runtime, builds, CI, benchmarks o prueba física MSI.
 
-Siguiente gate: abrir una rama de investigación separada en `robertosantosx2/Strata` para especificar y ejecutar la evaluación *shadow* del Routing Oracle. Mantener router exacto, cache owner y scheduler actuales; no modificar producción ni activar I/O predictivo en esta fase.
+Siguiente gate: Gate A de STRATA — inspeccionar el writer real de `--dump-routing`, confirmar geometría Qwen4 en el checkout objetivo y localizar un tap hidden-state sin alterar cómputo. El RFC ya está archivado en la rama `research/betelgeuse-routing-oracle-20261212` de STRATA, commit `3073702fced6d6adb6d0fe05fc49ad15e7d2aeea`. La fase sigue siendo shadow-only: sin tickets ni I/O predictivo.
 
 ## 9. Referencias
 
@@ -244,8 +244,18 @@ Siguiente gate: abrir una rama de investigación separada en `robertosantosx2/St
 | [#8512](https://github.com/Niko1221/Strata/pull/8512) | Open; engine | Snapshots/persistencia y restore NVMe; distinto de live KV tiering |
 | [#8891](https://github.com/Niko1221/Strata/pull/8891) | Open; docs/experiment | MTP Qwen4; coordinar speculative decoding por separado |
 
-La consulta de `robertosantosx2/Strata` devuelve además PR local #4 abierto: instrumentación de baseline de lecturas KV. No sustituye a la telemetría de routing ni justifica asumir que el trace de Oracle ya existe.
+La consulta de `robertosantosx2/Strata` devuelve además PR local #4 abierto: instrumentación de baseline de lecturas KV. STRATA sí dispone de captura de rutas mediante `terminal/tools/collect_profile_traces.py --mode routing`, que invoca `--dump-routing`, y de parser en `terminal/tools/make_profile.py`. El formato actual registra capa, k, IDs de expertos y pesos; la utilidad de colección captura rutas del texto generado (decode), no los vectores hidden-state, la residencia al predecir, bytes, timestamps ni deadlines que requiere un Oracle aprendido. Es reutilizable como ground truth, pero no basta para entrenarlo.
 
 ### Conclusión de Gate 0
 
 La mayor parte de la infraestructura de transporte/residencia ya existe en STRATA. El hueco principal es una evaluación de señal predictiva aprendida que complemente —y demuestre superar en utilidad/lead time— al lookahead basado en router weights. La integración debe consumir el scheduler/residency existente y respetar los contratos de los PR de ColdStore.
+
+## 11. Gate 1 — RFC y descubrimiento de trazas (2026-12-12)
+
+- STRATA ya dispone de `terminal/tools/collect_profile_traces.py`; en modo routing invoca `--dump-routing` y documenta que captura rutas de tokens generados, no el routing del prompt.
+- `terminal/tools/make_profile.py` lee registros binarios con `layer`, `k`, `k` IDs int32 y `k` pesos float32. Sus constantes actuales fijan `N_LAYER=48`; `N_EXPERT` por defecto es 512. La herramienta admite override de expertos, pero no parametriza el número de capas. Hay que evitar usarla sin adaptación para modelos con otra geometría.
+- El formato actual sirve como ground truth de rutas, pero no contiene vectores de hidden state, estado de residencia, bytes por experto ni timestamps/deadlines. No es un dataset suficiente para entrenar el Oracle.
+- Se creó en el repositorio objetivo STRATA la rama `research/betelgeuse-routing-oracle-20261212`, basada en main `c234774038d1c9249cb33637d27b895d47b39786`, con RFC en `research/betelgeuse-routing-oracle-20261212/README.md`, commit `3073702fced6d6adb6d0fe05fc49ad15e7d2aeea`.
+- El RFC define un trace v1 separado y opt-in, conserva intacto el formato `--dump-routing`, establece splits por prompt/sesión y compara static profile, lookahead L+1/L+2 y predictor aprendido por byte-weighted precision, lead time y coste.
+
+**Estado Gate 1:** diseño preparado; no se ha escrito código de captura, no se ha entrenado predictor y no hay mediciones nuevas.
