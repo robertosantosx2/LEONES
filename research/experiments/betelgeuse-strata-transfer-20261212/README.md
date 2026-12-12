@@ -1,0 +1,223 @@
+# Betelgeuse → STRATA: auditoría de transferencia de innovaciones
+
+**Fecha:** 2026-12-12  
+**Clasificación:** investigación de arquitectura; no es una autorización de merge ni una afirmación de mejora medida.  
+**Repositorio objetivo auditado:** [robertosantosx2/Strata](https://github.com/robertosantosx2/Strata), `main` en `c234774038d1c9249cb33637d27b895d47b39786`.  
+**Fuente:** [Betelgeuse-AI/Betelgeuse](https://github.com/Betelgeuse-AI/Betelgeuse), `main` en `957ba270805487823396c59ea4e09339bb4680b5`.  
+**Plataforma de referencia:** MSI Thin 15 B12UC, i7-12650H, 16 GiB RAM, RTX 3050 Laptop 4 GiB SM86, AVX2 + AVX-VNNI.
+
+## 1. Decisión ejecutiva
+
+Betelgeuse merece una línea de investigación para STRATA, pero la transferencia correcta **no es portar su motor ni duplicar sus subsistemas**. La auditoría remota confirma que STRATA ya contiene piezas importantes:
+
+- predicción de routing determinista L+1/L+2;
+- planificación de waves de expertos;
+- caché y tabla de residencia de expertos;
+- scheduler NVMe con prioridad de demanda/prefetch, lectura por chunks, preemption, descarte de predicciones obsoletas y late binding;
+- prefetch de KV entre capas durante prefill;
+- aproximación KVA para acelerar determinados prompts largos.
+
+La oportunidad es medir los huecos entre estas piezas y añadir únicamente algoritmos que demuestren valor: predictor aprendido de rutas no residentes, priorización con deadlines/bytes, coordinación de colas, y políticas de KV/memoria compatibles con los propietarios existentes.
+
+**Primera prioridad:** una evaluación *shadow* del Routing Oracle, reutilizando la telemetría y los contratos actuales de STRATA.  
+**Segunda prioridad:** conectar predicciones verificables con el scheduler/residency existente, no crear un segundo scheduler ni una segunda caché.  
+**Tercera prioridad:** evaluar KV y speculative decoding después de resolver solapamientos con las líneas actuales.
+
+## 2. Alcance y no-objetivos
+
+### Incluido
+
+1. Auditoría comparativa de código, arquitectura, ramas, commits, pruebas y resultados de Betelgeuse y STRATA.
+2. Routing Oracle aprendido y su adaptación por modelo/checkpoint.
+3. Expert prefetch: utilidad, lead time, bytes, deadlines, late binding y cancelación.
+4. KV tiering / compresión / DMA, con propiedad única de los bloques y validación de recuperación.
+5. Ciclo de vida de buffers entre prefill y decode.
+6. Speculative decoding / DFlash2, coordinado con el trabajo MTP ya existente.
+7. Gates, pruebas, métricas y evidencia reproducible.
+
+### Fuera de alcance
+
+- Sustituir STRATA por Betelgeuse o portar el fork completo.
+- Copiar pesos/modelos o predictor específico de Inkling como si fuera universal.
+- Cambiar router, top-k, pesos, logits, sampling o semántica del modelo objetivo.
+- Introducir otro propietario de expert cache, KV cache o scheduler.
+- Activar optimizaciones experimentales por defecto.
+- Cambiar WYN o mezclar sus resultados con STRATA.
+- Ejecutar builds/benchmarks MSI antes de superar gates remotas y confirmar que la prueba física es necesaria.
+
+## 3. Evidencia primaria y hallazgos
+
+### 3.1 Betelgeuse
+
+- Repo: https://github.com/Betelgeuse-AI/Betelgeuse
+- Auditoría fijada a main `957ba270805487823396c59ea4e09339bb4680b5`.
+- `docs/research-handover.md` declara que v0.8.0 conserva el decode ordinario y el CPU Routing Oracle; DSpark nativo, verificación batched, low-bit DraftKV, predictive conveyor, verificación heterogénea, MLA y CISA permanecen fuera de los binarios de release.
+- `docs/oracle.md` describe un predictor CPU AVX-VNNI de Inkling-2-Mini, opt-in, que anticipa expertos no residentes y no modifica las decisiones del router. El par publicado ocupa 8,94 MiB. Sus pesos y taps son específicos de Inkling y no se deben reutilizar en Qwen4 sin entrenamiento y validación.
+- El handover registra un conjunto de entrenamiento de 250.823 tokens de decode y un test sellado de 8.176 tokens; el propio proyecto advierte que mejorar precisión offline no garantiza mejorar throughput, limitado por bytes PCIe expuestos y lead time.
+- El handover documenta que la especulación de ancho cero suele ganar en algunas cargas; DFlash2/DSpark no debe asumirse como aceleración universal.
+- MLA latent attention y CISA siguen bloqueados por calidad/corrección de retrieval, no son candidatos de integración inicial.
+
+Fuentes:
+- https://github.com/Betelgeuse-AI/Betelgeuse/blob/main/docs/research-handover.md
+- https://github.com/Betelgeuse-AI/Betelgeuse/blob/main/docs/oracle.md
+- https://github.com/Betelgeuse-AI/Betelgeuse/tree/main/tools/inkling2/benchmarks/learned-routing-oracle
+- https://github.com/Betelgeuse-AI/Betelgeuse/tree/main/tools/inkling2/benchmarks/dspark-predictive-conveyor
+
+### 3.2 STRATA: componentes ya existentes
+
+Auditoría de `robertosantosx2/Strata@c234774038d1c9249cb33637d27b895d47b39786`:
+
+| Componente | Ruta | Función existente | Implicación |
+|---|---|---|---|
+| Router lookahead | `engine/include/strata/core/router_lookahead_v2.hpp` | Predice top-k de L+1/L+2 con router weights y residual compartido; FP32 determinista | Base de comparación; no equivale al predictor aprendido de rutas remotas de Betelgeuse |
+| Wave planner | `engine/include/strata/core/moe_wave_plan.hpp` | Ordena expertos por recencia prompt-end, conserva residentes y planifica waves | No duplicar el planificador; evaluar señal predictiva adicional |
+| Expert cache | `engine/include/strata/core/expert_cache.hpp` | Slots GPU y tabla de residencia | Mantener propietario único de residencia |
+| SSD scheduler | `engine/include/strata/core/ssd_stream_scheduler.hpp` | Cola demand/prefetch, chunks 512 KiB, late binding, stale-drop, promoción a demand, readiness por proyección | La base del conveyor ya existe; investigar scoring/deadlines y acoplamiento con Oracle |
+| KV prefetch | `docs/KV_PREFETCH.md` | Overlap de uploads KV entre capas durante prefill usando staging pool existente | No confundir con KV offload/tiering de decode |
+| KVA | `docs/KVA.md` | Aproximación de estado recurrente para prompts largos, con límites de modelo y calidad | No es una KV cache jerárquica ni sustituye BasinKV |
+
+Otros puntos localizados: `engine/include/strata/core/kv_host_dma.hpp`, `engine/include/strata/core/residency_trim.hpp`, `engine/include/strata/core/resident_ram_copy.hpp`, `engine/include/strata/core/mtp.hpp`, `engine/include/strata/program/draft_kv_plan.hpp`, `engine/include/strata/kernels/route_prior.hpp`.
+
+Documentos:
+- https://github.com/robertosantosx2/Strata/blob/main/engine/include/strata/core/router_lookahead_v2.hpp
+- https://github.com/robertosantosx2/Strata/blob/main/engine/include/strata/core/moe_wave_plan.hpp
+- https://github.com/robertosantosx2/Strata/blob/main/engine/include/strata/core/ssd_stream_scheduler.hpp
+- https://github.com/robertosantosx2/Strata/blob/main/docs/KV_PREFETCH.md
+- https://github.com/robertosantosx2/Strata/blob/main/docs/KVA.md
+
+### 3.3 Implicaciones para la transferencia
+
+1. **Routing Oracle:** la novedad no es “predecir L+1/L+2” en general; STRATA ya lo hace con router weights. La pregunta de investigación es si un predictor pequeño entrenado con trazas puede anticipar expertos no residentes con mayor lead time y menor coste que el lookahead actual, especialmente a través de saltos/taps de capas.
+2. **Expert Conveyor:** STRATA ya tiene el mecanismo de transporte y control básico. El trabajo es evaluar un contrato de predicción → ticket de prefetch, con coste en bytes, deadline, confianza, generación y cancelación. La ruta exacta del router siempre confirma o descarta.
+3. **BasinKV:** no se debe introducir como subsistema separado. Primero inventariar KV owner, DMA, staging, growth y persistence. Separar KV prefill prefetch, KV decode offload, KV quantization y persistencia; son problemas diferentes.
+4. **Memory lifecycle:** localizar allocations por fase y eventos CUDA antes de diseñar reclamación. No liberar memoria hasta demostrar que ningún stream/kernel conserva referencias.
+5. **DFlash2/DSpark:** investigar como línea separada del predictor de residencia. El draft/verify debe coordinarse con MTP y DraftKV existentes; preservar reject/rollback causal.
+6. **MLA/CISA:** aparcar hasta disponer de una suite de recuperación/calidad reproducible.
+
+## 4. Prioridad de investigación
+
+| Prioridad | Línea | Hipótesis verificable | Decisión inicial |
+|---|---|---|---|
+| P0 | Oracle learned vs router lookahead | Puede anticipar más bytes de expertos que serán realmente necesarios, con suficiente lead time y coste bajo | Shadow-only |
+| P0 | Oracle → SSD scheduler | Los tickets predictivos pueden reducir demanda tardía sin degradar demanda ni inundar NVMe/PCIe | Replay/simulator primero |
+| P1 | Residency/conveyor policy | Scoring por deadline/bytes supera recencia/frecuencia en cargas held-out | Comparativa offline |
+| P1 | KV lifecycle/tiering | Política coordinada reduce picos o esperas de KV sin alterar recuperación | Auditoría de ownership antes de código |
+| P1 | Prefill/decode buffer lifecycle | Workspace temporal recuperable reduce pico de memoria o fragmentación | Instrumentación primero |
+| P2 | DFlash2 / batched verification | Aumenta tokens confirmados por segundo frente a decode y MTP baseline | Rama aislada |
+| P3 | MLA / CISA | Retrieval comprimido/esparso mantiene exactitud útil | No iniciar implementación |
+
+## 5. Plan de ejecución por gates
+
+### Gate 0 — Baseline de repositorios y procedencia (remota)
+
+- [x] Verificar Betelgeuse repo, licencia MIT, main SHA y handover.
+- [x] Verificar STRATA repo y main SHA.
+- [x] Inspeccionar código de router lookahead, wave planner, expert cache y SSD scheduler.
+- [x] Inspeccionar documentación de KV prefetch y KVA.
+- [ ] Resolver la identidad del checkout usado en MSI: LEONES documenta una campaña con `alesha-pro/Strata@6328e2f...`, mientras la auditoría de este expediente examina `robertosantosx2/Strata@c234774...`. No mezclar commits ni asumir equivalencia.
+- [ ] Inventariar todas las ramas/PR relevantes y confirmar cuáles son código activo, investigación o ramas históricas.
+- [ ] Comparar el código de Qwen4/Inkling en el checkout exacto que se usará para integrar.
+
+**Aceptación:** tabla de procedencia con repositorio, branch, SHA, relación fork/upstream, estado de PR y ruta de integración.
+
+### Gate 1 — Oracle shadow feasibility (remota, sin GPU requerida para replay)
+
+- Definir formato de trace estable: modelo/checkpoint, capa/tap, token/row, expertos exactos, bytes, residencia, timestamps y generación.
+- Reutilizar trazas ya existentes si su esquema y procedencia son suficientes; no crear un colector duplicado.
+- Construir baselines: router lookahead actual, frecuencia/recencia, predictor aprendido.
+- Separar train/validation/test por prompts y sesiones; mantener test sellado.
+- Medir Top-k recall, byte-weighted precision, bytes expuestos, lead time, falsos positivos y coste CPU.
+- Ejecutar modo shadow: ninguna predicción puede modificar routing ni lanzar I/O.
+
+**Aceptación:** evaluación held-out repetible y evidencia de que el predictor aporta señal adicional al lookahead actual. Si no mejora bytes útiles dentro del deadline, detener la línea.
+
+### Gate 2 — Replay y simulación del conveyor
+
+- Reproducir trazas exactas sobre la capacidad de caché del MSI y sobre configuraciones mayores.
+- Simular demanda, prefetch, preemption, stale-drop, late-binding y slot pressure.
+- Comparar scheduler actual con scheduler informado por Oracle.
+- Medir late-demand bytes, useful-prefetch bytes, wasted bytes, hit rate, stalls y starvation.
+
+**Aceptación:** reducción consistente de bytes de demanda tardía o de stalls simulados sin degradar demanda, sin duplicar I/O y sin elevar excesivamente bytes desperdiciados.
+
+### Gate 3 — Integración opt-in en STRATA
+
+- Sólo después de Gate 2.
+- Introducir adaptador Oracle→ticket usando el scheduler y residency owner existentes.
+- Mantener router exacto como autoridad y fallback completo cuando predictor/modelo/trace no esté disponible.
+- Añadir tests de stale generation, duplicate ticket, demand promotion, cancellation, eviction, concurrent streams y cache pressure.
+- Mantener desactivado por defecto.
+
+**Aceptación:** tests de corrección, parity del output y CI sobre SHA exacto. No equivale todavía a benchmark físico.
+
+### Gate 4 — KV y memoria por fase
+
+- Auditar todos los propietarios de KV, staging pools, DMA, growth, persistence y stream events.
+- Clasificar cada ruta: prefill overlap, decode offload, quantization, persistence.
+- Evaluar políticas de promoción/expulsión sobre traces.
+- No añadir BasinKV ni NVFP4 hasta definir tolerancias y prueba de recuperación/needle.
+
+**Aceptación:** una única autoridad de ownership, recuperación verificable y comparación con baseline exacto.
+
+### Gate 5 — Speculation
+
+- Auditar MTP, DFlash2, DraftKV, verify batching y rollback.
+- Medir acceptance por posición, tokens confirmados/ms, tiempo de verificación, coste de draft y memoria.
+- Comparar width=0, MTP actual y DFlash2 por workload.
+- Mantenerlo en rama independiente.
+
+**Aceptación:** mejora end-to-end en cargas held-out y equivalencia de salida confirmada; no aceptar métricas de tokens propuestos como tokens confirmados.
+
+### Gate 6 — MSI físico
+
+Sólo tras superar gates remotas y verificar que el código está en el checkout correcto.
+
+- Benchmark primario: Qwen4-35B-A3B GSQ-RCO IQ3_XXS, misma cuantización y configuración.
+- Baseline STRATA actual frente a cada variante por separado y combinación final.
+- Medir prefill/decode, GPU idle, PCIe/H2D bytes, NVMe bytes, cache hit, stalls, RAM/VRAM, temperatura y calidad.
+- ABBA, repeticiones y hashes de modelo/pack/binario/configuración.
+- Evitar interferir con otros experimentos MSI activos.
+
+**Aceptación:** evidencia física reproducible, mejora causal aislada, sin regresión de calidad ni estabilidad.
+
+## 6. Métricas y criterios de descarte
+
+- **Oracle:** byte-weighted precision a deadlines fijos, miss recall, Top-k recall, lead time, predictor CPU time, bytes predichos/útiles/desperdiciados.
+- **Conveyor:** late-demand bytes, useful prefetch, wasted prefetch, preemptions, stale drops, queue delay, slot churn y GPU wait.
+- **KV:** bytes VRAM/RAM/NVMe, DMA wait, KV growth, recuperación exacta o calidad frente al baseline, contexto y latencia.
+- **Speculation:** acceptance por posición, tokens confirmados/s, target verification time, draft overhead, rollback correctness y memoria.
+- **Memoria por fase:** pico y fragmentación, alloc/free por stream, eventos pendientes y fallos de lifetime.
+
+Descartar una innovación si: no supera el baseline held-out; no dispone de lead time suficiente; el coste del predictor supera el tiempo ocultado; aumenta tráfico desperdiciado o presión de slots; necesita duplicar un propietario; o compromete exactitud, calidad o causalidad.
+
+## 7. Riesgos y restricciones
+
+- **Transferibilidad del Oracle:** los pesos/taps de Inkling son específicos del modelo. Entrenar y evaluar para Qwen4; no reutilizar el binario publicado como predictor universal.
+- **MSI 4 GiB VRAM:** la predicción y planificación pueden ejecutarse en CPU, pero el presupuesto de prefetch debe ser pequeño y adaptativo. No extrapolar resultados de RTX 3060 12 GiB.
+- **CPU AVX-VNNI:** es una oportunidad para inferencia del predictor, no garantía de que el predictor sea más rápido que el router/lookahead actual.
+- **NVMe/PCIe:** prefetch sólo ayuda si llega antes de la demanda y no bloquea lecturas críticas.
+- **KV:** compresión y offload tienen costes de cuantización, transferencia y recuperación; no afirmar contexto mayor como beneficio hasta medirlo.
+- **Speculation:** el ancho cero puede ganar; mantener fallback exacto.
+- **Identidad de repositorio:** el expediente LEONES existente registra una campaña en `alesha-pro/Strata`, mientras este audit remoto fija `robertosantosx2/Strata`. Resolverlo antes de portar código.
+
+## 8. Estado inicial y siguiente acción
+
+**Estado:** AUDIT IN PROGRESS.  
+**Remoto completado:** inventario inicial de componentes y lectura de los documentos principales.  
+**No ejecutado:** cambios de código en STRATA, builds, CI, benchmark o prueba física MSI.
+
+Siguiente acción acotada: completar Gate 0 — reconciliar la identidad del checkout, mapear branches/PRs y comparar las interfaces reales de routing/residency/scheduler con el predictor de Betelgeuse. Después preparar el diseño de Gate 1 en una rama de investigación; no modificar producción.
+
+## 9. Referencias
+
+- Betelgeuse: https://github.com/Betelgeuse-AI/Betelgeuse
+- Betelgeuse handover: https://github.com/Betelgeuse-AI/Betelgeuse/blob/main/docs/research-handover.md
+- Betelgeuse Oracle: https://github.com/Betelgeuse-AI/Betelgeuse/blob/main/docs/oracle.md
+- Betelgeuse learned oracle study: https://github.com/Betelgeuse-AI/Betelgeuse/tree/main/tools/inkling2/benchmarks/learned-routing-oracle
+- STRATA: https://github.com/robertosantosx2/Strata
+- STRATA router lookahead: https://github.com/robertosantosx2/Strata/blob/main/engine/include/strata/core/router_lookahead_v2.hpp
+- STRATA wave planner: https://github.com/robertosantosx2/Strata/blob/main/engine/include/strata/core/moe_wave_plan.hpp
+- STRATA SSD scheduler: https://github.com/robertosantosx2/Strata/blob/main/engine/include/strata/core/ssd_stream_scheduler.hpp
+- STRATA KV prefetch: https://github.com/robertosantosx2/Strata/blob/main/docs/KV_PREFETCH.md
+- STRATA KVA: https://github.com/robertosantosx2/Strata/blob/main/docs/KVA.md
+- LEONES Strata subproject: https://github.com/robertosantosx2/LEONES/tree/main/docs/subprojects/Strata
