@@ -333,3 +333,26 @@ Fuentes de código:
 - `HY4_FLASH_ROUTING_DUMP` sólo copia `top_k=16` IDs, aunque el callback puede recibir `n_tok>1`; por ello, en llamadas multi-row sólo guarda la primera fila. El paso se actualiza en el bucle de generación y los chunks de prompt pueden quedar etiquetados con step 0. Para el primer dataset, limitarse a decode steady-state con `n_tok==1`, o ampliar la callback con filas y posiciones explícitas.
 - El nuevo callback debe seleccionar bloques/taps y pasar `block`, `n_tok`, `n_embd`, `reduced.as<float>()`, IDs exactos y generación/posición. Para evitar 40 sincronizaciones por token, sólo activar callback en los bloques seleccionados. Si se hace D2H asíncrono, copiar primero a un ring device dedicado para que el scratch `reduced` no se reutilice mientras el DMA lo lee.
 
+
+## 16. Ejecución: primer Oracle Trace Collector en STRATA (2026-12-12)
+
+Se ha pasado del RFC a una primera implementación diagnóstica en una rama aislada de STRATA:
+
+- Rama: `research/betelgeuse-qwen4-trace-collector-20261212`.
+- PR draft: https://github.com/robertosantosx2/Strata/pull/5
+- Base: RFC `research/betelgeuse-qwen4-oracle-20261212`; no se modifica `main` ni la rama Qwen4 de benchmark.
+- Cambios: `ForwardOptions::on_oracle_trace`; captura de `reduced.as<float>()` + IDs exactos `LatentMoeTrace`; posición absoluta, geometría Qwen4; formato binario `HY4ORCL1` v1; límite 64 MiB; herramienta stdlib `terminal/tools/inspect_hy4_oracle_trace.py`.
+- Activación: `HY4_FLASH_ORACLE_TRACE=/ruta/trace.bin`.
+- Sólo se serializan llamadas de decode `n_tok==1`; no se capturan prompt chunks. El route dump de texto existente queda independiente.
+- El hook sincroniza y hace D2H + escritura por bloque; se desactivan caminos async/window/graph mientras está habilitado. Es sólo para dataset y depuración, nunca para medir tok/s.
+
+**Estado honesto:** implementación remota creada y PR draft abierto; el estado GitHub indica mergeable/clean, pero no hay CI reportada. No se ha compilado CUDA, no se ha ejecutado en el MSI y no existe todavía un dataset. No declarar Gate B0 validada hasta superar esas pruebas.
+
+### Siguiente ejecución local
+
+1. Revisar el PR #5 y compilar el target Qwen4 CUDA en el MSI (primero build incremental, sin benchmark).
+2. Ejecutar una captura corta con el mismo GSQ-RCO IQ3_XXS y pack usados en la campaña de referencia; guardar SHA-256 de modelo y pack en un manifiesto lateral.
+3. Validar el `.bin` con `python3 terminal/tools/inspect_hy4_oracle_trace.py <trace.bin>`; exigir `valid=true`, `invalid_expert_ids=0`, `nonfinite_feature_values=0` y cobertura de bloques esperada.
+4. Repetir una generación determinista con la variable desactivada y activada para comprobar que la captura no cambia tokens/logits. No comparar velocidades entre esas ejecuciones.
+5. Sólo después preparar dataset splits por sesión y comparar ExpertHeat, lookahead determinista Qwen4 y predictor aprendido.
+
