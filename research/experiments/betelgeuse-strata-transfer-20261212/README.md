@@ -279,7 +279,7 @@ Fuentes:
 - `engine/include/strata/hy4flash_gguf/expert_heat.hpp`: `ExpertHeat` sólo observa IDs ya seleccionados; decae la frecuencia a la mitad cada 100 tokens y usa una muestra acotada de hasta 32 slots para elegir víctimas. No predice rutas futuras.
 - `engine/include/strata/hy4flash_gguf/pcie_model.hpp`: ajusta un modelo de coste CPU/GPU para distribuir misses actuales; no predice qué experto se seleccionará.
 - `engine/src/hy4flash_gguf/forward.cu`: `ExpertSlices::plan_slots()` recibe IDs exactos del bloque actual; `stage_async()` obtiene gate/up/down desde mmap/pread, usa staging pinned y una CUDA copy stream. Es una ruta de miss demand-driven, no se encontró prefetch de expertos futuros.
-- `engine/src/hy4flash_gguf/engine.cpp`: `HY4_FLASH_ROUTING_DUMP` registra `step`, `block` y 16 IDs. `forward.cu` sincroniza el stream antes de ejecutar el callback; la instrumentación es diagnóstica y puede invalidar graph/async/window paths.
+- `engine/src/hy4flash_gguf/engine.cpp`: `HY4_FLASH_ROUTING_DUMP` registra `step`, `block` y 16 IDs, pero copia sólo una fila; si `n_tok>1` pierde las demás. Durante prompt chunks `rd.step` puede permanecer en 0. `forward.cu` sincroniza el stream antes del callback; es diagnóstico, no benchmark ni traza completa de prompt.
 - `docs/QWEN4_35B.md` documenta DFlash2 y sus experimentos en esta rama. No se debe portar DFlash2 de Betelgeuse como si faltara. MTP Qwen4 sigue siendo una línea separada asociada a PR #8891.
 - Los archivos Qwen4 clave de la rama `a763751...` tienen los mismos blob SHAs que `alesha-pro/Strata@6328e2f...` en `expert_heat.hpp`, `pcie_model.hpp`, `own/router.cu`, `forward.cu` y `engine.cpp`; se ha establecido equivalencia de esos componentes, no de todo el repositorio.
 
@@ -296,7 +296,7 @@ Fuentes:
 ### Gate A — siguiente ejecución
 
 - [x] Localizar el punto de ruta exacta: `LatentMoeTrace` en `forward.cu`, IDs top-16; `HY4_FLASH_ROUTING_DUMP` es síncrono.
-- [x] Localizar candidato de feature tap: `f_cur_in` (MatIn real que alimenta las proyecciones) pasado a `latent_moe`.
+- [x] Localizar candidato de feature tap: `reduced.as<float>()`, activación normalizada FP32 siempre disponible y pasada a `latent_moe`; `MatIn.f32` es opcional y puede ser null fuera del GEMM path.
 - [x] Identificar el propietario de residencia/staging: `ExpertSlices`; no crear otro.
 - [ ] Diseñar captura bounded de `f_cur_in` y route IDs futuros con ring buffer + writer asíncrono, sin modificar la ruta numérica.
 - [ ] Auditar API GGUF mmap/pread para elegir `madvise`/`posix_fadvise`/`readahead` sin duplicar ownership de archivo.
@@ -325,3 +325,11 @@ Fuentes de código:
 - https://github.com/robertosantosx2/Strata/blob/docs/qwen4-omp-mtp-msi-experiment-2026-12-08/engine/src/core/expert_source.cpp
 - https://github.com/robertosantosx2/Strata/blob/docs/qwen4-omp-mtp-msi-experiment-2026-12-08/engine/tests/core/file_expert_source_test.cpp
 - https://github.com/robertosantosx2/Strata/blob/docs/qwen4-omp-mtp-msi-experiment-2026-12-08/engine/src/hy4flash_gguf/forward.cu
+
+## 15. Detalle de captura y límites del route dump Qwen4 (2026-12-12)
+
+- `MatIn` (`engine/include/strata/hy4flash_gguf/mat.hpp`) contiene `q8`, `f16` opcional y `f32` opcional. `MatIn.f32` no es una fuente fiable para todos los backends porque puede ser null fuera del GEMM path.
+- El tap de entrada recomendado para el primer experimento es `reduced.as<float>()` en `forward.cu`, justo después de `hc_pre`/RMS norm y antes de `latent_moe`; es la activación FP32 normalizada que alimenta el MoE. Registrar el `n_embd`, `n_tok`, bloque y posición.
+- `HY4_FLASH_ROUTING_DUMP` sólo copia `top_k=16` IDs, aunque el callback puede recibir `n_tok>1`; por ello, en llamadas multi-row sólo guarda la primera fila. El paso se actualiza en el bucle de generación y los chunks de prompt pueden quedar etiquetados con step 0. Para el primer dataset, limitarse a decode steady-state con `n_tok==1`, o ampliar la callback con filas y posiciones explícitas.
+- El nuevo callback debe seleccionar bloques/taps y pasar `block`, `n_tok`, `n_embd`, `reduced.as<float>()`, IDs exactos y generación/posición. Para evitar 40 sincronizaciones por token, sólo activar callback en los bloques seleccionados. Si se hace D2H asíncrono, copiar primero a un ring device dedicado para que el scratch `reduced` no se reutilice mientras el DMA lo lee.
+
