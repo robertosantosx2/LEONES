@@ -726,3 +726,56 @@ El clone upstream de referencia debe permanecer intacto. Los tests de integraci�
 | Pendiente | PR focalizado contra upstream `main` vigente | No abierto |
 
 **Conclusión:** el proyecto dispone de exportación real Qwen3-4B validada por el guard nativo y de dos ejecuciones CPU de carga y generación de dos tokens. La primera detectó un fallo en el finalizador posterior a la inferencia, cuyo estado se recuperó con evidencia. Tras corregirlo, la segunda ejecución completó el flujo end-to-end con `STATUS=PASS` y `EXIT_CODE=0`. Sigue pendiente ampliar las pruebas de semántica, paridad HF, rendimiento y compatibilidad antes de presentar soporte general Qwen3-4B como funcional o solicitar la integración definitiva en upstream.
+
+
+## 16. Arranque e inferencia real mediante UEFI/KVM — 2026-12-12
+
+Se amplió la validación desde los smoke tests Linux CPU anteriores a una ruta UEFI → ExitBootServices → kernel bare-metal → inferencia del Qwen3-4B Q8_0 real, usando OVMF/QEMU con aceleración KVM en el MSI. No es un arranque UEFI nativo ni una ejecución Linux-host: el kernel del proyecto se ejecuta dentro de una VM acelerada por hardware.
+
+### Identidad y configuración
+
+- Modelo ASMBIN v2 Q8_0: 4.284.422.336 bytes.
+- SHA-256: `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`.
+- Header: dim=2560, hidden_dim=9728, 36 capas, 32 heads, 8 KV heads, head_dim=128, vocab=151936, max_seq=4096.
+- MSI Thin 15 B12UC, Intel Core i7-12650H, 16 GB RAM.
+- OVMF/QEMU KVM, `-cpu host -m 8G`; SMP invitado 2, 4 y 8.
+- Contexto 1024.
+
+El loader validó la cabecera y el presupuesto de memoria, reservó el buffer del modelo, completó la carga, cruzó ExitBootServices y transfirió el control al kernel. El kernel inicializó heap/CPU/SMP y alcanzó el prompt interactivo con el modelo real.
+
+### Benchmark de nueve ejecuciones
+
+Se ejecutaron tres rondas intercaladas 2 → 4 → 8 vCPU. Cada ejecución usó `/max 32` y el prompt `Hola`; el modelo consumió 13 tokens de prompt y generó 13 tokens antes de EOS. En todos los casos `/status` devolvió `ready=true`, el número de cores correcto, contexto 28/1024, y QEMU terminó con exit 0 tras `/halt`.
+
+| Ronda | vCPU | Prefill tok/s | Decode tok/s |
+|---:|---:|---:|---:|
+| 1 | 2 | 19.36 | 7.94 |
+| 1 | 4 | 29.71 | 9.54 |
+| 1 | 8 | 24.29 | 9.38 |
+| 2 | 2 | 17.98 | 7.74 |
+| 2 | 4 | 21.69 | 8.67 |
+| 2 | 8 | 24.51 | 9.48 |
+| 3 | 2 | 16.19 | 7.73 |
+| 3 | 4 | 22.59 | 8.84 |
+| 3 | 8 | 20.88 | 7.86 |
+
+Medias aritméticas:
+
+| vCPU | Prefill medio | Decode medio |
+|---:|---:|---:|
+| 2 | 17.843 tok/s | 7.803 tok/s |
+| 4 | 24.663 tok/s | 9.017 tok/s |
+| 8 | 23.227 tok/s | 8.907 tok/s |
+
+Respecto a 2 vCPU, 4 vCPU mejoró +38,2 % en prefill y +15,5 % en decode. 8 vCPU mejoró +30,2 % y +14,1 %, respectivamente. Cuatro vCPU fue la mejor configuración medida en este experimento; ocho no mejoró sobre cuatro.
+
+### Interpretación y límites
+
+Es una caracterización preliminar: n=3 por configuración, prompt de solo 13 tokens y 13 tokens generados. El prefill presenta variabilidad apreciable. No se extrapola a prompts largos, contextos mayores, generación sostenida, temperatura estable ni a un arranque nativo. No se usó GPU/CUDA. No se declara paridad semántica o de logits frente a Hugging Face. Las cifras no deben mezclarse con los smoke tests anteriores de Linux CPU ni con QEMU TCG.
+
+### Custodia
+
+Expediente: `projects/llm.asm-qwen4B/artifacts/msi-2026-12-12-kvm-qwen3-4b/`.
+Incluye README metodológico, `benchmark-9.tsv` y `benchmark-9.state` con las nueve filas y timestamps. El modelo de 4,28 GB y las imágenes de VM no se versionan; quedan identificados por tamaño y SHA-256.
+
+La siguiente prueba debe usar prompts sustancialmente más largos y generación de 64/128 tokens, con warm-up, 2/4/8 vCPU, rondas intercaladas y telemetría térmica/frecuencia para evaluar si el resultado de cuatro vCPU se mantiene bajo carga más representativa.
