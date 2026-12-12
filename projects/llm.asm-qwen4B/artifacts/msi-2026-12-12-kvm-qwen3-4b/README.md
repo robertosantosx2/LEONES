@@ -41,3 +41,22 @@ Run a controlled second campaign with materially longer prompts and output, reta
 - LEONES Qwen3-4B research PR #291: https://github.com/robertosantosx2/LEONES/pull/291
 
 The 4.28 GB model file and VM disk images remain outside Git. Their identities/configuration are recorded above.
+
+
+## Second campaign: longer prompt and 128-token generation
+
+Executed 2026-12-12 15:50:35–16:51:37 +01:00. Same model, KVM setup, context 1024, 2/4/8 guest vCPUs and three rounds. The exact prompt is 729 bytes / 181 tokens; SHA-256: 7dfe8b334270df3ae7fa8d05676658ed028144c2adb2af9660669d06d34a7e7f. All nine runs generated 128 tokens. Each reported ready=true, the expected SMP count, context 309/1024, and QEMU exit 0 after /halt.
+
+Raw measurements: benchmark-long-9.tsv. Exact prompt: prompt.txt. Digest: prompt.sha256. Thermal observations: thermal-summary.md.
+
+| vCPUs | Prefill mean ± sample SD | Decode mean ± sample SD |
+|---:|---:|---:|
+| 2 | 16.09 ± 0.91 tok/s | 7.37 ± 0.04 tok/s |
+| 4 | 21.50 ± 1.79 tok/s | **9.58 ± 0.14 tok/s** |
+| 8 | **22.74 ± 1.25 tok/s** | 9.19 ± 0.48 tok/s |
+
+Compared with 2 vCPUs, 4 vCPUs improved mean prefill by 33.6% and decode by 30.1%. Eight vCPUs improved prefill by 41.3% and decode by 24.8%. Compared with 4 vCPUs, 8 vCPUs improved prefill by only 5.8% and reduced decode by 4.1%. Four vCPUs are the best balanced result in this workload; eight vCPUs have the highest mean prefill.
+
+Thermal snapshots reached 95 °C on coretemp package/Core 8 and 97 °C on a separate ACPI thermal zone. The readings are point-in-time snapshots, not continuous traces. Runs were ordered 2→4→8 without controlled cool-down; thermal/frequency effects are potential confounders. No throttling counters were captured, so throttling cannot be confirmed or ruled out. See thermal-summary.md.
+
+This remains preliminary (n=3, one 181-token prompt and 128 generated tokens), under KVM-accelerated virtualization. It is not native UEFI boot, Linux-host inference, GPU inference, or Hugging Face parity validation.
