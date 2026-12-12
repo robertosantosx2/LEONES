@@ -74,7 +74,7 @@ Auditoría de `robertosantosx2/Strata@c234774038d1c9249cb33637d27b895d47b39786`:
 | Expert cache | `engine/include/strata/core/expert_cache.hpp` | Slots GPU y tabla de residencia | Mantener propietario único de residencia |
 | SSD scheduler | `engine/include/strata/core/ssd_stream_scheduler.hpp` | Cola demand/prefetch, chunks 512 KiB, late binding, stale-drop, promoción a demand, readiness por proyección | La base del conveyor ya existe; investigar scoring/deadlines y acoplamiento con Oracle |
 | KV prefetch | `docs/KV_PREFETCH.md` | Overlap de uploads KV entre capas durante prefill usando staging pool existente | No confundir con KV offload/tiering de decode |
-| KVA | `docs/KVA.md` | Aproximación de estado recurrente para prompts largos, con límites de modelo y calidad | No es una KV cache jerárquica ni sustituye BasinKV |
+| KVA | `docs/KVA.md` | Aproximación de estado recurrente para prompts largos, con límites de modelo y calidad | No es una KV cache jerárquica; BasinKV es un experimento QSA específico de Qwen4, no una política KV genérica |
 
 Otros puntos localizados: `engine/include/strata/core/kv_host_dma.hpp`, `engine/include/strata/core/residency_trim.hpp`, `engine/include/strata/core/resident_ram_copy.hpp`, `engine/include/strata/core/mtp.hpp`, `engine/include/strata/program/draft_kv_plan.hpp`, `engine/include/strata/kernels/route_prior.hpp`.
 
@@ -89,7 +89,7 @@ Documentos:
 
 1. **Routing Oracle:** la novedad no es “predecir L+1/L+2” en general; STRATA ya lo hace con router weights. La pregunta de investigación es si un predictor pequeño entrenado con trazas puede anticipar expertos no residentes con mayor lead time y menor coste que el lookahead actual, especialmente a través de saltos/taps de capas.
 2. **Expert Conveyor:** STRATA ya tiene el mecanismo de transporte y control básico. El trabajo es evaluar un contrato de predicción → ticket de prefetch, con coste en bytes, deadline, confianza, generación y cancelación. La ruta exacta del router siempre confirma o descarta.
-3. **BasinKV:** no se debe introducir como subsistema separado. Primero inventariar KV owner, DMA, staging, growth y persistence. Separar KV prefill prefetch, KV decode offload, KV quantization y persistencia; son problemas diferentes.
+3. **BasinKV:** la evidencia localizada es QSA-específica y experimental, no una solución genérica de KV tiering. `q3.25-gsq-basin-prefill.md` estudia recuperación de prefill Qwen4 con capacidad 512K; `q3.4-nvme-backing.md` estudia overflow NVMe de historia QSA y registra decode muy penalizado (4K: 24,79→4,51 tok/s; 16K: 20,03→1,94 tok/s), aunque conserva tokens exactos. No portar ni priorizar como aceleración. Mantenerlo en P2/capacidad hasta auditar el propietario QSA/selector y demostrar un caso de uso sin regresión inaceptable. Primero inventariar KV owner, DMA, staging, growth y persistence en STRATA. Separar KV prefill prefetch, KV decode offload, KV quantization y persistencia; son problemas diferentes.
 4. **Memory lifecycle:** localizar allocations por fase y eventos CUDA antes de diseñar reclamación. No liberar memoria hasta demostrar que ningún stream/kernel conserva referencias.
 5. **DFlash2/DSpark:** investigar como línea separada del predictor de residencia. El draft/verify debe coordinarse con MTP y DraftKV existentes; preservar reject/rollback causal.
 6. **MLA/CISA:** aparcar hasta disponer de una suite de recuperación/calidad reproducible.
@@ -101,8 +101,9 @@ Documentos:
 | P0 | Oracle learned vs router lookahead | Puede anticipar más bytes de expertos que serán realmente necesarios, con suficiente lead time y coste bajo | Shadow-only |
 | P0 | Oracle → SSD scheduler | Los tickets predictivos pueden reducir demanda tardía sin degradar demanda ni inundar NVMe/PCIe | Replay/simulator primero |
 | P1 | Residency/conveyor policy | Scoring por deadline/bytes supera recencia/frecuencia en cargas held-out | Comparativa offline |
-| P1 | KV lifecycle/tiering | Política coordinada reduce picos o esperas de KV sin alterar recuperación | Auditoría de ownership antes de código |
+| P1 | KV lifecycle/tiering (STRATA nativo) | Política coordinada reduce picos o esperas de KV sin alterar recuperación | Auditoría de ownership antes de código; no importar BasinKV como solución genérica |
 | P1 | Prefill/decode buffer lifecycle | Workspace temporal recuperable reduce pico de memoria o fragmentación | Instrumentación primero |
+| P2 | BasinKV/QSA NVMe | Puede ampliar capacidad de estado QSA, pero el overflow NVMe medido penaliza decode fuertemente | Investigación secundaria; exigir perfil de carga y umbral de regresión |
 | P2 | DFlash2 / batched verification | Aumenta tokens confirmados por segundo frente a decode y MTP baseline | Rama aislada |
 | P3 | MLA / CISA | Retrieval comprimido/esparso mantiene exactitud útil | No iniciar implementación |
 
@@ -259,3 +260,16 @@ La mayor parte de la infraestructura de transporte/residencia ya existe en STRAT
 - El RFC define un trace v1 separado y opt-in, conserva intacto el formato `--dump-routing`, establece splits por prompt/sesión y compara static profile, lookahead L+1/L+2 y predictor aprendido por byte-weighted precision, lead time y coste.
 
 **Estado Gate 1:** diseño preparado; no se ha escrito código de captura, no se ha entrenado predictor y no hay mediciones nuevas.
+
+## 12. BasinKV — precisión de alcance y evidencia (2026-12-12)
+
+Se revisaron directamente los informes experimentales de Betelgeuse, no sólo el handover:
+
+- `research/qwen4/q3.25-gsq-basin-prefill.md`: experimento Qwen4 GSQ BasinKV de recuperación de prefill con capacidad 512K. A 8K/16K el resultado depende de entrar en phase streaming y del tamaño de ubatch; no representa una mejora general de decode ni una API genérica de KV tiering.
+- `research/qwen4/q3.4-nvme-backing.md`: overflow NVMe del historial QSA. Los tokens/probabilidades de la prueba fueron exactos, pero decode bajó de 24,79 a 4,51 tok/s a 4K y de 20,03 a 1,94 tok/s a 16K. La evidencia demuestra capacidad con un coste alto, no una aceleración.
+
+Decisión revisada: BasinKV deja de ser candidata P1 de transferencia directa. Se mantiene como P2 de investigación de capacidad QSA, condicionada a identificar el equivalente real en STRATA, caracterizar el coste de lectura y definir un workload donde el aumento de capacidad justifique la latencia. No combinar sus cifras con KV prefetch de STRATA ni con PR #9035/#8512.
+
+Fuentes:
+- https://github.com/Betelgeuse-AI/Betelgeuse/blob/main/research/qwen4/q3.25-gsq-basin-prefill.md
+- https://github.com/Betelgeuse-AI/Betelgeuse/blob/main/research/qwen4/q3.4-nvme-backing.md
