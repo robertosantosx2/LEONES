@@ -266,3 +266,19 @@ El expediente reproducible de exportación e inferencia CPU está en
 [artifacts/msi-2026-11-29](artifacts/msi-2026-11-29/README.md).
 Incluye logs, estados, manifiesto y `SHA256SUMS`; el modelo binario grande
 permanece fuera de Git.
+
+
+## Validación real Qwen3-4B mediante UEFI/KVM — 2026-12-12
+
+Se completó una prueba de arranque e inferencia del ASMBIN Q8_0 real de 4.284.422.336 bytes mediante el loader UEFI y el kernel bare-metal de `llm.asm`, con OVMF/QEMU y aceleración KVM en el MSI. El SHA-256 del modelo fue `8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc`. El contexto fue 1024; se validó SMP 2/2, 4/4 y 8/8. Cada ejecución devolvió `ready=true`, contexto 28/1024 y apagado QEMU limpio (exit 0).
+
+La campaña intercalada de tres rondas por configuración produjo:
+- 2 vCPU: prefill medio 17,843 tok/s; decode medio 7,803 tok/s.
+- 4 vCPU: prefill medio 24,663 tok/s; decode medio 9,017 tok/s.
+- 8 vCPU: prefill medio 23,227 tok/s; decode medio 8,907 tok/s.
+
+Cuatro vCPU fue la mejor configuración medida en esta carga corta. El benchmark usó un prompt de 13 tokens y generó 13 tokens; tres repeticiones por ajuste no bastan para declarar un óptimo general. La validación es KVM virtualizada, no un arranque UEFI nativo del MSI ni una prueba GPU.
+
+Expediente reproducible: [artifacts/msi-2026-12-12-kvm-qwen3-4b](artifacts/msi-2026-12-12-kvm-qwen3-4b/README.md), con TSV bruto y estado/timestamps. El binario del modelo y las imágenes de VM permanecen fuera de Git.
+
+La siguiente fase es un benchmark de prompts y generaciones más largos, con 2/4/8 vCPU, calentamiento, repeticiones intercaladas y telemetría de frecuencia/temperatura.
