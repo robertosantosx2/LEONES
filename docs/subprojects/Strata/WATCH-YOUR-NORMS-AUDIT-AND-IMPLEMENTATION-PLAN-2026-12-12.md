@@ -513,3 +513,62 @@ La inspección de la rama confirma que `layer.cpp` y las dos rutas core de `mtp.
 | A/B Strata vs Strata+WYN | NOT RUN |
 
 Los resultados elevan la implementación de “tests no ejecutados” a validación CUDA sintética satisfactoria, pero no demuestran todavía estabilidad end-to-end, mejora de calidad ni mejora de rendimiento.
+
+
+## 17. Validación runtime K dinámico y control MTP (2026-12-13)
+
+**Build/runtime:** MSI Thin 15 B12UC, RTX 3050 Laptop SM86 4 GiB; ejecutable principal `~/build-strata-wyn-sm86/strata`; checkout aislado `~/Strata-wyn-q4lite`; modelo Qwen4-35B-A3B GSQ-RCO IQ3_XXS, pack nativo, PLE y expert profile de la campaña MSI. Las ejecuciones fueron smokes cortos de 16 tokens, con prompt de 49 tokens, `--pool-workers 1`, `--prefill 128`, `--spec 2`, contexto 512, afinidad CPU 4-7, nice 10 e ionice 2/7. ADAPT_FETCH estaba activo; por tanto, estas corridas no constituyen un benchmark A/B controlado.
+
+### Corrección del verifier para K runtime
+
+El primer smoke K=4 había sido bloqueado por un guard en `engine/src/core/verify.cpp` que exigía que `ss.k` coincidiera siempre con el K compilado. La auditoría de buffers/planning/combine confirmó que el verifier usa K de sesión dinámico. Se añadió una excepción estrictamente acotada: solo permite K distinto del compilado cuando `ss.moe_token_alpha` está activo, `ss.k_train` coincide con el K compilado, el modelo tiene 256 expertos y `k_train=8`. Los checks de fused-GR y SSM permanecen intactos.
+
+El cambio está aplicado localmente en `~/Strata-wyn-q4lite/engine/src/core/verify.cpp`, con `git diff --check` PASS y objeto compilado posterior al fuente. No se afirma que este cambio esté publicado en el remoto Strata.
+
+### Smokes de inferencia
+
+| Caso | Resultado | Observación |
+|---|---|---|
+| K=4 + `token_alpha`, 16 tokens | PASS, exit 0 | WYN anunció runtime K=4 / training K=8; verifier capturó ventana de 1 token sin error; 16 tokens decodificados. No se crearon ventanas de drafts y no hubo drafts aceptados (0/0). |
+| K=8 + `token_alpha`, 16 tokens | PASS, exit 0 | WYN anunció identidad K=8 / training K=8; verifier capturó ventanas de 1, 3, 4 y 2 tokens sin error; 3 ventanas de drafts y 4/6 drafts aceptados (66,7 %). |
+
+Métricas observadas (no comparables como benchmark por las condiciones de carga y variación de I/O):
+
+| Métrica | K=4 calibrado | K=8 identidad |
+|---|---:|---:|
+| Prefill | 13,45 tok/s | 9,06 tok/s |
+| Decode | 3,20 tok/s | 2,94 tok/s |
+| TTFT | 4,43 s | 6,24 s |
+| Drafts aceptados | 0/0 | 4/6 |
+
+La aceptación MTP de K=8 confirma que al menos esa ejecución produjo drafts verificables y aceptados. La ejecución K=4 no produjo drafts; no se puede inferir de estos dos smokes que WYN cause la diferencia ni que mejore MTP. Se requiere investigar la generación/admisión de drafts y repetir con condiciones idénticas antes de extraer conclusiones.
+
+### CTest posterior al cambio de verifier
+
+Se ejecutó CTest global sobre `~/build-strata-wyn-sm86`: 525 tests registrados, código de salida 8, resumen de CTest `21% tests passed, 413 tests failed out of 525`. La salida contiene numerosos casos `Not Run` y fallos inmediatos `no such file or directory` / `Could not find executable`, porque el build aislado no contiene todos los binarios referenciados por el manifiesto CTest. Por tanto, este resultado global es **incompleto/no concluyente para regresión** y no debe atribuirse directamente al cambio WYN. Tampoco debe describirse como suite global aprobada.
+
+Las cinco pruebas específicas de WYN y dependencias inmediatas aparecen como PASS en esa ejecución:
+- `watch_your_norms_test`
+- `router_top10_parity`
+- `native_grouped_parity`
+- `native_expert_down_ref_test`
+- `shared_expert_parity`
+
+Estas cinco pruebas cubren el contrato matemático, paridad de router y componentes CUDA de expertos; no sustituyen CUDA Graph, sanitizers ni una prueba MTP exhaustiva.
+
+### Estado actualizado
+
+| Validación | Estado |
+|---|---|
+| Verifier permite K runtime calibrado bajo guard acotado | PASS en smoke K=4 |
+| Smoke funcional K=4, 16 tokens | PASS |
+| Control de identidad K=8, 16 tokens | PASS |
+| Captura/verificación CUDA Graph del verifier | PASS para las ventanas capturadas en estos smokes; replay sostenido/específico WYN aún NOT RUN |
+| Aceptación real de drafts MTP | PASS parcial: K=8 aceptó 4/6; K=4 no generó drafts |
+| Cinco tests focalizados WYN/dependencias | PASS |
+| CTest global de 525 entradas | INCOMPLETE / NOT PASS: exit 8; binarios ausentes y tests no ejecutados |
+| Sanitizers / bounds / races | NOT RUN |
+| MTP comparativo K=4/K=8 con drafts consistentes | NOT RUN |
+| A/B controlado de calidad/rendimiento | NOT RUN |
+
+**Conclusión:** existe evidencia de inferencia funcional con K=4 calibrado y control K=8 identidad, además de aceptación MTP observada en K=8. No hay evidencia suficiente para afirmar mejora de calidad, rendimiento o aceptación MTP en K=4. El resultado global CTest refleja un build parcial y debe quedar explícitamente separado de las cinco pruebas focalizadas aprobadas.
