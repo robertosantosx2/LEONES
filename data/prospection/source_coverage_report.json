@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T19:45:07.172917+00:00",
+  "generated_at": "2026-12-13T19:10:53.690177+00:00",
   "registered_sources": 24,
   "sources": [
     {
@@ -206,9 +206,9 @@
       "url": "https://git.zx2c4.com/cgit/",
       "kind": "git-web",
       "priority": "medium",
-      "status": "error",
-      "error_type": "TimeoutError",
-      "message": "The read operation timed out",
+      "status": "reachable",
+      "http_status": 200,
+      "final_url": "https://git.zx2c4.com/cgit/",
       "authentication_configured": false
     },
     {
