@@ -115,7 +115,8 @@ inline std::uint16_t float_to_half(float value) {
         if (half_m == 0x400u) {
             half_m = 0;
             if (exp + 1 >= 31) return static_cast<std::uint16_t>(sign | 0x7c00u);
-            return static_cast<std::uint16_t>(sign | ((exp + 1) << 10));
+            return static_cast<std::uint16_t>(
+                sign | (static_cast<std::uint32_t>(exp + 1) << 10));
         }
     }
     return static_cast<std::uint16_t>(sign | (static_cast<std::uint32_t>(exp) << 10) | half_m);
