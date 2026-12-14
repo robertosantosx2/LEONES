@@ -65,8 +65,13 @@ int main(int argc, char** argv) {
     auto vzp_ref_u16=load<std::uint16_t>(dir,"v_zp_f16",128);
     auto record_ref=load<std::uint8_t>(dir,"record_u8",32768);
 
+    // Upstream exposes rotated K as [G,D], while the K store/Sinkhorn
+    // contract is [D,G]. Transpose explicitly; V remains [G,D].
     std::vector<float> kr(128*256), vr(128*256), h(256*256);
-    for(std::size_t i=0;i<kr.size();++i){kr[i]=half_to_float(kr_u16[i]);vr[i]=half_to_float(vr_u16[i]);}
+    for(std::size_t t=0;t<128;++t) for(std::size_t d=0;d<256;++d) {
+      kr[d*128+t]=half_to_float(kr_u16[t*256+d]);
+      vr[t*256+d]=half_to_float(vr_u16[t*256+d]);
+    }
     for(std::size_t i=0;i<h.size();++i) h[i]=half_to_float(h_ref_u16[i]);
     const auto h_cpp=normalized_hadamard(256);
     std::vector<float> h_cpp_half(h_cpp.size());
