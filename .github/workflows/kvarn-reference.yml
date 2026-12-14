@@ -25,6 +25,8 @@ jobs:
         compiler: [g++, clang++]
     steps:
       - uses: actions/checkout@v4
+      - name: Syntax-check upstream fixture generator
+        run: python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py
       - name: Configure
         run: cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-reference -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
       - name: Build
