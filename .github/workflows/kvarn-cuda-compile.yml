@@ -27,8 +27,13 @@ jobs:
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
             -c research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_fwht.cu \
             -o /tmp/kvarn_cuda_fwht.o
-      - name: Compile selected-lane QSA decoder
+      - name: Compile and link device parity harness
         run: |
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
-            -c research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_lane_decode.cu \
-            -o /tmp/kvarn_cuda_lane_decode.o
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_fwht.cu \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_lane_decode.cu \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_device_parity.cu \
+            -o /tmp/kvarn_cuda_device_parity
+      - name: Check fixture exporter syntax
+        run: |
+          python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py
