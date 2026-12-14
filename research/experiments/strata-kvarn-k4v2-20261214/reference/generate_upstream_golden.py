@@ -8,9 +8,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import math
+import os
 import sys
+import types
 from pathlib import Path
 
 import numpy as np
@@ -48,13 +51,59 @@ def main() -> int:
     ap.add_argument("--source-commit", default="9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428")
     args = ap.parse_args()
 
-    sys.path.insert(0, str(args.kvarn_root.resolve()))
-    from vllm.model_executor.layers.quantization.kvarn.config import KVarNConfig
-    from vllm.model_executor.layers.quantization.kvarn.sinkhorn import variance_normalize_batched
-    from vllm.v1.attention.ops.kvarn_store import (
-        kvarn_store_tile_k_batch_from_sinkhorn,
-        kvarn_store_tile_v_batch_from_sinkhorn,
+    # Load the three pinned, pure-Python upstream modules by file path.
+    # This deliberately avoids importing vLLM's top-level package (and its
+    # CUDA/runtime dependencies) in this CPU-only reference job.
+    root = args.kvarn_root.resolve()
+    package_names = (
+        "vllm",
+        "vllm.model_executor",
+        "vllm.model_executor.layers",
+        "vllm.model_executor.layers.quantization",
+        "vllm.model_executor.layers.quantization.kvarn",
+        "vllm.v1",
+        "vllm.v1.attention",
+        "vllm.v1.attention.ops",
     )
+    for name in package_names:
+        package = types.ModuleType(name)
+        package.__path__ = []
+        sys.modules.setdefault(name, package)
+
+    def load_upstream_module(name: str, relative_path: str):
+        spec = importlib.util.spec_from_file_location(name, root / relative_path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"Cannot load upstream module: {relative_path}")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+        return module
+
+    config_module = load_upstream_module(
+        "vllm.model_executor.layers.quantization.kvarn.config",
+        "vllm/model_executor/layers/quantization/kvarn/config.py",
+    )
+    load_upstream_module(
+        "vllm.model_executor.layers.quantization.kvarn.sinkhorn",
+        "vllm/model_executor/layers/quantization/kvarn/sinkhorn.py",
+    )
+    store_module = load_upstream_module(
+        "vllm.v1.attention.ops.kvarn_store",
+        "vllm/v1/attention/ops/kvarn_store.py",
+    )
+    KVarNConfig = config_module.KVarNConfig
+    variance_normalize_batched = sys.modules[
+        "vllm.model_executor.layers.quantization.kvarn.sinkhorn"
+    ].variance_normalize_batched
+    kvarn_store_tile_k_batch_from_sinkhorn = (
+        store_module.kvarn_store_tile_k_batch_from_sinkhorn
+    )
+    kvarn_store_tile_v_batch_from_sinkhorn = (
+        store_module.kvarn_store_tile_v_batch_from_sinkhorn
+    )
+
+    # Keep the golden profile on upstream's default min/max RTN path.
+    os.environ.pop("KVARN_RTN_QUANTILE", None)
 
     d, g = args.head_dim, args.group
     device = torch.device(args.device)
