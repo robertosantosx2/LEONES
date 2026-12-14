@@ -76,6 +76,9 @@ public:
         resident_.erase({tile_id, page_in_tile});
     }
 
+    // Snapshot restore/reset invalidates every VRAM page; canonical tiles remain.
+    void invalidate_all() noexcept { resident_.clear(); }
+
     std::size_t resident_pages(std::size_t tile_id) const {
         std::size_t count = 0;
         for (const auto& entry : resident_)
