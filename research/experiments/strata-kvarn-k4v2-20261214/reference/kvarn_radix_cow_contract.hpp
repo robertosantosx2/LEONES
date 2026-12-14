@@ -55,14 +55,19 @@ public:
     void detach_for_write(std::uint64_t logical_tile) {
         auto it=visible_.find(logical_tile);
         if(it==visible_.end()) throw std::out_of_range("tile not published");
+        // Detach both macro-pages as one generation, even if only one half
+        // was shared. This prevents a mixed-generation 128-token tile.
+        const auto generation=next_generation_++;
         std::array<std::uint64_t,2> detached{};
         for(std::size_t i=0;i<2;++i) {
             const auto& src=pages_.at(it->second[i]);
-            if(src.refs>1) {
-                auto copy=src; copy.id=next_id_++; copy.refs=1; copy.generation=next_generation_++;
-                --pages_.at(src.id).refs;
-                detached[i]=copy.id; pages_[copy.id]=std::move(copy);
-            } else detached[i]=src.id;
+            auto copy=src;
+            copy.id=next_id_++;
+            copy.refs=1;
+            copy.generation=generation;
+            if(src.refs>1) --pages_.at(src.id).refs;
+            detached[i]=copy.id;
+            pages_[copy.id]=std::move(copy);
         }
         it->second=detached;
     }
