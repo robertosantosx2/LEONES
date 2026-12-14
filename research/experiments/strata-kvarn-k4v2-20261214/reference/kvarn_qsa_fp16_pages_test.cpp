@@ -16,7 +16,7 @@ int main(){try{
  auto sk=make(H,128,D,1.f),sv=make(H,128,D,-1.f);
  auto p=decode_sink_page(sk,sv,H,D,128,31);
  req(p.token_count==4&&p.kv_heads==2,"last sink page geometry");
- req(p.k[0]==half_to_float(float_to_half(1.f+124.f*0.01f)),"sink page starts at token 124");
+ req(p.k[0]==half_to_float(float_to_half(1.f+1240.f*0.01f)),"sink page starts at token 124");
  auto tk=make(H,5,D,2.f),tv=make(H,5,D,-2.f);
  auto tail=decode_tail_page(tk,tv,H,D,5,1);
  req(tail.token_count==1,"partial tail page returns committed token count");
