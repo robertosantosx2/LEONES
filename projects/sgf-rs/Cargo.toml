@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/sgf-core",
+  "crates/sgf-field",
+  "crates/sgf-store",
+  "crates/sgf-recall",
+  "crates/sgf-bench",
+  "crates/sgf-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+license = "MIT OR Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
+pedantic = "warn"
