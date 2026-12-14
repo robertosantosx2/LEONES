@@ -35,6 +35,13 @@ int main(){try{
     throws([&]{(void)SnapshotCodec::prefix(s,129);},"partial published tile requires decoder");
     throws([&]{(void)SnapshotCodec::prefix(s,392);},"prefix cannot exceed snapshot");
 
+    auto invalid_geometry=make_state(0,0);
+    invalid_geometry.geometry.record_bytes_per_tile++;
+    throws([&]{(void)SnapshotCodec::encode(invalid_geometry);},"reject snapshot record stride inconsistent with geometry");
+    invalid_geometry=make_state(0,0);
+    invalid_geometry.geometry.fp16_bytes_per_token++;
+    throws([&]{(void)SnapshotCodec::encode(invalid_geometry);},"reject snapshot FP16 stride inconsistent with geometry");
+
     auto bad=wire;bad[0]^=1;throws([&]{(void)SnapshotCodec::decode(bad);},"bad magic rejected");
     bad=wire;bad[8]=2;throws([&]{(void)SnapshotCodec::decode(bad);},"unknown version rejected");
     bad=wire;bad[12]^=1;throws([&]{(void)SnapshotCodec::decode(bad);},"geometry corruption rejected");
