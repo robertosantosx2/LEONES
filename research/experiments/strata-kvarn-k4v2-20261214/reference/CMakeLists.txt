@@ -12,3 +12,12 @@ endif()
 
 enable_testing()
 add_test(NAME kvarn_k4v2_reference COMMAND kvarn_k4v2_reference_test)
+
+add_executable(kvarn_k4v2_golden_compare kvarn_k4v2_golden_compare.cpp)
+target_compile_features(kvarn_k4v2_golden_compare PRIVATE cxx_std_17)
+target_include_directories(kvarn_k4v2_golden_compare PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+if(MSVC)
+  target_compile_options(kvarn_k4v2_golden_compare PRIVATE /W4 /permissive-)
+else()
+  target_compile_options(kvarn_k4v2_golden_compare PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
+endif()
