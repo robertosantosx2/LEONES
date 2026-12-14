@@ -162,3 +162,15 @@ The runtime implementation should add a KVarN state that enables the Q/K/V/outpu
 ## 11. Next host-side contract: resident-page generations
 
 The current mapping/lifecycle reference proves address mapping and accepted-token tile boundaries only. It does not model resident-page contents or coherence. The next reference increment must add a published canonical tile generation and a generation tag for each resident four-token page. On tile publication, resident pages from the previous generation become stale and cannot be read until re-decoded from the newly published canonical record or evicted. Refill must decode only the selected lane; eviction must preserve canonical bytes; rejected speculative tokens must leave both canonical and resident generations unchanged. Encoding/publication failure must preserve the previous published generation. Tests must cover resident/nonresident mixtures, publish-while-resident, stale-read rejection, refill, eviction/refill parity, append during residency, and speculative rejection at tile boundaries. This is a host-side contract simulator in LEONES, not runtime code.
+
+
+## 11. Resident-page generation model — implementation in LEONES
+
+A host-only simulator has been added alongside the mapping reference:
+
+- `reference/kvarn_qsa_residency.hpp`
+- `reference/kvarn_qsa_residency_test.cpp`
+
+The simulator assigns each published canonical tile a monotonically increasing generation. Each resident four-token lane records the generation from which it was decoded. A tile publication advances the canonical generation, so all previously resident lanes become stale and are rejected by reads until individually refilled. Eviction removes residency only; the canonical packed record remains authoritative. Failed encoding/publication leaves the prior canonical bytes and generation unchanged. Different tiles maintain independent generations.
+
+The test exercises initial publication, multiple resident lanes, failed publication, successful generation advance, stale-read rejection, selected-lane refill while other lanes remain stale, eviction/refill, invalid page indices, empty records, and independent tile generations. This is a deterministic state-contract model; it does not perform actual KVarN lane decoding, CUDA synchronization, allocator integration, or concurrent-read protection. Its GCC/Clang CI result is pending.
