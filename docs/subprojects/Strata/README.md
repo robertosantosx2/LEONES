@@ -62,3 +62,12 @@ These three contracts were reviewed and merged as documentation-only PRs #335–
 - [Selected-lane layout validation](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_lane_decoder.hpp) — recomputes all record offsets/strides from geometry before decoding; [PR #341](https://github.com/robertosantosx2/LEONES/pull/341).
 
 All three PRs passed GCC, Clang, CTest and the pinned Huawei upstream-golden comparator. They remain CPU-only validation and do not establish CUDA runtime correctness.
+
+
+### Core CPU arithmetic and page-decoder hardening (2026-12-14)
+
+- [Core K4V2 layout planner](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_k4v2_reference.hpp) now uses checked multiplication/addition, safe ceiling division and representable power-of-two alignment. See [PR #343](https://github.com/robertosantosx2/LEONES/pull/343).
+- [Selected-lane QSA decoder](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_lane_decoder.hpp) now checks lane/resident-page output extents and consistent per-head bit widths. See [PR #344](https://github.com/robertosantosx2/LEONES/pull/344).
+- [FP16 sink/tail page reader](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_fp16_pages.hpp) explicitly validates committed extents and page-id arithmetic and includes its standard dependencies directly. See [PR #345](https://github.com/robertosantosx2/LEONES/pull/345).
+
+All three changes passed GCC, Clang, CTest, the pinned Huawei upstream-golden comparator, V1 regression and runtime-v11 regression. They remain CPU reference improvements; no CUDA or Strata runtime behavior is claimed.
