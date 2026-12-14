@@ -149,3 +149,6 @@ not model Strata page-table serialization, pinned allocations, VRAM residency,
 MTP ring snapshots, runtime format migration, or concurrent restore. A runtime
 restore must additionally invalidate all resident QSA lanes and refill each
 selected lane from the restored canonical generation.
+
+
+Snapshot contract CI: [run #56](https://github.com/robertosantosx2/LEONES/actions/runs/49270836651) — GCC and Clang builds passed; all five CTest targets passed on both compilers; pinned upstream golden generation, C++ comparison and artifact upload passed. This run validates the snapshot model at commit `30badda3d9d4bac9e96f2e2daf3dd83c7fa6dc98`; later documentation-only commits do not change the tested code. No Strata runtime, CUDA, MTP ring or hardware validation is implied.
