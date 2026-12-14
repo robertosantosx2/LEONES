@@ -71,3 +71,12 @@ All three PRs passed GCC, Clang, CTest and the pinned Huawei upstream-golden com
 - [FP16 sink/tail page reader](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_fp16_pages.hpp) explicitly validates committed extents and page-id arithmetic and includes its standard dependencies directly. See [PR #345](https://github.com/robertosantosx2/LEONES/pull/345).
 
 All three changes passed GCC, Clang, CTest, the pinned Huawei upstream-golden comparator, V1 regression and runtime-v11 regression. They remain CPU reference improvements; no CUDA or Strata runtime behavior is claimed.
+
+
+### CUDA implementation prototypes and snapshot hardening — 2026-12-15
+
+- [Standalone CUDA FWHT kernel](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_fwht.cu) — normalized 256-point Sylvester transform primitive; [PR #347](https://github.com/robertosantosx2/LEONES/pull/347).
+- [CUDA K4V2 selected-lane QSA decoder](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_lane_decode.cu) — decodes a selected 1–4 token lane per KV head and emits FP16 resident-page data; [PR #350](https://github.com/robertosantosx2/LEONES/pull/350).
+- [Snapshot encoded-size preflight](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_snapshot.hpp) — checked size arithmetic before serialization allocation; [PR #349](https://github.com/robertosantosx2/LEONES/pull/349).
+
+PRs #347, #349 and #350 were reviewed and merged. GCC/Clang, CTest, the pinned Huawei upstream-golden comparator, V1 and runtime-v11 regressions passed. The CUDA CI compiled both .cu translation units with nvcc. This is compile evidence only: neither CUDA kernel has been executed on a GPU or compared numerically against Strata's device implementation. No Strata runtime integration, graph-capture, concurrency or performance claim is made. PR #348 was closed as superseded after its branch conflicted with the concurrently merged CUDA workflow; its implementation was rebased and merged as #350.
