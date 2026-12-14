@@ -1,0 +1,12 @@
+[package]
+name = "sgf-recall"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+sgf-core = { path = "../sgf-core" }
+
+[lints]
+workspace = true
