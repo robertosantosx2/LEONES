@@ -1,6 +1,6 @@
 # KVarN K4V2 CPU reference — LEONES
 
-**State (2026-12-14):** C++17 self-tests PASS on GCC and Clang. The pinned upstream fixture was generated successfully in [GitHub Actions run #21](https://github.com/robertosantosx2/LEONES/actions/runs/49240354295). Artifact: `kvarn-k4v2-upstream-golden` (ID `16729690009`, 598,200 bytes; expires 2027-01-13). NPZ SHA-256: `d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b`. **C++ versus upstream parity has not yet been tested.**  
+**State (2026-12-14):** C++17 self-tests PASS on GCC and Clang. The pinned upstream fixture was generated successfully in [GitHub Actions run #21](https://github.com/robertosantosx2/LEONES/actions/runs/49240354295). Artifact: `kvarn-k4v2-upstream-golden` (ID `16729690009`, 598,200 bytes; expires 2027-01-13). NPZ SHA-256: `d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b`. **C++ versus upstream parity: PASS**, including exact K4/V2 codes, all FP16 metadata bit patterns, and all 32,768 serialized bytes.  
 **Preset:** `kvarn_k4v2_g128`, `D=256`, `G=128`, `K_BITS=4`, `V_BITS=2`, `sinkhorn_iters=8`.
 
 ## Files
@@ -69,4 +69,25 @@ Generate the upstream fixture and compare the C++ implementation field-by-field 
 
 ## C++ golden comparison
 
-The comparator is built as `kvarn_k4v2_golden_compare` by the standalone CMake project. The Python bridge reads the NPZ and writes little-endian arrays into a temporary directory, then passes that directory to the C++ executable. It reports Hadamard and rotation differences, K/V Sinkhorn balanced tensors and factors, quantized-code mismatch count, per-field FP16 metadata mismatches, and final serialized-record byte mismatches (including aligned padding). The comparator gates numerical intermediates with explicit tolerances and requires exact equality for packed codes, metadata bit patterns, and the complete 32 KiB record. The GitHub Actions `upstream-golden` job now runs this comparison before uploading the fixture. The first comparator run revealed a test-harness orientation error: upstream's exposed rotated K tensor is `[G,D]`, whereas the K store contract is `[D,G]`. The comparator initially failed to transpose that fixture array; this made K rotation/Sinkhorn appear dramatically different while V rotation and all V Sinkhorn values matched. The comparator now transposes K explicitly before comparing and encoding. The corrected run is pending; no parity result is claimed yet.
+The comparator is built as `kvarn_k4v2_golden_compare` by the standalone CMake project. The Python bridge reads the NPZ and writes little-endian arrays into a temporary directory, then passes that directory to the C++ executable. It reports Hadamard and rotation differences, K/V Sinkhorn balanced tensors and factors, quantized-code mismatch count, per-field FP16 metadata mismatches, and final serialized-record byte mismatches (including aligned padding). The comparator gates numerical intermediates with explicit tolerances and requires exact equality for packed codes, metadata bit patterns, and the complete 32 KiB record. The GitHub Actions `upstream-golden` job now runs this comparison before uploading the fixture. The first comparator run revealed a test-harness orientation error: upstream's exposed rotated K tensor is `[G,D]`, whereas the K store contract is `[D,G]`. The comparator initially failed to transpose that fixture array; V rotation and all V Sinkhorn values already matched. After correcting the K transpose, [GitHub Actions run #29](https://github.com/robertosantosx2/LEONES/actions/runs/49241153307) passed the full comparator.
+
+
+## Upstream parity result — PASS
+
+[GitHub Actions run #29](https://github.com/robertosantosx2/LEONES/actions/runs/49241153307) completed successfully. The C++ implementation was fed the upstream FP16 rotated tiles and compared with the pinned Huawei fixture. Results:
+
+| Stage | Maximum absolute error | Outside tolerance / mismatches |
+|---|---:|---:|
+| Hadamard FP16 | 0 | 0 / 65,536 |
+| K rotation FP16 | 4.76837e-7 | 0 / 32,768 |
+| V rotation FP16 | 0 | 0 / 32,768 |
+| K Sinkhorn balanced | 5.96046e-7 | 0 / 32,768 |
+| K Sinkhorn column factors | 0 | 0 / 128 |
+| K Sinkhorn row factors | 9.53674e-7 | 0 / 256 |
+| V Sinkhorn balanced | 4.76837e-7 | 0 / 32,768 |
+| V Sinkhorn column factors | 9.53674e-7 | 0 / 256 |
+| V Sinkhorn row factors | 0 | 0 / 128 |
+
+Quantized code mismatches: **0**. FP16 metadata bit-pattern mismatches: **0 across all six fields**. Serialized record mismatches: **0 / 32,768 bytes**, including alignment padding. Final result: `UPSTREAM GOLDEN PARITY: PASS`.
+
+The fixture artifact for run #29 is `kvarn-k4v2-upstream-golden` (ID `16729303645`, 598,202 bytes, expires 2027-01-13). The comparator is now part of the CI `upstream-golden` job. This validates the current D=256/G=128 K4V2 CPU reference for the deterministic fixture and pinned upstream commit; it does not establish arbitrary-shape support, CUDA parity, Strata lifecycle correctness, model quality, or performance.
