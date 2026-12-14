@@ -144,6 +144,6 @@ mod tests {
 
     #[test]
     fn rejects_inconsistent_attention_dimensions() {
-        assert!(full_attention(&[1.0], &[vec![1.0]], &[vec![1.0, 2.0]]).is_err());
+        assert!(full_attention(&[1.0, 2.0], &[vec![1.0]], &[vec![1.0, 2.0]]).is_err());
     }
 }
