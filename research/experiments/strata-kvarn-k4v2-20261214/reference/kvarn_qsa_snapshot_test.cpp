@@ -18,6 +18,7 @@ static SnapshotState make_state(std::size_t full,std::uint32_t tail) {
 int main(){try{
     auto s=make_state(2,7);
     auto wire=SnapshotCodec::encode(s);
+    require(SnapshotCodec::encoded_size(s)==wire.size(),"checked snapshot size preflight matches serialization");
     auto restored=SnapshotCodec::decode(wire);
     require(restored.committed_tokens==391 && restored.tiles.size()==2 && restored.tail_tokens==7,"round-trip full tiles and tail");
     require(restored.tiles[1][0]==2 && restored.tail.back()==0x22,"payload order preserved");
@@ -36,6 +37,10 @@ int main(){try{
     throws([&]{(void)SnapshotCodec::prefix(s,392);},"prefix cannot exceed snapshot");
 
     auto invalid_geometry=make_state(0,0);
+    invalid_geometry.tail_tokens=128;
+    throws([&]{(void)SnapshotCodec::encoded_size(invalid_geometry);},
+           "size preflight validates malformed tail before computing wire size");
+    invalid_geometry=make_state(0,0);
     invalid_geometry.geometry.record_bytes_per_tile++;
     throws([&]{(void)SnapshotCodec::encode(invalid_geometry);},"reject snapshot record stride inconsistent with geometry");
     invalid_geometry=make_state(0,0);
