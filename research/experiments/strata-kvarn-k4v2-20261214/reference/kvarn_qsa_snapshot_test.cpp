@@ -26,7 +26,8 @@ int main(){try{
         require(p.committed_tokens==n,"prefix committed extent");
         require(p.tiles.size()==(n-128)/128,"prefix complete tile count");
         require(p.tail_tokens==(n-128)%128,"prefix partial tail count");
-        require(p.tail.size()==static_cast<std::size_t>(p.tail_tokens)*20480,"prefix tail bytes exact");\n        if(p.tail_tokens && p.tiles.size()<s.tiles.size()) require(p.tail.front()==0x33,"partial published tile is decoded into FP16 tail");
+        require(p.tail.size()==static_cast<std::size_t>(p.tail_tokens)*20480,"prefix tail bytes exact");
+        if(p.tail_tokens && p.tiles.size()<s.tiles.size()) require(p.tail.front()==0x33,"partial published tile is decoded into FP16 tail");
     }
     throws([&]{(void)SnapshotCodec::prefix(s,127);},"prefix cannot split FP16 sink");\n    throws([&]{(void)SnapshotCodec::prefix(s,129);},"partial published tile requires decoder");
     throws([&]{(void)SnapshotCodec::prefix(s,392);},"prefix cannot exceed snapshot");
