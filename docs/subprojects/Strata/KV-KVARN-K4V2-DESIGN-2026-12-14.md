@@ -1,7 +1,7 @@
 # Strata KVarN K4V2 — integration design and reference-test plan
 
 **Date:** 2026-12-14  
-**Status:** research/design; no runtime code or performance claim is included here.  
+**Status:** research/design plus standalone C++ reference and successfully generated upstream golden fixture; no Strata runtime code or performance claim is included here.  
 **Development boundary:** LEONES owns the research record and acceptance evidence. Runtime implementation belongs in the dedicated `robertosantosx2/Strata` fork branch, then may be proposed to `Niko1221/Strata` after validation. Do not develop on either repository's `main`.
 
 ## 1. Decision
@@ -137,7 +137,7 @@ A prototype is not ready for upstream submission until all are true:
 
 ## 8. Current state and next action
 
-As of 2026-12-14, this is a research specification only. No KVarN branch, source file, kernel, or MSI validation is claimed to exist. The upstream revision and core files have now been pinned/read. An initial standalone C++17 K4V2 reference, deterministic layout/round-trip tests, an upstream golden-fixture generator and GCC/Clang CI have been added to LEONES. The CI currently passes on both compilers. This is not yet upstream numerical parity: no upstream fixture has been generated/imported. Before runtime integration, validate the fixture comparisons and the proposed 128-token tile / 4-token QSA sub-page residency mapping, then resolve the tail-pool concurrency budget. Only after those gates should the dedicated Strata fork implementation branch be created from a verified upstream-compatible base.
+As of 2026-12-14, this is a research specification only. No KVarN branch, source file, kernel, or MSI validation is claimed to exist. The upstream revision and core files have now been pinned/read. An initial standalone C++17 K4V2 reference, deterministic layout/round-trip tests, an upstream golden-fixture generator and GCC/Clang CI have been added to LEONES. The CI passes on GCC and Clang, and GitHub Actions run #21 successfully generated and uploaded the pinned upstream CPU golden fixture. This is not yet upstream numerical parity: the golden arrays and aligned record still need to be compared against the C++ implementation. Before runtime integration, validate the fixture comparisons and the proposed 128-token tile / 4-token QSA sub-page residency mapping, then resolve the tail-pool concurrency budget. Only after those gates should the dedicated Strata fork implementation branch be created from a verified upstream-compatible base.
 
 ## References
 
@@ -160,3 +160,26 @@ The implementation covers the tile-level K4V2 path: normalized Sylvester Hadamar
 **Validation status:** source added and statically reviewed; it has not yet been compiled or run. The test is an internal deterministic/layout check, not an upstream golden-vector parity test. PyTorch/Triton floating-point reduction order, external Hadamard convention, optional percentile clipping, sink/tail lifecycle and Strata paging remain to be verified. No performance or model-quality claim is made.
 
 Next gate: generate golden intermediates and packed records from the pinned upstream KVarN implementation, then compare the C++ reference field-by-field before writing CUDA kernels.
+
+
+## 10. Upstream golden fixture — generation completed
+
+GitHub Actions [run #21](https://github.com/robertosantosx2/LEONES/actions/runs/49240354295) completed successfully on 2026-12-14. Both C++ compiler jobs (GCC and Clang) passed, and the independent `upstream-golden` job checked out Huawei KVarN at `9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428`, installed CPU PyTorch plus NumPy, generated the fixture, and uploaded artifact **[kvarn-k4v2-upstream-golden](https://github.com/robertosantosx2/LEONES/actions/runs/49240354295)** (artifact ID `16729690009`, 598,200 bytes, expires 2027-01-13).
+
+Fixture identity:
+- NPZ SHA-256: `d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b`.
+- Profile: CPU, D=256, G=128, K4/V2, eight Sinkhorn iterations.
+- Storage: 26,880 raw bytes; 32,768 aligned bytes.
+- Contents: raw K/V, FP16 Hadamard and rotated K/V, Sinkhorn-balanced K/V and normalization factors, unpacked integer K4/V2 codes, FP16 scales/zero-points, and final aligned byte record.
+
+The CI debugging uncovered and fixed a concrete generator defect: `variance_normalize_batched` returns K/V scale tensors with singleton dimensions `[N,1,C]` and `[N,R,1]`; the batched storage helpers require `[N,C]` and `[N,R]`. Passing the unsqueezed tensors caused broadcasting and an invalid 353,024-byte concatenated record. The generator now removes those singleton dimensions before storage. Run #21 proves the generator completes with the expected configured record size; it does **not** prove C++ numerical or byte parity.
+
+### Next gate: consume the fixture from C++
+
+Add a deterministic comparator that feeds upstream FP16 rotated tiles into the C++ reference and compares, in order:
+1. Sinkhorn-balanced K/V tensors and normalization factors (FP32 tolerances, with max absolute/relative error reported).
+2. Quantized integer codes and all FP16 metadata fields.
+3. Raw 26,880-byte record and 32,768-byte aligned record, including padding.
+4. Decoded rotated tensors and inverse-rotated reconstruction metrics.
+
+Do not hide mismatches behind broad tolerances. First identify whether they originate in variance statistics/reduction order, clipping, RTN tie behavior, metadata absorption/FP16 rounding, packing, or the Hadamard/rotation path. Only claim exact byte parity if every serialized byte matches. Otherwise document the first differing field and justified numerical tolerance. No CUDA kernel work begins until this comparison is understood.
