@@ -130,3 +130,15 @@ Do not start Strata runtime code until these are resolved:
 5. How the model's actual compiled geometry is selected and checked for the Qwen4-35B-A3B run (do not inherit Flash-Next defaults).
 
 The CPU reference and upstream byte parity are now established. The next development unit is a host-side page/tile mapping and state-machine reference plus tests—not CUDA kernels yet.
+
+
+## 9. LEONES host-side mapping reference
+
+A small C++17 contract reference now exists at:
+
+- `research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_mapping.hpp`
+- `research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_mapping_test.cpp`
+
+It implements and tests the deterministic page mapping and a minimal committed-token publication state machine. Assertions cover the sink boundary, first and last pages of a tile, transition to the next tile, 8,192-byte expanded FP16 resident page, 2,304-byte Q4_0 resident page, 65,536-byte canonical tile per QSA layer, and 5,120 canonical bytes/token across ten QSA layers. The lifecycle test verifies that 127 committed tokens do not publish, the 128th publishes one tile, rejected draft tokens do not advance the committed state, and the next tile is published only when complete.
+
+The CMake target is part of the existing GCC/Clang CI matrix. In [run #34](https://github.com/robertosantosx2/LEONES/actions/runs/49241822641), Clang configure/build/CTest passed with the new mapping test; GCC and the upstream-golden job were still running when this note was written. This host-side reference is a contract test, not Strata runtime code and not a CUDA implementation.
