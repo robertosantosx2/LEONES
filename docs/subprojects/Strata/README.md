@@ -32,7 +32,7 @@ MSI Thin 15 B12UC, Intel Core i7-12650H, 14 GiB RAM, swap 32 GiB, NVIDIA RTX 305
 
 - [Snapshot ABI and lifecycle audit](KV-KVARN-SNAPSHOT-ABI-AUDIT-2026-12-14.md) — compatibility requirements for save, full restore, prefix restore and conversation swap.
 - [Prefix restore contract](KV-KVARN-PREFIX-RESTORE-CONTRACT-2026-12-14.md) — exact behavior when a prefix ends inside a packed 128-token tile.
-- [MTP ring host model](../../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_mtp_ring_contract.hpp) — separate 4-token-page ring semantics and wrap-aware restore.
-- [Radix CoW host model](../../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_radix_cow_contract.hpp) — atomic publication across two 64-token macro-pages and generation-coherent CoW detach.
+- [MTP ring host model](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_mtp_ring_contract.hpp) — separate 4-token-page ring semantics and wrap-aware restore.
+- [Radix CoW host model](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_radix_cow_contract.hpp) — atomic publication across two 64-token macro-pages and generation-coherent CoW detach.
 
 All four workstreams were reviewed and merged into the KVarN research branch through LEONES PRs #320, #321, #323 and #324. The superseded PR #322 was closed after its parallel CMake append conflicted; #324 was recreated on the updated integration base. These remain host-side contracts and documentation, not Strata runtime/CUDA integration.
