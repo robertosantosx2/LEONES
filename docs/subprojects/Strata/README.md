@@ -38,3 +38,9 @@ MSI Thin 15 B12UC, Intel Core i7-12650H, 14 GiB RAM, swap 32 GiB, NVIDIA RTX 305
 - [Radix CoW host model](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_radix_cow_contract.hpp) — atomic publication across two 64-token macro-pages and generation-coherent CoW detach.
 
 All four workstreams were reviewed and merged into the KVarN research branch through LEONES PRs #320, #321, #323 and #324. The superseded PR #322 was closed after its parallel CMake append conflicted; #324 was recreated on the updated integration base. These remain host-side contracts and documentation, not Strata runtime/CUDA integration.
+
+
+- [KVarN selected-lane QSA decoder](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_lane_decoder.hpp) — direct four-token K4V2 decode and multi-head resident-page assembly; CPU oracle in [PR #327](https://github.com/robertosantosx2/LEONES/pull/327).
+- [KVarN FP16 sink/tail page decoder](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_fp16_pages.hpp) — separate sink and incomplete-tail reader; [PR #331](https://github.com/robertosantosx2/LEONES/pull/331).
+- [KVarN canonical geometry and append hardening](https://github.com/robertosantosx2/LEONES/pull/332) — exact K4V2 record-stride validation and strong accepted-token transaction semantics.
+- [KVarN snapshot geometry validation](https://github.com/robertosantosx2/LEONES/pull/333) — strict snapshot record/FP16 stride checks; host-only, CI pending.
