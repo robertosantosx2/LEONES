@@ -147,6 +147,14 @@ def main() -> int:
         v_out["s_row_V"].contiguous().view(torch.uint8).reshape(1, -1),
         v_out["zp_V"].contiguous().view(torch.uint8).reshape(1, -1),
     ]
+    print("upstream field sizes:", {
+        name: {"shape": list(t.shape), "dtype": str(t.dtype), "numel": t.numel()}
+        for name, t in zip(
+            ("k_packed", "k_s_col", "k_zp", "k_s_row",
+             "v_packed", "v_s_col", "v_s_row", "v_zp"),
+            fields,
+        )
+    })
     record = torch.cat(fields, dim=1).squeeze(0)
     if record.numel() != cfg.tile_bytes:
         raise RuntimeError(f"record size mismatch: {record.numel()} != {cfg.tile_bytes}")
