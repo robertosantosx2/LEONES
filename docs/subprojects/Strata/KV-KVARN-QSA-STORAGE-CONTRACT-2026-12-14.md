@@ -141,7 +141,7 @@ A small C++17 contract reference now exists at:
 
 It implements and tests the deterministic page mapping and a minimal committed-token publication state machine. Assertions cover the sink boundary, first and last pages of a tile, transition to the next tile, 8,192-byte expanded FP16 resident page, 2,304-byte Q4_0 resident page, 65,536-byte canonical tile per QSA layer, and 5,120 canonical bytes/token across ten QSA layers. The lifecycle test verifies that 127 committed tokens do not publish, the 128th publishes one tile, rejected draft tokens do not advance the committed state, and the next tile is published only when complete.
 
-The CMake target is part of the existing GCC/Clang CI matrix. In [run #34](https://github.com/robertosantosx2/LEONES/actions/runs/49241822641), Clang configure/build/CTest passed with the new mapping test; GCC and the upstream-golden job were still running when this note was written. This host-side reference is a contract test, not Strata runtime code and not a CUDA implementation.
+The CMake target is part of the existing GCC/Clang CI matrix. In [run #36](https://github.com/robertosantosx2/LEONES/actions/runs/49241876581), GCC and Clang configure/build/CTest both passed with the new mapping test, and the upstream-golden generation plus C++ byte-parity comparison also passed. This host-side reference is a contract test, not Strata runtime code and not a CUDA implementation.
 
 
 ## 10. Attention-basis transform ordering in the existing QSA layer
