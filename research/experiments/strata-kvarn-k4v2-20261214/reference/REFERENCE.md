@@ -7,7 +7,9 @@
 
 - `kvarn_k4v2_reference.hpp`: tile-level K4V2 transform, packing, metadata and reconstruction.
 - `kvarn_k4v2_reference_test.cpp`: deterministic synthetic tile, layout assertions, FP16 conversion tests, packing-order tests, deterministic serialization and reconstruction metrics.
-- `CMakeLists.txt`: standalone C++17 test target.
+- `CMakeLists.txt`: standalone C++17 test and golden-comparator targets.
+- `kvarn_k4v2_golden_compare.cpp`: field-level C++ comparator against upstream golden arrays and serialized record.
+- `compare_upstream_golden.py`: temporary binary bridge from NPZ to the C++ comparator.
 - `../../../../.github/workflows/kvarn-reference.yml`: GCC/Clang GitHub Actions job.
 
 ## Build and run
@@ -67,4 +69,4 @@ Generate the upstream fixture and compare the C++ implementation field-by-field 
 
 ## C++ golden comparison
 
-The comparator is built as `kvarn_k4v2_golden_compare` by the standalone CMake project. The Python bridge reads the NPZ and writes little-endian arrays into a temporary directory, then passes that directory to the C++ executable. It reports Hadamard and rotation differences, K/V Sinkhorn balanced tensors and factors, quantized-code mismatch count, per-field FP16 metadata mismatches, and final serialized-record byte mismatches (including aligned padding). The comparator gates numerical intermediates with explicit tolerances and requires exact equality for packed codes, metadata bit patterns, and the complete 32 KiB record. The GitHub Actions `upstream-golden` job now runs this comparison before uploading the fixture. The result of that parity run is the next correctness gate; a generated fixture alone is not parity evidence.
+The comparator is built as `kvarn_k4v2_golden_compare` by the standalone CMake project. The Python bridge reads the NPZ and writes little-endian arrays into a temporary directory, then passes that directory to the C++ executable. It reports Hadamard and rotation differences, K/V Sinkhorn balanced tensors and factors, quantized-code mismatch count, per-field FP16 metadata mismatches, and final serialized-record byte mismatches (including aligned padding). The comparator gates numerical intermediates with explicit tolerances and requires exact equality for packed codes, metadata bit patterns, and the complete 32 KiB record. The GitHub Actions `upstream-golden` job now runs this comparison before uploading the fixture. The first comparator run revealed a test-harness orientation error: upstream's exposed rotated K tensor is `[G,D]`, whereas the K store contract is `[D,G]`. The comparator initially failed to transpose that fixture array; this made K rotation/Sinkhorn appear dramatically different while V rotation and all V Sinkhorn values matched. The comparator now transposes K explicitly before comparing and encoding. The corrected run is pending; no parity result is claimed yet.
