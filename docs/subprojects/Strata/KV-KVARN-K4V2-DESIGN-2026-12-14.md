@@ -14,7 +14,7 @@ The first correctness milestone should quantize to KVarN storage, reconstruct se
 
 ## 2. Upstream algorithm to reproduce
 
-Reference implementation: [huawei-csl/KVarN](https://github.com/huawei-csl/KVarN), pinned for this audit to commit `9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428` (latest observed upstream commit on 2026-12-14). The relevant `config.py` blob is `70a2469cdb5128ac31fc40834e07418dba0f0324`; `kvarn_store.py` blob is `70a2469cdb5128ac31fc40834e07418dba0f0324`.
+Reference implementation: [huawei-csl/KVarN](https://github.com/huawei-csl/KVarN), pinned for this audit to commit `9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428` (latest observed upstream commit on 2026-12-14). The relevant `config.py` and `kvarn_store.py` sources were fetched from that revision; the `kvarn_store.py` blob SHA is `70a2469cdb5128ac31fc40834e07418dba0f0324`.
 
 The K4V2 path is not simply independent scalar K4 and V2 quantization. Its relevant stages are:
 
