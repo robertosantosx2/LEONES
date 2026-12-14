@@ -20,6 +20,13 @@ int main() {
         cfg.group = 128;
         cfg.sinkhorn_iters = 8;
 
+        require(float_to_half(1.0f) == 0x3c00u, "binary16 1.0");
+        require(float_to_half(1.00048828125f) == 0x3c00u, "binary16 ties-to-even down");
+        require(float_to_half(1.00146484375f) == 0x3c02u, "binary16 ties-to-even up");
+        require(float_to_half(std::ldexp(1.0f, -24)) == 0x0001u, "binary16 minimum subnormal");
+        require(float_to_half(65504.0f) == 0x7bffu, "binary16 maximum finite");
+        require(half_to_float(0x3c00u) == 1.0f, "binary16 decode 1.0");
+
         const auto layout = make_layout(cfg);
         require(layout.k_packed == 0, "K payload offset");
         require(layout.k_s_col == 16384, "K scale offset");
@@ -51,6 +58,10 @@ int main() {
 
         const auto encoded = encode_k4v2(k, v, cfg);
         require(encoded.bytes.size() == 32768, "serialized tile size");
+        const auto encoded_again = encode_k4v2(k, v, cfg);
+        require(encoded.bytes == encoded_again.bytes, "deterministic encoding");
+        for (std::size_t i = layout.raw_bytes; i < layout.aligned_bytes; ++i)
+            require(encoded.bytes[i] == 0, "alignment padding must be zero");
         const auto decoded = decode_k4v2(encoded);
         double k_sq = 0.0, v_sq = 0.0, k_ref = 0.0, v_ref = 0.0;
         for (std::size_t i = 0; i < k.size(); ++i) {
