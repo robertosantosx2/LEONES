@@ -260,3 +260,6 @@ behavior is validated by this host model.
 
 
 Snapshot model CI: [LEONES run #56](https://github.com/robertosantosx2/LEONES/actions/runs/49270836651) passed GCC, Clang, all five CTest targets and the pinned-upstream golden comparator. This is host-only contract evidence, not Strata runtime/CUDA or hardware validation.
+
+
+The snapshot test now also exercises resident-page invalidation after restore and selected-lane refill. [CI run #59](https://github.com/robertosantosx2/LEONES/actions/runs/49271086683) is fully green across GCC, Clang, all five CTest targets and the pinned-upstream golden comparison. Runtime restore remains unimplemented.
