@@ -41,7 +41,6 @@ impl RecentWindow {
     }
 
     /// Current exact records in insertion order.
-    #[must_use]
     pub fn records(&self) -> impl Iterator<Item = &MemoryRecord> { self.records.iter() }
 
     /// Current payload bytes, excluding allocator overhead.
