@@ -16,7 +16,7 @@ impl OrbitalStore {
     /// Opens or creates a store. Existing content is validated before appending.
     pub fn open(path: impl AsRef<Path>) -> Result<Self, SgfError> {
         let path = path.as_ref();
-        let mut file = OpenOptions::new().read(true).write(true).create(true).open(path)?;
+        let mut file = OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path)?;
         if file.metadata()?.len() == 0 {
             file.write_all(MAGIC)?;
             file.sync_all()?;
@@ -62,11 +62,10 @@ impl OrbitalStore {
         let mut records = Vec::new();
         loop {
             let mut length = [0_u8; 4];
-            match self.file.read_exact(&mut length) {
-                Ok(()) => {},
-                Err(error) if error.kind() == std::io::ErrorKind::UnexpectedEof => break,
-                Err(error) => return Err(error.into()),
-            }
+            let read = self.file.read(&mut length[..1])?;
+            if read == 0 { break; }
+            self.file.read_exact(&mut length[1..])
+                .map_err(|_| SgfError::CorruptData("truncated frame length"))?;
             let size = u32::from_le_bytes(length) as usize;
             if size > MAX_FIELD + 1024 { return Err(SgfError::CorruptData("frame exceeds maximum size")); }
             let mut body = vec![0; size];
@@ -137,8 +136,11 @@ fn decode_record(body: &[u8]) -> Result<MemoryRecord, SgfError> {
     let payload_end = cursor.checked_add(payload_len).ok_or(SgfError::CorruptData("payload offset overflow"))?;
     let payload = body.get(cursor..payload_end).ok_or(SgfError::CorruptData("truncated payload"))?.to_vec();
     if payload_end != body.len() { return Err(SgfError::CorruptData("unexpected trailing record bytes")); }
-    let range = TokenRange::new(TokenPosition::new(start), TokenPosition::new(end))?;
-    Ok(MemoryRecord { id, session: SessionId::new(session)?, range, payload, fidelity })
+    let range = TokenRange::new(TokenPosition::new(start), TokenPosition::new(end))
+        .map_err(|_| SgfError::CorruptData("invalid token range"))?;
+    let session = SessionId::new(session)
+        .map_err(|_| SgfError::CorruptData("invalid session identifier"))?;
+    Ok(MemoryRecord { id, session, range, payload, fidelity })
 }
 
 #[cfg(test)]
