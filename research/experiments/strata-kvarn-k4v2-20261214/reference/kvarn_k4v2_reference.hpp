@@ -11,6 +11,7 @@
 #include <cstring>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 #include <string>
 #include <vector>
 
@@ -276,37 +277,6 @@ inline RotatedTiles rotate_kv(const std::vector<float>& k_raw, // [G,D]
     return out;
 }
 
-inline std::pair<std::vector<float>, std::vector<float>> inverse_rotate_kv(
-    const Reconstructed& rotated) {
-    const std::size_t D = static_cast<std::size_t>(
-        std::sqrt(static_cast<double>(rotated.k_rotated.size() == 0 ? 0 :
-            rotated.k_rotated.size() / rotated.v_rotated.size())));
-    (void)D;
-    // Use the tensor shapes explicitly in the overload below; this declaration
-    // exists only to prevent accidental dimension inference from packed bytes.
-    throw std::logic_error("inverse_rotate_kv requires explicit D and G");
-}
-
-inline std::pair<std::vector<float>, std::vector<float>> inverse_rotate_kv(
-    const Reconstructed& rotated, std::size_t D, std::size_t G) {
-    if (rotated.k_rotated.size() != D * G || rotated.v_rotated.size() != G * D)
-        throw std::invalid_argument("rotated K/V shape mismatch");
-    const auto h = normalized_hadamard(D);
-    std::vector<float> k(G * D), v(G * D);
-    for (std::size_t t = 0; t < G; ++t) {
-        for (std::size_t d = 0; d < D; ++d) {
-            double ks = 0.0, vs = 0.0;
-            for (std::size_t c = 0; c < D; ++c) {
-                const float hd = h[c * D + d];
-                ks += static_cast<double>(rotated.k_rotated[c * G + t]) * hd;
-                vs += static_cast<double>(rotated.v_rotated[t * D + c]) * hd;
-            }
-            k[t * D + d] = static_cast<float>(ks);
-            v[t * D + d] = static_cast<float>(vs);
-        }
-    }
-    return {std::move(k), std::move(v)};
-}
 
 struct EncodedTile {
     Config config;
@@ -412,6 +382,28 @@ struct Reconstructed {
     std::vector<float> k_rotated; // [D,G]
     std::vector<float> v_rotated; // [G,D]
 };
+
+inline std::pair<std::vector<float>, std::vector<float>> inverse_rotate_kv(
+    const Reconstructed& rotated, std::size_t D, std::size_t G) {
+    if (rotated.k_rotated.size() != D * G || rotated.v_rotated.size() != G * D)
+        throw std::invalid_argument("rotated K/V shape mismatch");
+    const auto h = normalized_hadamard(D);
+    std::vector<float> k(G * D), v(G * D);
+    for (std::size_t t = 0; t < G; ++t) {
+        for (std::size_t d = 0; d < D; ++d) {
+            double ks = 0.0, vs = 0.0;
+            for (std::size_t c = 0; c < D; ++c) {
+                const float hd = h[c * D + d];
+                ks += static_cast<double>(rotated.k_rotated[c * G + t]) * hd;
+                vs += static_cast<double>(rotated.v_rotated[t * D + c]) * hd;
+            }
+            k[t * D + d] = static_cast<float>(ks);
+            v[t * D + d] = static_cast<float>(vs);
+        }
+    }
+    return {std::move(k), std::move(v)};
+}
+
 
 inline Reconstructed decode_k4v2(const EncodedTile& tile) {
     const auto& c = tile.config;
