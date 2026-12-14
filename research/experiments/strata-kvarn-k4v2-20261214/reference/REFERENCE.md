@@ -1,6 +1,6 @@
 # KVarN K4V2 CPU reference — LEONES
 
-**State:** initial C++17 implementation; GCC and Clang builds/tests PASS in [GitHub Actions run #15](https://github.com/robertosantosx2/LEONES/actions/runs/49239228997). The fixture generator also passes Python syntax checking.  
+**State:** initial C++17 implementation; GCC and Clang builds/tests PASS in [GitHub Actions run #15](https://github.com/robertosantosx2/LEONES/actions/runs/49239228997). The workflow now also checks out the pinned Huawei source and generates a CPU-only upstream golden artifact. Numerical comparison is still pending.  
 **Preset:** `kvarn_k4v2_g128`, `D=256`, `G=128`, `K_BITS=4`, `V_BITS=2`, `sinkhorn_iters=8`.
 
 ## Files
@@ -50,7 +50,7 @@ python research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstre
   --output /tmp/kvarn_k4v2_golden.npz
 ```
 
-The NPZ contains raw and rotated K/V, Hadamard matrix, Sinkhorn-balanced tiles and scales, unpacked integer codes, FP16 metadata, and the final aligned storage record. A JSON manifest records shapes, dtypes, source commit, byte counts and SHA-256. The fixture has not yet been generated or imported into this repository.
+The NPZ contains raw and rotated K/V, Hadamard matrix, Sinkhorn-balanced tiles and scales, unpacked integer codes, FP16 metadata, and the final aligned storage record. A JSON manifest records shapes, dtypes, source commit, byte counts and SHA-256. The GitHub Actions `upstream-golden` job generates this fixture from the pinned source commit and uploads it as the `kvarn-k4v2-upstream-golden` artifact. The artifact has not yet been compared against the C++ reference.
 
 ## Next gate
 
