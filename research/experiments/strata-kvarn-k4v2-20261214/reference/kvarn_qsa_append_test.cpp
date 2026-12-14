@@ -90,6 +90,18 @@ int main() {
         require(residency.read(0, 0) == lane_v2,
                 "selected lane becomes readable after generation-two refill");
 
+        AppendTransactionModel batch(4);
+        batch.append_draft({10,11,12,13,14,15,16,17,18,19});
+        const auto batch_tiles=batch.accept_pending();
+        require(batch_tiles.size()==2,"single accepted batch publishes multiple tiles");
+        require(batch_tiles[0].tile_id==0 && batch_tiles[1].tile_id==1,"batch tile IDs remain monotonic");
+        require(batch_tiles[0].token_ids==std::vector<std::uint64_t>({10,11,12,13}) &&
+                batch_tiles[1].token_ids==std::vector<std::uint64_t>({14,15,16,17}),
+                "batch publication preserves token ordering");
+        require(batch.staging()==std::vector<std::uint64_t>({18,19}) &&
+                batch.committed_tokens()==10 && batch.published_tiles()==2,
+                "batch leaves exact accepted partial tail");
+
         std::cout << "KVarN QSA append transactions: PASS\n"
                   << "committed_tokens=" << append.committed_tokens() << "\n"
                   << "published_tiles=" << append.published_tiles() << "\n";
