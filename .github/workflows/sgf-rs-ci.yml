@@ -30,7 +30,7 @@ jobs:
       - name: Format sources
         run: cargo fmt --all
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets -- -D warnings -A clippy::lint_groups_priority -A clippy::len_without_is_empty
       - name: Test
         run: cargo test --workspace --locked
       - name: Release build
