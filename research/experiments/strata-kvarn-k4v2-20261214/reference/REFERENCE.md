@@ -100,3 +100,15 @@ The fixture artifact for run #29 is `kvarn-k4v2-upstream-golden` (ID `1672930364
 The new `kvarn_qsa_residency.hpp` reference models the boundary between canonical packed KVarN tiles and expanded four-token QSA resident pages. Each published tile has a monotonically increasing generation. Resident lanes carry the generation they were decoded from; after a new tile publication, old resident lanes become stale and reads reject them until a selected lane is refilled. Eviction removes only residency metadata and leaves the canonical record intact. A failed encode/publication leaves the prior generation and bytes untouched. The test covers stale-read rejection, partial refill, eviction/refill, independent tile generations, invalid page indices, and failed-publication atomicity.
 
 This is deliberately a host-side contract simulator: it does not perform KVarN decode, allocate Strata VRAM slots, synchronize CUDA streams, or prove concurrent-reader safety. The CI job added to CTest must pass on both GCC and Clang before this contract is treated as validated.
+
+
+### QSA append transaction model
+
+- `kvarn_qsa_append.hpp` models pending speculative tokens separately from
+  accepted staging and emits complete 128-token tiles only on acceptance.
+- `kvarn_qsa_append_test.cpp` integrates append acceptance/rejection with the
+  canonical/resident generation model and checks publication/refill coherence.
+- CTest target: `kvarn_qsa_append`.
+
+The model is host-only and does not claim Strata runtime, CUDA, MTP/DFlash,
+allocator, concurrency, or graph-capture validation.

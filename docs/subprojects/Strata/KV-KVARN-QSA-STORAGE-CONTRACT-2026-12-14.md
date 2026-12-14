@@ -174,3 +174,32 @@ A host-only simulator has been added alongside the mapping reference:
 The simulator assigns each published canonical tile a monotonically increasing generation. Each resident four-token lane records the generation from which it was decoded. A tile publication advances the canonical generation, so all previously resident lanes become stale and are rejected by reads until individually refilled. Eviction removes residency only; the canonical packed record remains authoritative. Failed encoding/publication leaves the prior canonical bytes and generation unchanged. Different tiles maintain independent generations.
 
 The test exercises initial publication, multiple resident lanes, failed publication, successful generation advance, stale-read rejection, selected-lane refill while other lanes remain stale, eviction/refill, invalid page indices, empty records, and independent tile generations. This is a deterministic state-contract model; it does not perform actual KVarN lane decoding, CUDA synchronization, allocator integration, or concurrent-read protection. Its CTest target passed on both GCC and Clang in [run #41](https://github.com/robertosantosx2/LEONES/actions/runs/49242814883); the independent upstream-golden rerun is still in progress.
+
+
+## Accepted-token append and publication transaction model
+
+The host-only append model now separates **pending speculative tokens** from the
+accepted, committed staging tail:
+
+- `append_draft()` records tokens that are not yet committed.
+- `reject_pending()` discards only the speculative suffix; committed staging,
+  published tile count, and canonical generations are unchanged.
+- `accept_pending()` moves accepted tokens into the 128-token staging group.
+  It emits a publishable tile only when the group is complete, preserving token
+  order and assigning monotonically increasing tile IDs.
+- An accepted partial tail does not rewrite an already published canonical tile
+  or its resident pages. A later accepted boundary token completes the tile;
+  a rejected boundary token does not.
+- The integration test combines this append state machine with the residency
+  generation model: a successful canonical re-publication makes old resident
+  lanes unreadable until selected-lane refill. Failed publication behavior
+  remains covered by the residency test.
+
+The new `kvarn_qsa_append_test` CTest covers a rejected and accepted draft at
+the tile boundary, rejection after a partial accepted tail, second-tile
+publication, and resident-page invalidation/refill after publication.
+
+This is still a deterministic CPU contract model. It does **not** implement
+Strata's allocator, MTP/DFlash integration, asynchronous CUDA encoding,
+concurrent readers, rollback snapshots, or graph-capture-safe staging. Those
+remain runtime design and validation requirements.
