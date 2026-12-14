@@ -53,3 +53,12 @@ All four workstreams were reviewed and merged into the KVarN research branch thr
 - [Pinned-host lifecycle contract](KV-KVARN-PINNED-HOST-LIFECYCLE-CONTRACT-2026-12-14.md) — canonical/sink/tail/resident ownership, checked sizing, registration rollback, restore/swap and in-flight DMA teardown.
 
 These three contracts were reviewed and merged as documentation-only PRs #335–#337. They define implementation gates; they do not claim CUDA, graph-capture, pinned-host or hardware validation.
+
+
+### Additional CPU contract hardening (2026-12-14)
+
+- [QSA mapping geometry and byte accounting](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_mapping.hpp) — checked size arithmetic, K4V2 record-stride derivation, integral per-token accounting and Q4_0 block-alignment rejection; [PR #339](https://github.com/robertosantosx2/LEONES/pull/339).
+- [FP16 page extent overflow fix](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_fp16_pages.hpp) — validates products before multiplying and comparing byte extents; [PR #340](https://github.com/robertosantosx2/LEONES/pull/340).
+- [Selected-lane layout validation](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_lane_decoder.hpp) — recomputes all record offsets/strides from geometry before decoding; [PR #341](https://github.com/robertosantosx2/LEONES/pull/341).
+
+All three PRs passed GCC, Clang, CTest and the pinned Huawei upstream-golden comparator. They remain CPU-only validation and do not establish CUDA runtime correctness.
