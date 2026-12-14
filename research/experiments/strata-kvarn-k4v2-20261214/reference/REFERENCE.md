@@ -119,3 +119,33 @@ allocator, concurrency, or graph-capture validation.
 The source-level integration audit is expanded in the [QSA storage contract](../../../../docs/subprojects/Strata/KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md). Key distinction: ordinary main-session QSA streaming uses a CLOCK-managed page cache backed by authoritative pinned host memory; MTP uses a separate modulo-mapped draft ring with host-backed restore; Q4Lite Strix Halo has a third 64-token macro-page CoW allocator. The first KVarN runtime milestone is limited to ordinary main-session streaming, leaving the MTP ring unchanged. Conversation snapshot format/versioning and restore/refill remain mandatory blockers.
 
 Latest append transaction model CI: [run #44](https://github.com/robertosantosx2/LEONES/actions/runs/49244809738) — GCC, Clang and upstream golden comparator passed. CPU-only reference/contract evidence; no CUDA or Strata runtime validation.
+
+
+## Versioned QSA snapshot contract (host-only)
+
+`kvarn_qsa_snapshot.hpp` and `kvarn_qsa_snapshot_test.cpp` add a version-1
+little-endian snapshot envelope for the K4V2/G128 Qwen4 target geometry. The
+72-byte header records magic, format version, K4/V2 bit widths, D, KV heads,
+QSA layer count, group/sink token extents, canonical bytes per tile, FP16 bytes
+per token, committed token extent, published tile count, and partial-tail
+length. The payload is ordered as FP16 sink, complete canonical tile records
+(including their KVarN metadata), FP16 incomplete tail, followed by CRC32.
+
+Decode validates the format/version, exact geometry, reserved field, token
+extent, payload lengths, tile sizes, tail size, and checksum before returning
+state. `restore_transactional` decodes into a temporary object before replacing
+the destination, so malformed/truncated snapshots leave the prior state intact.
+Prefix restore retains complete packed tiles and FP16-materializes a partial
+prefix from a published tile through an explicit caller-supplied decoder. This
+is intentional: the snapshot codec must not invent a second KVarN decoder or
+silently slice opaque packed records. A prefix inside the current incomplete
+tail reuses the already staged FP16 bytes.
+
+Tests cover sink-only and multi-tile round trips, prefix boundaries around
+128-token publication edges, decoder-required partial prefixes, session-state
+swap, bad magic/version/geometry, truncation, checksum corruption, and
+transactional failure. The codec models canonical snapshot data only; it does
+not model Strata page-table serialization, pinned allocations, VRAM residency,
+MTP ring snapshots, runtime format migration, or concurrent restore. A runtime
+restore must additionally invalidate all resident QSA lanes and refill each
+selected lane from the restored canonical generation.
