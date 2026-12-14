@@ -50,11 +50,14 @@ inline std::size_t next_power_of_two(std::size_t x) {
 
 inline Layout make_layout(const Config& c) {
     if (c.head_dim == 0 || c.group == 0 ||
-        c.head_dim % (8 / c.key_bits) != 0 ||
-        c.group % (8 / c.key_bits) != 0 ||
-        c.head_dim % (8 / c.value_bits) != 0 ||
         c.key_bits == 0 || c.value_bits == 0 ||
+        c.key_bits > 8 || c.value_bits > 8 ||
         8 % c.key_bits != 0 || 8 % c.value_bits != 0) {
+        throw std::invalid_argument("unsupported KVarN geometry/bit width");
+    }
+    if (c.head_dim % (8 / c.key_bits) != 0 ||
+        c.group % (8 / c.key_bits) != 0 ||
+        c.head_dim % (8 / c.value_bits) != 0) {
         throw std::invalid_argument("unsupported KVarN geometry/bit width");
     }
     Layout l;
