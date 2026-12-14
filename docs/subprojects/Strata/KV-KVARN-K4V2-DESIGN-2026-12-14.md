@@ -1,0 +1,145 @@
+# Strata KVarN K4V2 — integration design and reference-test plan
+
+**Date:** 2026-12-14  
+**Status:** research/design; no runtime code or performance claim is included here.  
+**Development boundary:** LEONES owns the research record and acceptance evidence. Runtime implementation belongs in the dedicated `robertosantosx2/Strata` fork branch, then may be proposed to `Niko1221/Strata` after validation. Do not develop on either repository's `main`.
+
+## 1. Decision
+
+Investigate a native, opt-in Strata KV representation named `STRATA_KV_KVARN`, initially targeting Qwen4-35B-A3B full-attention layers with K4/V2 and group/tile size 128.
+
+Keep existing FP16, INT8, FP8, Q4_0 and K8V4 paths unchanged. Do not quantize GDN/recurrent state: this work concerns only the ten full-attention layers. Do not port the vLLM Python/Triton backend wholesale; reproduce the storage and transform semantics in Strata's native C++/CUDA architecture.
+
+The first correctness milestone should quantize to KVarN storage, reconstruct selected K/V to FP16, and reuse the existing Strata attention implementation. A fused packed-attention path is a later optimization, justified only by measurements.
+
+## 2. Upstream algorithm to reproduce
+
+Reference implementation: [huawei-csl/KVarN](https://github.com/huawei-csl/KVarN).
+
+The K4V2 path is not simply independent scalar K4 and V2 quantization. Its relevant stages are:
+
+1. Form token groups/tiles of 128 and apply the channel-wise Hadamard rotation.
+2. Apply the iterative variance-normalization procedure (log-space/Sinkhorn-like scaling).
+3. Quantize K asymmetrically to 4 bits and V asymmetrically to 2 bits using round-to-nearest.
+4. Store the associated scale/zero-point or equivalent metadata required by the exact upstream layout.
+5. Apply the read-side scales and inverse transform during reconstruction.
+
+The implementation must be derived from the exact upstream revision and its code, not from this summary. Preserve the upstream ordering, rounding, saturation, metadata precision, and padding rules. Capture upstream-produced golden vectors before writing the Strata CUDA kernels.
+
+Relevant upstream source areas to inspect/pin:
+- `vllm/v1/attention/backends/kvarn_attn.py`
+- `vllm/v1/attention/ops/triton_kvarn_decode.py`
+- `vllm/model_executor/layers/quantization/kvarn/config.py`
+- `vllm/v1/attention/ops/kvarn_store.py`
+
+## 3. Target geometry and corrected storage estimate
+
+Qwen4-35B-A3B has 10 full-attention layers, 2 KV heads per such layer, and head dimension 256. The remaining layers use GDN/recurrent state and are outside this KV format.
+
+For one 128-token group and one KV head, the raw payload estimate is:
+
+| Component | Bytes |
+|---|---:|
+| K4 codes: 256 × 128 × 4 / 8 | 16,384 |
+| K metadata (estimate; verify exact upstream layout) | 1,280 |
+| V2 codes: 256 × 128 × 2 / 8 | 8,192 |
+| V metadata (estimate; verify exact upstream layout) | 1,024 |
+| **Raw total** | **26,880** |
+
+Raw total / 128 = 210 bytes per token per head. The KVarN storage helper's alignment rule for head dimensions >=256 rounds the per-token stride to the next power of two: 210 -> 256 bytes. Therefore the aligned tile is 32,768 bytes (32 KiB) per head, not 26,880 bytes.
+
+Across 10 layers × 2 KV heads:
+
+- **Aligned KVarN estimate:** 5,120 bytes/token.
+- **At 256K tokens:** 1.25 GiB (binary GiB), before sink/tail/runtime overhead.
+- **Q4_0 reference:** 5,760 bytes/token, or 1.40625 GiB at 256K.
+- **Expected saving vs Q4_0:** approximately 11.1%, not 27%.
+- **FP16 sink:** if 128 tokens remain FP16, this adds 2.5 MiB per sequence.
+
+These are layout-derived estimates, not measured allocator usage. The reference test must assert the actual serialized/aligned byte count. Report persistent compressed bytes separately from scratch buffers, staging slots, page tables, pinned-host allocation, resident VRAM, and allocator fragmentation.
+
+The upstream staging formula `group * heads * head_dim * 4` gives 256 KiB per layer for this geometry, or 2.5 MiB per layer-set slot across ten layers. Two slots would be 5 MiB per sequence if both are simultaneously live. Treat this as a provisional transient-memory estimate; verify allocation lifetime and ownership in the implementation before adding it to steady-state KV totals.
+
+## 4. Strata integration constraints
+
+Strata's QSA KV streaming path has host-pinned/device-mapped canonical storage, a device-resident page cache, page-table-based selection, eviction/refill, and capture-aware execution. The KVarN representation must preserve these semantics.
+
+- A KVarN tile spans 128 tokens; Strata pages are 4 tokens, so one tile covers 32 pages. Do not assume one KVarN tile equals one Strata page.
+- Keep the canonical encoded representation stable across VRAM eviction and H2D refill. Do not silently convert the canonical copy to FP16.
+- Map selected page/token lanes to their KVarN tile and lane. Sparse QSA reads must not force reconstruction of every token in every selected tile unless measured and explicitly accepted.
+- Preserve the 128-token FP16 sink, incomplete final tiles, append/update, chunked prefill, conversation resume, and ring restore.
+- Preserve MTP/DFlash accepted/rejected draft lifecycle and host/device coherence.
+- CUDA Graph capture must use preallocated scratch and stable addresses; no capture-time allocation, CPU synchronization, or hidden host round trips.
+- First target CUDA. HIP is a separate follow-up after the storage contract and tests stabilize.
+
+## 5. Proposed implementation sequence
+
+1. **Pin upstream semantics.** Record KVarN repository commit, relevant source-file hashes, exact config, and license/provenance. Generate deterministic upstream golden vectors.
+2. **C++ reference.** Implement a CPU reference that matches upstream transforms, quantization, metadata, inverse transform, and alignment. Keep it independent of CUDA code.
+3. **Storage contract.** Define versioned metadata, tile geometry, alignment, sink/tail handling, and serialization invariants. Reject incompatible/unknown layouts explicitly.
+4. **CUDA quantize/dequantize.** Port stages independently and compare every intermediate against the CPU reference and golden vectors.
+5. **Strata lifecycle.** Integrate an opt-in format identifier into allocation, append, page selection, eviction, refill, restore, and graph-capture paths.
+6. **FP16 reconstruction path.** Reconstruct only selected K/V values to FP16 and call the existing attention implementation.
+7. **Correctness and model quality.** Run deterministic tensor tests, attention-output comparisons, then logits/perplexity or task-level comparisons against FP16 and Q4_0 baselines.
+8. **Performance gate.** Benchmark prefill/decode, sparse retrieval, context length, concurrency, and all memory pools before considering fused packed attention.
+
+Candidate paths (verify current fork layout and CMake conventions before creating files):
+- `engine/include/strata/kernels/kv_kvarn.hpp`
+- `engine/src/kernels/cuda/kv_kvarn_quantize.cu`
+- `engine/src/kernels/cuda/kv_kvarn_dequantize.cu`
+- `engine/tests/kv_kvarn_reference_test.cpp`
+- `docs/KV_KVARN.md`
+
+## 6. Required test matrix
+
+### Reference and layout
+- Fixed seeds and upstream golden vectors for D=256, group=128, 2 KV heads.
+- Test supported dimensions separately; do not infer D=128/512 support without checking upstream constraints.
+- Exact raw bytes, aligned bytes, metadata offsets, and deterministic encoding.
+- Finite scales/normalizers; saturation and rounding edge cases; no NaN/Inf.
+- Round-trip absolute/relative error, cosine similarity, and per-channel error distributions.
+
+### Tile and lifecycle boundaries
+- Tile lengths 1, 127, 128, 129; multiple tiles; append across a tile boundary.
+- Sink lengths 0 and 128; incomplete final tile; chunked prefill.
+- QSA sparse selections touching one lane, multiple lanes, and tile boundaries.
+- Evict/refill/restore parity; pinned-host/device parity.
+- MTP/DFlash draft accept and reject paths.
+- CUDA Graph capture/replay with preallocated scratch.
+
+### Model-level and performance
+Compare FP16, INT8/FP8 where supported, K8V4, Q4_0, and KVarN using the same model, prompt, context, batch, and sampling settings. Report:
+- persistent KV bytes/token and total bytes;
+- host-pinned bytes, resident VRAM, transient staging and allocator overhead separately;
+- quantize/dequantize overhead;
+- prefill and decode throughput/latency;
+- sparse retrieval latency and long-context retrieval quality;
+- maximum concurrency under a fixed memory budget;
+- logits/attention-output deviation and task-level quality.
+
+Do not invent universal numerical error thresholds. Derive acceptance limits from the existing Q4_0 baseline and the model's measured sensitivity, and publish the exact methodology.
+
+## 7. Acceptance gates
+
+A prototype is not ready for upstream submission until all are true:
+
+- CPU reference matches pinned upstream golden vectors.
+- CUDA output matches the CPU reference within documented numeric tolerances.
+- Actual aligned storage matches the byte accounting, including sink and tail.
+- Existing formats and non-KVarN execution are unchanged.
+- QSA sparse selection, eviction/refill, resume/restore, and graph capture pass.
+- Model quality is not materially worse than the Q4_0 baseline.
+- Memory reduction versus Q4_0 is measured end-to-end, including staging and metadata.
+- No unjustified decode regression versus Q4_0; any trade-off is quantified.
+- The implementation is isolated behind an explicit opt-in flag and has no default behavior change.
+
+## 8. Current state and next action
+
+As of 2026-12-14, this is a research specification only. No KVarN branch, source file, kernel, or MSI validation is claimed to exist. The next engineering action is to pin the upstream KVarN revision and produce deterministic golden fixtures plus the independent C++ reference test. Only after that should the dedicated Strata fork implementation branch be created from a verified upstream-compatible base.
+
+## References
+
+- KVarN upstream: https://github.com/huawei-csl/KVarN
+- Strata upstream: https://github.com/Niko1221/Strata
+- Strata KV streaming implementation (audited upstream revision): https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/engine/include/strata/kernels/kv_stream.hpp
+- Strata Qwen4 geometry: https://github.com/Niko1221/Strata/blob/main/docs/QWEN4_35B.md
