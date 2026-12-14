@@ -257,3 +257,6 @@ compatibility with the active model geometry, invalidate mode-1 resident
 generations, and perform selected-lane refill. MTP ring restore and Radix
 copy-on-write remain separate contracts. No CUDA, allocator, or hardware
 behavior is validated by this host model.
+
+
+Snapshot model CI: [LEONES run #56](https://github.com/robertosantosx2/LEONES/actions/runs/49270836651) passed GCC, Clang, all five CTest targets and the pinned-upstream golden comparator. This is host-only contract evidence, not Strata runtime/CUDA or hardware validation.
