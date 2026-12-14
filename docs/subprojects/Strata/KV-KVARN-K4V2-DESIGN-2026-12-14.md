@@ -151,11 +151,11 @@ As of 2026-12-14, this is a research specification only. No KVarN branch, source
 
 A standalone C++17 reference and a low-resource test target have been added under:
 
-- [Reference implementation and test instructions](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/README.md)
+- [Reference implementation and test instructions](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/REFERENCE.md)
 - [C++ reference header](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_k4v2_reference.hpp)
 - [Deterministic layout/round-trip test](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_k4v2_reference_test.cpp)
 
-The implementation covers the tile-level K4V2 path: Sinkhorn balancing, K4 and V2 RTN, absorbed scales/zero-points, low-bit packing, little-endian FP16 metadata, aligned tile allocation and inverse reconstruction. Inputs are explicitly already Hadamard-rotated; the external GEMM is not included.
+The implementation covers the tile-level K4V2 path: normalized Sylvester Hadamard rotation (FP16 operands/output), Sinkhorn balancing, K4 and V2 RTN, absorbed scales/zero-points, low-bit packing, little-endian FP16 metadata, aligned tile allocation and inverse reconstruction.
 
 **Validation status:** source added and statically reviewed; it has not yet been compiled or run. The test is an internal deterministic/layout check, not an upstream golden-vector parity test. PyTorch/Triton floating-point reduction order, external Hadamard convention, optional percentile clipping, sink/tail lifecycle and Strata paging remain to be verified. No performance or model-quality claim is made.
 
