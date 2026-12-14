@@ -39,6 +39,19 @@ CPU-only; no CUDA, PyTorch, vLLM or Strata dependency.
 4. Only K4V2 is implemented; do not infer general bit-width or arbitrary-shape support.
 5. Sink/tail pools, partial tiles, QSA paging, CUDA Graphs, host/device coherence and model quality are outside this tile reference.
 
+## Upstream golden fixture generator
+
+`generate_upstream_golden.py` creates a deterministic NPZ fixture using the pinned KVarN/vLLM Python implementation. Run it in the dependency environment of the pinned KVarN checkout:
+
+```sh
+python research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py \
+  --kvarn-root /path/to/KVarN \
+  --device cpu \
+  --output /tmp/kvarn_k4v2_golden.npz
+```
+
+The NPZ contains raw and rotated K/V, Hadamard matrix, Sinkhorn-balanced tiles and scales, unpacked integer codes, FP16 metadata, and the final aligned storage record. A JSON manifest records shapes, dtypes, source commit, byte counts and SHA-256. The fixture has not yet been generated or imported into this repository.
+
 ## Next gate
 
-Generate deterministic upstream fixtures for rotated K/V, balanced K/V, Sinkhorn scales, packed codes, FP16 metadata and reconstructed tiles. Compare the C++ implementation field-by-field before CUDA work. Numerical tolerances must account for the upstream FP16 GEMM and backend reduction order; no arbitrary quality threshold is accepted.
+Generate the upstream fixture and compare the C++ implementation field-by-field before CUDA work. Numerical tolerances must account for the upstream FP16 GEMM and backend reduction order; no arbitrary quality threshold is accepted.
