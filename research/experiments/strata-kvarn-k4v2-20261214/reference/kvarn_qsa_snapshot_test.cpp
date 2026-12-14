@@ -21,7 +21,7 @@ int main(){try{
     require(restored.committed_tokens==391 && restored.tiles.size()==2 && restored.tail_tokens==7,"round-trip full tiles and tail");
     require(restored.tiles[1][0]==2 && restored.tail.back()==0x22,"payload order preserved");
 
-    for(const std::uint64_t n:{128,255,256,257,383,384,385,391}) {
+    for(const std::uint64_t n:{128ull,255ull,256ull,257ull,383ull,384ull,385ull,391ull}) {
         auto p=SnapshotCodec::prefix(s,n,[](const std::vector<std::uint8_t>&,std::uint32_t count){return std::vector<std::uint8_t>(static_cast<std::size_t>(count)*20480,0x33);});
         require(p.committed_tokens==n,"prefix committed extent");
         require(p.tiles.size()==(n-128)/128,"prefix complete tile count");
@@ -29,7 +29,8 @@ int main(){try{
         require(p.tail.size()==static_cast<std::size_t>(p.tail_tokens)*20480,"prefix tail bytes exact");
         if(p.tail_tokens && p.tiles.size()<s.tiles.size()) require(p.tail.front()==0x33,"partial published tile is decoded into FP16 tail");
     }
-    throws([&]{(void)SnapshotCodec::prefix(s,127);},"prefix cannot split FP16 sink");\n    throws([&]{(void)SnapshotCodec::prefix(s,129);},"partial published tile requires decoder");
+    throws([&]{(void)SnapshotCodec::prefix(s,127);},"prefix cannot split FP16 sink");
+    throws([&]{(void)SnapshotCodec::prefix(s,129);},"partial published tile requires decoder");
     throws([&]{(void)SnapshotCodec::prefix(s,392);},"prefix cannot exceed snapshot");
 
     auto bad=wire;bad[0]^=1;throws([&]{(void)SnapshotCodec::decode(bad);},"bad magic rejected");
