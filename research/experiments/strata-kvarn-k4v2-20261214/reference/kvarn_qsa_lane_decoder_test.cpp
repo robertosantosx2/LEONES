@@ -39,6 +39,11 @@ int main(){try{
     threw=false;try{(void)decode_qsa_page({t0,malformed},0);}catch(const std::invalid_argument&){threw=true;}require(threw,"reject malformed second-head layout");
     threw=false;try{(void)decode_selected_lane(t0,127,4);}catch(const std::out_of_range&){threw=true;}require(threw,"reject lane crossing tile end");
     threw=false;try{(void)decode_qsa_page({t0,t1},32);}catch(const std::out_of_range&){threw=true;}require(threw,"reject invalid QSA page");
+    threw=false;try{(void)decode_qsa_page({t0,t1},0,0);}catch(const std::invalid_argument&){threw=true;}require(threw,"reject zero QSA page width");
+    threw=false;try{(void)decode_qsa_page({t0,t1},0,129);}catch(const std::out_of_range&){threw=true;}require(threw,"reject page wider than canonical tile");
+    threw=false;try{(void)decode_selected_lane(t0,0,0);}catch(const std::out_of_range&){threw=true;}require(threw,"reject empty selected lane");
+    auto wrong_bits=t1; wrong_bits.config.value_bits=4;
+    threw=false;try{(void)decode_qsa_page({t0,wrong_bits},0);}catch(const std::invalid_argument&){threw=true;}require(threw,"reject inconsistent KV-head bit widths");
     threw=false;try{(void)decode_qsa_page({t0,make_tile(2)},0);}catch(const std::exception&){threw=true;}require(!threw,"equal geometry accepted");
     std::cout<<"KVarN selected QSA lane decoder: PASS\n";return 0;
 }catch(const std::exception&e){std::cerr<<"KVarN selected QSA lane decoder: FAIL: "<<e.what()<<"\n";return 1;}}

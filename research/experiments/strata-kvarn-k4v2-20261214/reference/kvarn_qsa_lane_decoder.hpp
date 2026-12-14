@@ -3,10 +3,17 @@
 #pragma once
 #include "kvarn_k4v2_reference.hpp"
 #include <cstddef>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
 namespace leones::kvarn::qsa {
+
+inline std::size_t lane_checked_mul(std::size_t a, std::size_t b) {
+    if (a != 0 && b > std::numeric_limits<std::size_t>::max() / a)
+        throw std::length_error("KVarN lane output extent overflow");
+    return a * b;
+}
 
 struct DecodedLane {
     std::size_t token_count = 0;
@@ -36,9 +43,10 @@ inline DecodedLane decode_selected_lane(const EncodedTile& tile,
     if (lane_tokens == 0 || lane_offset > G || lane_tokens > G - lane_offset)
         throw std::out_of_range("selected KVarN lane outside tile");
 
+    const auto lane_elements = lane_checked_mul(lane_tokens, D);
     DecodedLane out{lane_tokens, D,
-                    std::vector<float>(lane_tokens * D),
-                    std::vector<float>(lane_tokens * D)};
+                    std::vector<float>(lane_elements),
+                    std::vector<float>(lane_elements)};
     for (std::size_t local = 0; local < lane_tokens; ++local) {
         const std::size_t token = lane_offset + local;
         for (std::size_t d = 0; d < D; ++d) {
@@ -76,12 +84,16 @@ inline ResidentPage decode_qsa_page(const std::vector<EncodedTile>& head_tiles,
     const auto G = head_tiles.front().config.group;
     if (tile_page > G / page_tokens || page_tokens > G - tile_page * page_tokens)
         throw std::out_of_range("QSA page outside KVarN tile");
+    const auto page_elements = lane_checked_mul(
+        lane_checked_mul(head_tiles.size(), page_tokens), D);
     ResidentPage out{head_tiles.size(), page_tokens, D,
-        std::vector<float>(head_tiles.size() * page_tokens * D),
-        std::vector<float>(head_tiles.size() * page_tokens * D)};
+        std::vector<float>(page_elements),
+        std::vector<float>(page_elements)};
     for (std::size_t h = 0; h < head_tiles.size(); ++h) {
-        if (head_tiles[h].config.head_dim != D || head_tiles[h].config.group != G)
-            throw std::invalid_argument("KV-head tile geometry mismatch");
+        if (head_tiles[h].config.head_dim != D || head_tiles[h].config.group != G ||
+            head_tiles[h].config.key_bits != head_tiles.front().config.key_bits ||
+            head_tiles[h].config.value_bits != head_tiles.front().config.value_bits)
+            throw std::invalid_argument("KV-head tile geometry/bit-width mismatch");
         const auto lane = decode_selected_lane(head_tiles[h], tile_page * page_tokens, page_tokens);
         const auto base = h * page_tokens * D;
         std::copy(lane.k.begin(), lane.k.end(), out.k.begin() + static_cast<std::ptrdiff_t>(base));
