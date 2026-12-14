@@ -20,3 +20,5 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = "warn"
+# TokenRange construction forbids empty ranges, so an is_empty method is intentionally absent.
+len_without_is_empty = "allow"
