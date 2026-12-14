@@ -1,8 +1,8 @@
 # llm.asm — Batched prefill, UEFI/KVM validation and parallel PR research
 
-**Archive date:** 2026-12-13  
+**Archive date:** 2026-12-13; updated 2026-12-14  
 **Project:** LEONES / llm.asm  
-**Status:** Research and software gates recorded; the latest MSI OVMF/KVM run is prepared but not yet launched.  
+**Status:** PR #270 exact-head OVMF/KVM boot and inference PASS; three-run A/B benchmark of batch 32 vs batch 1 recorded.  
 **Evidence rule:** distinguish source inspection, CI, native build/tests, artifact preparation and real UEFI runtime. Do not promote a pending gate to PASS.
 
 ## 1. Scope and outcome
@@ -105,7 +105,7 @@ Prepared image:
 - ESP SHA-256 recorded in the MSI run directory at preparation time: `a8a3019b74e30e28ec586d43b1275e60f8dbc60800cf58cc8ae9738fc892e177`.
 - Preparation completed at `2026-12-13T01:01:46+01:00`; CMDLINE was recopied at approximately 01:02.
 
-### Latest MSI preflight snapshot — runtime NOT started
+### Initial MSI preflight snapshot — historical; superseded by the 2026-12-14 runtime result
 
 The latest user-provided host inspection:
 - RAM: 14 GiB total, 10 GiB used, 937 MiB free, 4.2 GiB buff/cache, 4.0 GiB available.
@@ -120,7 +120,7 @@ Largest RSS processes in the follow-up snapshot:
 - Chrome processes: approximately 1.16 GiB, 1.01 GiB, 828 MiB, 744 MiB, 578 MiB, 567 MiB, 507 MiB, 308 MiB, 303 MiB and smaller.
 - `cicc`: approximately 409 MiB (left untouched because it may belong to an active compilation).
 
-**Decision:** do not launch QEMU with only 4.0 GiB host MemAvailable. Close unneeded Chrome sessions gracefully, leave the compiler/system processes alone, and recheck `free -h`. Target at least 7 GiB MemAvailable before choosing guest RAM and starting a detached KVM run. This is a conservative operational threshold, not a guarantee of zero memory pressure.
+**Historical decision at archive time:** QEMU was not launched with only 4.0 GiB host MemAvailable. This was subsequently superseded after host memory became sufficient; see the 2026-12-14 exact-head runtime and A/B results addendum below.
 
 Suggested minimal recheck:
 ```sh
@@ -238,3 +238,49 @@ Immediate next action:
 
 ---
 This archive is a session record, not an assertion that all listed PRs are accepted or all runtime gates are closed.
+
+
+## 9. 2026-12-14 addendum — exact-head OVMF/KVM runtime and batch A/B
+
+This addendum supersedes the earlier "runtime NOT started" status for PR #270. It records user-provided MSI serial-console output from the isolated checkout `~/llm.asm-pr270-87a6b37`, with HEAD confirmed earlier as `87a6b372b397556f89ddc789379a4b9d8cbc2576`.
+
+### Exact-head UEFI/KVM runtime
+
+- Firmware: OVMF 4M, QEMU 10.2.1, KVM.
+- Guest: 8 GiB configured, 2 vCPU; kernel reported 4094 MiB RAM.
+- Model: Qwen3-4B Q8_0, 4,284,422,336 bytes, loaded with `magic OK`.
+- Kernel reached `ExitBootServices`, brought both vCPUs online, initialized the arena and reached the interactive prompt.
+- Reported boot time: 118.81 ms in the first run; 119.33 ms in the second run.
+- `/status`: `ready=true`, `cores=2`, `context_capacity=1024`.
+- End-to-end Spanish inference completed coherently: 22 input tokens, prefill 18.47 tok/s; 128 generated tokens, decode 8.30 tok/s.
+- `/bench` also completed repeatedly.
+- VM exited cleanly via `/quit` (console reported "Powering off bare-metal VM...").
+
+This is runtime evidence for the exact #270 head, not merely a successful EFI assembly or artifact-preparation result.
+
+### Controlled three-run A/B benchmark
+
+Same model, kernel, KVM host, 2 vCPU and `ctx=1024`; only the prefill batch setting changed. Each `/bench` uses the fixed built-in benchmark prompt (25 input tokens) and generates 64 tokens.
+
+| Mode | Prefill run 1 | Prefill run 2 | Prefill run 3 | Mean |
+|---|---:|---:|---:|---:|
+| `batch=32` (default) | 18.57 | 18.79 | 18.70 | **18.69 tok/s** |
+| `batch=1` | 9.53 | 9.58 | 9.56 | **9.56 tok/s** |
+
+| Mode | Decode run 1 | Decode run 2 | Decode run 3 | Mean |
+|---|---:|---:|---:|---:|
+| `batch=32` (default) | 8.02 | 8.46 | 8.46 | **8.31 tok/s** |
+| `batch=1` | 8.48 | 8.48 | 8.47 | **8.48 tok/s** |
+
+Derived from the six user-provided measurements per metric:
+- Mean prefill: 18.6867 vs 9.5567 tok/s; batch 32 is **+95.5%** over batch 1 (approximately 1.95x).
+- Mean decode: 8.3133 vs 8.4767 tok/s; batch 32 is **-1.9%** relative to batch 1. This small difference is not evidence of a meaningful decode regression or gain.
+- Within-mode spread is small across the three repetitions. The prefill result is a strong practical signal on this workload, but the benchmark is short (25 prompt tokens) and only tests 2 vCPU / ctx 1024. Longer prompts and additional vCPU counts remain useful follow-up coverage.
+
+### Interpretation and status
+
+The measured result supports retaining `batch=32` as the default: it nearly doubles prefill throughput on this MSI/KVM setup while decode remains effectively unchanged. It does not establish a universal speedup for every prompt length, model, or CPU count.
+
+The exact-head OVMF/KVM runtime gate is now **PASS** for model loading, kernel startup, prompt inference and repeated `/bench` execution. This does not close unrelated #268 retry-cleanup runtime validation or #271 expert-offload hardware/runtime gates.
+
+No source code was changed by this benchmark. PR #270 remains open and draft; no merge was performed.
