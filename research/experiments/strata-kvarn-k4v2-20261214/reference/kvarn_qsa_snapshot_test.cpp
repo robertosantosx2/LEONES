@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "kvarn_qsa_snapshot.hpp"
+#include "kvarn_qsa_residency.hpp""
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -44,6 +45,19 @@ int main(){try{
     bad=wire;bad.pop_back();
     throws([&]{SnapshotCodec::restore_transactional(destination,bad);},"failed restore rejected");
     require(SnapshotCodec::encode(destination)==old,"failed restore leaves destination untouched");
+
+    // A successful canonical restore must discard every old VRAM lane.
+    ResidencyModel resident;
+    resident.publish(0,std::vector<std::uint8_t>{1,2,3});
+    resident.refill(0,0,std::vector<std::uint8_t>{9,9});
+    SnapshotCodec::restore_transactional(destination,wire);
+    resident.invalidate_all();
+    require(resident.resident_pages(0)==0,"snapshot restore invalidates all resident lanes");
+    throws([&]{(void)resident.read(0,0);},"pre-restore resident lane is not readable");
+    resident.publish(0,destination.tiles[0]);
+    resident.refill(0,0,std::vector<std::uint8_t>{8,8});
+    require(resident.read(0,0)==std::vector<std::uint8_t>({8,8}),
+            "selected lane becomes readable after restore refill");
 
     auto sink_only=make_state(0,0);
     auto sink_roundtrip=SnapshotCodec::decode(SnapshotCodec::encode(sink_only));
