@@ -1,7 +1,7 @@
 # SGF — Semantic Gravity Fields: investigación y prototipo independiente
 
-**Estado:** RESEARCH / DESIGN; no existe todavía una implementación SGF validada en LEONES.  
-**Rama inicial:** `research/semantic-gravity-fields-2026-12-14`  
+**Estado:** RESEARCH + PHASE 1 PROTOTYPE; el código Rust se ha independizado en [robertosantosx2/sgf-rs](https://github.com/robertosantosx2/sgf-rs) bajo GNU AGPL v3.0. GitHub CI está verde; MSI, hardware, modelo y TensorFold siguen sin validarse.  
+**Rama de investigación LEONES:** `research/semantic-gravity-fields-2026-12-14` · **Código:** [repositorio independiente SGF-RS](https://github.com/robertosantosx2/sgf-rs)  
 **Paper de referencia:** [Fixed Memory, Long Context: Semantic Gravity Fields for Unmodified Language Models](https://arxiv.org/abs/2612.17084) (arXiv:2612.17084, 10-12-2026).  
 **Objetivo:** evaluar y, si los resultados lo justifican, implementar un subsistema de memoria de contexto de tamaño residente acotado para LLMs locales, conservando recuperación verificable de información histórica.
 
@@ -255,3 +255,8 @@ La revisión detallada está en [ALGORITHM-REVIEW.md](ALGORITHM-REVIEW.md). Ampl
 **Candidato prioritario comunicado:** https://github.com/data2json/sgf. El repositorio no ha podido inspeccionarse mediante la conexión GitHub en esta sesión; SPEC.md, código, licencia, commits y cifras permanecen USER-REPORTED / UNVERIFIED. No se reutilizará código ni se citarán sus benchmarks como evidencia hasta verificar el commit y sus artefactos.
 
 **Corrección de rigor:** la hipótesis de mass bias ln(M_i) tiene una justificación exacta solo si las claves representadas por un well son idénticas (y el representante de valores preserva la combinación correspondiente). Con claves distintas, el centroide aproxima la suma de atención; la dispersión y la consulta determinan el error. El documento algorítmico propone medirlo, no afirma que sea la fórmula completa del paper.
+
+
+## 11. Repositorio independiente SGF-RS
+
+El workspace Rust y la documentación de implementación se mantienen en [github.com/robertosantosx2/sgf-rs](https://github.com/robertosantosx2/sgf-rs), licenciado bajo GNU AGPL v3.0. Este subproyecto de LEONES conserva el análisis, los criterios de evidencia y el seguimiento de integración; el código no se mantiene duplicado aquí. La migración no implica que la implementación haya superado validación MSI, hardware, modelo o integración TensorFold.
