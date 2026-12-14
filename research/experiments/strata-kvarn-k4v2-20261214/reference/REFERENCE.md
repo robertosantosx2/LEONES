@@ -165,3 +165,12 @@ Snapshot restore/residency integration test update: [run #59](https://github.com
 - `kvarn_qsa_snapshot.hpp`: snapshot record and FP16 byte strides are now recomputed from declared geometry with checked 64-bit arithmetic. See [PR #333](https://github.com/robertosantosx2/LEONES/pull/333).
 
 These are CPU-only reference contracts. They do not establish pinned-host allocation, CUDA refill, graph capture, actual Strata snapshot ABI compatibility or runtime correctness.
+
+
+## Checked arithmetic and decoder hardening — 2026-12-14
+
+The core `make_layout` path now checks all packed payload, metadata, offset and aligned-stride calculations before multiplication/addition can wrap. `ceil_div` rejects a zero divisor and avoids the overflow-prone `a+b-1` formula; `next_power_of_two` rejects unrepresentable results. Regression coverage includes extreme aligned dimensions and boundary helpers. See [PR #343](https://github.com/robertosantosx2/LEONES/pull/343).
+
+The selected-lane QSA decoder checks output element extents and requires consistent K/V bit widths across KV heads before assembling a resident page ([PR #344](https://github.com/robertosantosx2/LEONES/pull/344)). The FP16 sink/tail page decoder rejects zero committed extents, page-id multiplication overflow and mismatched K/V source byte extents ([PR #345](https://github.com/robertosantosx2/LEONES/pull/345)).
+
+Validation: all three PRs passed GCC and Clang builds, all CTest targets, pinned Huawei KVarN golden comparison, V1 regression and runtime-v11 regression. This is CPU-only validation; CUDA transforms, device refill, graph capture and Strata runtime remain unvalidated.
