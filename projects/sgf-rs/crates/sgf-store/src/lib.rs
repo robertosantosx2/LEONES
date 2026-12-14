@@ -169,6 +169,26 @@ mod tests {
     }
 
     #[test]
+    fn rejects_truncated_frame_tail() {
+        let path = path();
+        let record = MemoryRecord::exact_source(
+            3,
+            SessionId::new("tail-test").unwrap(),
+            TokenRange::new(TokenPosition::new(0), TokenPosition::new(1)).unwrap(),
+            b"payload".to_vec(),
+        );
+        let mut store = OrbitalStore::open(&path).unwrap();
+        store.append(&record).unwrap();
+        drop(store);
+        let length = std::fs::metadata(&path).unwrap().len();
+        let file = OpenOptions::new().write(true).open(&path).unwrap();
+        file.set_len(length - 2).unwrap();
+        drop(file);
+        assert!(matches!(OrbitalStore::open(&path), Err(SgfError::CorruptData(_))));
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
     fn detects_corrupted_payload() {
         let path = path();
         let record = MemoryRecord::exact_source(1, SessionId::new("s").unwrap(),
