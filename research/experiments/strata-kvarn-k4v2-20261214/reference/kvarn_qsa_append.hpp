@@ -32,20 +32,34 @@ public:
         pending_.insert(pending_.end(), token_ids.begin(), token_ids.end());
     }
 
+    // Strong exception guarantee: build every completed tile and the next
+    // partial tail off to the side. Committed counters and staging change only
+    // after all allocations/copies have succeeded.
     std::vector<PublishedTile> accept_pending() {
-        if (pending_.size() > std::numeric_limits<std::size_t>::max() - committed_tokens_)
-            throw std::overflow_error("committed token count overflow");
+        if (pending_.size() > std::numeric_limits<std::size_t>::max() - committed_tokens_ ||
+            pending_.size() > std::numeric_limits<std::size_t>::max() - staging_.size())
+            throw std::overflow_error("accepted token extent overflow");
+        const std::size_t total = staging_.size() + pending_.size();
+        const std::size_t completed_count = total / group_tokens_;
+        if (completed_count > std::numeric_limits<std::size_t>::max() - published_tiles_)
+            throw std::overflow_error("published tile count overflow");
+
         std::vector<PublishedTile> completed;
+        completed.reserve(completed_count);
+        std::vector<std::uint64_t> candidate = staging_;
+        candidate.reserve(group_tokens_);
+        std::size_t next_tile = published_tiles_;
         for (const auto token : pending_) {
-            staging_.push_back(token);
-            ++committed_tokens_;
-            if (staging_.size() == group_tokens_) {
-                completed.push_back(PublishedTile{published_tiles_, std::move(staging_)});
-                ++published_tiles_;
-                staging_.clear();
-                staging_.reserve(group_tokens_);
+            candidate.push_back(token);
+            if (candidate.size() == group_tokens_) {
+                completed.push_back(PublishedTile{next_tile++, candidate});
+                candidate.clear();
             }
         }
+
+        staging_.swap(candidate);
+        committed_tokens_ += pending_.size();
+        published_tiles_ = next_tile;
         pending_.clear();
         return completed;
     }

@@ -79,6 +79,18 @@ int main() {
         require_throws([&] { (void)make_canonical_byte_plan(invalid); },
                        "tail must remain shorter than tile");
         invalid = g;
+        invalid.record_bytes_per_head = 32769;
+        require_throws([&] { (void)make_canonical_byte_plan(invalid); },
+                       "reject record size inconsistent with K4V2 geometry");
+        invalid = g;
+        invalid.fp16_element_bytes = 4;
+        require_throws([&] { (void)make_canonical_byte_plan(invalid); },
+                       "reject non-FP16 staging element size");
+        invalid = g;
+        invalid.head_dim = 258;
+        require_throws([&] { (void)make_canonical_byte_plan(invalid); },
+                       "reject K4V2 dimension not divisible by V packing width");
+        invalid = g;
         invalid.qsa_layers = std::numeric_limits<std::size_t>::max();
         require_throws([&] { (void)make_canonical_byte_plan(invalid); },
                        "reject size overflow");
