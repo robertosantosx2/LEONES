@@ -11,6 +11,8 @@
 
 - [KVarN K4V2 — implementación de referencia C++17 (2026-12-14)](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/REFERENCE.md) — primera implementación CPU independiente: Sinkhorn, K4/V2 RTN, empaquetado, metadatos FP16, reconstrucción y pruebas de layout. Compilación y test C++17 PASS en GCC y Clang mediante GitHub Actions; generador de golden vectors ejecutado con éxito en GitHub Actions #21; artefacto upstream publicado y comparación C++ PASS en GitHub Actions #29: 0 discrepancias de bytes en el tile de 32 KiB.
 
+- [KVarN ↔ QSA — contrato de almacenamiento y auditoría de páginas/tiles (2026-12-14)](KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md) — auditoría del QSA real de Strata: página de 4 tokens frente a tile KVarN de 128, sink FP16, mapeo de 32 páginas por tile, coherencia host/VRAM, coste de páginas residentes FP16 y bloqueos de lifecycle antes de CUDA.
+
 ## Reglas de registro
 
 1. Registrar el SHA-256 del artefacto original antes y después de cada campaña; no modificar ni convertir el fichero investigado.
