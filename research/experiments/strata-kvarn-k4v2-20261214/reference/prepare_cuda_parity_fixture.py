@@ -44,10 +44,10 @@ def main() -> int:
                 for d in range(D):
                     kb=int(kpack[d*(G//2)+t//2])
                     kq=(kb >> (4 if t&1 else 0)) & 15
-                    expected_k[h,local,d]=np.float16((float(kq)*k_sc[d]+k_zp[d])*k_sr[t])
+                    expected_k[h,local,d]=np.float16(np.float32((np.float32(kq)*k_sc[d]+k_zp[d])*k_sr[t]))
                     vb=int(vpack[t*(D//4)+d//4])
                     vq=(vb >> ((d&3)*2)) & 3
-                    expected_v[h,local,d]=np.float16((float(vq)*v_sr[t]+v_zp[t])*v_sc[d])
+                    expected_v[h,local,d]=np.float16(np.float32((np.float32(vq)*v_sr[t]+v_zp[t])*v_sc[d]))
         write(a.output_dir/f"page_{page}_k_expected_f16.bin",expected_k)
         write(a.output_dir/f"page_{page}_v_expected_f16.bin",expected_v)
     print(f"exported FWHT inputs/expectations and {len(PAGES)} selected pages x {HEADS} heads")
