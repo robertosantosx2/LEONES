@@ -34,7 +34,7 @@ struct SnapshotState {
 class SnapshotCodec {
 public:
     static constexpr std::uint32_t format_version = 1;
-    static constexpr std::size_t header_bytes = 64;
+    static constexpr std::size_t header_bytes = 72;
 
     static std::vector<std::uint8_t> encode(const SnapshotState& state) {
         validate(state);
@@ -162,7 +162,7 @@ private:
         return a.head_dim==b.head_dim && a.kv_heads==b.kv_heads &&
           a.qsa_layers==b.qsa_layers && a.group_tokens==b.group_tokens &&
           a.sink_tokens==b.sink_tokens && a.record_bytes_per_tile==b.record_bytes_per_tile &&
-          a.fp16_bytes_per_token==b.fp16_bytes_per_token;
+          a.fp16_bytes_per_token==b.fp16_bytes_per_token && a.k_bits==b.k_bits && a.v_bits==b.v_bits;
     }
     static std::size_t checked_mul(std::size_t a,std::size_t b) {
         if (a && b>std::numeric_limits<std::size_t>::max()/a) throw std::length_error("snapshot size overflow");
@@ -175,7 +175,7 @@ private:
     static void validate(const SnapshotState&s) {
         const auto&g=s.geometry;
         if(!g.head_dim||!g.kv_heads||!g.qsa_layers||!g.group_tokens||!g.sink_tokens||
-           !g.record_bytes_per_tile||!g.fp16_bytes_per_token||s.tail_tokens>=g.group_tokens)
+           !g.record_bytes_per_tile||!g.fp16_bytes_per_token||g.k_bits!=4||g.v_bits!=2||s.tail_tokens>=g.group_tokens)
             throw std::invalid_argument("invalid KVarN snapshot geometry or tail");
         if(s.sink.size()!=checked_mul(g.sink_tokens,g.fp16_bytes_per_token))
             throw std::invalid_argument("KVarN snapshot sink size mismatch");
