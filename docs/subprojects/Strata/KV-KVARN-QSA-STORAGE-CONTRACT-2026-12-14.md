@@ -275,3 +275,41 @@ Before CUDA runtime work, specify and test:
 6. Pinned-host-memory pressure and cleanup/lifetime: `kv_host_alloc` memory lives with the process; KVarN's reduced record size does not remove the FP16 sink, tail staging, snapshots or temporary encode scratch.
 
 This is source-level analysis only. No Strata runtime code, allocator modification, CUDA execution, or hardware validation has been performed.
+
+
+## 13. LEONES host-only snapshot codec contract
+
+The first snapshot model is now implemented under
+`research/experiments/strata-kvarn-k4v2-20261214/reference/`:
+
+- `kvarn_qsa_snapshot.hpp`: versioned K4V2/G128 snapshot envelope and strict
+  decode/restore/prefix contract.
+- `kvarn_qsa_snapshot_test.cpp`: round-trip, corruption, truncation,
+  transactional restore, prefix-boundary and session-swap tests.
+
+Version 1 uses a 72-byte little-endian header with magic/version, explicit
+K4/V2 bit widths, D=256, two KV heads, ten QSA layers, G=128, 128-token FP16
+sink, canonical bytes per tile, FP16 bytes per token, committed extent, tile
+count, and incomplete-tail length. The payload is FP16 sink, complete packed
+tile records (including KVarN metadata), FP16 incomplete tail, and CRC32.
+
+Decode rejects unsupported versions, geometry/preset mismatches, nonzero
+reserved fields, inconsistent committed extents, malformed tile/tail sizes,
+truncation, trailing bytes, and checksum errors. Restore is transactional:
+the destination changes only after the complete candidate has decoded and
+validated.
+
+Prefix restore can retain complete packed tiles. If the requested prefix ends
+inside a published tile, the caller must supply the exact KVarN decoder to
+materialize the selected prefix into FP16 tail staging; the snapshot model does
+not duplicate or approximate KVarN decode. Prefixes inside the existing
+incomplete tail reuse its FP16 staging bytes. Prefixes cannot split the FP16
+sink or exceed the committed extent.
+
+This is a CPU-only serialization contract simulator. It does not prove Strata
+snapshot ABI compatibility, page-oriented snapshot copy behavior, pinned-host
+allocation lifetime, mode-1 CLOCK reset, selected-lane CUDA refill, MTP ring
+restore, Radix CoW, or concurrent restore safety. Runtime restore must
+invalidate all resident generations and repopulate selected lanes from the
+restored canonical records. The MTP draft ring remains a separate format and
+is intentionally not converted by this model.
