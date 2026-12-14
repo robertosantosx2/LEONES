@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Host-side KVarN tile <-> Strata QSA page mapping and commit-state reference.
+// All byte accounting is checked and the declared stride is derived from K4V2 geometry.
 #pragma once
 #include <cstddef>
 #include <cstdint>
