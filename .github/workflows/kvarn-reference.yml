@@ -1,0 +1,33 @@
+name: KVarN K4V2 CPU reference
+
+on:
+  push:
+    branches:
+      - research/strata-kvarn-k4v2-design-2026-12-14
+    paths:
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/**
+      - .github/workflows/kvarn-reference.yml
+  pull_request:
+    paths:
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/**
+      - .github/workflows/kvarn-reference.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-reference -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+      - name: Build
+        run: cmake --build build-kvarn-reference --parallel 2
+      - name: Test
+        run: ctest --test-dir build-kvarn-reference --output-on-failure
