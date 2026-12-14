@@ -227,15 +227,15 @@ La existencia de estos enlaces no implica revisión, compatibilidad, licencia ap
 ## 9. Checkpoint HDAE
 
 - **Autoridad:** dirección humana del proyecto LEONES; esta ficha no altera prioridades globales.
-- **Fase activa:** G0 — investigación y especificación.
+- **Fase activa:** G0 — investigación y especificación, con un prototipo clean-room Phase 1 ya publicado en el repositorio independiente SGF-RS.
 - **Rama:** `research/semantic-gravity-fields-2026-12-14`.
 - **Base:** `main` en el momento de crear la rama.
 - **Cambios permitidos:** documentación de investigación, especificación, scripts y prototipo independiente dentro de esta línea.
 - **No autorizado por esta gate:** cambios en TensorFold upstream, releases, distribución comercial o claims de compatibilidad general.
 - **Condición de parada:** antes de integrar un algoritmo sujeto a patente/licencia incierta; antes de cambiar el runtime objetivo; o si el diseño exige descartar datos originales.
-- **Siguiente paso:** completar el análisis algorítmico del PDF y la auditoría de candidatos externos; después presentar G0 para revisión antes de iniciar implementación sustancial.
+- **Siguiente paso:** validar SGF-RS en MSI con el script de bajo impacto; después ejecutar barridos de error sintético y diseñar un adaptador de modelo solo si los resultados lo justifican.
 
-**Estado honesto:** documentación creada; algoritmo no reproducido; código SGF no implementado; benchmarks no ejecutados; TensorFold no modificado.
+**Estado honesto:** investigación documentada y prototipo matemático independiente Phase 1 publicado en [robertosantosx2/sgf-rs](https://github.com/robertosantosx2/sgf-rs); CI GitHub PASS; algoritmo original no reproducido; MSI/hardware/model benchmarks no ejecutados; TensorFold no modificado.
 
 
 ## 10. Profundización algorítmica y clean-room
