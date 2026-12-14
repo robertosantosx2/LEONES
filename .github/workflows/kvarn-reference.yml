@@ -33,3 +33,38 @@ jobs:
         run: cmake --build build-kvarn-reference --parallel 2
       - name: Test
         run: ctest --test-dir build-kvarn-reference --output-on-failure
+
+  upstream-golden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned Huawei KVarN source
+        uses: actions/checkout@v4
+        with:
+          repository: huawei-csl/KVarN
+          ref: 9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428
+          path: KVarN
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU fixture dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Generate upstream K4V2 golden fixture
+        run: |
+          python research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py \
+            --kvarn-root KVarN \
+            --device cpu \
+            --output artifacts/kvarn_k4v2_golden.npz
+      - name: Upload golden fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: kvarn-k4v2-upstream-golden
+          path: |
+            artifacts/kvarn_k4v2_golden.npz
+            artifacts/kvarn_k4v2_golden.npz.json
+          if-no-files-found: error
+          retention-days: 30
