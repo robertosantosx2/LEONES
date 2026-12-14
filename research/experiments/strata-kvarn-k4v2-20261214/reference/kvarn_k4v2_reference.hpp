@@ -153,15 +153,20 @@ struct Balanced {
 inline float sample_std(const std::vector<float>& x, std::size_t begin,
                         std::size_t stride, std::size_t n) {
     if (n < 2) return 0.0f;
-    double mean = 0.0;
-    for (std::size_t i = 0; i < n; ++i) mean += x[begin + i * stride];
-    mean /= static_cast<double>(n);
-    double sum = 0.0;
+    // Welford in FP32, matching the reference's float32 tensor statistics
+    // more closely than accumulating in double precision.
+    float mean = 0.0f;
+    float m2 = 0.0f;
+    std::size_t count = 0;
     for (std::size_t i = 0; i < n; ++i) {
-        const double d = x[begin + i * stride] - mean;
-        sum += d * d;
+        const float value = x[begin + i * stride];
+        ++count;
+        const float delta = value - mean;
+        mean += delta / static_cast<float>(count);
+        const float delta2 = value - mean;
+        m2 += delta * delta2;
     }
-    return static_cast<float>(std::sqrt(sum / static_cast<double>(n - 1)));
+    return std::sqrt(std::max(0.0f, m2 / static_cast<float>(n - 1)));
 }
 
 inline float imbalance(const std::vector<float>& x, std::size_t rows, std::size_t cols) {
@@ -197,9 +202,7 @@ inline Balanced variance_normalize(const std::vector<float>& input,
     };
     for (unsigned it = 0; it < iterations; ++it) {
         for (std::size_t c = 0; c < cols; ++c) {
-            std::vector<float> column(rows);
-            for (std::size_t r = 0; r < rows; ++r) column[r] = cur[r * cols + c];
-            const float s = std::clamp(sample_std(column, 0, 1, rows), std_min, std_max);
+            const float s = std::clamp(sample_std(cur, c, cols, rows), std_min, std_max);
             log_col[c] = std::clamp(log_col[c] + std::log(s), log_min, log_max);
         }
         recompute();
