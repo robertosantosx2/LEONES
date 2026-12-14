@@ -178,11 +178,49 @@ private:
         if (b>std::numeric_limits<std::size_t>::max()-a) throw std::length_error("snapshot size overflow");
         return a+b;
     }
+    static std::uint64_t checked_u64_mul(std::uint64_t a, std::uint64_t b) {
+        if (a && b > std::numeric_limits<std::uint64_t>::max() / a)
+            throw std::length_error("snapshot geometry byte-size overflow");
+        return a*b;
+    }
+    static std::uint64_t checked_u64_add(std::uint64_t a, std::uint64_t b) {
+        if (b > std::numeric_limits<std::uint64_t>::max() - a)
+            throw std::length_error("snapshot geometry byte-size overflow");
+        return a+b;
+    }
+    static std::uint64_t expected_record_bytes_per_tile(const SnapshotGeometry& g) {
+        const std::uint64_t d=g.head_dim, group=g.group_tokens;
+        const std::uint64_t matrix=checked_u64_mul(d,group);
+        const std::uint64_t metadata=checked_u64_mul(
+            checked_u64_add(checked_u64_mul(d,3),checked_u64_mul(group,3)),2);
+        const std::uint64_t raw=checked_u64_add(checked_u64_add(matrix/2,matrix/4),metadata);
+        std::uint64_t aligned=0;
+        if (d < 256) aligned=checked_u64_mul(checked_u64_add(raw,7)/8,8);
+        else {
+            const std::uint64_t slot=checked_u64_add(raw,group-1)/group;
+            std::uint64_t power=1;
+            while(power<slot) {
+                if(power>std::numeric_limits<std::uint64_t>::max()/2)
+                    throw std::length_error("snapshot aligned record size overflow");
+                power*=2;
+            }
+            aligned=checked_u64_mul(power,group);
+        }
+        return checked_u64_mul(checked_u64_mul(aligned,g.kv_heads),g.qsa_layers);
+    }
+    static std::uint64_t expected_fp16_bytes_per_token(const SnapshotGeometry& g) {
+        return checked_u64_mul(checked_u64_mul(
+            checked_u64_mul(g.head_dim,g.kv_heads),g.qsa_layers),4);
+    }
     static void validate(const SnapshotState&s) {
         const auto&g=s.geometry;
         if(!g.head_dim||!g.kv_heads||!g.qsa_layers||!g.group_tokens||!g.sink_tokens||
-           !g.record_bytes_per_tile||!g.fp16_bytes_per_token||g.k_bits!=4||g.v_bits!=2||s.tail_tokens>=g.group_tokens)
+           !g.record_bytes_per_tile||!g.fp16_bytes_per_token||g.k_bits!=4||g.v_bits!=2||
+           g.group_tokens%2!=0||g.head_dim%4!=0||s.tail_tokens>=g.group_tokens)
             throw std::invalid_argument("invalid KVarN snapshot geometry or tail");
+        if (g.record_bytes_per_tile != expected_record_bytes_per_tile(g) ||
+            g.fp16_bytes_per_token != expected_fp16_bytes_per_token(g))
+            throw std::invalid_argument("KVarN snapshot byte strides disagree with geometry");
         if(s.sink.size()!=checked_mul(g.sink_tokens,g.fp16_bytes_per_token))
             throw std::invalid_argument("KVarN snapshot sink size mismatch");
         if(s.tiles.size()>std::numeric_limits<std::uint64_t>::max()/g.group_tokens)
