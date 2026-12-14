@@ -24,7 +24,14 @@ inline DecodedLane decode_selected_lane(const EncodedTile& tile,
     const std::size_t D = c.head_dim, G = c.group;
     if (c.key_bits != 4 || c.value_bits != 2)
         throw std::invalid_argument("selected-lane decoder supports K4V2 only");
-    if (tile.bytes.size() != l.aligned_bytes || l.aligned_bytes == 0)
+    const Layout expected = make_layout(c);
+    if (l.k_packed != expected.k_packed || l.k_s_col != expected.k_s_col ||
+        l.k_zp != expected.k_zp || l.k_s_row != expected.k_s_row ||
+        l.v_packed != expected.v_packed || l.v_s_col != expected.v_s_col ||
+        l.v_s_row != expected.v_s_row || l.v_zp != expected.v_zp ||
+        l.raw_bytes != expected.raw_bytes || l.aligned_bytes != expected.aligned_bytes)
+        throw std::invalid_argument("canonical KVarN layout offsets disagree with tile geometry");
+    if (tile.bytes.size() != expected.aligned_bytes || expected.aligned_bytes == 0)
         throw std::invalid_argument("invalid canonical KVarN record size");
     if (lane_tokens == 0 || lane_offset > G || lane_tokens > G - lane_offset)
         throw std::out_of_range("selected KVarN lane outside tile");
