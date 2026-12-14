@@ -3,6 +3,7 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <stdexcept>
 
 namespace leones::kvarn::qsa {
@@ -24,13 +25,43 @@ struct PageLocation {
     std::size_t lane_offset = 0;  // first token within the 128-token tile
 };
 
+inline std::size_t mapping_checked_mul(std::size_t a, std::size_t b) {
+    if (a && b > std::numeric_limits<std::size_t>::max() / a)
+        throw std::length_error("KVarN/QSA geometry byte count overflow");
+    return a * b;
+}
+inline std::size_t mapping_checked_add(std::size_t a, std::size_t b) {
+    if (b > std::numeric_limits<std::size_t>::max() - a)
+        throw std::length_error("KVarN/QSA geometry byte count overflow");
+    return a + b;
+}
+inline std::size_t expected_k4v2_record_bytes(const Geometry& g) {
+    if (g.head_dim % 4 || g.group_tokens % 2)
+        throw std::invalid_argument("K4V2 geometry is not byte aligned");
+    const auto matrix = mapping_checked_mul(g.head_dim, g.group_tokens);
+    const auto packed = mapping_checked_add(matrix / 2, matrix / 4);
+    const auto metadata = mapping_checked_mul(
+        mapping_checked_mul(mapping_checked_add(g.head_dim, g.group_tokens), 3), 2);
+    const auto raw = mapping_checked_add(packed, metadata);
+    if (g.head_dim < 256)
+        return mapping_checked_mul(mapping_checked_add(raw, 7) / 8, 8);
+    const auto slot = mapping_checked_add(raw, g.group_tokens - 1) / g.group_tokens;
+    std::size_t power = 1;
+    while (power < slot) {
+        if (power > std::numeric_limits<std::size_t>::max() / 2)
+            throw std::length_error("KVarN/QSA aligned record size overflow");
+        power *= 2;
+    }
+    return mapping_checked_mul(power, g.group_tokens);
+}
 inline void validate(const Geometry& g) {
     if (!g.group_tokens || !g.page_tokens || !g.sink_tokens ||
         g.group_tokens % g.page_tokens || g.sink_tokens % g.page_tokens ||
         !g.kv_heads || !g.head_dim || !g.qsa_layers || !g.record_bytes_per_head)
         throw std::invalid_argument("invalid KVarN/QSA page geometry");
+    if (g.record_bytes_per_head != expected_k4v2_record_bytes(g))
+        throw std::invalid_argument("record stride disagrees with K4V2 geometry");
 }
-
 inline PageLocation map_page(std::size_t page_id, const Geometry& g = {}) {
     validate(g);
     const std::size_t sink_pages = g.sink_tokens / g.page_tokens;
@@ -54,23 +85,30 @@ inline PageLocation map_cell(std::size_t cell, const Geometry& g = {}) {
 
 inline std::size_t resident_fp16_page_bytes(const Geometry& g = {}) {
     validate(g);
-    return g.page_tokens * g.kv_heads * g.head_dim * sizeof(std::uint16_t) * 2;
+    return mapping_checked_mul(mapping_checked_mul(mapping_checked_mul(
+        g.page_tokens, g.kv_heads), g.head_dim), std::size_t{4});
 }
 
 inline std::size_t q4_0_page_bytes(const Geometry& g = {}) {
     validate(g);
     // ggml block_q4_0 = 18 bytes for each 32 values, for both K and V.
-    return g.page_tokens * g.kv_heads * (g.head_dim / 32) * 18 * 2;
+    if (g.head_dim % 32)
+        throw std::invalid_argument("Q4_0 page head_dim must be divisible by 32");
+    return mapping_checked_mul(mapping_checked_mul(mapping_checked_mul(
+        g.page_tokens, g.kv_heads), g.head_dim / 32), std::size_t{36});
 }
 
 inline std::size_t canonical_tile_bytes_per_layer(const Geometry& g = {}) {
     validate(g);
-    return g.kv_heads * g.record_bytes_per_head;
+    return mapping_checked_mul(g.kv_heads, g.record_bytes_per_head);
 }
 
 inline std::size_t canonical_bytes_per_token(const Geometry& g = {}) {
     validate(g);
-    return g.qsa_layers * canonical_tile_bytes_per_layer(g) / g.group_tokens;
+    const auto total = mapping_checked_mul(g.qsa_layers, canonical_tile_bytes_per_layer(g));
+    if (total % g.group_tokens)
+        throw std::invalid_argument("canonical KVarN bytes are not integral per token");
+    return total / g.group_tokens;
 }
 
 // Models committed-token publication. Draft writes are pending until accepted;
