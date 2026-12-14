@@ -1,0 +1,132 @@
+# Strata QSA ↔ KVarN K4V2 — storage contract audit
+
+**Date:** 2026-12-14  
+**Status:** source audit and proposed contract; no Strata runtime code changed.  
+**Strata source revision audited:** `Niko1221/Strata@68d642db54d4e41054f74ff09d9d173dbcaa446d`.  
+**KVarN reference:** `huawei-csl/KVarN@9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428`.  
+**Prerequisite:** the LEONES C++ K4V2 reference has exact upstream golden parity for D=256/G=128 (see [REFERENCE.md](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/REFERENCE.md)).
+
+## 1. Pin the intended Strata geometry
+
+Do not confuse the Qwen4-35B-A3B target with Strata's default Qwen3.8-Flash-Next geometry.
+
+The audited `q4_lite` geometry is documented in `engine/include/strata/core/geometries/q4_lite.hpp` and is the geometry used by the Qwen4-35B-A3B runbook:
+
+- 40 trunk layers, with the in-file MTP block separated from the trunk.
+- `full_attention_interval=4`: 10 QSA/full-attention layers.
+- 2 KV heads, head dimension 256.
+- QSA page size 4 cells; indexer block size 4 cells.
+- QSA query-head count differs by model geometry; KV storage depends on the two KV heads and D=256.
+
+The default `geometry.hpp` describes Qwen3.8-Flash-Next (48 trunk layers / 12 QSA layers). That default is not the Qwen4-35B-A3B target and must not be used for KVarN memory totals. The q4_lite geometry header calls itself a synthetic scaled target; the Qwen4-35B-A3B runbook is the operational evidence for the 10-layer cache geometry. Verify the exact selected geometry/build configuration before implementing.
+
+## 2. Existing QSA storage and streaming invariants
+
+Audited source files:
+
+- `engine/include/strata/kernels/qsa.hpp`
+- `engine/include/strata/kernels/kv_stream.hpp`
+- `engine/include/strata/kernels/kv_q4.hpp`
+- `engine/include/strata/kernels/kv_q8.hpp`
+- `engine/src/kernels/cuda/kv_q4.cu`
+- `engine/src/kernels/cuda/kv_stream.cu`
+
+The relevant contracts are:
+
+1. Logical QSA KV storage is paged, with the base layout `[page][kv_head][page_size][head_dim]`; a logical page resolves through `page_table` to a physical VRAM slot.
+2. With streaming enabled, pinned/device-mapped host storage is authoritative. Append kernels always write the host copy and write the VRAM slot only when the page is resident.
+3. `kv_stream_resolve` receives selected logical cell IDs, derives distinct page IDs using `cell / page_size`, marks hits, claims misses, evicts via CLOCK, updates the page table, then refills the selected slots.
+4. Existing `runs_of()` copies whole page-sized byte runs for FP16, INT8, Q4_0 and K8V4. It assumes host and VRAM representations have the same page granularity and byte layout.
+5. The Q4 gather path reads one selected cell through the page table and writes dequantized FP16 K/V into contiguous attention scratch. The attention consumer does not read the canonical host store directly.
+6. QSA selection IDs are ascending and unique; the resolver uses this to avoid duplicate page lookups within one query.
+7. QSA indexer state (raw tail, pooled keys, indexer selection) is separate from the K/V cache. KVarN should not quantize or rewrite indexer keys.
+
+These invariants mean a KVarN tile cannot simply be registered as another ordinary `KvFormat`: its canonical host unit is 128 tokens, while QSA's residency/eviction unit is four tokens.
+
+## 3. Required page-to-tile mapping
+
+KVarN's first 128 tokens are the FP16 sink. The subsequent compressed tiles each cover 128 tokens. QSA pages cover four tokens, so:
+
+- One KVarN tile = 128 / 4 = **32 QSA pages**.
+- The sink = 128 / 4 = **32 FP16 QSA pages**.
+- For logical page `p`:
+  - if `p < 32`, it belongs to the FP16 sink;
+  - otherwise `r = p - 32`, `tile_id = r / 32`, `tile_page = r % 32`;
+  - the four-token lane begins at `lane_offset = tile_page * 4` within that tile.
+
+A selected cell `id` first maps to QSA page `p = id / 4`, then to either sink page or `(tile_id, lane_offset)`. Keep this mapping explicit and unit-tested; do not reinterpret a four-token QSA page as an independently quantized KVarN record.
+
+## 4. Canonical host format versus resident page format
+
+**Canonical host representation (proposed):**
+
+- Store complete immutable upstream KVarN records per KV head and tile.
+- D=256/G=128 record = 32,768 bytes per head, including alignment.
+- Two KV heads = 64 KiB per tile per QSA layer.
+- Ten QSA layers = 640 KiB per 128-token tile across the model, or 5,120 bytes/token.
+- At 256K tokens, this is 1.25 GiB of aligned compressed K/V, before sink, tail, page tables and allocator overhead.
+
+**VRAM residency representation (proposed first correctness path):**
+
+- Keep the existing QSA page table and four-token residency slots.
+- On a selected-page miss, read the corresponding packed KVarN tile from the canonical host store and dequantize only the requested four-token lane for both KV heads into the existing FP16 page slot.
+- The QSA gather/attention interface can then remain FP16 and page-based.
+- Sink pages and incomplete final-tile pages are copied from their FP16 canonical staging storage instead of KVarN dequantization.
+
+A fully dequantized resident page costs:
+`4 tokens × 2 KV heads × 256 dims × 2 bytes × (K + V) = 8,192 bytes`
+per page per QSA layer. By comparison, the current Q4_0 page uses:
+`4 × 2 × 144 × 2 = 2,304 bytes`
+per page per layer. Thus the simple FP16-resident KVarN path consumes 3.56× the VRAM per resident page compared with Q4_0. This is a material trade-off: KVarN reduces canonical host KV versus Q4_0 by about 11.1%, but it does not automatically reduce the resident VRAM footprint if selected lanes are expanded to FP16.
+
+A later fused gather/attention path could consume packed KVarN directly and avoid the FP16 page expansion, but it is not part of the first correctness milestone.
+
+## 5. Append, tile flush and speculative lifecycle
+
+The current QSA append kernels accept one token or a prompt span and write each cell immediately to host and resident storage. KVarN cannot quantize each four-token page independently because the upstream normalization and quantization operate over the complete 128-token tile.
+
+Required state machine:
+
+1. First 128 sink tokens remain FP16.
+2. After the sink, append K/V tokens into an FP16 128-token staging tile. If the page is resident, keep its four-token slot coherent with the staging values.
+3. Only when all 128 tokens are committed, run the exact upstream-equivalent KVarN tile encoder and publish the immutable packed tile to canonical host storage.
+4. If any of the tile's 32 pages are resident at flush, update those resident pages from the *decoded quantized tile* or invalidate/refill them under a safe versioned protocol. Leaving pre-quantized FP16 staging values resident would make host and VRAM disagree.
+5. Keep an incomplete tail in FP16 staging. Do not expose uninitialized packed bytes or quantize a partial tile with different normalization semantics.
+6. MTP/DFlash accepted/rejected draft tokens and conversation-cache resume must not commit or roll back half a KVarN tile inconsistently. Prefer a commit boundary that only publishes a tile after the runtime has accepted all its tokens, or implement an explicit snapshot/version for the staging tile and its host/resident pages.
+7. Chunked prefill may cross tile boundaries; the flush must be asynchronous, ordered on the correct stream, and compatible with graph capture. Scratch buffers and destination addresses must be preallocated; no capture-time allocation, CPU synchronization, or hidden host round trip.
+
+The tile publication step is a transactional boundary. It needs explicit ownership/version semantics before a CUDA kernel is written.
+
+## 6. Why generic KV streaming cannot be reused unchanged
+
+The existing `KvHostPools` has fields for FP16, INT8, Q4_0 and K8V4. `runs_of()` describes whole-page copies and `kv_block_bytes()` returns the bytes for one page in the same representation as its resident slot. A KVarN format needs two different sizes and layouts:
+
+- canonical host storage: one 128-token tile, per head, packed plus metadata and alignment;
+- resident slot: one 4-token page, expanded to FP16 (initial path), or later a packed-aware attention representation.
+
+Therefore a new format needs a dedicated resolve/refill path that decodes selected lanes, not a new entry in the generic byte-run table alone. Memory accounting must separately report compressed canonical bytes, FP16 sink, FP16 tail staging, expanded resident pages, temporary tile-encode scratch, and page-table/map overhead.
+
+## 7. Required QSA contract tests before runtime integration
+
+- Page mapping boundaries: cells 0, 3, 4, 127, 128, 131, 132, 255, 256, and the final cell of a tile.
+- Sink transition at exactly 128 committed tokens.
+- Tile boundaries at 128, 256, and 384 tokens; partial tails of 1, 3, 4, 127 tokens.
+- Sparse selected cells mapping to one lane, multiple lanes of one tile, and pages spanning adjacent tiles.
+- Host canonical record -> selected lane dequant -> FP16 resident page equals direct C++ decode for every lane.
+- Evict/refill parity and CLOCK page-table behavior when a tile has resident and nonresident lanes.
+- Append while resident, flush while resident, and append/flush after eviction.
+- MTP/DFlash accept/reject around a tile boundary; conversation resume/ring restore; chunked prefill crossing a boundary.
+- Graph capture/replay with preallocated tile scratch and stable page slots.
+- Exact host/VRAM coherence after tile publication and after rollback.
+
+## 8. Blocking decisions
+
+Do not start Strata runtime code until these are resolved:
+
+1. Where the per-sequence FP16 sink and current incomplete KVarN tile live in the session allocator.
+2. Whether speculative tokens are committed before KVarN tile encoding or require a reversible tile snapshot.
+3. How a tile flush updates/invalidate resident pages without a race with in-flight QSA reads.
+4. Whether FP16-expanded resident pages fit the intended `--kv-resident` budget and whether a packed-aware gather is needed for acceptable VRAM density.
+5. How the model's actual compiled geometry is selected and checked for the Qwen4-35B-A3B run (do not inherit Flash-Next defaults).
+
+The CPU reference and upstream byte parity are now established. The next development unit is a host-side page/tile mapping and state-machine reference plus tests—not CUDA kernels yet.
