@@ -43,4 +43,13 @@ All four workstreams were reviewed and merged into the KVarN research branch thr
 - [KVarN selected-lane QSA decoder](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_lane_decoder.hpp) — direct four-token K4V2 decode and multi-head resident-page assembly; CPU oracle in [PR #327](https://github.com/robertosantosx2/LEONES/pull/327).
 - [KVarN FP16 sink/tail page decoder](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_fp16_pages.hpp) — separate sink and incomplete-tail reader; [PR #331](https://github.com/robertosantosx2/LEONES/pull/331).
 - [KVarN canonical geometry and append hardening](https://github.com/robertosantosx2/LEONES/pull/332) — exact K4V2 record-stride validation and strong accepted-token transaction semantics.
-- [KVarN snapshot geometry validation](https://github.com/robertosantosx2/LEONES/pull/333) — strict snapshot record/FP16 stride checks; host-only, CI pending.
+- [KVarN snapshot geometry validation](https://github.com/robertosantosx2/LEONES/pull/333) — strict snapshot record/FP16 stride checks; GCC/Clang, CTest and upstream golden CI passed.
+
+
+### CUDA/runtime readiness contracts (2026-12-14)
+
+- [CUDA FWHT parity contract](KV-KVARN-CUDA-FWHT-PARITY-CONTRACT-2026-12-14.md) — missing basis/order/FP16 parity gate between Strata's CUDA transform and the KVarN CPU golden reference.
+- [Asynchronous publication contract](KV-KVARN-ASYNC-PUBLICATION-CONTRACT-2026-12-14.md) — accepted-token staging, atomic 128-token publication, generation invalidation, stream/event ordering and graph-replay scratch lifetime.
+- [Pinned-host lifecycle contract](KV-KVARN-PINNED-HOST-LIFECYCLE-CONTRACT-2026-12-14.md) — canonical/sink/tail/resident ownership, checked sizing, registration rollback, restore/swap and in-flight DMA teardown.
+
+These three contracts were reviewed and merged as documentation-only PRs #335–#337. They define implementation gates; they do not claim CUDA, graph-capture, pinned-host or hardware validation.
