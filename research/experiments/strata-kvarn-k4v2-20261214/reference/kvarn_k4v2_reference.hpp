@@ -192,7 +192,7 @@ inline Balanced variance_normalize(const std::vector<float>& input,
         for (std::size_t r = 0; r < rows; ++r)
             for (std::size_t c = 0; c < cols; ++c)
                 cur[r * cols + c] = input[r * cols + c] /
-                    (std::exp(log_col[c]) * std::exp(log_row[r]));
+                    std::exp(log_col[c]) / std::exp(log_row[r]);
     };
     for (unsigned it = 0; it < iterations; ++it) {
         for (std::size_t c = 0; c < cols; ++c) {
@@ -220,7 +220,7 @@ inline Balanced variance_normalize(const std::vector<float>& input,
     out.values.resize(input.size());
     for (std::size_t r = 0; r < rows; ++r)
         for (std::size_t c = 0; c < cols; ++c)
-            out.values[r * cols + c] = input[r * cols + c] / (best_col[c] * best_row[r]);
+            out.values[r * cols + c] = input[r * cols + c] / best_col[c] / best_row[r];
     return out;
 }
 
