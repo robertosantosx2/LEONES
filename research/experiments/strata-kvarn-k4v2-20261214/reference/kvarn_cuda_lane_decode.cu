@@ -5,6 +5,7 @@
 #include <cuda_runtime.h>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 
 namespace leones::kvarn::cuda {
 
@@ -79,11 +80,28 @@ cudaError_t launch_decode_k4v2_qsa_lane(
     K4V2RecordLayout layout, half* out_k, half* out_v,
     unsigned head_dim, unsigned group_tokens, unsigned kv_heads,
     unsigned page_offset, unsigned page_tokens, cudaStream_t stream) {
-    if (!records || !out_k || !out_v || head_dim == 0 || head_dim % 4 != 0 ||
+    if (!records || !out_k || !out_v || head_dim != 256 ||
         group_tokens != 128 || kv_heads == 0 || page_tokens == 0 ||
         page_tokens > 4 || page_offset > group_tokens ||
         page_tokens > group_tokens - page_offset ||
         layout.record_bytes == 0 || record_stride < layout.record_bytes)
+        return cudaErrorInvalidValue;
+
+    const auto fits = [&layout](std::size_t offset, std::size_t bytes) {
+        return offset <= layout.record_bytes &&
+               bytes <= layout.record_bytes - offset;
+    };
+    constexpr std::size_t d = 256;
+    constexpr std::size_t g = 128;
+    constexpr std::size_t half = sizeof(std::uint16_t);
+    if (!fits(layout.k_packed, d * (g / 2)) ||
+        !fits(layout.k_s_col, d * half) ||
+        !fits(layout.k_zp, d * half) ||
+        !fits(layout.k_s_row, g * half) ||
+        !fits(layout.v_packed, g * (d / 4)) ||
+        !fits(layout.v_s_col, d * half) ||
+        !fits(layout.v_s_row, g * half) ||
+        !fits(layout.v_zp, g * half))
         return cudaErrorInvalidValue;
 
     const std::size_t elements = static_cast<std::size_t>(head_dim) * page_tokens;
