@@ -174,3 +174,17 @@ The core `make_layout` path now checks all packed payload, metadata, offset and 
 The selected-lane QSA decoder checks output element extents and requires consistent K/V bit widths across KV heads before assembling a resident page ([PR #344](https://github.com/robertosantosx2/LEONES/pull/344)). The FP16 sink/tail page decoder rejects zero committed extents, page-id multiplication overflow and mismatched K/V source byte extents ([PR #345](https://github.com/robertosantosx2/LEONES/pull/345)).
 
 Validation: all three PRs passed GCC and Clang builds, all CTest targets, pinned Huawei KVarN golden comparison, V1 regression and runtime-v11 regression. This is CPU-only validation; CUDA transforms, device refill, graph capture and Strata runtime remain unvalidated.
+
+
+## CUDA prototypes and snapshot size preflight — 2026-12-15
+
+Two standalone CUDA translation units now compile in the kvarn-cuda-compile GitHub Actions gate:
+
+- kvarn_cuda_fwht.cu: one-block-per-vector normalized 256-point Sylvester FWHT, FP16 input/output. Merged in [PR #347](https://github.com/robertosantosx2/LEONES/pull/347).
+- kvarn_cuda_lane_decode.cu: selected 1–4 token K4V2/G128 lane decode for each KV head, producing FP16 K/V in [kv_head][token][head_dim] order. Merged in [PR #350](https://github.com/robertosantosx2/LEONES/pull/350).
+
+The CUDA workflow compiled both kernels with nvcc in [run #49422192393](https://github.com/robertosantosx2/LEONES/actions/runs/49422192393). The FWHT-only initial gate also passed in [run #49421687165](https://github.com/robertosantosx2/LEONES/actions/runs/49421687165). These are compile-only results; no GPU execution, device-vs-CPU numerical parity, Strata FWHT ordering, graph-capture behavior, runtime integration or performance is established. The kernels remain standalone prototypes.
+
+The snapshot codec now exposes SnapshotCodec::encoded_size(), validating the snapshot and checking all size arithmetic before reserve(); see [PR #349](https://github.com/robertosantosx2/LEONES/pull/349). GCC, Clang, CTest, pinned Huawei golden comparison, V1 and runtime-v11 regression gates passed in [run #49421939520](https://github.com/robertosantosx2/LEONES/actions/runs/49421939520). The CUDA/refill compile PR #350 also passed the full CPU/golden and regression matrix in [run #49422192364](https://github.com/robertosantosx2/LEONES/actions/runs/49422192364), [run #49422192349](https://github.com/robertosantosx2/LEONES/actions/runs/49422192349) and [run #49422192510](https://github.com/robertosantosx2/LEONES/actions/runs/49422192510).
+
+All three implementation PRs are merged into the LEONES KVarN research branch. The selected-lane implementation was first proposed as #348, then rebased as #350 after the concurrent CUDA workflow change caused a merge conflict; #348 was closed as superseded.
