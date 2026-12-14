@@ -1,0 +1,29 @@
+name: KVarN CUDA compile gates
+
+on:
+  pull_request:
+    paths:
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_*.cu
+      - .github/workflows/kvarn-cuda-compile.yml
+  push:
+    branches:
+      - research/strata-kvarn-k4v2-design-2026-12-14
+    paths:
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_*.cu
+      - .github/workflows/kvarn-cuda-compile.yml
+
+permissions:
+  contents: read
+
+jobs:
+  nvcc-compile:
+    runs-on: ubuntu-latest
+    container: nvidia/cuda:12.4.1-devel-ubuntu22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile standalone FWHT kernel
+        run: |
+          nvcc --version
+          nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
+            -c research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_fwht.cu \
+            -o /tmp/kvarn_cuda_fwht.o
