@@ -41,7 +41,8 @@ int main(){
   try{(void)resident_fp16_page_bytes(malformed);}catch(const std::length_error&){bad=true;}
   require(bad,"reject resident page byte overflow");
   bad=false;
-  malformed=g; malformed.head_dim=250;
+  malformed=g; malformed.head_dim=260;
+  malformed.record_bytes_per_head=expected_k4v2_record_bytes(malformed);
   try{(void)q4_0_page_bytes(malformed);}catch(const std::invalid_argument&){bad=true;}
   require(bad,"reject non-block-aligned Q4_0 head dimension");
 
