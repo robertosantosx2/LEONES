@@ -19,6 +19,6 @@ license = "MIT OR Apache-2.0"
 unsafe_code = "forbid"
 
 [workspace.lints.clippy]
-all = "warn"
+all = { level = "warn", priority = -1 }
 # TokenRange construction forbids empty ranges, so an is_empty method is intentionally absent.
 len_without_is_empty = "allow"
