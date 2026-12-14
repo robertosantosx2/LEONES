@@ -8,7 +8,7 @@
 - `kvarn_k4v2_reference.hpp`: tile-level K4V2 transform, packing, metadata and reconstruction.
 - `kvarn_k4v2_reference_test.cpp`: deterministic synthetic tile, layout assertions, FP16 conversion tests, packing-order tests, deterministic serialization and reconstruction metrics.
 - `CMakeLists.txt`: standalone C++17 test target.
-- `../../../.github/workflows/kvarn-reference.yml`: GCC/Clang GitHub Actions job.
+- `../../../../.github/workflows/kvarn-reference.yml`: GCC/Clang GitHub Actions job.
 
 ## Build and run
 
