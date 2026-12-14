@@ -118,6 +118,31 @@ mod tests {
     }
 
     #[test]
+    fn identical_key_field_matches_full_attention() {
+        use sgf_core::{SessionId, TokenPosition, TokenRange};
+        use sgf_field::{MergeWeights, Provenance, SemanticField, TokenObservation};
+
+        let mut field = SemanticField::new(1, 1, 1, MergeWeights::default()).unwrap();
+        for (record_id, position, value) in [(1, 0, 2.0), (2, 1, 4.0)] {
+            field.ingest(TokenObservation {
+                key: vec![2.0],
+                value: vec![value],
+                position: TokenPosition::new(position),
+                provenance: Provenance {
+                    record_id,
+                    session: SessionId::new("bench").unwrap(),
+                    range: TokenRange::new(TokenPosition::new(position), TokenPosition::new(position + 1)).unwrap(),
+                },
+            }).unwrap();
+        }
+        let reference = full_attention(&[0.5], &[vec![2.0], vec![2.0]], &[vec![2.0], vec![4.0]]).unwrap();
+        let candidate = field.attend(&[0.5]).unwrap();
+        let error = attention_error(&reference, &candidate).unwrap();
+        assert!(error.max_absolute_error < 1e-6);
+        assert!(error.mean_squared_error < 1e-12);
+    }
+
+    #[test]
     fn rejects_inconsistent_attention_dimensions() {
         assert!(full_attention(&[1.0], &[vec![1.0]], &[vec![1.0, 2.0]]).is_err());
     }
