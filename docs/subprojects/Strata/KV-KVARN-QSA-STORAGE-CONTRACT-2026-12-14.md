@@ -142,3 +142,18 @@ A small C++17 contract reference now exists at:
 It implements and tests the deterministic page mapping and a minimal committed-token publication state machine. Assertions cover the sink boundary, first and last pages of a tile, transition to the next tile, 8,192-byte expanded FP16 resident page, 2,304-byte Q4_0 resident page, 65,536-byte canonical tile per QSA layer, and 5,120 canonical bytes/token across ten QSA layers. The lifecycle test verifies that 127 committed tokens do not publish, the 128th publishes one tile, rejected draft tokens do not advance the committed state, and the next tile is published only when complete.
 
 The CMake target is part of the existing GCC/Clang CI matrix. In [run #34](https://github.com/robertosantosx2/LEONES/actions/runs/49241822641), Clang configure/build/CTest passed with the new mapping test; GCC and the upstream-golden job were still running when this note was written. This host-side reference is a contract test, not Strata runtime code and not a CUDA implementation.
+
+
+## 10. Attention-basis transform ordering in the existing QSA layer
+
+The `qsa_layer` source shows a useful existing path that KVarN can likely reuse, subject to a parity test:
+
+1. K is RMSNorm-weighted and RoPE-rotated by `normalize_rotate`; V is projected separately and is not RoPE-rotated.
+2. When `st.kv_rot` is enabled, `fwht256_inplace_cuda` rotates both K and V before append.
+3. On decode, the query is FWHT-rotated before attention when `st.kv_rot` is enabled.
+4. The attention output is FWHT-rotated back after attention, because the transform is self-inverse.
+5. The indexer path remains separate and uses its own raw tail / pooled keys.
+
+KVarN's K/V store must operate on the post-RMSNorm/RoPE K and projected V after the same 256-point Hadamard basis transform. The query must use that same basis, and the attention output must be inverse-transformed. This is the same high-level basis contract as the existing rotated Q4_0 path; it is not permission to reuse Q4_0 quantization.
+
+The runtime implementation should add a KVarN state that enables the Q/K/V/output basis transforms while routing append to the 128-token KVarN tile encoder and resolve/refill to the custom page dequantizer. The existing FP16 attention consumer can remain unchanged if resident pages are materialized as FP16. Verify that Strata's `fwht256_cuda` ordering and rounding match the normalized Sylvester Hadamard matrix in the golden fixture before relying on it; the CPU golden comparator currently validates the independent C++ reference, not the CUDA FWHT kernel.
