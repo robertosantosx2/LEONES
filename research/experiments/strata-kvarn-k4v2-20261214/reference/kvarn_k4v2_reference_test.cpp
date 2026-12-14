@@ -39,44 +39,41 @@ int main() {
         require(layout.raw_bytes == 26880, "raw tile bytes");
         require(layout.aligned_bytes == 32768, "aligned tile bytes");
 
-        std::vector<float> k(cfg.head_dim * cfg.group);
+        std::vector<float> k(cfg.group * cfg.head_dim);
         std::vector<float> v(cfg.group * cfg.head_dim);
-        for (std::size_t d = 0; d < cfg.head_dim; ++d)
-            for (std::size_t t = 0; t < cfg.group; ++t) {
-                const float x = static_cast<float>(d * 17 + t * 13);
-                k[d * cfg.group + t] =
-                    0.7f * std::sin(x * 0.013f) + 0.2f * std::cos(x * 0.031f) +
-                    0.001f * static_cast<float>(static_cast<int>(d % 11) - 5);
-            }
         for (std::size_t t = 0; t < cfg.group; ++t)
             for (std::size_t d = 0; d < cfg.head_dim; ++d) {
-                const float x = static_cast<float>(t * 19 + d * 7);
+                const float xk = static_cast<float>(d * 17 + t * 13);
+                const float xv = static_cast<float>(t * 19 + d * 7);
+                k[t * cfg.head_dim + d] =
+                    0.7f * std::sin(xk * 0.013f) + 0.2f * std::cos(xk * 0.031f) +
+                    0.001f * static_cast<float>(static_cast<int>(d % 11) - 5);
                 v[t * cfg.head_dim + d] =
-                    0.6f * std::cos(x * 0.017f) - 0.15f * std::sin(x * 0.043f) +
+                    0.6f * std::cos(xv * 0.017f) - 0.15f * std::sin(xv * 0.043f) +
                     0.002f * static_cast<float>(static_cast<int>(t % 9) - 4);
             }
 
-        const auto encoded = encode_k4v2(k, v, cfg);
+        const auto rotated = rotate_kv(k, v, cfg.group, cfg.head_dim);
+        const auto encoded = encode_k4v2(rotated.k_rotated, rotated.v_rotated, cfg);
         require(encoded.bytes.size() == 32768, "serialized tile size");
-        const auto encoded_again = encode_k4v2(k, v, cfg);
+        const auto encoded_again = encode_k4v2(rotated.k_rotated, rotated.v_rotated, cfg);
         require(encoded.bytes == encoded_again.bytes, "deterministic encoding");
         for (std::size_t i = layout.raw_bytes; i < layout.aligned_bytes; ++i)
             require(encoded.bytes[i] == 0, "alignment padding must be zero");
         const auto decoded = decode_k4v2(encoded);
+        const auto restored = inverse_rotate_kv(decoded, cfg.head_dim, cfg.group);
         double k_sq = 0.0, v_sq = 0.0, k_ref = 0.0, v_ref = 0.0;
         for (std::size_t i = 0; i < k.size(); ++i) {
-            const double e = static_cast<double>(decoded.k_rotated[i]) - k[i];
+            const double e = static_cast<double>(restored.first[i]) - k[i];
             k_sq += e * e; k_ref += static_cast<double>(k[i]) * k[i];
         }
         for (std::size_t i = 0; i < v.size(); ++i) {
-            const double e = static_cast<double>(decoded.v_rotated[i]) - v[i];
+            const double e = static_cast<double>(restored.second[i]) - v[i];
             v_sq += e * e; v_ref += static_cast<double>(v[i]) * v[i];
         }
         const double k_rel = std::sqrt(k_sq / k_ref);
         const double v_rel = std::sqrt(v_sq / v_ref);
         require(std::isfinite(k_rel) && std::isfinite(v_rel), "finite reconstruction error");
-        // Deliberately no quality threshold here: acceptance limits must be
-        // calibrated against upstream golden vectors and Strata's Q4_0 baseline.
 
         // Explicit low-bit ordering: first value occupies least-significant bits.
         std::vector<std::uint32_t> q4{1, 2, 3, 4};
