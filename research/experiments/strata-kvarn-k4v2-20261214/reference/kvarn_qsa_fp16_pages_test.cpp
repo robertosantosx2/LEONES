@@ -24,5 +24,6 @@ int main(){try{
  bool bad=false;try{(void)decode_tail_page(tk,tv,H,D,5,2);}catch(const std::out_of_range&){bad=true;}req(bad,"reject tail page beyond committed extent");
  bad=false;try{(void)decode_sink_page(sk,sv,H,D,128,32);}catch(const std::out_of_range&){bad=true;}req(bad,"reject sink page overflow");
  bad=false;try{(void)decode_tail_page(tk,tv,H,D,5,0,0);}catch(const std::invalid_argument&){bad=true;}req(bad,"reject zero page size");
+ bad=false;try{(void)decode_fp16_page({}, {}, 2, D, static_cast<std::size_t>(-1), 0, 4);}catch(const std::length_error&){bad=true;}req(bad,"reject source extent multiplication overflow before byte-size use");
  std::cout<<"KVarN FP16 sink/tail page decoder: PASS\n";return 0;
 }catch(const std::exception&e){std::cerr<<"KVarN FP16 sink/tail page decoder: FAIL: "<<e.what()<<"\n";return 1;}}
