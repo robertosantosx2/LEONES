@@ -1,6 +1,6 @@
 # KVarN K4V2 CPU reference — LEONES
 
-**State:** initial C++17 implementation; GCC and Clang builds/tests PASS in [GitHub Actions run #15](https://github.com/robertosantosx2/LEONES/actions/runs/49239228997). The workflow now also checks out the pinned Huawei source and generates a CPU-only upstream golden artifact. Numerical comparison is still pending.  
+**State (2026-12-14):** C++17 self-tests PASS on GCC and Clang. The pinned upstream fixture was generated successfully in [GitHub Actions run #21](https://github.com/robertosantosx2/LEONES/actions/runs/49240354295). Artifact: `kvarn-k4v2-upstream-golden` (ID `16729690009`, 598,200 bytes; expires 2027-01-13). NPZ SHA-256: `d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b`. **C++ versus upstream parity has not yet been tested.**  
 **Preset:** `kvarn_k4v2_g128`, `D=256`, `G=128`, `K_BITS=4`, `V_BITS=2`, `sinkhorn_iters=8`.
 
 ## Files
@@ -33,7 +33,7 @@ CPU-only; no CUDA, PyTorch, vLLM or Strata dependency.
 
 ## Explicit limitations
 
-1. No upstream golden fixture has been imported. The synthetic test is internal consistency/layout coverage, not byte-for-byte upstream parity.
+1. An upstream golden fixture now exists, but no C++ comparison has been completed. The synthetic test remains internal consistency/layout coverage, not byte-for-byte upstream parity.
 2. CPU FP32 reductions and summation order may differ from PyTorch/Triton and cuBLAS, even though rotate-on-write models FP16 operands/output.
 3. Optional `KVARN_RTN_QUANTILE` clipping is not implemented; default min/max RTN only.
 4. Only K4V2 is implemented; do not infer general bit-width or arbitrary-shape support.
@@ -50,8 +50,16 @@ python research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstre
   --output /tmp/kvarn_k4v2_golden.npz
 ```
 
-The NPZ contains raw and rotated K/V, Hadamard matrix, Sinkhorn-balanced tiles and scales, unpacked integer codes, FP16 metadata, and the final aligned storage record. A JSON manifest records shapes, dtypes, source commit, byte counts and SHA-256. The GitHub Actions `upstream-golden` job generates this fixture from the pinned source commit and uploads it as the `kvarn-k4v2-upstream-golden` artifact. The artifact has not yet been compared against the C++ reference.
+The NPZ contains raw and rotated K/V, Hadamard matrix, Sinkhorn-balanced tiles and scales, unpacked integer codes, FP16 metadata, and the final aligned storage record. A JSON manifest records shapes, dtypes, source commit, byte counts and SHA-256. The GitHub Actions `upstream-golden` job generates this fixture from the pinned source commit and uploads it as the `kvarn-k4v2-upstream-golden` artifact. Run #21 completed successfully. The artifact contains 20 arrays: raw K/V, FP16 Hadamard and rotated K/V, Sinkhorn balanced matrices and factors, unpacked K4/V2 codes, FP16 metadata, and the 32,768-byte aligned record. Manifest: D=256, G=128, K4/V2, 8 iterations, raw=26,880 bytes, aligned=32,768 bytes, CPU device. NPZ SHA-256: `d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b`.
 
 ## Next gate
 
 Generate the upstream fixture and compare the C++ implementation field-by-field before CUDA work. Numerical tolerances must account for the upstream FP16 GEMM and backend reduction order; no arbitrary quality threshold is accepted.
+
+
+## CI debugging record
+
+- Run #18 exposed a shape/broadcasting bug: Sinkhorn returned scale tensors shaped `[N,1,C]` and `[N,R,1]`, but the batched store helpers expected `[N,C]` and `[N,R]`. Concatenation expanded metadata and produced 353,024 bytes instead of 26,880.
+- The generator now explicitly squeezes those singleton dimensions before calling the K/V store helpers.
+- Run #21 confirms the corrected generator produces the expected upstream record size and uploads the golden artifact. GCC and Clang jobs also pass in that run.
+- This is fixture-generation success only. No parity claim is made until the C++ reference consumes the same fixture and compares intermediate tensors, metadata, packed codes and final bytes.
