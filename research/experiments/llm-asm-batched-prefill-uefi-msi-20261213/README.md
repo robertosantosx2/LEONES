@@ -284,3 +284,51 @@ The measured result supports retaining `batch=32` as the default: it nearly doub
 The exact-head OVMF/KVM runtime gate is now **PASS** for model loading, kernel startup, prompt inference and repeated `/bench` execution. This does not close unrelated #268 retry-cleanup runtime validation or #271 expert-offload hardware/runtime gates.
 
 No source code was changed by this benchmark. PR #270 remains open and draft; no merge was performed.
+
+
+## 10. 2026-12-14 addendum — reconciled current-main PR #298 exact-head runtime and A/B
+
+This section is separate from Section 9: **all measurements below belong to PR #298 head `207033f2365c681ffcdc9cf2278add06f3ce6080`, not the earlier PR #270 head `87a6b372...`.** The PR #270 measurements above remain historical evidence for that older source revision.
+
+### Exact source and validation identity
+
+- Repository: [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm)
+- PR: [#298](https://github.com/alesha-pro/llm.asm/pull/298)
+- Branch: `robertosantosx2:research/batched-prefill-mainline-reconcile-20261214`
+- Head: `207033f2365c681ffcdc9cf2278add06f3ce6080`
+- Base: current `main`, `a0c042172bed5c029fd616431b9a9932c68e557c`
+- GitHub CI and CodeQL: completed successfully on this exact head.
+- Native MSI validation on this exact head: `make -j4 all`, `make check-all` and `make test-bb-failures` passed. The test target covered tied/untied parity, Q8/Q1 batch boundaries, forced allocation failures, odd-GQA ratio 3 and invalid Q1_0 headers.
+- UEFI artifact SHA-256: `0c046bab753d86057d8802b93d58580052fb502fd7f43600569504036e9d9a2d`.
+- Runtime ESP and serial boot evidence were isolated under `~/logs/llm298-ovmf-207033f`; the interactive A/B run used `~/logs/llm298-ovmf-207033f-interactive`.
+
+### Exact-head OVMF/KVM boot and model load
+
+- Host: MSI Thin 15 B12UC, Intel Core i7-12650H (AVX2+FMA).
+- Firmware/runtime: OVMF 4M, QEMU/KVM, 8 GiB configured guest RAM, 2 vCPU.
+- Model: Qwen3-4B Q8_0, 4,284,422,336 bytes, 36 layers.
+- Context: 1024.
+- The UEFI loader found the model, validated the `.asmbin` header, loaded it, and transferred control through `ExitBootServices`.
+- Kernel reported both vCPUs online (2/2), 4094 MiB guest RAM, 19 MiB arena and reached the interactive chat prompt.
+- `/status` returned `ready=true`, `cores=2`, `context_capacity=1024`.
+- The interactive VM was shut down with `/quit`; QEMU exit code was 0 and no QEMU process remained.
+
+### Reconciled-head batch=1 vs batch=32 benchmark
+
+The same exact #298 EFI/kernel/model/host/2-vCPU/context setup was used. The benchmark prompt was 25 tokens and each run generated 64 tokens. The batch=1 results are the four comparable repetitions from the earlier #298 session; one additional earlier run had a different 15-token/31-token workload and is excluded from the controlled mean. The batch=32 configuration was run six times, all with the same 25/64 token counts.
+
+| Mode | Prefill tok/s (runs) | Mean prefill | Decode tok/s (runs) | Mean decode |
+|---|---|---:|---|---:|
+| `batch=1` | 9.35, 9.51, 9.48, 9.21 | **9.39** | 8.45, 8.45, 8.06, 8.20 | **8.29** |
+| `batch=32` | 17.55, 18.79, 16.59, 18.66, 18.64, 18.51 | **18.12** | 8.24, 8.21, 8.35, 8.35, 8.35, 8.34 | **8.31** |
+
+Derived comparison:
+- Prefill: `batch=32` improved mean throughput by **93.1%** (18.12 vs 9.39 tok/s).
+- Decode: mean throughput changed by **+0.2%** (8.31 vs 8.29 tok/s), effectively unchanged at this measurement resolution.
+- All six batch=32 runs used 25 prompt tokens and 64 generated tokens. The full terminal transcript was saved as `batch32.typescript` (4.3 KiB); its final line records script exit code 0. The QEMU wrapper's `kvm.exit` also contains 0.
+
+### Interpretation and limitations
+
+This exact-head result independently reproduces the main behavior on the reconciled current-main commit: batch 32 nearly doubles short-prompt prefill throughput while leaving decode throughput effectively unchanged. It is not a universal performance claim. The benchmark covers one Qwen3-4B Q8_0 model, one MSI CPU, 2 vCPU, context 1024 and a short fixed prompt. Longer prompts, additional vCPU counts, other models and thermal/frequency-controlled repetitions remain unmeasured.
+
+No source code was changed by the runtime benchmark. PR #298 remains open; no merge was performed. These results must not be attributed to PR #270's old head, and the historical #270 measurements must not be substituted for #298 evidence.
