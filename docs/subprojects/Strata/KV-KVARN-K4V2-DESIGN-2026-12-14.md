@@ -234,3 +234,26 @@ The 128-token KVarN record maps to 32 QSA pages and, on the Radix path, spans tw
 The first runtime milestone is narrowed to ordinary main-session QSA streaming. Keep the MTP draft ring in its existing format initially. Conversation snapshots are now an explicit integration blocker: KVarN needs format/version metadata, committed extent, sink, partial-tail and tile records, plus correct restore/refill behavior. See the expanded [QSA storage contract](KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md).
 
 The new host-only append transaction model passed GCC, Clang and the pinned upstream golden comparator in [CI run #44](https://github.com/robertosantosx2/LEONES/actions/runs/49244809738). This does not validate Strata runtime, CUDA, snapshots or hardware.
+
+
+## 15. Host-side snapshot/restore model
+
+LEONES now contains a CPU-only versioned snapshot contract:
+`reference/kvarn_qsa_snapshot.hpp` and
+`reference/kvarn_qsa_snapshot_test.cpp`. The wire format explicitly identifies
+K4V2/G128 and the Qwen4 target geometry, stores the FP16 sink, complete
+canonical KVarN tile records, committed-token extent and FP16 incomplete tail,
+and protects the payload with CRC32. Decode is strict; restore is transactional.
+
+Prefix restore preserves complete compressed tiles. A prefix ending inside a
+published tile requires the caller's exact KVarN decoder to materialize the
+partial tile as FP16 tail staging. This avoids treating an opaque packed tile
+as if it could be byte-sliced. The current uncompressed tail is copied directly.
+The MTP draft ring remains separate and unchanged.
+
+This is not Strata snapshot ABI compatibility. The runtime still needs to
+connect the format to conversation snapshot/save/restore/prefix/swap, validate
+compatibility with the active model geometry, invalidate mode-1 resident
+generations, and perform selected-lane refill. MTP ring restore and Radix
+copy-on-write remain separate contracts. No CUDA, allocator, or hardware
+behavior is validated by this host model.
