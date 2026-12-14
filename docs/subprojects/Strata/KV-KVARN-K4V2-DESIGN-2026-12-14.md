@@ -214,3 +214,8 @@ The next host-only reference should make these transitions explicit:
 7. A failed encode or failed publication leaves the previous canonical generation readable; publication must be atomic from the model's perspective.
 
 Required tests: publish while zero/one/all pages are resident; read before and after stale invalidation; refill selected lanes from the new generation; evict then refill; append while pages are resident; reject drafts immediately before and after a tile boundary; accept multiple tiles in one commit; failed encode leaves prior generation intact; sink and incomplete-tail pages never enter the compressed-tile path. This model remains a LEONES contract simulator, not a Strata allocator or CUDA implementation.
+
+
+### Host-side resident-page coherence model added
+
+The next contract increment is now implemented in the LEONES reference tree: `kvarn_qsa_residency.hpp` and `kvarn_qsa_residency_test.cpp`. It models per-tile canonical generations and per-page resident generations. Successful publication advances the canonical generation and makes old resident pages unreadable until selected-lane refill; eviction preserves canonical bytes; failed publication preserves the previous generation. Tests cover stale reads, partial refill, eviction/refill, invalid page indices and independent tile generations. The new CTest target is included in the GCC/Clang workflow. **Status: implementation committed to the research branch; CI validation pending.** It remains a host-side contract simulator, not Strata runtime code or CUDA behavior.
