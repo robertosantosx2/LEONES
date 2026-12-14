@@ -1,7 +1,7 @@
 # Strata KVarN K4V2 — integration design and reference-test plan
 
 **Date:** 2026-12-14  
-**Status:** research/design plus standalone C++ reference and successfully generated upstream golden fixture; no Strata runtime code or performance claim is included here.  
+**Status:** research/design, standalone C++17 reference with exact pinned-upstream CPU golden parity, QSA page/tile mapping reference, and passing GCC/Clang + golden CI; no Strata runtime code, CUDA parity, model-quality result, or performance claim is included here.  
 **Development boundary:** LEONES owns the research record and acceptance evidence. Runtime implementation belongs in the dedicated `robertosantosx2/Strata` fork branch, then may be proposed to `Niko1221/Strata` after validation. Do not develop on either repository's `main`.
 
 ## 1. Decision
@@ -139,7 +139,7 @@ A prototype is not ready for upstream submission until all are true:
 
 ## 8. Current state and next action
 
-As of 2026-12-14, this is a research specification only. No KVarN branch, source file, kernel, or MSI validation is claimed to exist. The upstream revision and core files have now been pinned/read. An initial standalone C++17 K4V2 reference, deterministic layout/round-trip tests, an upstream golden-fixture generator and GCC/Clang CI have been added to LEONES. The CI passes on GCC and Clang, and GitHub Actions run #21 successfully generated and uploaded the pinned upstream CPU golden fixture. The C++ reference now matches the pinned upstream fixture for this D=256/G=128 K4V2 profile: zero quantized-code, FP16 metadata, and 32 KiB record-byte mismatches in GitHub Actions run #29. Before runtime integration, validate the proposed 128-token tile / 4-token QSA sub-page residency mapping against the actual QSA writer/update/eviction code, then resolve the tail-pool concurrency budget. Only after those gates should the dedicated Strata fork implementation branch be created from a verified upstream-compatible base.
+As of 2026-12-14, development remains in LEONES and is deliberately limited to research/reference code; no Strata runtime kernel or MSI validation is claimed. The pinned CPU reference matches the Huawei KVarN fixture for D=256/G=128, K4/V2: zero quantized-code mismatches, zero FP16 metadata bit-pattern mismatches, and zero differences across the full aligned 32 KiB record. The QSA page/tile mapping test now covers every sink page and all 32 pages of each of the first two compressed tiles, plus committed-token publication boundaries. GitHub Actions [run #38](https://github.com/robertosantosx2/LEONES/actions/runs/49242167629) is fully green for GCC, Clang and upstream golden generation/comparison. Next, model tile publication and resident-page coherence explicitly in the host reference, including versioning, stale-page invalidation, refill, speculative rollback and eviction. Only after that state machine and the allocator/tail-pool budget are resolved should CUDA work begin.
 
 ## References
 
@@ -159,9 +159,7 @@ A standalone C++17 reference and a low-resource test target have been added unde
 
 The implementation covers the tile-level K4V2 path: normalized Sylvester Hadamard rotation (FP16 operands/output), Sinkhorn balancing, K4 and V2 RTN, absorbed scales/zero-points, low-bit packing, little-endian FP16 metadata, aligned tile allocation and inverse reconstruction.
 
-**Validation status:** source added and statically reviewed; it has not yet been compiled or run. The test is an internal deterministic/layout check, not an upstream golden-vector parity test. PyTorch/Triton floating-point reduction order, external Hadamard convention, optional percentile clipping, sink/tail lifecycle and Strata paging remain to be verified. No performance or model-quality claim is made.
-
-Next gate: generate golden intermediates and packed records from the pinned upstream KVarN implementation, then compare the C++ reference field-by-field before writing CUDA kernels.
+**Validation status:** compiled and tested by GCC and Clang in GitHub Actions. Its intermediate tensors, quantized codes, six FP16 metadata fields, and complete aligned 32,768-byte record match the pinned upstream CPU fixture for D=256/G=128, K4/V2, eight Sinkhorn iterations. The separate QSA mapping test also passes in both compiler jobs. This is CPU/reference parity only; CUDA FWHT parity, other geometries, Strata runtime paging, model quality and performance remain unverified.
 
 
 ## 10. Upstream golden fixture — generation completed
@@ -199,3 +197,20 @@ The first failed comparator attempt was itself useful: it exposed that the fixtu
 ## 12. QSA storage contract audit
 
 The source-level audit is documented in [KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md](KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md). The key result is that 128-token KVarN tiles map to 32 four-token QSA pages, while the first 128 tokens remain an FP16 sink. The host copy must remain canonical packed KVarN; a custom resolve/refill path must decode only selected four-token lanes into FP16 resident pages. Tile publication must be transactional with speculative acceptance, partial tails, chunked prefill, graph capture, and host/VRAM coherence. No runtime implementation has started because those lifecycle and VRAM-budget decisions remain open.
+
+
+## 13. Next implementation unit — transactional tile publication and resident-page coherence
+
+The existing `TileLifecycle` is intentionally small: it tracks pending draft tokens, accepted committed tokens, full-tile publication count and the incomplete tail. It does **not** yet model canonical tile bytes, resident QSA page slots, page generations, eviction, refill, or concurrent readers. Do not treat it as proof of host/VRAM coherence.
+
+The next host-only reference should make these transitions explicit:
+
+1. A tile has a monotonically increasing generation. A newly encoded canonical record becomes visible only after the complete tile has been accepted and encoded successfully.
+2. Each resident page records the tile generation from which its FP16 lane was decoded. A page is readable only when its generation equals the currently published canonical tile generation (or when it is a sink/incomplete-tail FP16 page with a matching staging version).
+3. Publishing a new tile generation marks every resident page belonging to that tile stale. A stale page must not be returned by selection; it must be refilled from the new canonical record or safely evicted.
+4. Refill decodes exactly the requested four-token lane and stamps the resident slot with the published generation. Nonresident lanes remain compressed in canonical storage.
+5. Eviction removes residency metadata but never changes the canonical record. Refill after eviction must reproduce the same FP16 lane bytes as refill before eviction.
+6. Rejected speculative tokens do not change committed tile generation, canonical bytes, or resident-page generations. Acceptance crossing a 128-token boundary publishes exactly the complete committed tile(s), leaving the partial tail staged.
+7. A failed encode or failed publication leaves the previous canonical generation readable; publication must be atomic from the model's perspective.
+
+Required tests: publish while zero/one/all pages are resident; read before and after stale invalidation; refill selected lanes from the new generation; evict then refill; append while pages are resident; reject drafts immediately before and after a tile boundary; accept multiple tiles in one commit; failed encode leaves prior generation intact; sink and incomplete-tail pages never enter the compressed-tile path. This model remains a LEONES contract simulator, not a Strata allocator or CUDA implementation.
