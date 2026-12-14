@@ -22,15 +22,10 @@ __global__ void fwht256_normalized_f16(const half* input, half* output,
     __syncthreads();
 
     for (unsigned span = 1; span < kFwhtWidth; span <<= 1) {
-        const unsigned group = lane / (span << 1);
-        const unsigned offset = lane % span;
-        const unsigned left = group * (span << 1) + offset;
-        const unsigned right = left + span;
-        const float a = values[left];
-        const float b = values[right];
+        const float a = values[lane];
+        const float b = values[lane ^ span];
         __syncthreads();
-        values[left] = a + b;
-        values[right] = a - b;
+        values[lane] = (lane & span) ? (a - b) : (a + b);
         __syncthreads();
     }
 
