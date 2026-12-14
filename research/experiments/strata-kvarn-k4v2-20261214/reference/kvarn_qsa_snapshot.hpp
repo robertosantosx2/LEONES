@@ -38,11 +38,21 @@ public:
     static constexpr std::uint32_t format_version = 1;
     static constexpr std::size_t header_bytes = 72;
 
-    static std::vector<std::uint8_t> encode(const SnapshotState& state) {
+    // Returns the exact wire size after validating state and checking every
+    // intermediate addition/multiplication. Callers may use this for budgeting.
+    static std::size_t encoded_size(const SnapshotState& state) {
         validate(state);
+        const auto records = checked_mul(state.tiles.size(),
+                                         state.geometry.record_bytes_per_tile);
+        return checked_add(checked_add(checked_add(header_bytes, state.sink.size()),
+                                       records),
+                           checked_add(state.tail.size(), 4));
+    }
+
+    static std::vector<std::uint8_t> encode(const SnapshotState& state) {
+        const auto wire_size = encoded_size(state);
         std::vector<std::uint8_t> out;
-        out.reserve(header_bytes + state.sink.size() + state.tiles.size() *
-                    state.geometry.record_bytes_per_tile + state.tail.size() + 4);
+        out.reserve(wire_size);
         const char magic[8] = {'K','V','A','R','N','S','N','P'};
         out.insert(out.end(), magic, magic + 8);
         put32(out, format_version);
