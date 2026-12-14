@@ -21,10 +21,15 @@ inline Fp16Page decode_fp16_page(const std::vector<std::uint8_t>& k_bytes,
     const std::size_t offset=page_id*page_tokens;
     if(offset>=extent_tokens) throw std::out_of_range("FP16 page starts beyond committed extent");
     const std::size_t count=std::min(page_tokens,extent_tokens-offset);
-    const std::size_t elems=kv_heads*extent_tokens*head_dim;
-    if(kv_heads>static_cast<std::size_t>(-1)/extent_tokens ||
-       kv_heads*extent_tokens>static_cast<std::size_t>(-1)/head_dim ||
-       elems>static_cast<std::size_t>(-1)/2) throw std::length_error("FP16 page size overflow");
+    const std::size_t max=static_cast<std::size_t>(-1);
+    if(kv_heads>max/extent_tokens)
+        throw std::length_error("FP16 page size overflow");
+    const std::size_t head_tokens=kv_heads*extent_tokens;
+    if(head_tokens>max/head_dim)
+        throw std::length_error("FP16 page size overflow");
+    const std::size_t elems=head_tokens*head_dim;
+    if(elems>max/2)
+        throw std::length_error("FP16 page size overflow");
     const std::size_t expected=elems*2;
     if(k_bytes.size()!=expected||v_bytes.size()!=expected) throw std::invalid_argument("FP16 source byte extent mismatch");
     Fp16Page out{kv_heads,count,head_dim,std::vector<float>(kv_heads*count*head_dim),std::vector<float>(kv_heads*count*head_dim)};
