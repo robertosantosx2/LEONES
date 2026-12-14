@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Syntax-check upstream fixture generator
-        run: python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py
+        run: python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py research/experiments/strata-kvarn-k4v2-20261214/reference/compare_upstream_golden.py
       - name: Configure
         run: cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-reference -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
       - name: Build
@@ -59,6 +59,15 @@ jobs:
             --kvarn-root KVarN \
             --device cpu \
             --output artifacts/kvarn_k4v2_golden.npz
+      - name: Build C++ golden comparator
+        run: |
+          cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-golden -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
+          cmake --build build-kvarn-golden --target kvarn_k4v2_golden_compare --parallel 2
+      - name: Compare C++ reference against upstream fixture
+        run: |
+          python research/experiments/strata-kvarn-k4v2-20261214/reference/compare_upstream_golden.py \
+            --npz artifacts/kvarn_k4v2_golden.npz \
+            --comparator build-kvarn-golden/kvarn_k4v2_golden_compare
       - name: Upload golden fixture
         uses: actions/upload-artifact@v4
         with:
