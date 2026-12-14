@@ -38,12 +38,29 @@ struct Layout {
     std::size_t aligned_bytes = 0;
 };
 
+inline std::size_t checked_size_mul(std::size_t a, std::size_t b) {
+    if (a != 0 && b > std::numeric_limits<std::size_t>::max() / a)
+        throw std::length_error("KVarN layout size multiplication overflow");
+    return a * b;
+}
+
+inline std::size_t checked_size_add(std::size_t a, std::size_t b) {
+    if (b > std::numeric_limits<std::size_t>::max() - a)
+        throw std::length_error("KVarN layout size addition overflow");
+    return a + b;
+}
+
 inline std::size_t ceil_div(std::size_t a, std::size_t b) {
-    return (a + b - 1) / b;
+    if (b == 0) throw std::invalid_argument("KVarN ceil_div divisor is zero");
+    return a / b + static_cast<std::size_t>(a % b != 0);
 }
 
 inline std::size_t next_power_of_two(std::size_t x) {
     if (x <= 1) return 1;
+    constexpr std::size_t highest_power =
+        std::size_t{1} << (std::numeric_limits<std::size_t>::digits - 1);
+    if (x > highest_power)
+        throw std::length_error("KVarN next power of two is not representable");
     --x;
     for (std::size_t s = 1; s < sizeof(x) * 8; s <<= 1) x |= x >> s;
     return x + 1;
@@ -56,36 +73,46 @@ inline Layout make_layout(const Config& c) {
         8 % c.key_bits != 0 || 8 % c.value_bits != 0) {
         throw std::invalid_argument("unsupported KVarN geometry/bit width");
     }
-    if (c.head_dim % (8 / c.key_bits) != 0 ||
-        c.group % (8 / c.key_bits) != 0 ||
-        c.head_dim % (8 / c.value_bits) != 0) {
+    const std::size_t k_values_per_byte = 8 / c.key_bits;
+    const std::size_t v_values_per_byte = 8 / c.value_bits;
+    if (c.head_dim % k_values_per_byte != 0 ||
+        c.group % k_values_per_byte != 0 ||
+        c.head_dim % v_values_per_byte != 0) {
         throw std::invalid_argument("unsupported KVarN geometry/bit width");
     }
+
+    // Divide an aligned axis before multiplying so valid packed byte counts
+    // are not rejected merely because an unnecessary intermediate is large.
+    const auto k_bytes = checked_size_mul(c.head_dim, c.group / k_values_per_byte);
+    const auto v_bytes = checked_size_mul(c.group, c.head_dim / v_values_per_byte);
+    const auto two_d = checked_size_mul(c.head_dim, std::size_t{2});
+    const auto two_g = checked_size_mul(c.group, std::size_t{2});
+    const auto k_sc = checked_size_mul(checked_size_add(two_d, c.group), std::size_t{2});
+    const auto v_sc = checked_size_mul(checked_size_add(c.head_dim, two_g), std::size_t{2});
+
     Layout l;
-    const auto k_bytes = c.head_dim * c.group * c.key_bits / 8;
-    const auto v_bytes = c.group * c.head_dim * c.value_bits / 8;
-    const auto k_sc = (2 * c.head_dim + c.group) * 2;
-    const auto v_sc = (c.head_dim + 2 * c.group) * 2;
     l.k_packed = 0;
-    l.k_s_col = l.k_packed + k_bytes;
-    l.k_zp = l.k_s_col + c.head_dim * 2;
-    l.k_s_row = l.k_zp + c.head_dim * 2;
-    l.v_packed = l.k_s_row + c.group * 2;
-    l.v_s_col = l.v_packed + v_bytes;
-    l.v_s_row = l.v_s_col + c.head_dim * 2;
-    l.v_zp = l.v_s_row + c.group * 2;
-    l.raw_bytes = l.v_zp + c.group * 2;
-    if (l.raw_bytes != k_bytes + k_sc + v_bytes + v_sc)
+    l.k_s_col = k_bytes;
+    l.k_zp = checked_size_add(l.k_s_col, two_d);
+    l.k_s_row = checked_size_add(l.k_zp, two_d);
+    l.v_packed = checked_size_add(l.k_s_row, two_g);
+    l.v_s_col = checked_size_add(l.v_packed, v_bytes);
+    l.v_s_row = checked_size_add(l.v_s_col, two_d);
+    l.v_zp = checked_size_add(l.v_s_row, two_g);
+    l.raw_bytes = checked_size_add(l.v_zp, two_g);
+    const auto expected_raw = checked_size_add(
+        checked_size_add(k_bytes, k_sc), checked_size_add(v_bytes, v_sc));
+    if (l.raw_bytes != expected_raw)
         throw std::logic_error("internal KVarN layout mismatch");
+
     if (c.head_dim >= 256) {
         const auto slot = ceil_div(l.raw_bytes, c.group);
-        l.aligned_bytes = next_power_of_two(slot) * c.group;
+        l.aligned_bytes = checked_size_mul(next_power_of_two(slot), c.group);
     } else {
-        l.aligned_bytes = ceil_div(l.raw_bytes, 8) * 8;
+        l.aligned_bytes = checked_size_mul(ceil_div(l.raw_bytes, 8), std::size_t{8});
     }
     return l;
 }
-
 // IEEE-754 binary32 -> binary16, round-to-nearest-even.
 inline std::uint16_t float_to_half(float value) {
     std::uint32_t x;
