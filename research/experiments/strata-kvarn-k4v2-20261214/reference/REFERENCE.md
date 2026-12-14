@@ -1,6 +1,6 @@
 # KVarN K4V2 CPU reference — LEONES
 
-**State (2026-12-14):** C++17 self-tests PASS on GCC and Clang. The pinned upstream fixture was generated successfully in [GitHub Actions run #21](https://github.com/robertosantosx2/LEONES/actions/runs/49240354295). Artifact: `kvarn-k4v2-upstream-golden` (ID `16729690009`, 598,200 bytes; expires 2027-01-13). NPZ SHA-256: `d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b`. **C++ versus upstream parity: PASS**, including exact K4/V2 codes, all FP16 metadata bit patterns, and all 32,768 serialized bytes. The host-side QSA page/tile mapping and tile-publication state tests also pass in [CI run #36](https://github.com/robertosantosx2/LEONES/actions/runs/49241876581) on GCC and Clang. The next integration contract is documented in [the QSA storage audit](../../../../docs/subprojects/Strata/KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md).  
+**State (2026-12-14):** C++17 self-tests PASS on GCC and Clang. The pinned upstream fixture was generated successfully in [GitHub Actions run #21](https://github.com/robertosantosx2/LEONES/actions/runs/49240354295). Artifact: `kvarn-k4v2-upstream-golden` (ID `16729690009`, 598,200 bytes; expires 2027-01-13). NPZ SHA-256: `d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b`. **C++ versus upstream parity: PASS**, including exact K4/V2 codes, all FP16 metadata bit patterns, and all 32,768 serialized bytes. The host-side QSA page/tile mapping and tile-publication state tests pass in [CI run #38](https://github.com/robertosantosx2/LEONES/actions/runs/49242167629) on GCC and Clang. A second host-only contract simulator now models canonical tile generations, stale resident-page rejection, selected-lane refill, eviction, and failed-publication atomicity; its CI result is pending. The next integration contract is documented in [the QSA storage audit](../../../../docs/subprojects/Strata/KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md).  
 **Preset:** `kvarn_k4v2_g128`, `D=256`, `G=128`, `K_BITS=4`, `V_BITS=2`, `sinkhorn_iters=8`.
 
 ## Files
@@ -11,6 +11,7 @@
 - `kvarn_k4v2_golden_compare.cpp`: field-level C++ comparator against upstream golden arrays and serialized record.
 - `compare_upstream_golden.py`: temporary binary bridge from NPZ to the C++ comparator.
 - `kvarn_qsa_mapping.hpp` / `kvarn_qsa_mapping_test.cpp`: host-side mapping from four-token QSA pages to 128-token KVarN tiles and a committed-token tile-publication state reference.
+- `kvarn_qsa_residency.hpp` / `kvarn_qsa_residency_test.cpp`: host-only model of canonical tile generations, stale resident-page rejection, selected-lane refill, eviction, and atomic failed-publication behavior.
 - `../../../../.github/workflows/kvarn-reference.yml`: GCC/Clang GitHub Actions job.
 
 ## Build and run
@@ -36,7 +37,7 @@ CPU-only; no CUDA, PyTorch, vLLM or Strata dependency.
 
 ## Explicit limitations
 
-1. An upstream golden fixture now exists, but no C++ comparison has been completed. The synthetic test remains internal consistency/layout coverage, not byte-for-byte upstream parity.
+1. CPU parity is established only for the pinned D=256/G=128 K4V2 fixture; this does not prove CUDA or Strata runtime parity.
 2. CPU FP32 reductions and summation order may differ from PyTorch/Triton and cuBLAS, even though rotate-on-write models FP16 operands/output.
 3. Optional `KVARN_RTN_QUANTILE` clipping is not implemented; default min/max RTN only.
 4. Only K4V2 is implemented; do not infer general bit-width or arbitrary-shape support.
@@ -57,7 +58,7 @@ The NPZ contains raw and rotated K/V, Hadamard matrix, Sinkhorn-balanced tiles a
 
 ## Next gate
 
-Generate the upstream fixture and compare the C++ implementation field-by-field before CUDA work. Numerical tolerances must account for the upstream FP16 GEMM and backend reduction order; no arbitrary quality threshold is accepted.
+Extend host-side lifecycle coverage and validate the CUDA FWHT ordering against the normalized Sylvester Hadamard fixture before CUDA quantization work. Numerical tolerances must account for backend reduction order; no arbitrary quality threshold is accepted.
 
 
 ## CI debugging record
@@ -92,3 +93,10 @@ The comparator is built as `kvarn_k4v2_golden_compare` by the standalone CMake p
 Quantized code mismatches: **0**. FP16 metadata bit-pattern mismatches: **0 across all six fields**. Serialized record mismatches: **0 / 32,768 bytes**, including alignment padding. Final result: `UPSTREAM GOLDEN PARITY: PASS`.
 
 The fixture artifact for run #29 is `kvarn-k4v2-upstream-golden` (ID `16729303645`, 598,202 bytes, expires 2027-01-13). The comparator is now part of the CI `upstream-golden` job. This validates the current D=256/G=128 K4V2 CPU reference for the deterministic fixture and pinned upstream commit; it does not establish arbitrary-shape support, CUDA parity, Strata lifecycle correctness, model quality, or performance.
+
+
+## QSA residency coherence simulator
+
+The new `kvarn_qsa_residency.hpp` reference models the boundary between canonical packed KVarN tiles and expanded four-token QSA resident pages. Each published tile has a monotonically increasing generation. Resident lanes carry the generation they were decoded from; after a new tile publication, old resident lanes become stale and reads reject them until a selected lane is refilled. Eviction removes only residency metadata and leaves the canonical record intact. A failed encode/publication leaves the prior generation and bytes untouched. The test covers stale-read rejection, partial refill, eviction/refill, independent tile generations, invalid page indices, and failed-publication atomicity.
+
+This is deliberately a host-side contract simulator: it does not perform KVarN decode, allocate Strata VRAM slots, synchronize CUDA streams, or prove concurrent-reader safety. The CI job added to CTest must pass on both GCC and Clang before this contract is treated as validated.
