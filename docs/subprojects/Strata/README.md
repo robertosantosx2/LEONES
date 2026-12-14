@@ -28,6 +28,8 @@
 MSI Thin 15 B12UC, Intel Core i7-12650H, 14 GiB RAM, swap 32 GiB, NVIDIA RTX 3050 Laptop 4 GiB (sm_86), driver 580.178.04, CUDA Toolkit 13.4.92. Consultar cada expediente para el entorno exacto de su campaña.
 
 
+- [KVarN mode-1 runtime interface contract](KV-KVARN-MODE1-RUNTIME-INTERFACE-CONTRACT-2026-12-14.md) — source-audit-backed boundaries for canonical tile storage, selected four-token lane refill, generation-safe publication and versioned snapshot lifecycle; host-only gates before CUDA.
+
 ### Parallel KVarN lifecycle workstreams (2026-12-14)
 
 - [Snapshot ABI and lifecycle audit](KV-KVARN-SNAPSHOT-ABI-AUDIT-2026-12-14.md) — compatibility requirements for save, full restore, prefix restore and conversation swap.
