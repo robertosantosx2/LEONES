@@ -137,7 +137,7 @@ A prototype is not ready for upstream submission until all are true:
 
 ## 8. Current state and next action
 
-As of 2026-12-14, this is a research specification only. No KVarN branch, source file, kernel, or MSI validation is claimed to exist. The upstream revision and core files have now been pinned/read. An initial standalone C++17 K4V2 reference, deterministic layout/round-trip tests, an upstream golden-fixture generator and GCC/Clang CI have been added to LEONES. The CI passes on GCC and Clang, and GitHub Actions run #21 successfully generated and uploaded the pinned upstream CPU golden fixture. This is not yet upstream numerical parity: the golden arrays and aligned record still need to be compared against the C++ implementation. Before runtime integration, validate the fixture comparisons and the proposed 128-token tile / 4-token QSA sub-page residency mapping, then resolve the tail-pool concurrency budget. Only after those gates should the dedicated Strata fork implementation branch be created from a verified upstream-compatible base.
+As of 2026-12-14, this is a research specification only. No KVarN branch, source file, kernel, or MSI validation is claimed to exist. The upstream revision and core files have now been pinned/read. An initial standalone C++17 K4V2 reference, deterministic layout/round-trip tests, an upstream golden-fixture generator and GCC/Clang CI have been added to LEONES. The CI passes on GCC and Clang, and GitHub Actions run #21 successfully generated and uploaded the pinned upstream CPU golden fixture. The C++ reference now matches the pinned upstream fixture for this D=256/G=128 K4V2 profile: zero quantized-code, FP16 metadata, and 32 KiB record-byte mismatches in GitHub Actions run #29. Before runtime integration, validate the proposed 128-token tile / 4-token QSA sub-page residency mapping against the actual QSA writer/update/eviction code, then resolve the tail-pool concurrency budget. Only after those gates should the dedicated Strata fork implementation branch be created from a verified upstream-compatible base.
 
 ## References
 
@@ -183,3 +183,12 @@ Add a deterministic comparator that feeds upstream FP16 rotated tiles into the C
 4. Decoded rotated tensors and inverse-rotated reconstruction metrics.
 
 Do not hide mismatches behind broad tolerances. First identify whether they originate in variance statistics/reduction order, clipping, RTN tie behavior, metadata absorption/FP16 rounding, packing, or the Hadamard/rotation path. Only claim exact byte parity if every serialized byte matches. Otherwise document the first differing field and justified numerical tolerance. No CUDA kernel work begins until this comparison is understood.
+
+
+### C++ versus upstream comparison result — PASS
+
+GitHub Actions [run #29](https://github.com/robertosantosx2/LEONES/actions/runs/49241153307) passed the full comparator after the K-layout transpose correction. Maximum absolute differences were: Hadamard 0; K rotation `4.76837e-7`; V rotation 0; K Sinkhorn balanced `5.96046e-7`; K column factors 0; K row factors `9.53674e-7`; V Sinkhorn balanced `4.76837e-7`; V column factors `9.53674e-7`; V row factors 0. No intermediate exceeded the configured tolerances. Quantized code mismatches: 0. All six FP16 metadata fields had 0 bit-pattern mismatches. The final 32,768-byte aligned record had **0 byte mismatches**, including padding. CI printed `UPSTREAM GOLDEN PARITY: PASS`.
+
+The first failed comparator attempt was itself useful: it exposed that the fixture's rotated K array is exposed as `[G,D]`, while the storage/Sinkhorn contract is `[D,G]`. The comparator had initially compared those flat arrays without transposing K. V and V Sinkhorn already matched exactly/within FP32 noise. The comparator now performs the explicit transpose before K comparison and encoding. This is a comparator correction, not a change to the C++ reference algorithm.
+
+**Scope of this PASS:** deterministic CPU fixture, pinned Huawei commit, D=256/G=128, K4/V2, eight Sinkhorn iterations. It does not prove CUDA kernel parity, other geometries, Strata QSA paging/lifecycle, model quality, or performance.
