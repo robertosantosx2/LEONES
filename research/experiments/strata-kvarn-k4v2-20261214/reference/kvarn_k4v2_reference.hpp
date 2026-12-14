@@ -301,8 +301,9 @@ inline void put_half(std::vector<std::uint8_t>& dst, std::size_t offset, float v
     dst.at(offset + 1) = static_cast<std::uint8_t>(h >> 8);
 }
 inline float get_half(const std::vector<std::uint8_t>& src, std::size_t offset) {
-    const auto h = static_cast<std::uint16_t>(src.at(offset)) |
-                   (static_cast<std::uint16_t>(src.at(offset + 1)) << 8);
+    const auto lo = static_cast<std::uint16_t>(src.at(offset));
+    const auto hi = static_cast<std::uint16_t>(src.at(offset + 1));
+    const auto h = static_cast<std::uint16_t>(lo | static_cast<std::uint16_t>(hi << 8));
     return half_to_float(h);
 }
 
