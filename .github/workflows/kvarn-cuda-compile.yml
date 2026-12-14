@@ -27,3 +27,8 @@ jobs:
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
             -c research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_fwht.cu \
             -o /tmp/kvarn_cuda_fwht.o
+      - name: Compile selected-lane QSA decoder
+        run: |
+          nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
+            -c research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_lane_decode.cu \
+            -o /tmp/kvarn_cuda_lane_decode.o
