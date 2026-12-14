@@ -1,6 +1,6 @@
 # KVarN K4V2 CPU reference — LEONES
 
-**State:** initial C++17 implementation; GCC and Clang builds/tests PASS in [GitHub Actions run #11](https://github.com/robertosantosx2/LEONES/actions/runs/49239014369). The fixture generator also passes Python syntax checking.  
+**State:** initial C++17 implementation; GCC and Clang builds/tests PASS in [GitHub Actions run #15](https://github.com/robertosantosx2/LEONES/actions/runs/49239228997). The fixture generator also passes Python syntax checking.  
 **Preset:** `kvarn_k4v2_g128`, `D=256`, `G=128`, `K_BITS=4`, `V_BITS=2`, `sinkhorn_iters=8`.
 
 ## Files
