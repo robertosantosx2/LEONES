@@ -14,7 +14,7 @@
 - Append-only orbital store with versioned framing, FNV-1a accidental-corruption check, reopen validation, checksum corruption and truncated-tail tests.
 - Exact-source ingest and store inspection CLI.
 - Fixed-capacity vector semantic field: weighted centroids, mass, representative positions, pooled scalar dispersion, deterministic merge cost, provenance union and stable-softmax attention with log-mass correction.
-- Deterministic lexical recall baseline and payload-only accounting helpers.
+- Deterministic lexical recall ranking and caller-supplied write gate with sensitive-by-default rejection.\n- Synthetic full-attention reference and approximation error metrics; payload-only memory accounting.
 - Architecture, algorithm, semantic-field, storage-format and benchmark protocol documentation.
 - Low-impact CPU-only MSI validation script at `scripts/msi_validate.sh`.
 
