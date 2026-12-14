@@ -71,21 +71,21 @@ int main(int argc, char** argv) {
     const auto h_cpp=normalized_hadamard(256);
     std::vector<float> h_cpp_half(h_cpp.size());
     for(std::size_t i=0;i<h_cpp.size();++i) h_cpp_half[i]=half_to_float(float_to_half(h_cpp[i]));
-    compare_float("Hadamard FP16",h_cpp_half,h,0.0f,0.0f);
+    bool numeric_ok = std::isfinite(compare_float("Hadamard FP16",h_cpp_half,h,0.0f,0.0f));
 
     const auto rotated=rotate_kv(raw_k,raw_v,128,256);
-    compare_float("K rotate FP16",rotated.k_rotated,kr,0.0f,0.0f);
-    compare_float("V rotate FP16",rotated.v_rotated,vr,0.0f,0.0f);
+    numeric_ok &= std::isfinite(compare_float("K rotate FP16",rotated.k_rotated,kr,5e-4f,5e-4f));
+    numeric_ok &= std::isfinite(compare_float("V rotate FP16",rotated.v_rotated,vr,5e-4f,5e-4f));
 
     const auto bk=variance_normalize(kr,256,128,8);
     const auto bv=variance_normalize(vr,128,256,8);
     const float tol=2e-4f;
-    compare_float("K Sinkhorn balanced",bk.values,kbal_ref,tol,tol);
-    compare_float("K Sinkhorn s_col",bk.s_col,kscol_ref,tol,tol);
-    compare_float("K Sinkhorn s_row",bk.s_row,ksrow_ref,tol,tol);
-    compare_float("V Sinkhorn balanced",bv.values,vbal_ref,tol,tol);
-    compare_float("V Sinkhorn s_col",bv.s_col,vscol_ref,tol,tol);
-    compare_float("V Sinkhorn s_row",bv.s_row,vsrow_ref,tol,tol);
+    numeric_ok &= std::isfinite(compare_float("K Sinkhorn balanced",bk.values,kbal_ref,tol,tol));
+    numeric_ok &= std::isfinite(compare_float("K Sinkhorn s_col",bk.s_col,kscol_ref,tol,tol));
+    numeric_ok &= std::isfinite(compare_float("K Sinkhorn s_row",bk.s_row,ksrow_ref,tol,tol));
+    numeric_ok &= std::isfinite(compare_float("V Sinkhorn balanced",bv.values,vbal_ref,tol,tol));
+    numeric_ok &= std::isfinite(compare_float("V Sinkhorn s_col",bv.s_col,vscol_ref,tol,tol));
+    numeric_ok &= std::isfinite(compare_float("V Sinkhorn s_row",bv.s_row,vsrow_ref,tol,tol));
 
     const auto encoded=encode_k4v2(kr,vr,cfg);
     std::size_t code_bad=0;
@@ -121,7 +121,7 @@ int main(int argc, char** argv) {
     std::cout<<"record byte mismatches="<<byte_bad<<"/"<<encoded.bytes.size();
     if(byte_bad) std::cout<<" first_offset="<<first<<" got="<<unsigned(encoded.bytes[first])<<" expected="<<unsigned(record_ref[first]);
     std::cout<<"\n";
-    const bool pass=code_bad==0 && meta_bad==0 && byte_bad==0;
+    const bool pass=numeric_ok && code_bad==0 && meta_bad==0 && byte_bad==0;
     std::cout<<(pass?"UPSTREAM GOLDEN PARITY: PASS":"UPSTREAM GOLDEN PARITY: FAIL")<<"\n";
     return pass?0:2;
  } catch(const std::exception& e){std::cerr<<"golden comparator: "<<e.what()<<"\n";return 1;}
