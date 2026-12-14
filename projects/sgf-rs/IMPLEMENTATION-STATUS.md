@@ -4,40 +4,38 @@
 **Branch:** `research/semantic-gravity-fields-2026-12-14`  
 **Workspace:** `projects/sgf-rs/`
 
-## Delivered in Phase 1 scaffold
+## Delivered
 
 - Six-crate Cargo workspace: core, field, store, recall, bench and CLI.
 - Rust 1.96.1 toolchain pin; declared MSRV 1.91.
-- No third-party Rust dependencies.
-- `unsafe` forbidden at workspace and crate level.
+- No third-party Rust dependencies; `unsafe` forbidden at workspace and crate level.
 - Validated session IDs and non-empty half-open token ranges.
 - FIFO exact recent window bounded by record count and payload bytes.
-- Append-only orbital store with versioned framing, FNV-1a accidental-corruption check, reopen validation and corruption test.
-- Deterministic lexical recall baseline, explicitly not semantic recall.
-- Payload-only memory accounting and a store inspection CLI.
-- Architecture, algorithm roadmap, storage format and benchmark protocol docs.
-- Repository-level GitHub Actions workflow for format normalization, Clippy, tests and release build.
+- Append-only orbital store with versioned framing, FNV-1a accidental-corruption check, reopen validation, checksum corruption and truncated-tail tests.
+- Exact-source ingest and store inspection CLI.
+- Fixed-capacity vector semantic field: weighted centroids, mass, representative positions, pooled scalar dispersion, deterministic merge cost, provenance union and stable-softmax attention with log-mass correction.
+- Deterministic lexical recall baseline and payload-only accounting helpers.
+- Architecture, algorithm, semantic-field, storage-format and benchmark protocol documentation.
+- Low-impact CPU-only MSI validation script at `scripts/msi_validate.sh`.
+
+## GitHub validation
+
+GitHub Actions has passed on the preceding Phase 1 baseline: pinned Rust toolchain, Clippy with warnings denied, workspace tests and release build. The new semantic-field implementation is awaiting its own latest-head CI result before MSI validation.
 
 ## Not yet demonstrated
 
-The GitHub Actions run initially exposed formatting and Clippy issues. Fixes have been committed to the research branch; the latest run must complete before calling the Rust baseline green. No MSI compile/test, hardware profiling, benchmark, inference adapter or model-quality experiment has been performed.
+No MSI build/test, hardware profiling, model-quality experiment, model K/V adapter, RoPE integration or TensorFold integration has been performed. The vector semantic field is not an attention implementation for a real model.
 
 ## Known limitations
 
-- The CI formatting step currently runs `cargo fmt --all` in the runner; it does not yet enforce a clean formatting diff in the committed tree.
-- The FNV-1a checksum is not cryptographic.
-- The store has no encryption, deletion, compaction, index, crash-tail repair or concurrent-writer protocol.
-- The CLI only inspects an existing store; there is no ingest interface yet.
-- The lexical recall scorer is a deterministic baseline and may count substring matches; it is not semantic retrieval.
-- The workspace does not implement centroid aggregation, mass correction, RoPE mapping, surprisal gates, KV capture/restoration or TensorFold integration.
+- CI currently runs `cargo fmt --all` in its ephemeral checkout; it does not yet enforce a clean formatting diff in the committed tree. The MSI script runs format and format-check locally.
+- FNV-1a is not cryptographic.
+- Store has no encryption, deletion, compaction, index, crash-tail repair or concurrent-writer protocol.
+- Semantic merge is O(slot_count²), uses explicit heuristic weights, and stores scalar dispersion rather than full covariance.
+- Representative positions are weighted means; there is no RoPE frame mapping.
+- Lexical recall is a deterministic baseline and may count substring matches; it is not semantic retrieval.
+- No K/V extraction, exact causal KV restoration, GPU kernel or model adapter exists.
 
 ## Gate to MSI
 
-Only after GitHub CI is green and the code review is complete, run a controlled local validation:
-1. `cargo fmt --all`
-2. `cargo fmt --all -- --check`
-3. `cargo clippy --workspace --all-targets -- -D warnings`
-4. `cargo test --workspace --locked`
-5. `cargo build --workspace --release --locked`
-
-Capture Rust/Cargo versions, commit SHA, exit codes and logs. No GPU is required for this first validation; use low CPU priority and avoid model loading.
+After latest-head GitHub CI is green, run the validation script at low CPU and I/O priority. It records commit, toolchain, environment, per-step logs and exit codes. It does not load models or use the GPU.
