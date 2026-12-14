@@ -332,3 +332,53 @@ Derived comparison:
 This exact-head result independently reproduces the main behavior on the reconciled current-main commit: batch 32 nearly doubles short-prompt prefill throughput while leaving decode throughput effectively unchanged. It is not a universal performance claim. The benchmark covers one Qwen3-4B Q8_0 model, one MSI CPU, 2 vCPU, context 1024 and a short fixed prompt. Longer prompts, additional vCPU counts, other models and thermal/frequency-controlled repetitions remain unmeasured.
 
 No source code was changed by the runtime benchmark. PR #298 remains open; no merge was performed. These results must not be attributed to PR #270's old head, and the historical #270 measurements must not be substituted for #298 evidence.
+
+
+## 11. 2026-12-14 addendum — current-main + Q4_0 reconciliation PR #313 CI
+
+This section records CI evidence for the new reconciliation head only. It must not be conflated with the #298 MSI/OVMF runtime and benchmark evidence in Section 10.
+
+### Exact source and workflow identity
+
+- Repository: [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm)
+- PR: [#313](https://github.com/alesha-pro/llm.asm/pull/313)
+- Head branch: `robertosantosx2:research/batched-prefill-mainline-reconcile-20261214-v2`
+- Exact head: `90b72e68cced610d7d057941ae696cef57e93aa3`
+- Base: `main`, `1e322b3a3b0780cc1bc49f193e1e9db949b05888`
+- CI run: [49247212966](https://github.com/alesha-pro/llm.asm/actions/runs/49247212966) — completed with **failure: 16/17 jobs passed**.
+- CodeQL run: [49247212842](https://github.com/alesha-pro/llm.asm/actions/runs/49247212842) — **success**.
+
+### Passing coverage
+
+- `build (all phases)`: PASS, including `make check-all`, `make test-bb-failures` and `make test-q8r`.
+- QEMU smoke tests: Qwen3-0.6B Q4_0, Q4_K and Q8_0: all PASS.
+- AVX1 and SSE2 build/ISA/boot checks: PASS.
+- ARMv8-A token parity and math/Q8_0 QEMU checks: PASS.
+- gfx1032 and SM37 toolchain/ISA checks: PASS.
+- Both GB202 BM-B QEMU/OVMF simulation suites: PASS.
+- Parser fuzzers (replay + short): PASS.
+- QEMU/KVM comparative benchmark: PASS.
+
+### CI benchmark (runner only; not MSI evidence)
+
+The CI benchmark used Qwen3-0.6B, 2 GiB guest RAM, 4 vCPU, 3 rounds and 64 decode tokens on an AMD EPYC 7763 runner. Median results:
+
+| Format | Prefill tok/s | Decode tok/s | File size |
+|---|---:|---:|---:|
+| Q8_0 | 121.07 | 58.60 | 614 MiB |
+| Q4_0 | 157.90 | 72.71 | 404 MiB |
+| Q4_K | 114.50 | 73.75 | 404 MiB |
+
+These figures are environment-specific CI measurements, not a controlled comparison on the MSI and not a substitute for the #298 exact-head batch=1/batch=32 experiment.
+
+### Sole failing job: external package-repository failure
+
+- Job: `00-engine (Linux x86-64)`.
+- It failed during `Install toolchain`, before compilation began.
+- `sudo apt-get update` received HTTP `403 Forbidden` from `https://packages.microsoft.com/ubuntu/26.04/prod`; apt then exited with code 100.
+- The Ubuntu archive sources were reachable. The failure is an external runner/package-feed availability issue, not a compiler or source diagnostic.
+- An integration-triggered rerun was denied by GitHub permissions (`Resource not accessible by integration`); a maintainer/manual rerun may be needed.
+
+### Status and limits
+
+PR #313 remains **Draft and open**. The branch has not been built or run on the MSI; no new OVMF/KVM runtime or hardware performance claim is made for commit `90b72e68`. The #298 results in Section 10 remain tied exclusively to `207033f`. Do not mark the new head fully green until the failed toolchain job is rerun successfully and exact-head functional validation is completed.
