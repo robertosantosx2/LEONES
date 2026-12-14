@@ -37,7 +37,7 @@ int main(){
   try{validate(malformed);}catch(const std::invalid_argument&){bad=true;}
   require(bad,"reject K4V2 record stride mismatch");
   bad=false;
-  malformed=g; malformed.head_dim=std::numeric_limits<std::size_t>::max();
+  malformed=g; malformed.head_dim=std::numeric_limits<std::size_t>::max()-3;
   try{(void)resident_fp16_page_bytes(malformed);}catch(const std::length_error&){bad=true;}
   require(bad,"reject resident page byte overflow");
   bad=false;
