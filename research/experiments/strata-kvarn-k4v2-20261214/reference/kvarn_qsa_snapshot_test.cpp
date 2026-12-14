@@ -29,6 +29,7 @@ int main(){try{
         require(p.tail_tokens==(n-128)%128,"prefix partial tail count");
         require(p.tail.size()==static_cast<std::size_t>(p.tail_tokens)*20480,"prefix tail bytes exact");
         if(p.tail_tokens && p.tiles.size()<s.tiles.size()) require(p.tail.front()==0x33,"partial published tile is decoded into FP16 tail");
+        if(n==385) require(p.tail.front()==0x22,"prefix inside existing FP16 tail reuses staged bytes");
     }
     throws([&]{(void)SnapshotCodec::prefix(s,127);},"prefix cannot split FP16 sink");
     throws([&]{(void)SnapshotCodec::prefix(s,129);},"partial published tile requires decoder");
