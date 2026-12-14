@@ -29,6 +29,8 @@ jobs:
           components: rustfmt, clippy
       - name: Format sources
         run: cargo fmt --all
+      - name: Validate MSI script syntax
+        run: bash -n scripts/msi_validate.sh
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Test
