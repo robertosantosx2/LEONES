@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "kvarn_qsa_mapping.hpp"
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 using namespace leones::kvarn::qsa;
@@ -30,6 +31,20 @@ int main(){
   require(q4_0_page_bytes(g)==2304,"Q4_0 resident page bytes");
   require(canonical_tile_bytes_per_layer(g)==65536,"canonical tile bytes per QSA layer");
   require(canonical_bytes_per_token(g)==5120,"canonical bytes per token across 10 QSA layers");
+
+  bool bad=false;
+  auto malformed=g; malformed.record_bytes_per_head--;
+  try{validate(malformed);}catch(const std::invalid_argument&){bad=true;}
+  require(bad,"reject K4V2 record stride mismatch");
+  bad=false;
+  malformed=g; malformed.head_dim=std::numeric_limits<std::size_t>::max()-3;
+  try{(void)resident_fp16_page_bytes(malformed);}catch(const std::length_error&){bad=true;}
+  require(bad,"reject resident page byte overflow");
+  bad=false;
+  malformed=g; malformed.head_dim=260;
+  malformed.record_bytes_per_head=expected_k4v2_record_bytes(malformed);
+  try{(void)q4_0_page_bytes(malformed);}catch(const std::invalid_argument&){bad=true;}
+  require(bad,"reject non-block-aligned Q4_0 head dimension");
 
   TileLifecycle life(g);
   life.append_draft(127); require(life.accept_pending()==0,"127 tokens do not publish");
