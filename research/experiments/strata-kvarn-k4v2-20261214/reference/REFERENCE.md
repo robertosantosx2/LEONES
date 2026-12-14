@@ -63,3 +63,8 @@ Generate the upstream fixture and compare the C++ implementation field-by-field 
 - The generator now explicitly squeezes those singleton dimensions before calling the K/V store helpers.
 - Run #21 confirms the corrected generator produces the expected upstream record size and uploads the golden artifact. GCC and Clang jobs also pass in that run.
 - This is fixture-generation success only. No parity claim is made until the C++ reference consumes the same fixture and compares intermediate tensors, metadata, packed codes and final bytes.
+
+
+## C++ golden comparison
+
+The comparator is built as `kvarn_k4v2_golden_compare` by the standalone CMake project. The Python bridge reads the NPZ and writes little-endian arrays into a temporary directory, then passes that directory to the C++ executable. It reports Hadamard and rotation differences, K/V Sinkhorn balanced tensors and factors, quantized-code mismatch count, per-field FP16 metadata mismatches, and final serialized-record byte mismatches (including aligned padding). The comparator gates numerical intermediates with explicit tolerances and requires exact equality for packed codes, metadata bit patterns, and the complete 32 KiB record. The GitHub Actions `upstream-golden` job now runs this comparison before uploading the fixture. The result of that parity run is the next correctness gate; a generated fixture alone is not parity evidence.
