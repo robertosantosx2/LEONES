@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 
@@ -26,6 +27,23 @@ int main() {
         require(float_to_half(std::ldexp(1.0f, -24)) == 0x0001u, "binary16 minimum subnormal");
         require(float_to_half(65504.0f) == 0x7bffu, "binary16 maximum finite");
         require(half_to_float(0x3c00u) == 1.0f, "binary16 decode 1.0");
+
+        bool rejected = false;
+        Config extreme = cfg;
+        extreme.head_dim = std::numeric_limits<std::size_t>::max() - 3;
+        try { (void)make_layout(extreme); }
+        catch (const std::length_error&) { rejected = true; }
+        require(rejected, "reject packed-layout multiplication overflow");
+
+        rejected = false;
+        try { (void)ceil_div(1, 0); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        require(rejected, "reject zero ceil_div divisor");
+
+        rejected = false;
+        try { (void)next_power_of_two(std::numeric_limits<std::size_t>::max()); }
+        catch (const std::length_error&) { rejected = true; }
+        require(rejected, "reject unrepresentable next power of two");
 
         const auto layout = make_layout(cfg);
         require(layout.k_packed == 0, "K payload offset");
