@@ -313,3 +313,8 @@ restore, Radix CoW, or concurrent restore safety. Runtime restore must
 invalidate all resident generations and repopulate selected lanes from the
 restored canonical records. The MTP draft ring remains a separate format and
 is intentionally not converted by this model.
+
+
+### Snapshot model CI result
+
+The new snapshot contract CTest passed under both GCC and Clang, and the independent pinned-upstream K4V2 golden job completed successfully in [LEONES run #56](https://github.com/robertosantosx2/LEONES/actions/runs/49270836651). The run validates the host-only snapshot codec and the existing upstream CPU parity gate; it does not validate Strata's actual conversation snapshot ABI or runtime restore path.
