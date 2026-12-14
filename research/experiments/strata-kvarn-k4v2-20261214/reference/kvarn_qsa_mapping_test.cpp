@@ -15,6 +15,17 @@ int main(){
   const auto e=map_cell(132,g); require(!e.sink && e.tile_id==0 && e.lane_offset==4,"cell 132 second page lane");
   const auto f=map_cell(255,g); require(!f.sink && f.tile_id==0 && f.lane_offset==124,"cell 255 last tile page");
   const auto h=map_cell(256,g); require(!h.sink && h.tile_id==1 && h.lane_offset==0,"cell 256 next tile");
+  for(std::size_t page=0;page<32;++page)
+    require(map_page(page,g).sink,"all first 32 pages belong to FP16 sink");
+  for(std::size_t lane=0;lane<32;++lane) {
+    const auto m=map_page(32+lane,g);
+    require(!m.sink && m.tile_id==0 && m.lane_offset==lane*4,"all 32 pages map to tile zero");
+  }
+  for(std::size_t lane=0;lane<32;++lane) {
+    const auto m=map_page(64+lane,g);
+    require(!m.sink && m.tile_id==1 && m.lane_offset==lane*4,"all 32 pages map to tile one");
+  }
+  require(map_cell(133,g).lane_offset==4,"cell interior preserves page lane base");
   require(resident_fp16_page_bytes(g)==8192,"expanded FP16 resident page bytes");
   require(q4_0_page_bytes(g)==2304,"Q4_0 resident page bytes");
   require(canonical_tile_bytes_per_layer(g)==65536,"canonical tile bytes per QSA layer");
