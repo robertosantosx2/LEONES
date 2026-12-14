@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Host-only canonical KVarN tile storage and checked allocator contract.
 #pragma once
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
