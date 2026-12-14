@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "kvarn_qsa_snapshot.hpp"
-#include "kvarn_qsa_residency.hpp""
+#include "kvarn_qsa_residency.hpp"
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -37,7 +37,8 @@ int main(){try{
     auto bad=wire;bad[0]^=1;throws([&]{(void)SnapshotCodec::decode(bad);},"bad magic rejected");
     bad=wire;bad[8]=2;throws([&]{(void)SnapshotCodec::decode(bad);},"unknown version rejected");
     bad=wire;bad[12]^=1;throws([&]{(void)SnapshotCodec::decode(bad);},"geometry corruption rejected");
-    SnapshotGeometry incompatible;incompatible.kv_heads=4;\n    throws([&]{(void)SnapshotCodec::decode(wire,incompatible);},"active build geometry mismatch rejected");
+    SnapshotGeometry incompatible;incompatible.kv_heads=4;
+    throws([&]{(void)SnapshotCodec::decode(wire,incompatible);},"active build geometry mismatch rejected");
     bad=wire;bad.pop_back();throws([&]{(void)SnapshotCodec::decode(bad);},"truncation rejected");
     bad=wire;bad.back()^=1;throws([&]{(void)SnapshotCodec::decode(bad);},"checksum corruption rejected");
 
