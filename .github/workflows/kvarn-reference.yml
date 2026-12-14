@@ -1,4 +1,4 @@
-name: KVarN K4V2 CPU reference
+name: KVarN K4V2 CPU reference (C++17)
 
 on:
   push:
