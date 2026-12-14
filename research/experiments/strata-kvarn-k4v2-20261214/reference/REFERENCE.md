@@ -152,3 +152,6 @@ selected lane from the restored canonical generation.
 
 
 Snapshot contract CI: [run #56](https://github.com/robertosantosx2/LEONES/actions/runs/49270836651) — GCC and Clang builds passed; all five CTest targets passed on both compilers; pinned upstream golden generation, C++ comparison and artifact upload passed. This run validates the snapshot model at commit `30badda3d9d4bac9e96f2e2daf3dd83c7fa6dc98`; later documentation-only commits do not change the tested code. No Strata runtime, CUDA, MTP ring or hardware validation is implied.
+
+
+Snapshot restore/residency integration test update: [run #59](https://github.com/robertosantosx2/LEONES/actions/runs/49271086683) passed GCC, Clang, all five CTest targets, upstream fixture generation, exact C++ golden comparison and artifact upload. The snapshot test now explicitly models clearing all resident pages after restore, rejects pre-restore reads, and requires selected-lane refill before access. This remains a host-only contract, not actual Strata VRAM restore.
