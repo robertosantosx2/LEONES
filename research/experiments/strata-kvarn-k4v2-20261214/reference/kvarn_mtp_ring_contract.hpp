@@ -14,7 +14,7 @@ class RingContract {
 public:
     explicit RingContract(std::size_t capacity_tokens, std::size_t page_tokens = 4)
         : capacity_tokens_(capacity_tokens), page_tokens_(page_tokens),
-          slots_(capacity_tokens / page_tokens) {
+          slots_(capacity_tokens / page_tokens, empty) {
         if (!capacity_tokens || !page_tokens || capacity_tokens % page_tokens)
             throw std::invalid_argument("ring capacity must be a nonzero page multiple");
     }
@@ -42,7 +42,7 @@ public:
 
     bool page_is_resident(std::size_t logical_page) const {
         const auto slot=logical_page%slots_.size();
-        return slots_[slot] && *slots_[slot]==logical_page;
+        return slots_[slot] == logical_page;
     }
 
     std::size_t committed_tokens() const noexcept { return committed_tokens_; }
@@ -50,11 +50,7 @@ public:
     std::size_t page_tokens() const noexcept { return page_tokens_; }
 
 private:
-    // Optional logical page marker; nullopt represented by sentinel.
     static constexpr std::size_t empty = static_cast<std::size_t>(-1);
-    struct Slot {
-        std::size_t page = empty;
-    };
     std::size_t capacity_tokens_;
     std::size_t page_tokens_;
     std::size_t committed_tokens_ = 0;
