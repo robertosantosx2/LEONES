@@ -130,8 +130,14 @@ def main() -> int:
 
     k_bal, k_sc, k_sr = variance_normalize_batched(k_tiles, iterations=args.iterations)
     v_bal, v_sc, v_sr = variance_normalize_batched(v_tiles, iterations=args.iterations)
-    k_out = kvarn_store_tile_k_batch_from_sinkhorn(k_bal, k_sc, k_sr, bits=4)
-    v_out = kvarn_store_tile_v_batch_from_sinkhorn(v_bal, v_sc, v_sr, bits=2)
+    # variance_normalize_batched returns [N,1,C] and [N,R,1], while
+    # the store helpers explicitly accept flattened [N,C] and [N,R].
+    k_out = kvarn_store_tile_k_batch_from_sinkhorn(
+        k_bal, k_sc[:, 0, :], k_sr[:, :, 0], bits=4
+    )
+    v_out = kvarn_store_tile_v_batch_from_sinkhorn(
+        v_bal, v_sc[:, 0, :], v_sr[:, :, 0], bits=2
+    )
 
     cfg = KVarNConfig(
         head_dim=d, group=g, key_bits=4, value_bits=2,
@@ -147,14 +153,6 @@ def main() -> int:
         v_out["s_row_V"].contiguous().view(torch.uint8).reshape(1, -1),
         v_out["zp_V"].contiguous().view(torch.uint8).reshape(1, -1),
     ]
-    print("upstream field sizes:", {
-        name: {"shape": list(t.shape), "dtype": str(t.dtype), "numel": t.numel()}
-        for name, t in zip(
-            ("k_packed", "k_s_col", "k_zp", "k_s_row",
-             "v_packed", "v_s_col", "v_s_row", "v_zp"),
-            fields,
-        )
-    })
     record = torch.cat(fields, dim=1).squeeze(0)
     if record.numel() != cfg.tile_bytes:
         raise RuntimeError(f"record size mismatch: {record.numel()} != {cfg.tile_bytes}")
