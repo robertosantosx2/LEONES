@@ -20,6 +20,8 @@ struct SnapshotGeometry {
     std::uint32_t sink_tokens = 128;
     std::uint32_t record_bytes_per_tile = 655360; // 64 KiB/layer x 10 layers
     std::uint32_t fp16_bytes_per_token = 20480;   // K+V, 2 heads, 10 layers
+    std::uint32_t k_bits = 4;
+    std::uint32_t v_bits = 2;
 };
 
 struct SnapshotState {
