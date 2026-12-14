@@ -14,7 +14,7 @@ The first correctness milestone should quantize to KVarN storage, reconstruct se
 
 ## 2. Upstream algorithm to reproduce
 
-Reference implementation: [huawei-csl/KVarN](https://github.com/huawei-csl/KVarN).
+Reference implementation: [huawei-csl/KVarN](https://github.com/huawei-csl/KVarN), pinned for this audit to commit `9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428` (latest observed upstream commit on 2026-12-14). The relevant `config.py` blob is `70a2469cdb5128ac31fc40834e07418dba0f0324`; `kvarn_store.py` blob is `70a2469cdb5128ac31fc40834e07418dba0f0324`.
 
 The K4V2 path is not simply independent scalar K4 and V2 quantization. Its relevant stages are:
 
@@ -24,7 +24,9 @@ The K4V2 path is not simply independent scalar K4 and V2 quantization. Its relev
 4. Store the associated scale/zero-point or equivalent metadata required by the exact upstream layout.
 5. Apply the read-side scales and inverse transform during reconstruction.
 
-The implementation must be derived from the exact upstream revision and its code, not from this summary. Preserve the upstream ordering, rounding, saturation, metadata precision, and padding rules. Capture upstream-produced golden vectors before writing the Strata CUDA kernels.
+The dense backend explicitly supports head sizes 128, 256 and 512. For D=256 and G=128, K and V are non-square and `_sinkhorn_pack_kv` launches the Triton Sinkhorn operation separately for K `[N,D,G]` and V `[N,G,D]`; do not force them into a single square/batched path. The batched store helpers accept the configured bit widths, including K4/V2, while the simple single-tile helpers currently assert 4-bit and must not be mistaken for a K4V2 reference path. The K4V2 packed decode uses `PACK_K=2` and `PACK_V=4`, with low-order packed values first. The exact K/V reconstruction equations are `(q_K * s_col_K + zp_K) * s_row_K` and `(q_V * s_row_V + zp_V) * s_col_V`.
+
+The implementation must be derived from the pinned upstream revision and its code, not from this summary. Preserve upstream ordering, rounding, saturation, metadata precision, and padding rules. Capture upstream-produced golden vectors from the batched K4V2 path before writing Strata CUDA kernels.
 
 Relevant upstream source areas to inspect/pin:
 - `vllm/v1/attention/backends/kvarn_attn.py`
@@ -58,13 +60,13 @@ Across 10 layers × 2 KV heads:
 
 These are layout-derived estimates, not measured allocator usage. The reference test must assert the actual serialized/aligned byte count. Report persistent compressed bytes separately from scratch buffers, staging slots, page tables, pinned-host allocation, resident VRAM, and allocator fragmentation.
 
-The upstream staging formula `group * heads * head_dim * 4` gives 256 KiB per layer for this geometry, or 2.5 MiB per layer-set slot across ten layers. Two slots would be 5 MiB per sequence if both are simultaneously live. Treat this as a provisional transient-memory estimate; verify allocation lifetime and ownership in the implementation before adding it to steady-state KV totals.
+The upstream tail-pool slot formula `group * heads * head_dim * 4` gives 256 KiB per layer for this geometry, or 2.5 MiB across ten full-attention layers for one pool slot. This is not a fixed two-slot total: the upstream pool reserves sink + in-progress tail per active request, plus blocks touched by chunked prefill and headroom (`max(2 * max_num_seqs + prefill_blocks + 8, 8)` slots). Its budget is taken from the post-weight usable GPU-memory envelope and caps scheduler concurrency. Strata must size an equivalent pool against its own allocator/residency budget; a 5 MiB-per-request simplification is not a safe capacity model.
 
 ## 4. Strata integration constraints
 
 Strata's QSA KV streaming path has host-pinned/device-mapped canonical storage, a device-resident page cache, page-table-based selection, eviction/refill, and capture-aware execution. The KVarN representation must preserve these semantics.
 
-- A KVarN tile spans 128 tokens; Strata pages are 4 tokens, so one tile covers 32 pages. Do not assume one KVarN tile equals one Strata page.
+- The upstream dense KVarN backend requires one cache block to equal one complete 128-token tile (`block_size == group`). Strata's QSA pages are 4 tokens, so one KVarN tile spans 32 QSA pages. This is a genuine storage-granularity mismatch: a design that independently evicts/refills one 4-token page cannot treat each page as a self-contained KVarN record. The integration must either introduce a 128-token compression/ownership unit above the 4-token residency pages, or prove a compatible sub-tile representation without changing KVarN's normalization semantics. This is a blocking architecture question, not just an index conversion.
 - Keep the canonical encoded representation stable across VRAM eviction and H2D refill. Do not silently convert the canonical copy to FP16.
 - Map selected page/token lanes to their KVarN tile and lane. Sparse QSA reads must not force reconstruction of every token in every selected tile unless measured and explicitly accepted.
 - Preserve the 128-token FP16 sink, incomplete final tiles, append/update, chunked prefill, conversation resume, and ring restore.
@@ -135,7 +137,7 @@ A prototype is not ready for upstream submission until all are true:
 
 ## 8. Current state and next action
 
-As of 2026-12-14, this is a research specification only. No KVarN branch, source file, kernel, or MSI validation is claimed to exist. The next engineering action is to pin the upstream KVarN revision and produce deterministic golden fixtures plus the independent C++ reference test. Only after that should the dedicated Strata fork implementation branch be created from a verified upstream-compatible base.
+As of 2026-12-14, this is a research specification only. No KVarN branch, source file, kernel, or MSI validation is claimed to exist. The upstream revision and core files have now been pinned/read. The next engineering action is to extract the exact batched K4V2 path (including Hadamard orientation, Sinkhorn iteration and low-bit packing) into deterministic golden fixtures, then implement the independent C++ reference. Before runtime integration, resolve the 128-token KVarN tile versus 4-token QSA page ownership mismatch and the tail-pool concurrency budget. Only after that should the dedicated Strata fork implementation branch be created from a verified upstream-compatible base.
 
 ## References
 
