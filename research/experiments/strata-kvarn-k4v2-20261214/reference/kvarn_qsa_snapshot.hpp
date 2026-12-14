@@ -53,6 +53,8 @@ public:
         put32(out, state.geometry.sink_tokens);
         put32(out, state.geometry.record_bytes_per_tile);
         put32(out, state.geometry.fp16_bytes_per_token);
+        put32(out, state.geometry.k_bits);
+        put32(out, state.geometry.v_bits);
         put64(out, state.committed_tokens);
         put64(out, static_cast<std::uint64_t>(state.tiles.size()));
         put32(out, state.tail_tokens);
@@ -82,6 +84,8 @@ public:
         s.geometry.sink_tokens=get32(bytes,p);
         s.geometry.record_bytes_per_tile=get32(bytes,p);
         s.geometry.fp16_bytes_per_token=get32(bytes,p);
+        s.geometry.k_bits=get32(bytes,p);
+        s.geometry.v_bits=get32(bytes,p);
         s.committed_tokens=get64(bytes,p);
         const auto tile_count=get64(bytes,p);
         s.tail_tokens=get32(bytes,p);
