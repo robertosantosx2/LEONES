@@ -45,19 +45,48 @@ inline std::size_t canonical_checked_add(std::size_t a, std::size_t b) {
     return a + b;
 }
 
+inline std::size_t canonical_align_record_bytes(std::size_t raw, std::size_t group,
+                                                   std::size_t head_dim) {
+    if (head_dim < 256) return canonical_checked_mul(
+        canonical_checked_add(raw, std::size_t{7}) / 8, std::size_t{8});
+    const std::size_t slot = canonical_checked_add(raw, group - 1) / group;
+    if (slot <= 1) return group;
+    std::size_t power = 1;
+    while (power < slot) {
+        if (power > std::numeric_limits<std::size_t>::max() / 2)
+            throw std::length_error("KVarN aligned record size overflow");
+        power *= 2;
+    }
+    return canonical_checked_mul(power, group);
+}
+
 inline CanonicalBytePlan make_canonical_byte_plan(const CanonicalGeometry& g = {}) {
     if (!g.qsa_layers || !g.kv_heads || !g.head_dim || !g.sink_tokens ||
-        !g.group_tokens || !g.record_bytes_per_head || !g.fp16_element_bytes ||
-        g.max_tail_tokens >= g.group_tokens)
-        throw std::invalid_argument("invalid KVarN canonical geometry");
+        !g.group_tokens || !g.record_bytes_per_head || g.fp16_element_bytes != 2 ||
+        g.max_tail_tokens >= g.group_tokens || g.group_tokens % 2 != 0 ||
+        g.head_dim % 4 != 0)
+        throw std::invalid_argument("invalid KVarN K4V2 canonical geometry");
+    // Match the reference K4/V2 record: packed K (4b), packed V (2b),
+    // six FP16 metadata vectors, then the upstream per-token alignment.
+    const auto matrix = canonical_checked_mul(g.head_dim, g.group_tokens);
+    const auto k_bytes = matrix / 2;
+    const auto v_bytes = matrix / 4;
+    const auto metadata_elements = canonical_checked_mul(
+        canonical_checked_add(canonical_checked_mul(g.head_dim, std::size_t{3}),
+                              canonical_checked_mul(g.group_tokens, std::size_t{3})),
+        std::size_t{2});
+    const auto raw = canonical_checked_add(canonical_checked_add(k_bytes, v_bytes), metadata_elements);
+    const auto expected_record = canonical_align_record_bytes(raw, g.group_tokens, g.head_dim);
+    if (g.record_bytes_per_head != expected_record)
+        throw std::invalid_argument("KVarN record_bytes_per_head disagrees with K4V2 geometry");
+
     CanonicalBytePlan p;
-    // K and V are both FP16 in sink/tail staging.
     p.bytes_per_token_per_layer = canonical_checked_mul(
         canonical_checked_mul(g.kv_heads, g.head_dim),
         canonical_checked_mul(g.fp16_element_bytes, std::size_t{2}));
     p.sink_bytes_per_layer = canonical_checked_mul(g.sink_tokens, p.bytes_per_token_per_layer);
     p.tail_capacity_bytes_per_layer = canonical_checked_mul(g.max_tail_tokens, p.bytes_per_token_per_layer);
-    p.record_bytes_per_layer = canonical_checked_mul(g.kv_heads, g.record_bytes_per_head);
+    p.record_bytes_per_layer = canonical_checked_mul(g.kv_heads, expected_record);
     p.sink_bytes_all_layers = canonical_checked_mul(g.qsa_layers, p.sink_bytes_per_layer);
     p.tail_capacity_bytes_all_layers = canonical_checked_mul(g.qsa_layers, p.tail_capacity_bytes_per_layer);
     p.record_bytes_all_layers = canonical_checked_mul(g.qsa_layers, p.record_bytes_per_layer);
