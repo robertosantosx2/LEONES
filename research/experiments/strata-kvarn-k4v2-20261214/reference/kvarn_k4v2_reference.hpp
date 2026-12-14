@@ -260,18 +260,24 @@ inline RotatedTiles rotate_kv(const std::vector<float>& k_raw, // [G,D]
                               std::size_t group, std::size_t D) {
     if (k_raw.size() != group * D || v_raw.size() != group * D)
         throw std::invalid_argument("raw K/V shape mismatch");
-    const auto h = normalized_hadamard(D);
+    const auto h_fp32 = normalized_hadamard(D);
+    std::vector<float> h_fp16(h_fp32.size());
+    for (std::size_t i = 0; i < h_fp32.size(); ++i)
+        h_fp16[i] = half_to_float(float_to_half(h_fp32[i]));
     RotatedTiles out{std::vector<float>(D * group), std::vector<float>(group * D)};
     for (std::size_t t = 0; t < group; ++t) {
         for (std::size_t c = 0; c < D; ++c) {
             double ksum = 0.0, vsum = 0.0;
             for (std::size_t d = 0; d < D; ++d) {
-                const float hd = h[d * D + c];
-                ksum += static_cast<double>(k_raw[t * D + d]) * hd;
-                vsum += static_cast<double>(v_raw[t * D + d]) * hd;
+                const float hd = h_fp16[d * D + c];
+                const float kr = half_to_float(float_to_half(k_raw[t * D + d]));
+                const float vr = half_to_float(float_to_half(v_raw[t * D + d]));
+                ksum += static_cast<double>(kr) * hd;
+                vsum += static_cast<double>(vr) * hd;
             }
-            out.k_rotated[c * group + t] = static_cast<float>(ksum);
-            out.v_rotated[t * D + c] = static_cast<float>(vsum);
+            // Upstream stores the rotate-on-write GEMM result in FP16 scratch.
+            out.k_rotated[c * group + t] = half_to_float(float_to_half(static_cast<float>(ksum)));
+            out.v_rotated[t * D + c] = half_to_float(float_to_half(static_cast<float>(vsum)));
         }
     }
     return out;
