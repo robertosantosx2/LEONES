@@ -287,7 +287,7 @@ impl SemanticField {
         let position_scale = 1.0 + left.representative_position.max(right.representative_position) as f64;
         self.weights.key_distance * key_distance
             + self.weights.value_distance * value_distance
-            + self.weights.accumulated_dispersion * (left.key_variance + right.key_variance)
+            + self.weights.accumulated_dispersion * (left.key_variance + right.key_variance + left.value_variance + right.value_variance)
             + self.weights.relative_position_gap * (position_gap / position_scale)
     }
 
