@@ -236,3 +236,22 @@ La existencia de estos enlaces no implica revisión, compatibilidad, licencia ap
 - **Siguiente paso:** completar el análisis algorítmico del PDF y la auditoría de candidatos externos; después presentar G0 para revisión antes de iniciar implementación sustancial.
 
 **Estado honesto:** documentación creada; algoritmo no reproducido; código SGF no implementado; benchmarks no ejecutados; TensorFold no modificado.
+
+
+## 10. Profundización algorítmica y clean-room
+
+La revisión detallada está en [ALGORITHM-REVIEW.md](ALGORITHM-REVIEW.md). Amplía:
+
+- aproximación de centroides ponderados y significado matemático de ln(mass);
+- diferencia entre equivalencia exacta en grupos de claves idénticas y aproximación con dispersión;
+- agregación pre-RoPE, frame posicional acotado y riesgos de alterar distancias relativas;
+- diseño experimental de merge cost, surprisal/write gates y recall scoring sin atribuirlos al paper;
+- distinción entre recuperar texto, recalcular KV y restaurar KV causal original;
+- persistencia orbital, procedencia, integridad, privacidad y retención;
+- auditoría pendiente de data2json/sgf, incluida la cautela sobre sus cifras en capas globales de un modelo híbrido;
+- microbench matemático, modelo denso de control, modelo híbrido y carga agentiva;
+- criterios concretos para promover el backend a TensorFold.
+
+**Candidato prioritario comunicado:** https://github.com/data2json/sgf. El repositorio no ha podido inspeccionarse mediante la conexión GitHub en esta sesión; SPEC.md, código, licencia, commits y cifras permanecen USER-REPORTED / UNVERIFIED. No se reutilizará código ni se citarán sus benchmarks como evidencia hasta verificar el commit y sus artefactos.
+
+**Corrección de rigor:** la hipótesis de mass bias ln(M_i) tiene una justificación exacta solo si las claves representadas por un well son idénticas (y el representante de valores preserva la combinación correspondiente). Con claves distintas, el centroide aproxima la suma de atención; la dispersión y la consulta determinan el error. El documento algorítmico propone medirlo, no afirma que sea la fórmula completa del paper.
