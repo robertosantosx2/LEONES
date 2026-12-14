@@ -10,6 +10,7 @@
 - `CMakeLists.txt`: standalone C++17 test and golden-comparator targets.
 - `kvarn_k4v2_golden_compare.cpp`: field-level C++ comparator against upstream golden arrays and serialized record.
 - `compare_upstream_golden.py`: temporary binary bridge from NPZ to the C++ comparator.
+- `kvarn_qsa_mapping.hpp` / `kvarn_qsa_mapping_test.cpp`: host-side mapping from four-token QSA pages to 128-token KVarN tiles and a committed-token tile-publication state reference.
 - `../../../../.github/workflows/kvarn-reference.yml`: GCC/Clang GitHub Actions job.
 
 ## Build and run
