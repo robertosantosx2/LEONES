@@ -3,6 +3,7 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -115,9 +116,14 @@ public:
         return s;
     }
 
-    // Prefix restore creates a new canonical state and never exposes tokens
-    // beyond the requested committed extent. A prefix cannot split the sink.
-    static SnapshotState prefix(const SnapshotState& source, std::uint64_t tokens) {
+    // A prefix ending inside a published tile needs the runtime's exact
+    // KVarN decoder to materialize that tile prefix into FP16 tail staging.
+    // The codec deliberately does not invent a second quantization/decode path.
+    using PrefixDecoder = std::function<std::vector<std::uint8_t>(
+        const std::vector<std::uint8_t>&, std::uint32_t)>;
+
+    static SnapshotState prefix(const SnapshotState& source, std::uint64_t tokens,
+                                const PrefixDecoder& decode_prefix = {}) {
         validate(source);
         if (tokens < source.geometry.sink_tokens || tokens > source.committed_tokens)
             throw std::invalid_argument("prefix extent outside snapshot committed range");
@@ -131,7 +137,16 @@ public:
         if (full>source.tiles.size()) throw std::logic_error("prefix tile extent exceeds source");
         out.tiles.assign(source.tiles.begin(),source.tiles.begin()+static_cast<std::ptrdiff_t>(full));
         const auto tail_bytes=checked_mul(out.tail_tokens,out.geometry.fp16_bytes_per_token);
-        if (tail_bytes) out.tail.assign(source.tail.begin(),source.tail.begin()+static_cast<std::ptrdiff_t>(tail_bytes));
+        if (tail_bytes) {
+            if (full < source.tiles.size()) {
+                if (!decode_prefix) throw std::invalid_argument("partial prefix of a published tile requires KVarN decoder");
+                out.tail=decode_prefix(source.tiles[full],out.tail_tokens);
+            } else {
+                out.tail.assign(source.tail.begin(),source.tail.begin()+static_cast<std::ptrdiff_t>(tail_bytes));
+            }
+            if (out.tail.size()!=tail_bytes) throw std::invalid_argument("prefix decoder returned wrong FP16 byte count");
+        }
+        validate(out);
         return out;
     }
 
