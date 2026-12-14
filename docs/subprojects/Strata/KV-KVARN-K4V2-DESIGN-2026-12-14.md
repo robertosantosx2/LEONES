@@ -145,3 +145,18 @@ As of 2026-12-14, this is a research specification only. No KVarN branch, source
 - Strata upstream: https://github.com/Niko1221/Strata
 - Strata KV streaming implementation (audited upstream revision): https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/engine/include/strata/kernels/kv_stream.hpp
 - Strata Qwen4 geometry: https://github.com/Niko1221/Strata/blob/main/docs/QWEN4_35B.md
+
+
+## 9. CPU reference — first implementation
+
+A standalone C++17 reference and a low-resource test target have been added under:
+
+- [Reference implementation and test instructions](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/README.md)
+- [C++ reference header](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_k4v2_reference.hpp)
+- [Deterministic layout/round-trip test](../../../research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_k4v2_reference_test.cpp)
+
+The implementation covers the tile-level K4V2 path: Sinkhorn balancing, K4 and V2 RTN, absorbed scales/zero-points, low-bit packing, little-endian FP16 metadata, aligned tile allocation and inverse reconstruction. Inputs are explicitly already Hadamard-rotated; the external GEMM is not included.
+
+**Validation status:** source added and statically reviewed; it has not yet been compiled or run. The test is an internal deterministic/layout check, not an upstream golden-vector parity test. PyTorch/Triton floating-point reduction order, external Hadamard convention, optional percentile clipping, sink/tail lifecycle and Strata paging remain to be verified. No performance or model-quality claim is made.
+
+Next gate: generate golden intermediates and packed records from the pinned upstream KVarN implementation, then compare the C++ reference field-by-field before writing CUDA kernels.
