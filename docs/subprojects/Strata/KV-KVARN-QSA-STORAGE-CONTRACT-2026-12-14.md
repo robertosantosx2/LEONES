@@ -203,3 +203,75 @@ This is still a deterministic CPU contract model. It does **not** implement
 Strata's allocator, MTP/DFlash integration, asynchronous CUDA encoding,
 concurrent readers, rollback snapshots, or graph-capture-safe staging. Those
 remain runtime design and validation requirements.
+
+
+## 12. Strata allocator, draft-ring and conversation-restore source audit
+
+A second source pass was completed against
+`Niko1221/Strata@68d642db54d4e41054f74ff09d9d173dbcaa446d`.
+This section distinguishes three storage paths that must not be conflated.
+
+### 12.1 Conventional QSA streaming (`kv_mode == 1`)
+
+Relevant implementation:
+
+- [`engine/src/core/layer.cpp`](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/engine/src/core/layer.cpp):
+  `kv_plan`, `qsa_state_bytes`, `qsa_state_init`, `kv_host_alloc`.
+- [`engine/include/strata/kernels/kv_stream.hpp`](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/engine/include/strata/kernels/kv_stream.hpp).
+- [`engine/src/kernels/cuda/kv_stream.cu`](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/engine/src/kernels/cuda/kv_stream.cu).
+
+Confirmed details:
+
+1. `kv_plan` derives logical page count from `max_cells/page_size`; mode 1 is selected when the configured resident window is smaller than the full context.
+2. VRAM pools, page table, CLOCK map, miss arrays and control block are carved from the QSA state arena. The authoritative host copy is a separate per-state allocation.
+3. Host allocation is pinned and device-mapped. On non-Windows systems it can use anonymous `mmap` + `cudaHostRegister` or `cudaHostAllocMapped|Portable`, with environment-controlled preference/fallback. This is not a normal pageable host vector.
+4. Host arrays are laid out in the existing page-oriented format. The allocation size is `pages * kv_block_bytes(...) + 1024` bytes per state/layer, and the cursor assigns format-specific K/V planes.
+5. The streaming resolver is graph-capturable and uses CLOCK to make selected QSA pages resident. Its copy kernel transfers complete same-format page runs from host to VRAM. It does not understand 128-token KVarN records or decode sub-page lanes.
+6. `kv_stream_reset` clears the residency map; it does not rewrite canonical host K/V.
+
+**KVarN consequence:** replace neither the host allocator wholesale nor the page table. Introduce a distinct canonical tile allocation/descriptor and a custom selected-lane refill path. The current `KvHostPools` / `runs_of()` byte-run contract cannot represent the different canonical and resident granularities.
+
+### 12.2 MTP draft ring (`kv_mode == 2`)
+
+The ring is a distinct QSA state, not the main session's CLOCK-managed streaming map:
+
+- `kv_plan` selects mode 2 when `ring_cells > 0` and the requested ring is smaller than the logical context; its slot count is the rounded ring window in four-token pages.
+- Its page table is static: `page_table[block] = block % n_slots`.
+- The draft ring also has an authoritative host copy because all nonzero modes allocate host storage. The ring's VRAM slots are a moving window, not a second CLOCK cache.
+- `kv_ring_restore` refills the last required ring pages from the host copy on resume.
+- `conversation_kv_restore` restores canonical host data and then calls `refresh_residency`: mode 1 resets CLOCK residency, while mode 2 explicitly refills the draft ring. The conversation-swap path follows the same refresh rule.
+- The layer source comments that the MTP drafter's state is created with the KV globals switched to INT8, including when the main state uses K8V4.
+
+**KVarN consequence:** the main KVarN cache and MTP draft ring need separate integration decisions. The first implementation should not silently quantize the drafter ring or assume it can use the main resolver. If KVarN is ever applied to draft state, it needs a ring-aware policy for tile wrap, partial tile retention and restore; a 128-token tile can straddle the ring's four-token page wrap boundary. A simpler first milestone is to keep the draft ring in its existing format and apply KVarN only to committed main-session QSA state, subject to explicit acceptance/rollback validation.
+
+### 12.3 Q4Lite Strix Halo Radix Paged Arena is a third allocator
+
+The separate [`engine/src/q4lite/q4_radix_arena.hpp`](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/engine/src/q4lite/q4_radix_arena.hpp) path is specific to the Strix Halo Q4Lite path. It allocates one shared physical KV pool per attention layer, uses a freelist of 64-token physical macro-pages, and maps each macro-page to 16 contiguous four-token QSA page-table entries. It also deduplicates full 64-token prefixes and uses per-macro-page reference counts with Copy-on-Write detachment before overwrite.
+
+For KVarN's 128-token tile, one tile spans **two** 64-token macro-pages. A KVarN implementation on this path must:
+- reserve/detach both macro-pages before modifying either half of a shared prefix;
+- encode and stage the full 128-token tile before publishing either half as current;
+- prevent attention from observing a mixed-generation pair of macro-pages;
+- preserve CoW refcounts and prefix-cache invalidation semantics;
+- avoid assuming that the ordinary `kv_mode == 1` host-pinned store exists here.
+
+This allocator is not the generic QSA streaming allocator and is not part of the initial Qwen4-35B-A3B CUDA implementation unless the selected build actually activates this Strix Halo route.
+
+### 12.4 Revised integration boundary
+
+The first runtime target remains the ordinary QSA main-session state (`kv_mode == 1`), with FP16 sink and incomplete tile staging, canonical KVarN host records, and four-token FP16 resident pages. Keep the MTP draft ring in its current format initially. Treat conversation save/restore as a required canonical-store operation: snapshot sizing, copy, validation, restore, prefix restore and residency refresh must all understand the KVarN record format and its staging tail.
+
+Do not claim conversation-cache compatibility by merely copying the packed record. The snapshot format currently serializes page-oriented K/V planes and format flags; KVarN needs an explicit format identifier/version, tile count, committed-token extent, sink bytes, incomplete-tail bytes, and per-tile metadata. Restoring mode 1 must reset/refill selected lanes from the restored canonical records; restoring a draft ring remains a separate ring operation.
+
+### 12.5 Updated blockers
+
+Before CUDA runtime work, specify and test:
+
+1. Which allocator owns the KVarN canonical records and FP16 staging (ordinary QSA state arena versus dedicated host allocation).
+2. How the canonical record and staging tail are included in conversation snapshot/save/restore/prefix/swap and compatibility validation.
+3. How a committed 128-token tile is atomically published against concurrent QSA readers and CLOCK refill.
+4. Whether MTP acceptance is committed before encoding; draft-ring format remains unchanged in the first milestone.
+5. Whether the Strix Halo Radix allocator is in scope. If yes, add two-macro-page CoW/publish transaction tests separately.
+6. Pinned-host-memory pressure and cleanup/lifetime: `kv_host_alloc` memory lives with the process; KVarN's reduced record size does not remove the FP16 sink, tail staging, snapshots or temporary encode scratch.
+
+This is source-level analysis only. No Strata runtime code, allocator modification, CUDA execution, or hardware validation has been performed.

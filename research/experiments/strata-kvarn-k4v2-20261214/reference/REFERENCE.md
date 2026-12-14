@@ -112,3 +112,10 @@ This is deliberately a host-side contract simulator: it does not perform KVarN d
 
 The model is host-only and does not claim Strata runtime, CUDA, MTP/DFlash,
 allocator, concurrency, or graph-capture validation.
+
+
+## Strata allocator and lifecycle audit
+
+The source-level integration audit is expanded in the [QSA storage contract](../../../../docs/subprojects/Strata/KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md). Key distinction: ordinary main-session QSA streaming uses a CLOCK-managed page cache backed by authoritative pinned host memory; MTP uses a separate modulo-mapped draft ring with host-backed restore; Q4Lite Strix Halo has a third 64-token macro-page CoW allocator. The first KVarN runtime milestone is limited to ordinary main-session streaming, leaving the MTP ring unchanged. Conversation snapshot format/versioning and restore/refill remain mandatory blockers.
+
+Latest append transaction model CI: [run #44](https://github.com/robertosantosx2/LEONES/actions/runs/49244809738) — GCC, Clang and upstream golden comparator passed. CPU-only reference/contract evidence; no CUDA or Strata runtime validation.

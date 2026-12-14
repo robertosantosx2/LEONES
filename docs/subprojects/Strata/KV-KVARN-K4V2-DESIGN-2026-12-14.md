@@ -219,3 +219,18 @@ Required tests: publish while zero/one/all pages are resident; read before and a
 ### Host-side resident-page coherence model added
 
 The next contract increment is now implemented in the LEONES reference tree: `kvarn_qsa_residency.hpp` and `kvarn_qsa_residency_test.cpp`. It models per-tile canonical generations and per-page resident generations. Successful publication advances the canonical generation and makes old resident pages unreadable until selected-lane refill; eviction preserves canonical bytes; failed publication preserves the previous generation. Tests cover stale reads, partial refill, eviction/refill, invalid page indices and independent tile generations. The new CTest target is included in the GCC/Clang workflow. **Status: implementation committed; the new CTest target passes on GCC and Clang in [run #41](https://github.com/robertosantosx2/LEONES/actions/runs/49242814883). The independent upstream-golden rerun is still in progress.** It remains a host-side contract simulator, not Strata runtime code or CUDA behavior.
+
+
+## 14. Allocator and lifecycle audit update
+
+The deeper Strata source audit now distinguishes three different QSA storage paths:
+
+- Ordinary main-session streaming (`kv_mode == 1`): page-oriented pinned/device-mapped host copy is authoritative; VRAM pages are selected through the CLOCK resolver.
+- MTP draft ring (`kv_mode == 2`): a separate ring state with a static modulo page table and host-backed ring restore; it is not the main CLOCK cache.
+- Q4Lite Strix Halo Radix arena: a separate allocator with 64-token physical macro-pages, 16 QSA pages per macro-page, prefix deduplication and Copy-on-Write.
+
+The 128-token KVarN record maps to 32 QSA pages and, on the Radix path, spans two physical macro-pages. That path would require a two-macro-page CoW and atomic generation-publication protocol; it is not assumed to be in scope for the initial Qwen4-35B-A3B integration.
+
+The first runtime milestone is narrowed to ordinary main-session QSA streaming. Keep the MTP draft ring in its existing format initially. Conversation snapshots are now an explicit integration blocker: KVarN needs format/version metadata, committed extent, sink, partial-tail and tile records, plus correct restore/refill behavior. See the expanded [QSA storage contract](KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md).
+
+The new host-only append transaction model passed GCC, Clang and the pinned upstream golden comparator in [CI run #44](https://github.com/robertosantosx2/LEONES/actions/runs/49244809738). This does not validate Strata runtime, CUDA, snapshots or hardware.
