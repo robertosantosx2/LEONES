@@ -5,6 +5,7 @@
 
 **Propósito:** espacio de desarrollo LEONES para auditorías, integración, optimización y validación del runtime Strata. Los informes distinguen los modelos y formatos realmente probados; no se mezclan checkpoints ni cuantizaciones.
 
+- [KVarN QSA snapshot/reader quiescence](KV-KVARN-QSA-SNAPSHOT-READER-QUIESCENCE-2026-12-15.md) — exclusive maintenance lease composing snapshot encode/restore with global QSA reader quiescence and publication exclusion.
 - [KVarN QSA chunked-prefill transaction model](KV-KVARN-QSA-CHUNKED-PREFILL-TRANSACTION-2026-12-15.md) — host-only contract for arbitrary prompt chunks, FP16 incomplete tails, multi-tile atomic publication and retry after encoder failure.
 
 ## Expedientes
