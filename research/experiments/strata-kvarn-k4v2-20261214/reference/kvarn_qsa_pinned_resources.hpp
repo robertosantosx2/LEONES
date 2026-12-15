@@ -259,6 +259,10 @@ public:
 
     std::size_t layer_count() const noexcept { return layers_.size(); }
     std::size_t max_tiles() const noexcept { return max_tiles_; }
+    LayerResources& layer(std::size_t index) {
+        if (index >= layers_.size()) throw std::out_of_range("pinned KVarN layer index out of range");
+        return layers_[index];
+    }
     const LayerResources& layer(std::size_t index) const {
         if (index >= layers_.size()) throw std::out_of_range("pinned KVarN layer index out of range");
         return layers_[index];
