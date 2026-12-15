@@ -131,11 +131,18 @@ static void test_ten_layer_resource_plan_and_release() {
     CanonicalGeometry geometry;
     CHECK(resources.create(geometry, 2, fake_ops(state), Preference::host_alloc_only));
     CHECK(resources.layer_count() == 10 && resources.max_tiles() == 2);
-    CHECK(resources.layer(0).sink.bytes() == 262144);
-    CHECK(resources.layer(0).fp16_tail.bytes() == 260096);
-    CHECK(resources.layer(0).canonical_records.bytes() == 131072);
+    CHECK(resources.layer(0).allocation.bytes() == 653312);
+    CHECK(resources.layer(0).sink_bytes == 262144);
+    CHECK(resources.layer(0).fp16_tail_bytes == 260096);
+    CHECK(resources.layer(0).canonical_records_bytes == 131072);
+    CHECK(resources.layer(0).sink_offset == 0);
+    CHECK(resources.layer(0).fp16_tail_offset == 262144);
+    CHECK(resources.layer(0).canonical_records_offset == 522240);
+    CHECK(resources.layer(0).sink_cpu() == resources.layer(0).allocation.cpu());
+    CHECK(resources.layer(0).canonical_records_device() ==
+          static_cast<std::uint8_t*>(resources.layer(0).allocation.device()) + 522240);
     CHECK(resources.allocated_bytes() == 6533120);
-    CHECK(state->alloc_calls == 30 && state->get_calls == 30);
+    CHECK(state->alloc_calls == 10 && state->get_calls == 10);
     CHECK(state->map_calls == 0 && state->register_calls == 0);
 
     // Reinitialization cannot silently free an active set; the owner must
@@ -144,21 +151,21 @@ static void test_ten_layer_resource_plan_and_release() {
     CHECK(resources.layer_count() == 10 && resources.allocated_bytes() == 6533120);
     resources.release_after_external_drain();
     CHECK(resources.layer_count() == 0 && resources.allocated_bytes() == 0);
-    CHECK(state->free_calls == 30);
+    CHECK(state->free_calls == 10);
     resources.release_after_external_drain();
     CHECK(state->free_calls == 30);
 }
 
 static void test_partial_session_construction_rolls_back() {
     auto state = std::make_shared<FakeState>();
-    state->fail_alloc.insert(17); // 5 layers + sink of layer 6 allocated; its tail fails
+    state->fail_alloc.insert(6); // five layer allocations succeed; the sixth fails
     SessionResources resources;
     CanonicalGeometry geometry;
     CHECK(!resources.create(geometry, 2, fake_ops(state), Preference::host_alloc_only));
     CHECK(resources.layer_count() == 0);
     CHECK(resources.allocated_bytes() == 0);
-    CHECK(state->alloc_calls == 17);
-    CHECK(state->free_calls == 16);
+    CHECK(state->alloc_calls == 6);
+    CHECK(state->free_calls == 5);
     CHECK(state->map_calls == 0 && state->register_calls == 0);
 }
 
