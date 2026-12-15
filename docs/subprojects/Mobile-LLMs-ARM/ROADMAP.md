@@ -92,3 +92,10 @@ La rama Raphael localizada parte de Linux v7.3.0, pero la base objetivo es ahora
 - [Cross-build ARM64 y rebase estable](https://github.com/robertosantosx2/LEONES/pull/392)
 
 No aceptar v7.3.0 como base de mantenimiento final ni declarar compatibilidad mientras el rebase y los gates de compilación/DT no terminen.
+
+
+### FastRPC / SLPI — alcance de la primera base estable
+
+El rebase detectó que los cambios Sensors PD de Raphael interfieren con el heap Audio PD ya mantenido por Linux 7.3.9. El primer baseline conserva ADSP/audio y deja SLPI/Sensors PD deshabilitado hasta una adaptación FastRPC separada.
+
+- [Análisis del conflicto y resolución](../../../research/mobile-llms-arm/raphael-linux-7.3.9-fastrpc-conflict-2026-12-16.md)
