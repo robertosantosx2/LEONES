@@ -101,7 +101,18 @@ El DTB se extrajo directamente del archivo de sistema del DEB mediante `dpkg-deb
 
 La identificación por `file` confirma que el blob tiene una cabecera reconocible de DTB/FDT versión 17 y tamaños internos coherentes con el tamaño total. **No equivale a validar semánticamente el árbol ni sus nodos.** El DTB aún no se ha descompilado.
 
-Antes de instalar herramientas, el siguiente paso será consultar `apt-cache policy device-tree-compiler` y el espacio disponible. Si el paquete procede de los repositorios Ubuntu configurados y el impacto es pequeño, se podrá instalar únicamente el decodificador en el MSI. No se instalará nada en el teléfono ni dentro del rootfs Debian.
+### Disponibilidad del decodificador en el host MSI
+
+La consulta local de APT devuelve un candidato desde el repositorio oficial configurado `http://archive.ubuntu.com/ubuntu`, suite `resolute/main`:
+
+- Paquete: `device-tree-compiler`
+- Versión candidata: `1.7.2-2ubuntu1`
+- Tamaño descargado declarado: 227,316 bytes.
+- Installed-Size declarado: 423 KiB.
+- Dependencias declaradas: `libc6 (>= 2.38)`, `libfdt1 (>= 1.7.2)`, `libyaml-0-2`.
+- Espacio disponible en `/`: 55 GiB (937 GiB total, 94% usado).
+
+La consulta no instala el paquete. Antes de instalar, se debe revisar el plan de APT y las dependencias que realmente añadiría. La instalación propuesta es exclusivamente en el host Ubuntu MSI, no en el rootfs Debian y mucho menos en el teléfono.
 
 ## 7. Evaluación y próximos pasos
 
@@ -109,10 +120,10 @@ Antes de instalar herramientas, el siguiente paso será consultar `apt-cache pol
 
 Siguientes tareas documentales/offline:
 
-1. Consultar procedencia/candidato del paquete `device-tree-compiler` y espacio libre local.
-2. Decodificar el DTB sin ejecutar su contenido.
-3. Inspeccionar nodos `gpu`, `gmu`, `mdss`, DSI/panel, Goodix, USB controller/PHY/role-switch y clocks/power domains.
-4. Revisar aliases/dependencias de los módulos Goodix y controladores relevantes.
+1. Revisar el plan de APT para `device-tree-compiler` en el MSI, sin aceptar cambios automáticamente.
+2. Instalar únicamente el decodificador en el host si APT no propone cambios inesperados.
+3. Decodificar el DTB sin ejecutar su contenido.
+4. Inspeccionar nodos `gpu`, `gmu`, `mdss`, DSI/panel, Goodix, USB controller/PHY/role-switch y clocks/power domains.
 5. Comparar el DTB descompilado con la propuesta upstream, distinguiendo coincidencias de diferencias.
 6. Añadir los resultados al dossier y mantener los estados de compatibilidad/funcionalidad como no demostrados.
 
