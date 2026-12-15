@@ -178,7 +178,6 @@ No demuestra que el kernel arranque, que los controladores enlacen, que firmware
 - Estado actualizado: ARTIFACTS_HASH_VERIFIED / STATIC_PACKAGE_AND_DTB_AUDIT_PARTIAL.
 - Siguiente trabajo recomendado: extraer bloques DTS completos de GPU/GMU, panel/DSI, Goodix, Wi-Fi y USB con sus propiedades; revisar clocks/regulators/power domains y estados; luego comparar con la propuesta upstream y validar bindings. Mantener el trabajo offline y no arrancar el dispositivo.
 
-
 ## 10. Actualización: revisión enfocada de nodos y limitación USB
 
 Esta sección complementa y supersede, cuando corresponda, las conclusiones preliminares de las secciones 4, 5 y 9. Se inspeccionaron fragmentos del DTS descompilado; no se ha completado aún la resolución de todos los phandles ni la validación contra bindings.
@@ -328,3 +327,41 @@ Fuentes:
 Las dos dudas de compatibilidad estática quedan resueltas favorablemente, con las limitaciones anteriores. No se requiere una nueva instalación ni extracción adicional en el MSI para estas dos comprobaciones. La siguiente validación útil, si se decide continuar, sería comprobar en el MSI el `.config` final del DEB para `CONFIG_TYPEC_QCOM_PMIC` y `CONFIG_TYPEC_TCPM`, y validar el DTS con los bindings correspondientes; ambas son comprobaciones offline de solo lectura.
 
 No se instaló ningún DEB Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
+
+## 14. Actualización: configuración Type-C verificada en el DEB del kernel 7.2
+
+Se recibió la salida de la inspección offline de la configuración de kernel incluida en el paquete Debian `linux-image-7.2.0-sm8150-gbcea8a2fbf62`. La salida reportada contiene:
+
+```text
+CONFIG_TYPEC=y
+CONFIG_TYPEC_TCPM=y
+CONFIG_TYPEC_QCOM_PMIC=y
+CONFIG_USB_ROLE_SWITCH=y
+```
+
+Los cuatro símbolos están establecidos en `y`, por lo que los componentes Type-C core, TCPM, el controlador Qualcomm PMIC Type-C y el mecanismo USB role-switch están configurados como integrados en el kernel (built-in), no como módulos cargables.
+
+### Correlación con el DTB y el código
+
+Este resultado complementa la evidencia de la sección 13:
+
+- El DTB Raphael declara el controlador `qcom,pm8150b-typec` y un conector `usb-c-connector` con `power-role = "dual"` y `data-role = "dual"`.
+- El binding genérico USB connector de Linux v7.2 define `power-role = "dual"` como DRP.
+- El driver PM8150B Type-C de Linux v7.2 contempla `TYPEC_PORT_DRP`.
+- La configuración final reportada del paquete habilita `CONFIG_TYPEC`, `CONFIG_TYPEC_TCPM`, `CONFIG_TYPEC_QCOM_PMIC` y `CONFIG_USB_ROLE_SWITCH`.
+
+**Resultado estático:** DTB, opciones de configuración reportadas y diseño del driver son coherentes para habilitar la ruta de gestión Type-C/DRP de PM8150B en el kernel distribuido.
+
+### Alcance y cautelas de procedencia
+
+La salida fue proporcionada durante la validación local. La transcripción de la sesión también contiene intentos fallidos debidos a ejecutar una ruta basada en `$HOME` bajo `root` (que resolvía a `/root`) y a pegar accidentalmente el prompt de shell como si fuera un comando. Por ello, esta sección registra los cuatro valores observados, pero no presenta los errores de ruta como una validación independiente ni atribuye a ellos los valores.
+
+Para una reproducción auditable completa conviene conservar una salida limpia que muestre el nombre exacto del DEB, la ruta interna del fichero `/boot/config-*` extraído y los cuatro símbolos. No se debe inferir el nombre local del archivo DEB a partir de un alias anterior.
+
+La configuración `=y` no demuestra que el controlador enlace con el dispositivo en runtime, que el PHY/PD-PHY funcione, que se negocie USB Power Delivery, que la carga/OTG/role-swap funcione o que el puerto opere correctamente en todas las orientaciones y accesorios.
+
+### Límite USB y seguridad
+
+La conclusión de velocidad no cambia: el controlador DWC3 activo del DTB sigue configurado como USB 2.0 High-Speed; el segundo wrapper que referencia USB3 continúa deshabilitado. La habilitación de USB role-switch no implica SuperSpeed.
+
+No se instaló ningún DEB Raphael, no se montó ni ejecutó rootfs, no se ejecutaron scripts de mantenimiento y no se modificó el Xiaomi. La validación sigue siendo offline y estática.
