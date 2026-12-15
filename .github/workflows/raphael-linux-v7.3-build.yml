@@ -60,8 +60,7 @@ jobs:
             echo "UPSTREAM_STABLE_SHA=$resolved_stable"
             echo "RAPHAEL_PATCH_BASE=$base"
             echo "RAPHAEL_SOURCE_SHA=$source_head"
-            echo "DROPPED_COMMITS=31ca22336a2924f3582d265434c18bb6ac734,440c036cb92e1f3b443f2cd629fab06078836e8"
-            echo "DROPPED_REASON=SLPI Sensors PD FastRPC conflicts with stable ADSP Audio PD heap ownership; SLPI remains disabled"
+            echo "DROPPED_COMMITS=31ca22377e36a2924f3582d265434c18bb6ac734,440c0363cb92e1f3b443f2cd629fab06078836e8\n            echo "DROPPED_REASON=SLPI Sensors PD FastRPC conflicts with stable ADSP Audio PD heap ownership; SLPI remains disabled"
             echo "RAPHAEL_REBASED_SHA=$(git -C kernel rev-parse HEAD)"
             echo "REBASED_COMMITS=$(git -C kernel rev-list --count "$stable"..HEAD)"
           } | tee kernel-integrated.txt
