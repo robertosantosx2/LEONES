@@ -97,6 +97,27 @@ public:
         return result;
     }
 
+    // Before a 128-token tile is published, its accepted FP16 tail may already
+    // have expanded QSA pages resident. Generation zero marks that staging view.
+    void cache_staging_lane(std::size_t tile_id, std::size_t page_in_tile,
+                            const std::vector<std::uint8_t>& lane) {
+        if (page_in_tile >= kPagesPerTile) throw std::out_of_range("QSA page outside KVarN tile");
+        if (lane.empty()) throw std::invalid_argument("empty FP16 staging lane");
+        if (canonical_.find(tile_id) != canonical_.end())
+            throw std::logic_error("cannot install staging lane after canonical publication");
+        resident_[{tile_id, page_in_tile}] = Resident{0, lane};
+    }
+
+    const std::vector<std::uint8_t>& read_staging_lane(std::size_t tile_id,
+                                                        std::size_t page_in_tile) const {
+        if (canonical_.find(tile_id) != canonical_.end())
+            throw std::logic_error("staging lane superseded by canonical tile");
+        const auto it = resident_.find({tile_id, page_in_tile});
+        if (it == resident_.end() || it->second.generation != 0)
+            throw std::out_of_range("FP16 staging lane is not resident");
+        return it->second.bytes;
+    }
+
     void refill(std::size_t tile_id, std::size_t page_in_tile, const LaneDecoder& decode) {
         if (page_in_tile >= kPagesPerTile) throw std::out_of_range("QSA page outside KVarN tile");
         if (!decode) throw std::invalid_argument("missing selected-lane decoder");
