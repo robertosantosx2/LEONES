@@ -103,13 +103,15 @@ static void test_lease_generation_and_owner_validation() {
         CHECK(store.try_publish(2, 0, record));
         auto lease = store.begin_read(2, 0);
         bool foreign = false;
-        try {
+        {
             SessionResources other_resources;
             CHECK(other_resources.create(geometry, 1, fake_ops(), Preference::host_alloc_only));
-            QuiescentCanonicalStore other(other_resources);
-            (void)other.read(lease);
-        } catch (const std::invalid_argument&) {
-            foreign = true;
+            {
+                QuiescentCanonicalStore other(other_resources);
+                try { (void)other.read(lease); }
+                catch (const std::invalid_argument&) { foreign = true; }
+            }
+            other_resources.release_after_external_drain();
         }
         CHECK(foreign);
         lease.release();
