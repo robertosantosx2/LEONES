@@ -453,3 +453,125 @@ La consulta no ejecutó una segunda validación completa del DTB contra todos lo
 **Conclusión:** el subsistema Adreno/GMU/GPUCC y el Type-C PM8150B tienen bindings upstream disponibles; Goodix GT9886, TFA9874 y PM8150B charger siguen siendo compatibles no cubiertos por los bindings integrados en la referencia upstream consultada, aunque hay propuestas/series de desarrollo relacionadas. Esto es una distinción importante para interpretar los avisos del validador: ausencia de esquema no significa automáticamente que el nodo esté mal descrito o que el controlador no funcione.
 
 No se instaló ningún paquete kernel/firmware Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
+
+
+## 16. Actualización: clasificación detallada del registro dt-validate v7.2
+
+**Fuente de evidencia:** transcripción completa del resultado local de `dt-validate` sobre `inspection/sm8150-xiaomi-raphael.dtb`, usando el esquema procesado desde los bindings Linux v7.2 (`8d3ae59288f1e7d58d76558a6ee96d533bc5019f`). La transcripción recibida contiene 378 líneas, incluyendo un bloque muy extenso de alternativas del esquema de plataforma Qualcomm; no deben contarse todas esas alternativas como defectos independientes.
+
+**Resultado del proceso:** `DT_VALIDATE_EXIT=0` significa que el validador terminó sin error fatal de ejecución. No significa que el DTB haya pasado la validación. El registro sí contiene fallos de esquema. La salida completa se conserva localmente en `inspection/dt-validate-v7.2.log`; esta sección clasifica las discrepancias que aparecen en la transcripción compartida.
+
+### 16.1. Raíz de plataforma Raphael — limitación de cobertura del esquema
+
+El nodo raíz declara `compatible = "xiaomi,raphael", "qcom,sm8150"`. El esquema Qualcomm de plataforma en v7.2 aplica una unión de plataformas conocidas y no incluye Raphael; el validador genera una gran cascada de alternativas rechazadas.
+
+**Clasificación:** ausencia de binding de plataforma Raphael en el baseline, no una colección de cientos de errores de hardware. El compatible secundario SM8150 identifica la familia SoC, pero no convierte automáticamente el nodo raíz en una plataforma cubierta por el esquema v7.2.
+
+**Prioridad:** informativa para esta validación. La solución correcta sería un binding de plataforma apropiado, no sustituir el compatible del dispositivo por el de una placa distinta.
+
+### 16.2. UFS — discrepancia estructural que requiere investigación prioritaria
+
+Para `ufshc@1d84000 (qcom,sm8150-ufshc)`, el esquema `ufs/qcom,ufs.yaml` reporta:
+
+- `clock-names` y `clocks` demasiado cortos respecto al esquema.
+- `reg` demasiado corto.
+- Falta la propiedad requerida `reg-names`.
+
+**Clasificación:** discrepancia estructural de alta prioridad. A diferencia de los casos de compatible sin esquema, aquí existe un binding aplicable y el validador señala propiedades de recursos incompletas o con cardinalidad incompatible.
+
+No se puede concluir todavía que UFS no funcione: podría existir una diferencia entre el binding upstream v7.2 y la variante downstream/SoC, o un defecto real del nodo. Debe compararse el bloque DTS completo, las celdas `#address-cells/#size-cells` del padre, el binding UFS SM8150 y el driver que acompaña al paquete.
+
+### 16.3. Inline crypto — compatible no admitido por el esquema v7.2
+
+El nodo `crypto@1d90000` declara `qcom,sm8150-inline-crypto-engine`, que no aparece en la lista de compatibles admitidos por `crypto/qcom,inline-crypto-engine.yaml` del baseline.
+
+**Clasificación:** compatible sin cobertura en el esquema v7.2. No es una prueba de que el motor crypto esté ausente o averiado; hace falta determinar si el compatible fue añadido en un árbol posterior, si existe soporte downstream o si el nodo usa un identificador incorrecto.
+
+### 16.4. Pinctrl SM8150 — extensiones y una propiedad de estado sospechosa
+
+En `pinctrl@3100000 (qcom,sm8150-pinctrl)`, el validador reporta:
+
+- `wcd-intr-default-state` falla una condición `oneOf`; el esquema rechaza un booleano en ese contexto.
+- Las propiedades `bias-pull-down`, `drive-strength`, `function` y `input-enable` aparecen en un contexto donde no coinciden con el patrón esperado para grupos de pines.
+- Las propiedades `tp_active`, `tp_int_suspend` y `tp_reset_suspend` no están admitidas por el esquema.
+
+**Clasificación:** discrepancia de estructura/nombres de propiedades y extensiones downstream. No debe tratarse como una única advertencia inocua: es necesario inspeccionar el nodo completo para saber si las propiedades de configuración de pines están anidadas en el nivel correcto y si `wcd-intr-default-state` tiene el tipo esperado.
+
+Las tres propiedades `tp_*` parecen específicas de la integración del táctil, pero su presencia no valida por sí sola el pinmux real.
+
+### 16.5. PM8150 / PM8150B MFD, SDAM y fuel gauge
+
+El esquema MFD `mfd/qcom,spmi-pmic.yaml` rechaza los nombres de nodo `sdam@b100` y `fuel-gauge@4000` en los PMIC inspeccionados.
+
+Para `sdam@b100 (qcom,spmi-sdam)`, el esquema específico `nvmem/qcom,spmi-sdam.yaml` exige además `ranges`, propiedad ausente en el nodo validado.
+
+**Clasificación:** discrepancia de nombre/estructura MFD y propiedad requerida en SDAM. La ausencia de `ranges` merece investigación directa; no se debe inferir el funcionamiento del fuel gauge a partir de que el nodo esté presente.
+
+Debe comprobarse si el nodo SDAM está descrito como hijo directo correcto del PMIC, si el rango de direcciones se expresa en el padre adecuado y si la versión downstream usa una convención diferente.
+
+### 16.6. PM8150B charger — compatible y propiedades no cubiertos por el baseline
+
+Para `charger@1000` bajo `pmic@2 (qcom,pm8150b)`, el validador muestra:
+
+- `qcom,pm8150b-charger` no coincide con los compatibles admitidos por los esquemas de cargador disponibles en v7.2.
+- Faltan `qcom,fast-charge-safe-voltage` y `qcom,fast-charge-safe-current` según el esquema aplicado.
+- Hay discrepancias de cardinalidad/tipo en `interrupt-names`, `interrupts` y `reg`, además de propiedades de canales IO y batería que no encajan en las ramas `oneOf` disponibles.
+
+**Clasificación:** binding no alineado con el compatible SMB5/PM8150B y discrepancias adicionales de estructura. La comparación upstream de la sección 15 ya identificó trabajo posterior propuesto para SMB5/PM8150B, pero no acredita integración en el baseline. No se debe mezclar este nodo cargador con el controlador Type-C `qcom,pm8150b-typec`, cuya cobertura es distinta y está confirmada.
+
+**Prioridad:** alta. Antes de modificar el DTB, revisar el nodo completo y la serie SMB5 correspondiente; determinar qué propiedades son obligatorias para la revisión exacta del PM8150B y si el kernel downstream tiene un binding/driver propio.
+
+### 16.7. WCD934X — propiedades Qualcomm no reconocidas por el binding aplicado
+
+En `codec@1,0 (slim217,250)`, el esquema `sound/qcom,wcd934x.yaml` no admite `qcom,ground-jack-type-normally-open` ni `qcom,hphl-jack-type-normally-open` en la ubicación observada.
+
+**Clasificación:** propiedades downstream/no documentadas por el binding aplicado o ubicadas fuera del nivel esperado. No demuestra fallo del codec. Revisar la definición de jack detect y el driver WCD934X exacto antes de decidir si son propiedades obsoletas, extensión privada o error de ubicación.
+
+### 16.8. SoundWire — nombre de nodo incompatible con el binding
+
+El nodo `swm@c85 (qcom,soundwire-v1.3.0)` no satisface la expresión de nombre `^soundwire(@.*)?$` del binding `soundwire/qcom,soundwire.yaml`.
+
+**Clasificación:** discrepancia de nomenclatura DT clara. El binding espera que el nodo se llame `soundwire` con dirección opcional. Es un candidato de corrección de bajo riesgo conceptual, pero no se debe editar el artefacto distribuido sin confirmar que el nombre no es una convención downstream necesaria y que el cambio se refleja en la fuente DTS.
+
+### 16.9. ADSP / GLINK / APR / Q6AFE — divergencia de nombres y propiedades
+
+En el ADSP `remoteproc@17300000 (qcom,sm8150-adsp-pas)` y el nodo `apr`, los servicios `apr-service@3`, `@4`, `@7` y `@8` no satisfacen el patrón `^service@[1-9a-d]$` de los esquemas. El esquema remoteproc también rechaza `glink-edge`, `qcom,smem-state-names` y `qcom,smem-states` como propiedades no evaluadas. En el nodo `apr-service@4 (qcom,q6afe)`, la propiedad `cc` tampoco está admitida por el binding Q6AFE aplicado.
+
+**Clasificación:** divergencia de nombres y propiedades entre el DTS y los bindings v7.2. Puede reflejar cambios de esquema/driver o una integración downstream. Requiere cotejar el DTS completo con los bindings APR, PAS, GLINK y Q6AFE del mismo árbol fuente que generó el kernel; no permite concluir que el DSP no arranque.
+
+**Prioridad:** alta por el impacto potencial en audio/DSP, pero sin prueba funcional ni diagnóstico de runtime.
+
+### 16.10. WCN3990 Wi-Fi — propiedad de dirección MAC no documentada en el esquema
+
+En `wifi@18800000 (qcom,wcn3990-wifi)`, el esquema `net/wireless/qcom,ath10k.yaml` rechaza `mac-address` como propiedad no evaluada.
+
+**Clasificación:** extensión downstream o propiedad colocada fuera del binding aplicable. La presencia del nodo WCN3990, sus rails y firmware sigue siendo evidencia de configuración estática, pero este resultado exige revisar el binding y el controlador downstream para determinar si `mac-address` está permitido/consumido o si debe representarse de otra forma.
+
+### 16.11. Matriz de prioridad
+
+| Área | Hallazgo del validador | Clasificación | Prioridad |
+|---|---|---|---|
+| Raíz Raphael | Compatible no reconocido por unión de plataformas | Falta de binding de placa | Informativa |
+| UFS | Reg/clocks/cardinalidad y reg-names | Discrepancia estructural | Alta |
+| Inline crypto | Compatible SM8150 no enumerado | Falta de cobertura/compatible | Media |
+| Pinctrl | Propiedades inesperadas y contexto/tipo | Estructura y extensión downstream | Alta |
+| PMIC SDAM | Falta ranges y nombre no admitido | Estructura/nomenclatura | Alta |
+| PM8150B charger | Compatible no cubierto y propiedades requeridas/cardinalidad | Binding/estructura | Alta |
+| WCD934X | Propiedades jack no admitidas | Extensión/ubicación | Media |
+| SoundWire | Nombre `swm@c85` no conforme | Nomenclatura | Media |
+| ADSP/APR/Q6AFE | Nombres de servicio y propiedades no admitidas | Divergencia de esquema/driver | Alta |
+| WCN3990 | `mac-address` no admitida | Extensión/ubicación | Media |
+
+### 16.12. Qué significa y qué no significa este resultado
+
+La salida contiene una mezcla de:
+1. falta de binding de plataforma/compatible;
+2. nodos o propiedades downstream no descritos por los esquemas upstream v7.2;
+3. discrepancias de nomenclatura;
+4. posibles defectos reales de estructura, especialmente UFS, pinctrl, SDAM y charger.
+
+No es correcto resumir el resultado como “DTB inválido” sin matices, pero tampoco como “DTB válido porque el comando terminó con exit 0”. El resultado correcto es **DTB con validación parcial y discrepancias de esquema identificadas; varios subsistemas requieren cotejo con el árbol downstream de origen**.
+
+La siguiente comprobación offline debe comparar los bloques DTS completos y los bindings/drivers del árbol exacto que produjo el DEB. Priorizar UFS, pinctrl, PMIC SDAM/charger y ADSP/APR. Sólo después de esa correlación se podrá distinguir con confianza entre divergencia legítima de versión y defecto de descripción.
+
+No se corrigió ni reescribió el DTB. No se instaló ningún DEB Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
