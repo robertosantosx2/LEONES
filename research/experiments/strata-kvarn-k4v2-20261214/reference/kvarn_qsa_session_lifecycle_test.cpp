@@ -189,10 +189,18 @@ static void test_snapshot_blocked_by_any_layer_reader() {
     append(m, 0, 128);
     auto lease = m.begin_read(7, 0);
     assert(!m.begin_maintenance());
+    m.append_draft(sequence(128, 128));
+    bool publication_blocked = false;
+    try { m.accept_pending(encoder()); }
+    catch (const std::logic_error&) { publication_blocked = true; }
+    assert(publication_blocked);
+    assert(m.accepted_tokens() == 128 && m.pending_tokens() == 128);
     lease.release();
+    assert(m.accept_pending(encoder()) == 1);
+    assert(m.accepted_tokens() == 256);
     assert(m.begin_maintenance());
     const auto snap = m.capture();
-    assert(snap.aggregate_records.size() == kAggregateTileBytes);
+    assert(snap.aggregate_records.size() == 2 * kAggregateTileBytes);
     m.end_maintenance();
 }
 
