@@ -1,7 +1,7 @@
 # Strata KVarN K4V2 — integration design and reference-test plan
 
 **Date:** 2026-12-14  
-**Status:** research/design, standalone C++17 reference with exact pinned-upstream CPU golden parity, QSA page/tile mapping reference, and passing GCC/Clang + golden CI; no Strata runtime code, CUDA parity, model-quality result, or performance claim is included here.  
+**Status:** research/design with exact pinned-upstream CPU golden parity, host-side QSA lifecycle/snapshot contracts, and native SM86 CUDA end-to-end byte parity for the fixed D=256/G=128 K4V2 tile; GCC/Clang/NVCC CI passed before merge. No Strata runtime integration, model-quality result, or performance claim is included here.  
 **Development boundary:** LEONES owns the research record and acceptance evidence. Runtime implementation belongs in the dedicated `robertosantosx2/Strata` fork branch, then may be proposed to `Niko1221/Strata` after validation. Do not develop on either repository's `main`.
 
 ## 1. Decision
@@ -263,3 +263,35 @@ Snapshot model CI: [LEONES run #56](https://github.com/robertosantosx2/LEONES/ac
 
 
 The snapshot test now also exercises resident-page invalidation after restore and selected-lane refill. [CI run #59](https://github.com/robertosantosx2/LEONES/actions/runs/49271086683) is fully green across GCC, Clang, all five CTest targets and the pinned-upstream golden comparison. Runtime restore remains unimplemented.
+
+
+## 16. Native CUDA end-to-end parity — 2026-12-15
+
+The fixed-profile CUDA encoding chain is now validated on native SM86 hardware. The integrated harness in [PR #355](https://github.com/robertosantosx2/LEONES/pull/355), merged as [`a16f901`](https://github.com/robertosantosx2/LEONES/commit/a16f901def6e917bec8f4589c4c10063aef8ecda), consumes only raw FP16 K/V inputs and the expected final record from the pinned upstream golden fixture. It does not feed precomputed rotated, balanced, or quantized intermediate tensors into the device pipeline.
+
+The device-side chain is:
+
+1. Normalized 256-point Sylvester FWHT for 128 K and 128 V vectors.
+2. Store-orientation conversion: K transposed to [D=256,G=128], V retained as [G=128,D=256].
+3. Eight-iteration log-domain variance normalization for K and V.
+4. K4/V2 asymmetric round-to-nearest packing and canonical FP16 metadata serialization.
+5. Full aligned-record byte comparison, including zeroed alignment padding.
+
+Native hardware result:
+
+| Measurement | Result |
+|---|---:|
+| GPU | NVIDIA GeForce RTX 3050 Laptop, SM86 |
+| Compile target | `nvcc -arch=sm_86` |
+| Profile | D=256, G=128, K4/V2, 8 Sinkhorn iterations |
+| Canonical record | 32,768 bytes |
+| Byte mismatches | **0 / 32,768** |
+| Final result | `KVarN CUDA END-TO-END PARITY: PASS` |
+
+The isolated device tests also passed: FWHT K maximum absolute error 9.53674e-7 and V 0; selected-lane decoder comparisons 0 error for tested pages and both KV heads; K4V2 packer full-record mismatches 0; Sinkhorn balanced matrices and all scale vectors remained within the explicit 5e-4 harness tolerance (observed maximum absolute error below 7.2e-7). The integrated byte-for-byte result is the stronger acceptance gate for this fixed fixture.
+
+The PR-head CI matrix passed GCC, Clang, NVCC compile/link, fixture syntax, runtime contracts, upstream golden comparison and regression checks. Post-merge CI on `a16f901` was queued/running at the time this note was prepared; its final conclusions must be checked separately.
+
+**Scope limits:** this proves the fixed D=256/G=128 numerical and serialization pipeline against one deterministic pinned-upstream fixture on SM86. It does not prove arbitrary shapes, Strata FWHT call-site ordering, production tile staging/publication, host/VRAM generation coherence, snapshot ABI compatibility, CUDA Graph capture, concurrent QSA reader safety, model quality, or throughput.
+
+**Next engineering gate:** keep the initial runtime target limited to ordinary main-session QSA (`kv_mode == 1`). Before runtime CUDA integration, finish the snapshot/save/restore/prefix/swap ABI bridge and define the concrete per-sequence sink/tail allocator, accepted-token publication boundary, resident-page invalidation/refill ordering, and graph-capture-safe preallocated scratch. Keep MTP draft-ring and Radix CoW paths out of the first runtime milestone.
