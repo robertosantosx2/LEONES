@@ -6,7 +6,10 @@
 #include "kvarn_cuda_qsa_event_chain.cuh"
 #include "kvarn_qsa_pinned_reader_quiescence.hpp"
 
+#include <cstddef>
+#include <cstdint>
 #include <exception>
+#include <utility>
 #include <vector>
 
 namespace leones::kvarn::cuda {
