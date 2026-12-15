@@ -53,6 +53,10 @@ private:
     cudaEvent_t page_table_visible_ = nullptr;
     cudaEvent_t attention_done_ = nullptr;
 
+    cudaStream_t refill_stream_ = nullptr;
+    cudaStream_t page_table_stream_ = nullptr;
+    cudaStream_t attention_stream_ = nullptr;
+
     bool initialized_ = false;
     bool encode_recorded_ = false;
     bool encode_synchronized_ = false;
