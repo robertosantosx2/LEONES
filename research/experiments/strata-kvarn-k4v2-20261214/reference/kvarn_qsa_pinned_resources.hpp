@@ -95,7 +95,7 @@ public:
     PinnedRegion(const PinnedRegion&) = delete;
     PinnedRegion& operator=(const PinnedRegion&) = delete;
     PinnedRegion(PinnedRegion&& other) noexcept
-        : ops_(std::move(other.ops_)), allocation_(std::exchange(other.allocation_, {})) {}
+        : ops_(std::move(other.ops_)), allocation_(std::exchange(other.allocation_, Allocation{})) {}
     PinnedRegion& operator=(PinnedRegion&& other) noexcept {
         if (this != &other) {
             reset();
@@ -164,7 +164,7 @@ public:
     // failure guarantee: any failed region releases every earlier allocation.
     bool create(const CanonicalGeometry& geometry, std::size_t max_tiles,
                 std::shared_ptr<BackendOps> ops, Preference preference) {
-        if (!ops || !max_tiles) return false;
+        if (!ops || !max_tiles || !layers_.empty()) return false;
         CanonicalBytePlan plan;
         try {
             plan = make_canonical_byte_plan(geometry);
@@ -172,8 +172,14 @@ public:
             return false;
         }
         std::size_t record_capacity = 0;
+        std::size_t total_bytes = 0;
         try {
             record_capacity = canonical_checked_mul(max_tiles, plan.record_bytes_per_layer);
+            const auto per_layer = canonical_checked_add(
+                canonical_checked_add(plan.sink_bytes_per_layer,
+                                      plan.tail_capacity_bytes_per_layer),
+                record_capacity);
+            total_bytes = canonical_checked_mul(geometry.qsa_layers, per_layer);
         } catch (...) {
             return false;
         }
@@ -197,6 +203,7 @@ public:
         layers_.swap(candidate);
         plan_ = plan;
         max_tiles_ = max_tiles;
+        allocated_bytes_ = total_bytes;
         return true;
     }
 
@@ -204,6 +211,7 @@ public:
         // Caller must stop submissions and drain every CUDA reader/DMA first.
         layers_.clear();
         max_tiles_ = 0;
+        allocated_bytes_ = 0;
         plan_ = {};
     }
 
@@ -213,21 +221,14 @@ public:
         if (index >= layers_.size()) throw std::out_of_range("pinned KVarN layer index out of range");
         return layers_[index];
     }
-    std::size_t allocated_bytes() const noexcept {
-        std::size_t total = 0;
-        for (const auto& layer : layers_) {
-            total += layer.sink.bytes();
-            total += layer.fp16_tail.bytes();
-            total += layer.canonical_records.bytes();
-        }
-        return total;
-    }
+    std::size_t allocated_bytes() const noexcept { return allocated_bytes_; }
     const CanonicalBytePlan& byte_plan() const noexcept { return plan_; }
 
 private:
     std::vector<LayerResources> layers_;
     CanonicalBytePlan plan_{};
     std::size_t max_tiles_ = 0;
+    std::size_t allocated_bytes_ = 0;
 };
 
 } // namespace leones::kvarn::qsa::pinned
