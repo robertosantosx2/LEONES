@@ -21,6 +21,12 @@ struct CanonicalTileView {
     std::uint64_t generation = 0;
 };
 
+struct CanonicalDeviceTileView {
+    const std::uint8_t* data = nullptr;
+    std::size_t bytes = 0;
+    std::uint64_t generation = 0;
+};
+
 class CanonicalLayerView {
 public:
     CanonicalLayerView(LayerResources& resources, const CanonicalBytePlan& plan,
@@ -94,6 +100,13 @@ public:
             throw std::out_of_range("pinned canonical tile is not published");
         return {records_data() + tile_id * record_bytes_, record_bytes_,
                 generations_[tile_id]};
+    }
+
+    CanonicalDeviceTileView tile_device(std::size_t tile_id) const {
+        const auto host = tile(tile_id);
+        const auto* device_base =
+            static_cast<const std::uint8_t*>(resources_->canonical_records_device());
+        return {device_base + tile_id * record_bytes_, record_bytes_, host.generation};
     }
 
 private:
