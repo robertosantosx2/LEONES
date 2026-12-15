@@ -1,4 +1,5 @@
 # Strata — desarrollo e integración de motores
+- [KVarN mapped-pinned CUDA QSA runtime test](KV-KVARN-CUDA-PINNED-RUNTIME-TEST-2026-12-15.md) — executable multi-stream test of the real mapped host/device alias, canonical refill, page-table visibility, attention completion, cancellation drain and reader lease release; requires GPU execution for hardware validation.
 - [KVarN CUDA QSA event-chain adapter](KV-KVARN-CUDA-QSA-EVENT-CHAIN-2026-12-15.md) — CUDA event primitives for eager per-operation encode, canonical publish, refill, page-table visibility and attention ordering; compile/link gate only, not GPU validation or Strata integration.
 - [KVarN per-layer asynchronous runtime coordinator](KV-KVARN-QSA-ASYNC-RUNTIME-COORDINATOR-2026-12-15.md) — host-only state machine for per-layer encode/publication/refill/page-table/attention ordering, independent layer progress, and global maintenance drain; not CUDA runtime proof.
 - [KVarN QSA asynchronous publication and reader-ordering contract](./KV-KVARN-QSA-ASYNC-ORDERING-CONTRACT-2026-12-15.md)

@@ -56,6 +56,13 @@ jobs:
             research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_qsa_event_chain_compile.cu \
             -o /tmp/kvarn_cuda_qsa_event_chain_compile
 
+      - name: Compile and link CUDA mapped-pinned QSA runtime test
+        run: |
+          nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_qsa_event_chain.cu \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_qsa_pinned_runtime_test.cu \
+            -o /tmp/kvarn_cuda_qsa_pinned_runtime_test
+
       - name: Compile and link device parity harness
         run: |
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
