@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: Apache-2.0
+#include "kvarn_qsa_session_lifecycle.hpp"
+
+#include <cassert>
+#include <cstdint>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+using namespace leones::kvarn::qsa::session;
+
+static Tokens sequence(std::size_t begin, std::size_t count) {
+    Tokens out;
+    for (std::size_t i = 0; i < count; ++i) out.push_back(begin + i);
+    return out;
+}
+
+static LayerEncoder encoder(bool fail_last = false) {
+    return [fail_last](std::size_t layer, std::size_t tile,
+                       const Tokens& tokens, Record& out) {
+        if (fail_last && layer == kLayers - 1) return false;
+        if (tokens.size() != kGroupTokens) return false;
+        out.assign(kLayerTileBytes,
+                   static_cast<std::uint8_t>((layer * 17 + tile) & 0xff));
+        return true;
+    };
+}
+
+static void append(SessionLifecycleModel& model, std::size_t start, std::size_t count) {
+    model.append_draft(sequence(start, count));
+    model.accept_pending(encoder());
+}
+
+static void test_rejected_draft_and_chunk_partitions() {
+    {
+        SessionLifecycleModel m;
+        m.append_draft(sequence(0, 127));
+        m.reject_pending();
+        assert(m.accepted_tokens() == 0 && m.pending_tokens() == 0);
+        append(m, 0, 127);
+        assert(m.complete_tiles() == 0 && m.tail_tokens() == 127);
+        append(m, 127, 1);
+        assert(m.complete_tiles() == 1 && m.tail_tokens() == 0);
+    }
+    {
+        SessionLifecycleModel m;
+        append(m, 0, 64);
+        append(m, 64, 64);
+        assert(m.complete_tiles() == 1 && m.accepted_tokens() == 128);
+    }
+    {
+        SessionLifecycleModel m;
+        append(m, 0, 129);
+        append(m, 129, 127);
+        assert(m.complete_tiles() == 2 && m.accepted_tokens() == 256);
+    }
+    {
+        SessionLifecycleModel m;
+        append(m, 0, 400);
+        assert(m.complete_tiles() == 3 && m.tail_tokens() == 16);
+        assert(m.accepted_tokens() == 400);
+    }
+}
+
+static void test_late_layer_failure_is_atomic_and_retryable() {
+    SessionLifecycleModel m;
+    m.append_draft(sequence(0, 256));
+    bool failed = false;
+    try {
+        m.accept_pending(encoder(true));
+    } catch (const std::runtime_error&) {
+        failed = true;
+    }
+    assert(failed);
+    assert(m.accepted_tokens() == 0);
+    assert(m.complete_tiles() == 0);
+    assert(m.tail_tokens() == 0);
+    assert(m.pending_tokens() == 256);
+    for (std::size_t layer = 0; layer < kLayers; ++layer) {
+        bool missing = false;
+        try { (void)m.generation(layer, 0); }
+        catch (const std::out_of_range&) { missing = true; }
+        assert(missing);
+    }
+    m.accept_pending(encoder());
+    assert(m.accepted_tokens() == 256 && m.complete_tiles() == 2);
+    for (std::size_t layer = 0; layer < kLayers; ++layer) {
+        assert(m.generation(layer, 0) == 1);
+        assert(m.generation(layer, 1) == 1);
+    }
+}
+
+static void test_aggregate_layout_and_layer_residency() {
+    SessionLifecycleModel m;
+    append(m, 0, 128);
+    append(m, 128, 128);
+    for (std::size_t layer = 0; layer < kLayers; ++layer) {
+        m.refill(layer, 0, 3, [](std::size_t l, const Record& canonical,
+                                std::size_t page, Record& lane) {
+            assert(canonical.size() == kLayerTileBytes && page == 3);
+            lane.assign(16, static_cast<std::uint8_t>(l));
+            return true;
+        });
+    }
+    {
+        auto lease = m.begin_read(9, 0);
+        assert(m.read_resident(lease, 3).front() == 9);
+        assert(m.active_readers() == 1);
+        assert(!m.begin_maintenance());
+    }
+    assert(m.active_readers() == 0);
+    assert(m.begin_maintenance());
+    const Snapshot snap = m.capture();
+    assert(snap.aggregate_records.size() == 2 * kAggregateTileBytes);
+    assert(snap.aggregate_records.size() == 2 * 655360);
+    for (std::size_t tile = 0; tile < 2; ++tile) {
+        for (std::size_t layer = 0; layer < kLayers; ++layer) {
+            const std::size_t offset = tile * kAggregateTileBytes + layer * kLayerTileBytes;
+            assert(snap.aggregate_records[offset] ==
+                   static_cast<std::uint8_t>((layer * 17 + tile) & 0xff));
+        }
+    }
+    m.end_maintenance();
+    // Publishing the next generation invalidates only that layer/tile residency.
+    m.refill(2, 0, 3, [](std::size_t, const Record&, std::size_t, Record& lane) {
+        lane.assign(8, 2); return true;
+    });
+    append(m, 256, 128);
+    assert(m.resident_pages(2, 0) == 0);
+    assert(m.resident_pages(1, 0) == 0); // publication is per tile, all layers for that tile
+}
+
+static Snapshot make_three_tile_snapshot() {
+    SessionLifecycleModel source;
+    append(source, 0, 384);
+    assert(source.begin_maintenance());
+    Snapshot snap = source.capture();
+    source.end_maintenance();
+    return snap;
+}
+
+static void test_snapshot_restore_and_prefix_boundaries() {
+    const Snapshot snap = make_three_tile_snapshot();
+    assert(snap.aggregate_records.size() == 3 * kAggregateTileBytes);
+
+    const std::size_t prefixes[] = {127, 128, 129, 255, 256, 257};
+    for (const std::size_t prefix_tokens : prefixes) {
+        SessionLifecycleModel restored;
+        assert(restored.begin_maintenance());
+        std::size_t decoded_layers = 0;
+        const bool ok = restored.restore_prefix(
+            snap, prefix_tokens,
+            [&decoded_layers](std::size_t layer, const Record& tile,
+                              std::size_t leading, Record& fp16) {
+                assert(tile.size() == kLayerTileBytes);
+                assert(leading > 0 && leading < kGroupTokens);
+                ++decoded_layers;
+                fp16.assign(leading * 64, static_cast<std::uint8_t>(layer));
+                return true;
+            });
+        assert(ok);
+        assert(restored.accepted_tokens() == prefix_tokens);
+        assert(restored.complete_tiles() == prefix_tokens / kGroupTokens);
+        assert(restored.tail_tokens() == prefix_tokens % kGroupTokens);
+        const bool needs_decode = (prefix_tokens % kGroupTokens) != 0;
+        assert(decoded_layers == (needs_decode ? kLayers : 0));
+        restored.end_maintenance();
+    }
+
+    SessionLifecycleModel target;
+    append(target, 0, 128);
+    const auto before = target.accepted_tokens();
+    assert(target.begin_maintenance());
+    Snapshot corrupt = snap;
+    corrupt.aggregate_records.pop_back();
+    assert(!target.restore(corrupt));
+    assert(target.accepted_tokens() == before);
+    assert(target.restore(snap));
+    assert(target.accepted_tokens() == 384 && target.complete_tiles() == 3);
+    for (std::size_t layer = 0; layer < kLayers; ++layer) {
+        assert(target.generation(layer, 2) == 1);
+        assert(target.resident_pages(layer, 0) == 0);
+    }
+    target.end_maintenance();
+}
+
+static void test_snapshot_blocked_by_any_layer_reader() {
+    SessionLifecycleModel m;
+    append(m, 0, 128);
+    auto lease = m.begin_read(7, 0);
+    assert(!m.begin_maintenance());
+    lease.release();
+    assert(m.begin_maintenance());
+    const auto snap = m.capture();
+    assert(snap.aggregate_records.size() == kAggregateTileBytes);
+    m.end_maintenance();
+}
+
+int main() {
+    test_rejected_draft_and_chunk_partitions();
+    test_late_layer_failure_is_atomic_and_retryable();
+    test_aggregate_layout_and_layer_residency();
+    test_snapshot_restore_and_prefix_boundaries();
+    test_snapshot_blocked_by_any_layer_reader();
+    std::cout << "KVarN ten-layer session lifecycle: PASS\n";
+    return 0;
+}
