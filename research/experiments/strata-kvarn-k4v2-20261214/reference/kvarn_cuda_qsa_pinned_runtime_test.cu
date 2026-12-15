@@ -87,7 +87,7 @@ struct OperationDrain {
     const cudaError_t status_ = (expr); \
     if (status_ != cudaSuccess) { \
         std::cerr << "CUDA failure at " << __FILE__ << ':' << __LINE__ \
-                  << ": " << cudaGetErrorString(status_) << '\\n'; \
+                  << ": " << cudaGetErrorString(status_) << '\n'; \
         return 1; \
     } \
 } while (false)
@@ -202,7 +202,7 @@ int main() {
                               sizeof(observed_checksum), cudaMemcpyDeviceToHost));
         if (observed_checksum != expected_checksum) {
             std::cerr << "Mapped-pinned refill checksum mismatch: expected "
-                      << expected_checksum << ", got " << observed_checksum << '\\n';
+                      << expected_checksum << ", got " << observed_checksum << '\n';
             return 1;
         }
         if (operation.lease_active() || !store.try_publish(0, 0, record)) {
@@ -212,6 +212,6 @@ int main() {
     }
 
     std::cout << "KVarN CUDA pinned tile runtime: PASS; bytes=" << kRecordBytes
-              << "; checksum=" << expected_checksum << '\\n';
+              << "; checksum=" << expected_checksum << '\n';
     return 0;
 }
