@@ -19,6 +19,7 @@ public:
     using Store = leones::kvarn::qsa::pinned::QuiescentCanonicalStore;
     using ReadLease = Store::ReadLease;
     using CanonicalTileView = leones::kvarn::qsa::pinned::CanonicalTileView;
+    using CanonicalDeviceTileView = leones::kvarn::qsa::pinned::CanonicalDeviceTileView;
 
     QsaCudaTileRead() = default;
     QsaCudaTileRead(const QsaCudaTileRead&) = delete;
@@ -61,11 +62,15 @@ public:
 
         view_ = published->view;
         lease_ = std::move(published->lease);
+        device_view_ = store.device_read(lease_);
         return events_.record_canonical_published(publication_stream);
     }
 
     const CanonicalTileView* canonical_view() const noexcept {
         return lease_.active() ? &view_ : nullptr;
+    }
+    const CanonicalDeviceTileView* canonical_device_view() const noexcept {
+        return lease_.active() ? &device_view_ : nullptr;
     }
     std::uint64_t generation() const noexcept {
         return lease_.active() ? lease_.generation() : 0;
@@ -121,6 +126,7 @@ private:
     QsaEventChain events_;
     ReadLease lease_;
     CanonicalTileView view_{};
+    CanonicalDeviceTileView device_view_{};
     bool initialized_ = false;
     bool drained_ = false;
 };
