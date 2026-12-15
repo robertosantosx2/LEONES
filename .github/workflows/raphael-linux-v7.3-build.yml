@@ -42,7 +42,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "8611da353242a435dacb39444c8d5912eac1d27b"
           {
             echo "KERNEL_SHA=$(git rev-parse HEAD)"
-            echo "KERNEL_RELEASE=$(make -s ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- kernelrelease)"
             aarch64-linux-gnu-gcc --version | head -n1
             make --version | head -n1
           } | tee ../build-provenance.txt
@@ -56,6 +55,7 @@ jobs:
           scripts/kconfig/merge_config.sh -m .config \
             arch/arm64/configs/sm8150-xiaomi-raphael.config
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          printf "KERNEL_RELEASE=%s\\n" "$(make -s ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- kernelrelease)" >> ../build-provenance.txt
           {
             grep -E '^(CONFIG_DRM_PANEL_SAMSUNG_EA8076|CONFIG_SND_SOC_TFA9874|CONFIG_TOUCHSCREEN_GOODIX_GTX8)=' .config
           } | tee ../raphael-config-check.txt
