@@ -49,6 +49,8 @@ jobs:
           sed -i \
             -e 's/^pick 31ca22377e/drop 31ca22377e/' \
             -e 's/^pick 440c0363/drop 440c0363/' "$1"
+          grep -q '^drop 31ca22377e' "$1"
+          grep -q '^drop 440c0363' "$1"
           EOF
           chmod +x "$RUNNER_TEMP/raphael-sequence-editor.sh"
           GIT_SEQUENCE_EDITOR="$RUNNER_TEMP/raphael-sequence-editor.sh" \
