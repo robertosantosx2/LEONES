@@ -39,7 +39,7 @@ public:
             throw std::overflow_error("prefill accepted extent overflow");
 
         std::vector<std::uint64_t> candidate = staging_;
-        candidate.reserve(group_tokens_ + accepted_tokens.size());
+        candidate.reserve(staging_.size() + accepted_tokens.size());
         candidate.insert(candidate.end(), accepted_tokens.begin(), accepted_tokens.end());
         const std::size_t completed_count = candidate.size() / group_tokens_;
         if (completed_count > std::numeric_limits<std::size_t>::max() - published_tiles_)
