@@ -95,6 +95,19 @@ Additional requirements from this audit:
 - Graph replay must use stable preallocated addresses and a graph-capture-safe publication mechanism.
 - Teardown, reset, snapshot, prefix restore, and cancellation must drain or fence all relevant work before releasing storage.
 
+### 7. Main-session stream topology traced through capture and replay
+
+A follow-up call-site trace in `engine/src/core/session.cpp` narrows the ordinary main-session path:
+
+- `session_capture()` creates a temporary CUDA stream for each layer capture. `block_layer_pre()` receives that stream, and its call to `qsa_layer()` passes the same stream through QSA append, selection, `qsa_kv_resolve()`, and attention. The capture stream is destroyed after the graph is instantiated; it is not the stream used for subsequent graph replay.
+- `session_replay()` launches each layer graph in order on the caller-supplied stream.
+- `session_replay_full()` launches `pre[l]` and then `post[l]` on that same caller-supplied stream; the source explicitly relies on that order.
+- `session_loop()` also uses the caller-supplied stream for graph replay and for the handoff copy of the CPU expert-pool result. The host pool overlap is a CPU/GPU handoff around the layer's router seam, not a second QSA attention stream.
+
+Therefore, for the ordinary captured main-session route audited here, QSA append -> selection -> resolve/refill -> attention is serialized inside one captured graph and replayed on one caller stream. This is stronger evidence than merely observing that individual kernels accept a stream argument. It closes the stream-topology question for this specific path, but it does not cover every caller, prompt-prefill path, concurrent session, snapshot worker, or maintenance operation.
+
+The MTP drafter is a separate state with a separate ring format. Its optional dual-stream fork/join uses explicit event dependencies for parts of its input projection path; that is not evidence that the main-session KVarN canonical publisher or QSA CLOCK resolver already has cross-stream reader protection.
+
 ## Implementation gates
 
 Do not begin production Strata runtime integration until all of these are addressed:
