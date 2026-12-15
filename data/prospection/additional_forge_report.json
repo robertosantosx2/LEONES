@@ -1,9 +1,5 @@
 {
-<<<<<<< ours
-  "generated_at": "2026-12-15T23:32:18.165256+00:00",
-=======
-  "generated_at": "2026-12-15T23:36:31.773620+00:00",
->>>>>>> theirs
+  "generated_at": "2026-12-15T23:41:55.912426+00:00",
   "sources": 5,
   "raw_results_by_source": {
     "onedev-instance:code.onedev.io": 0,

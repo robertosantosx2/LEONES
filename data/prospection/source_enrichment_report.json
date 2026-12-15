@@ -2,20 +2,12 @@
   "input": "data/prospection/enriched_discoveries.ndjson",
   "output": "data/prospection/enriched_discoveries_sources.ndjson",
   "repositories_processed": 257,
-<<<<<<< ours
-  "gitlab": 48,
-=======
   "gitlab": 50,
->>>>>>> theirs
   "forgejo": 28,
   "unchanged": 170,
   "errors": 0,
   "licenses_found": 38,
-<<<<<<< ours
-  "error": 11,
-=======
   "error": 9,
->>>>>>> theirs
   "workers": 12,
   "request_timeout_seconds": 10,
   "max_items": 500,
