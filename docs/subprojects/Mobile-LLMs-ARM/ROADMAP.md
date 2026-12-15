@@ -81,3 +81,14 @@ Objetivo: kernel Linux 7.3 funcional, estable, reproducible y mantenible para `r
 - [PR de CI DTB en GitHub Actions](https://github.com/robertosantosx2/LEONES/pull/390)
 
 Gates actuales: source lineage y auditorías documentales integradas; CI de Device Tree en curso; reconciliación de configuración y build reproducible pendientes; validación física pendiente y no autorizada. No promover a COMPATIBLE/BOOT_VERIFIED/ACCEPTED sin evidencias correspondientes.
+
+
+### Base estable de mantenimiento
+
+La rama Raphael localizada parte de Linux v7.3.0, pero la base objetivo es ahora **Linux 7.3.9** (última revisión estable publicada el 2026-12-14). El patch stack de 65 commits debe rebasarse sobre ese tag antes de compilar y validar.
+
+- [Auditoría de actualización a v7.3.9](../../../research/mobile-llms-arm/raphael-linux-7.3-stable-base-2026-12-16.md)
+- [CI DT y rebase estable](https://github.com/robertosantosx2/LEONES/pull/390)
+- [Cross-build ARM64 y rebase estable](https://github.com/robertosantosx2/LEONES/pull/392)
+
+No aceptar v7.3.0 como base de mantenimiento final ni declarar compatibilidad mientras el rebase y los gates de compilación/DT no terminen.
