@@ -106,8 +106,9 @@ public:
             throw std::invalid_argument("canonical record has an invalid size");
         std::vector<std::uint8_t> candidate(record);
         std::lock_guard<std::mutex> lock(mutex_);
+        if (maintenance_active_) return false;
         auto& tile = tiles_[tile_id];
-        if (maintenance_active_ || tile.active_readers != 0) return false;
+        if (tile.active_readers != 0) return false;
         if (tile.generation == std::numeric_limits<std::uint64_t>::max())
             throw std::overflow_error("canonical tile generation overflow");
         tile.record.swap(candidate);
