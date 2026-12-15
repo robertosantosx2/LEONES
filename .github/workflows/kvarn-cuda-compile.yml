@@ -55,4 +55,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check fixture exporter syntax
         run: |
-          python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py\n          python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_sinkhorn_fixture.py
+          python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py
+          python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_sinkhorn_fixture.py
