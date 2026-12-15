@@ -85,3 +85,13 @@ Se ha abierto una línea de trabajo específica para conseguir un kernel Linux 7
 - [CI de validación DT Raphael v7.3](https://github.com/robertosantosx2/LEONES/pull/390): compilación del DTB y validación de schemas en GitHub Actions sobre un SHA fijado.
 
 **Estado:** fuente localizada y auditoría documental integrada. La validación CI de DTB está en curso; no se declara kernel compilado, arrancado ni funcional en el teléfono. La campaña Android sin root sigue siendo la autoridad y no se autoriza modificar bootloader, recovery, particiones, kernel, ROM ni firmware.
+
+
+## Plataforma experimental secundaria — Samsung Galaxy S6 Edge+ (SM-G928F)
+
+Se incorpora una campaña separada para el Samsung Galaxy S6 Edge+ comunicado como SM-G928F. No sustituye al Xiaomi Mi 9T Pro como plataforma móvil de referencia.
+
+- [Perfil de hardware](../../../hardware/SAMSUNG-GALAXY-S6-EDGE-PLUS.md)
+- [Plan Android, Linux ARM64 y LLM](devices/SAMSUNG-GALAXY-S6-EDGE-PLUS-PLAN.md)
+
+**Estado:** investigación documental archivada; Android/API, ABI, kernel, memoria disponible, Termux y estado de batería pendientes de inventario. Exynos 7420, CPU Cortex-A57/A53, Mali-T760 MP8 y 4 GB son especificaciones de plataforma, no lecturas físicas de esta unidad. El port Linux 6.6 localizado es para SM-G9280 y no demuestra compatibilidad con SM-G928F. La primera gate es inventario de solo lectura; no se autoriza root, desbloqueo ni flasheo.
