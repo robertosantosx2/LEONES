@@ -39,6 +39,9 @@ static void test_per_layer_streams_are_independent() {
     c.refill_done(a);
     c.page_table_visible(a);
     c.attention_begin(a);
+    const auto replacement = c.begin_encode(0, 3, 2);
+    c.encode_done(replacement);
+    throws([&] { c.canonical_publish(replacement); });
     // Layer 1 can continue encoding/publication while layer 0 has a reader.
     c.encode_done(b);
     c.canonical_publish(b);
@@ -50,6 +53,13 @@ static void test_per_layer_streams_are_independent() {
     CHECK(!c.try_begin_maintenance().active());
     c.attention_done(a);
     c.release_reader(a);
+    c.canonical_publish(replacement);
+    c.begin_refill(replacement);
+    c.refill_done(replacement);
+    c.page_table_visible(replacement);
+    c.attention_begin(replacement);
+    c.attention_done(replacement);
+    c.release_reader(replacement);
     c.attention_done(b);
     c.release_reader(b);
     CHECK(c.inflight_operations() == 0);
