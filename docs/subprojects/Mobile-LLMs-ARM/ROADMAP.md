@@ -70,6 +70,14 @@ Esta campaña concreta el trabajo G1-G3 para la plataforma móvil de referencia,
 Checkpoint: Android/API, ABI, kernel, root y drivers UNKNOWN; almacenamiento libre >30 GB según el usuario. La campaña empieza sin root. No se autoriza modificación de bootloader, ROM, kernel ni firmware. No existen aún resultados físicos medidos. La matriz de rendimiento es una hipótesis de investigación y no un ranking observado.
 
 
+## Subcampaña — Samsung Galaxy A30s
+
+Objetivo: caracterizar el A30s como nodo ARM64 secundario y evaluar inferencia compacta, Termux/Debian PRoot y, separadamente, la viabilidad de Linux nativo.
+
+- [Expediente y estado de evidencia](devices/SAMSUNG-GALAXY-A30S-RESEARCH-2026-12-16.md)
+
+G0 pendiente: ADB instalado en el MSI, pero no se detectó ningún dispositivo. No inferir variante, RAM, Android, GPU o kernel. G1-G6 no iniciados. Mantener Android sin root y no modificar bootloader, recovery, particiones, kernel, ROM ni firmware. El Xiaomi Mi 9T Pro conserva su condición de referencia móvil.
+
 ## Subcampaña — Xiaomi Mi 9T Pro / Linux 7.3
 
 Objetivo: kernel Linux 7.3 funcional, estable, reproducible y mantenible para `raphael` / SM8150.
