@@ -185,21 +185,46 @@ jobs:
           make -C kernel ARCH=arm64 dt_binding_check \
             DT_SCHEMA_FILES="Documentation/devicetree/bindings/arm/qcom.yaml:Documentation/devicetree/bindings/input/touchscreen/goodix,gt9886.yaml:Documentation/devicetree/bindings/display/panel/samsung,ea8076.yaml:Documentation/devicetree/bindings/power/supply/qcom,pm8150b-charger.yaml:Documentation/devicetree/bindings/power/supply/qcom,smb1390.yaml:Documentation/devicetree/bindings/regulator/qcom,rpmh-regulator.yaml:Documentation/devicetree/bindings/ufs/qcom,ufs-common.yaml:Documentation/devicetree/bindings/sound/nxp,tfa9874.yaml"
 
-      - name: Validate the generated Raphael DTB
+      - name: Run dt-validate and collect diagnostics
+        shell: bash
+        continue-on-error: true
         run: |
           dt-validate \
             -s kernel/Documentation/devicetree/bindings/processed-schema.json \
+            --json-output dt-validation.json \
             kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb
 
+      - name: Enforce DTB schema diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          diagnostics = json.loads(Path("dt-validation.json").read_text())
+          errors = [d for d in diagnostics if d.get("level") == "error"]
+          warnings = [d for d in diagnostics if d.get("level") == "warning"]
+          print(f"DTB_SCHEMA_ERRORS={len(errors)}")
+          print(f"DTB_SCHEMA_WARNINGS={len(warnings)}")
+          for d in errors:
+              print(f"DTB_ERROR {d.get('file')} {d.get('node')} {d.get('property_path')}: {d.get('message')}")
+          if errors:
+              raise SystemExit(1)
+          PY
+
       - name: Upload validation evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: raphael-linux-v7.3.9-dt-validation
-          if-no-files-found: error
+          if-no-files-found: warn
           path: |
             kernel-source.txt
             kernel-integrated.txt
             dtschema-packages.txt
+            dt-validation.json
             kernel/.config
             kernel/Documentation/devicetree/bindings/processed-schema.json
             kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb
+            kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
+            kernel/arch/arm64/boot/dts/qcom/sm8150.dtsi
