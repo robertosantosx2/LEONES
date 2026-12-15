@@ -76,16 +76,20 @@ public:
                 throw std::overflow_error("KVarN tile generation overflow");
         }
 
+        // Prepare the entire canonical map off to the side. This also makes
+        // allocation failure during map insertion transactional across tiles.
+        auto next_canonical = canonical_;
         std::vector<PublishedTile> result;
         result.reserve(encoded.size());
         for (auto& item : encoded) {
-            auto& tile = canonical_[item.first];
+            auto& tile = next_canonical[item.first];
             if (tile.generation == 0) tile.generation = 1;
             else ++tile.generation;
             tile.record = std::move(item.second);
             result.push_back({item.first, tile.generation});
-            // Existing resident lanes are retained but are now stale by generation.
         }
+        canonical_.swap(next_canonical);
+        // Existing resident lanes are retained but now stale by generation.
         staging_.swap(next_staging);
         committed_tokens_ += pending_.size();
         next_tile_id_ = next_tile;
