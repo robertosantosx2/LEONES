@@ -186,8 +186,8 @@ public:
     SessionResources() = default;
     SessionResources(const SessionResources&) = delete;
     SessionResources& operator=(const SessionResources&) = delete;
-    SessionResources(SessionResources&&) noexcept = default;
-    SessionResources& operator=(SessionResources&&) noexcept = default;
+    SessionResources(SessionResources&&) = delete;
+    SessionResources& operator=(SessionResources&&) = delete;
 
     // Candidate construction gives the whole ten-layer resource set a strong
     // failure guarantee: any failed region releases every earlier allocation.
