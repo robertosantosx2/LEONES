@@ -5,6 +5,8 @@
 
 **Propósito:** espacio de desarrollo LEONES para auditorías, integración, optimización y validación del runtime Strata. Los informes distinguen los modelos y formatos realmente probados; no se mezclan checkpoints ni cuantizaciones.
 
+- [KVarN QSA chunked-prefill transaction model](KV-KVARN-QSA-CHUNKED-PREFILL-TRANSACTION-2026-12-15.md) — host-only contract for arbitrary prompt chunks, FP16 incomplete tails, multi-tile atomic publication and retry after encoder failure.
+
 ## Expedientes
 
 - [KVarN K4V2 — diseño de integración y plan de pruebas de referencia (2026-12-14)](KV-KVARN-K4V2-DESIGN-2026-12-14.md) — especificación experimental opt-in K4/V2; geometría Qwen4-35B-A3B, contrato QSA/paging, referencia C++17 con paridad CPU exacta frente a Huawei KVarN y pruebas de mapeo QSA. CI GCC/Clang + golden upstream PASS (#38). Sin runtime Strata, paridad CUDA ni resultados de rendimiento.
