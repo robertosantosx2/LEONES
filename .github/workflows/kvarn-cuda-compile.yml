@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_*.cu
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py
       - .github/workflows/kvarn-cuda-compile.yml
   push:
     branches:
       - research/strata-kvarn-k4v2-design-2026-12-14
     paths:
       - research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_*.cu
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py
       - .github/workflows/kvarn-cuda-compile.yml
 
 permissions:
@@ -34,6 +36,11 @@ jobs:
             research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_lane_decode.cu \
             research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_device_parity.cu \
             -o /tmp/kvarn_cuda_device_parity
+
+  fixture-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - name: Check fixture exporter syntax
         run: |
           python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py
