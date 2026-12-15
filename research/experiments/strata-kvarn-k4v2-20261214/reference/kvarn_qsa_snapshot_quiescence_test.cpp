@@ -61,8 +61,8 @@ int main() {
                "new QSA reads are blocked during snapshot/restore");
         require(!readers.try_publish(2, record(3)),
                 "canonical publication is blocked during snapshot/restore");
-        throws([&] { (void)readers.try_begin_maintenance(); },
-               "nested maintenance lease is rejected");
+        auto nested = readers.try_begin_maintenance();
+        require(!nested.active(), "nested maintenance lease is rejected");
         maintenance.release();
 
         const auto captured = encode_snapshot_quiescent(state, readers);
