@@ -30,6 +30,7 @@ struct Snapshot {
     std::size_t accepted_tokens = 0;
     std::size_t complete_tiles = 0;
     Tokens tail;
+    std::array<Record, kLayers> fp16_tail_by_layer;
     // [tile][layer ascending][KV heads][32 KiB/head record]
     Record aggregate_records;
 };
@@ -39,7 +40,7 @@ using LayerEncoder = std::function<bool(std::size_t layer, std::size_t tile,
 using LaneDecoder = std::function<bool(std::size_t layer, const Record&,
                                        std::size_t page, Record&)>;
 using PrefixDecoder = std::function<bool(std::size_t layer, const Record&,
-                                        std::size_t leading_tokens, Tokens&)>;
+                                        std::size_t leading_tokens, Record&)>;
 
 class SessionLifecycleModel {
     struct Canonical {
@@ -227,6 +228,7 @@ public:
         out.accepted_tokens = accepted_tokens_;
         out.complete_tiles = complete_tiles_;
         out.tail = tail_;
+        out.fp16_tail_by_layer = fp16_tail_by_layer_;
         if (complete_tiles_ > std::numeric_limits<std::size_t>::max() / kAggregateTileBytes)
             throw std::overflow_error("aggregate snapshot size overflow");
         out.aggregate_records.reserve(complete_tiles_ * kAggregateTileBytes);
@@ -263,6 +265,7 @@ public:
         layers_.swap(candidate);
         for (auto& pages : resident_) pages.clear();
         tail_ = snapshot.tail;
+        fp16_tail_by_layer_ = snapshot.fp16_tail_by_layer;
         accepted_tokens_ = snapshot.accepted_tokens;
         complete_tiles_ = snapshot.complete_tiles;
         pending_.clear();
@@ -273,10 +276,7 @@ public:
     bool restore_prefix(const Snapshot& snapshot, std::size_t requested_tokens,
                         const PrefixDecoder& decode) {
         if (!maintenance_) throw std::logic_error("prefix restore requires maintenance lease");
-        if (requested_tokens > snapshot.accepted_tokens ||
-            requested_tokens < snapshot.complete_tiles * kGroupTokens -
-                                  (snapshot.complete_tiles ? kGroupTokens : 0))
-            return false;
+        if (requested_tokens > snapshot.accepted_tokens) return false;
         if (snapshot.tail.size() >= kGroupTokens ||
             snapshot.accepted_tokens != snapshot.complete_tiles * kGroupTokens + snapshot.tail.size() ||
             snapshot.aggregate_records.size() != snapshot.complete_tiles * kAggregateTileBytes)
@@ -304,12 +304,14 @@ public:
                     Record record(snapshot.aggregate_records.begin() + static_cast<std::ptrdiff_t>(offset),
                                   snapshot.aggregate_records.begin() +
                                       static_cast<std::ptrdiff_t>(offset + kLayerTileBytes));
-                    Tokens decoded;
-                    if (!decode(layer, record, tail_count, decoded) || decoded.size() != tail_count)
+                    Record decoded;
+                    if (!decode(layer, record, tail_count, decoded) || decoded.empty())
                         return false;
-                    if (layer == 0) prefix.tail = std::move(decoded);
-                    else if (decoded != prefix.tail) return false;
+                    prefix.fp16_tail_by_layer[layer] = std::move(decoded);
                 }
+                // Token IDs are extent markers in this host contract; decoded
+                // FP16 staging bytes remain distinct for each QSA layer.
+                prefix.tail.assign(tail_count, 0);
             }
         }
         return restore(prefix);
@@ -363,6 +365,7 @@ private:
     std::array<std::uint64_t, kLayers> generations_{};
     Tokens pending_;
     Tokens tail_;
+    std::array<Record, kLayers> fp16_tail_by_layer_;
     std::size_t accepted_tokens_ = 0;
     std::size_t complete_tiles_ = 0;
     std::size_t active_readers_ = 0;
