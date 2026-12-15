@@ -9,6 +9,7 @@
 #include <limits>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -55,6 +56,11 @@ public:
         std::size_t layer_ = 0;
         std::size_t tile_ = 0;
         std::uint64_t generation_ = 0;
+    };
+
+    struct PublishedRead {
+        ReadLease lease;
+        CanonicalTileView view;
     };
 
     class MaintenanceLease {
@@ -106,6 +112,40 @@ public:
         (void)store_.layer(layer); // validate layer before changing pinned bytes
         store_.layer(layer).publish_tile(tile, record);
         return true;
+    }
+
+    // Atomically commits a canonical generation and acquires the reader
+    // lease that protects its bytes for asynchronous decode/attention.
+    // This closes the publish-then-begin_read race between separate calls.
+    std::optional<PublishedRead> try_publish_and_begin_read(
+        std::size_t layer, std::size_t tile,
+        const std::vector<std::uint8_t>& record) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (maintenance_active_ ||
+            active_readers_ == std::numeric_limits<std::size_t>::max())
+            return std::nullopt;
+
+        auto& canonical_layer = store_.layer(layer); // validate before mutation
+        const auto key = std::make_pair(layer, tile);
+        auto inserted = readers_.try_emplace(key, 0);
+        auto it = inserted.first;
+        if (it->second != 0) {
+            if (inserted.second) readers_.erase(it);
+            return std::nullopt;
+        }
+
+        CanonicalTileView view;
+        try {
+            (void)canonical_layer.publish_tile(tile, record);
+            view = canonical_layer.tile(tile);
+        } catch (...) {
+            if (inserted.second) readers_.erase(it);
+            throw;
+        }
+
+        it->second = 1;
+        ++active_readers_;
+        return PublishedRead{ReadLease(this, layer, tile, view.generation), view};
     }
 
     ReadLease begin_read(std::size_t layer, std::size_t tile) {
