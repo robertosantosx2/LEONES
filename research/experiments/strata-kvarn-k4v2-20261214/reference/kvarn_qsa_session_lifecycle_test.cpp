@@ -10,7 +10,7 @@
 using namespace leones::kvarn::qsa::session;
 
 #define CHECK(expr) do { if (!(expr)) { \
-    std::cerr << "CHECK failed: " #expr << " at " << __FILE__ << ':' << __LINE__ << '\\n'; \
+    std::cerr << "CHECK failed: " #expr << " at " << __FILE__ << ':' << __LINE__ << '\n'; \
     std::abort(); \
 } } while (false)
 
