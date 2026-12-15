@@ -22,6 +22,7 @@ inline constexpr std::size_t kRecordBytesPerHead = 32768;
 inline constexpr std::size_t kKvHeads = 2;
 inline constexpr std::size_t kLayerTileBytes = kRecordBytesPerHead * kKvHeads;
 inline constexpr std::size_t kAggregateTileBytes = kLayers * kLayerTileBytes;
+inline constexpr std::size_t kFp16BytesPerTokenPerLayer = kKvHeads * 2 * 256 * 2;
 
 using Tokens = std::vector<std::uint64_t>;
 using Record = std::vector<std::uint8_t>;
@@ -165,10 +166,21 @@ public:
         candidate.erase(candidate.begin(),
                         candidate.begin() + static_cast<std::ptrdiff_t>(completed * kGroupTokens));
         tail_.swap(candidate);
+        for (auto& payload : fp16_tail_by_layer_) payload.clear();
         accepted_tokens_ += pending_.size();
         complete_tiles_ += completed;
         pending_.clear();
         return completed;
+    }
+
+    void set_fp16_tail_payload(std::size_t layer, Record bytes) {
+        check_layer(layer);
+        if (maintenance_) throw std::logic_error("maintenance blocks tail updates");
+        if (tail_.empty() || tail_.size() >
+                std::numeric_limits<std::size_t>::max() / kFp16BytesPerTokenPerLayer ||
+            bytes.size() != tail_.size() * kFp16BytesPerTokenPerLayer)
+            throw std::invalid_argument("FP16 tail payload has an invalid extent");
+        fp16_tail_by_layer_[layer] = std::move(bytes);
     }
 
     void cache_staging_lane(std::size_t layer, std::size_t tile,
@@ -234,6 +246,7 @@ public:
         out.complete_tiles = complete_tiles_;
         out.tail = tail_;
         out.fp16_tail_by_layer = fp16_tail_by_layer_;
+        validate_tail_payloads(out.tail, out.fp16_tail_by_layer);
         if (complete_tiles_ > std::numeric_limits<std::size_t>::max() / kAggregateTileBytes)
             throw std::overflow_error("aggregate snapshot size overflow");
         out.aggregate_records.reserve(complete_tiles_ * kAggregateTileBytes);
@@ -254,6 +267,7 @@ public:
             snapshot.complete_tiles * kGroupTokens >
                 std::numeric_limits<std::size_t>::max() - snapshot.tail.size() ||
             snapshot.accepted_tokens != snapshot.complete_tiles * kGroupTokens + snapshot.tail.size() ||
+            !valid_tail_payloads(snapshot.tail, snapshot.fp16_tail_by_layer) ||
             snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kAggregateTileBytes ||
             snapshot.aggregate_records.size() != snapshot.complete_tiles * kAggregateTileBytes)
             return false;
@@ -306,6 +320,13 @@ public:
                 if (tail_count > snapshot.tail.size()) return false;
                 prefix.tail.assign(snapshot.tail.begin(),
                                    snapshot.tail.begin() + static_cast<std::ptrdiff_t>(tail_count));
+                for (std::size_t layer = 0; layer < kLayers; ++layer) {
+                    const std::size_t bytes = tail_count * kFp16BytesPerTokenPerLayer;
+                    prefix.fp16_tail_by_layer[layer].assign(
+                        snapshot.fp16_tail_by_layer[layer].begin(),
+                        snapshot.fp16_tail_by_layer[layer].begin() +
+                            static_cast<std::ptrdiff_t>(bytes));
+                }
             } else {
                 if (!decode) return false;
                 const std::size_t boundary = prefix.complete_tiles;
@@ -316,7 +337,8 @@ public:
                                   snapshot.aggregate_records.begin() +
                                       static_cast<std::ptrdiff_t>(offset + kLayerTileBytes));
                     Record decoded;
-                    if (!decode(layer, record, tail_count, decoded) || decoded.empty())
+                    if (!decode(layer, record, tail_count, decoded) ||
+                        decoded.size() != tail_count * kFp16BytesPerTokenPerLayer)
                         return false;
                     prefix.fp16_tail_by_layer[layer] = std::move(decoded);
                 }
@@ -346,6 +368,24 @@ public:
     }
 
 private:
+    static bool valid_tail_payloads(
+        const Tokens& tail, const std::array<Record, kLayers>& payloads) {
+        if (tail.empty()) {
+            for (const auto& payload : payloads) if (!payload.empty()) return false;
+            return true;
+        }
+        if (tail.size() > std::numeric_limits<std::size_t>::max() /
+                              kFp16BytesPerTokenPerLayer) return false;
+        const std::size_t expected = tail.size() * kFp16BytesPerTokenPerLayer;
+        for (const auto& payload : payloads) if (payload.size() != expected) return false;
+        return true;
+    }
+    static void validate_tail_payloads(
+        const Tokens& tail, const std::array<Record, kLayers>& payloads) {
+        if (!valid_tail_payloads(tail, payloads))
+            throw std::logic_error("snapshot rejected: per-layer FP16 tail payload mismatch");
+    }
+
     static void check_layer(std::size_t layer) {
         if (layer >= kLayers) throw std::out_of_range("QSA layer outside target geometry");
     }
