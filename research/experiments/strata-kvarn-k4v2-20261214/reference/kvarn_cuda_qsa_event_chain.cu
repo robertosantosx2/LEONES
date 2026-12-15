@@ -17,7 +17,9 @@ QsaEventChain::~QsaEventChain() {
 }
 
 cudaError_t QsaEventChain::initialize() {
-    if (initialized_) return cudaErrorInvalidResourceHandle;
+    if (initialized_ || encode_done_ || canonical_published_ || refill_done_ ||
+        page_table_visible_ || attention_done_)
+        return cudaErrorInvalidResourceHandle;
     cudaError_t status = cudaEventCreateWithFlags(&encode_done_, kEventFlags);
     if (status != cudaSuccess) return status;
     status = cudaEventCreateWithFlags(&canonical_published_, kEventFlags);
