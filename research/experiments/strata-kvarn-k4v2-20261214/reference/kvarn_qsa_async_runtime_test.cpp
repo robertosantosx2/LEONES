@@ -126,11 +126,64 @@ static void test_abort_and_global_drain() {
     m.release();
 }
 
+
+static void test_stale_generation_cannot_become_visible_or_readable() {
+    RuntimeCoordinator c;
+    const auto old = c.begin_encode(2, 5, 10);
+    c.encode_done(old);
+    c.canonical_publish(old);
+    c.begin_refill(old);
+    c.refill_done(old);
+    // The old generation has a completed refill but has not become visible.
+    const auto current = c.begin_encode(2, 5, 11);
+    c.encode_done(current);
+    c.canonical_publish(current);
+    c.begin_refill(current);
+    c.refill_done(current);
+    throws([&] { c.page_table_visible(old); });
+    c.page_table_visible(current);
+    throws([&] { c.attention_begin(old); });
+    c.attention_begin(current);
+    c.attention_done(current);
+    c.release_reader(current);
+    CHECK(c.inflight_operations() == 1);
+    // The superseded operation can be retired only by explicit abort before visibility.
+    throws([&] { c.abort(old); });
+    auto maintenance = c.try_begin_maintenance();
+    CHECK(!maintenance.active());
+}
+
+static void test_generation_publication_is_monotonic_and_refill_is_exclusive() {
+    RuntimeCoordinator c;
+    const auto first = c.begin_encode(3, 7, 4);
+    c.encode_done(first);
+    c.canonical_publish(first);
+    c.begin_refill(first);
+
+    const auto second = c.begin_encode(3, 7, 5);
+    c.encode_done(second);
+    throws([&] { c.canonical_publish(second); });
+    c.refill_done(first);
+    c.canonical_publish(second);
+    c.begin_refill(second);
+    c.refill_done(second);
+    c.page_table_visible(second);
+    c.attention_begin(second);
+    c.attention_done(second);
+    c.release_reader(second);
+
+    const auto stale = c.begin_encode(3, 7, 3);
+    c.encode_done(stale);
+    throws([&] { c.canonical_publish(stale); });
+}
+
 int main() {
     test_per_layer_streams_are_independent();
     test_dependencies_and_failure_recovery();
     test_visibility_and_reader_lifetime();
     test_abort_and_global_drain();
+    test_stale_generation_cannot_become_visible_or_readable();
+    test_generation_publication_is_monotonic_and_refill_is_exclusive();
     std::cout << "KVarN per-layer async runtime coordinator: PASS" << std::endl;
     return 0;
 }
