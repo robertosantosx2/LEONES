@@ -304,6 +304,7 @@ public:
             snapshot.complete_tiles * kGroupTokens >
                 std::numeric_limits<std::size_t>::max() - snapshot.tail.size() ||
             snapshot.accepted_tokens != snapshot.complete_tiles * kGroupTokens + snapshot.tail.size() ||
+            !valid_tail_payloads(snapshot.tail, snapshot.fp16_tail_by_layer) ||
             snapshot.aggregate_records.size() != snapshot.complete_tiles * kAggregateTileBytes)
             return false;
 
