@@ -25,7 +25,7 @@ __global__ void fwht256_normalized_f16(const half* input, half* output,
         const float a = values[lane];
         const float b = values[lane ^ span];
         __syncthreads();
-        values[lane] = (lane & span) ? (a - b) : (a + b);
+        values[lane] = (lane & span) ? (b - a) : (a + b);
         __syncthreads();
     }
 
