@@ -86,6 +86,9 @@ static void test_dependencies_and_failure_recovery() {
     c.refill_done(retry, false);
     CHECK(c.stage(retry) == Stage::refill_failed);
     CHECK(c.inflight_operations() == 0);
+    // A failed refill retains its canonical lease until retry drains it;
+    // maintenance must not begin merely because the failed attempt left inflight.
+    CHECK(!c.try_begin_maintenance().active());
     c.retry_refill(retry);
     c.refill_done(retry);
     c.page_table_visible(retry);
