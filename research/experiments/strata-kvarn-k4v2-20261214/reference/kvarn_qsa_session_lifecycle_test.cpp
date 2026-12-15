@@ -121,13 +121,13 @@ static void test_aggregate_layout_and_layer_residency() {
         }
     }
     m.end_maintenance();
-    // Publishing the next generation invalidates only that layer/tile residency.
-    m.refill(2, 0, 3, [](std::size_t, const Record&, std::size_t, Record& lane) {
-        lane.assign(8, 2); return true;
-    });
+    // A speculative FP16 staging view for tile 2 must disappear when all
+    // ten layer records for that tile are atomically published.
+    for (std::size_t layer = 0; layer < kLayers; ++layer)
+        m.cache_staging_lane(layer, 2, 3, Record(8, static_cast<std::uint8_t>(layer)));
     append(m, 256, 128);
-    assert(m.resident_pages(2, 0) == 0);
-    assert(m.resident_pages(1, 0) == 0); // publication is per tile, all layers for that tile
+    for (std::size_t layer = 0; layer < kLayers; ++layer)
+        assert(m.resident_pages(layer, 2) == 0);
 }
 
 static Snapshot make_three_tile_snapshot() {
