@@ -1,6 +1,6 @@
 # KVarN K4V2 CPU reference — LEONES
 
-**State (2026-12-14):** C++17 self-tests PASS on GCC and Clang. The pinned upstream fixture was generated successfully in [GitHub Actions run #21](https://github.com/robertosantosx2/LEONES/actions/runs/49240354295). Artifact: `kvarn-k4v2-upstream-golden` (ID `16729690009`, 598,200 bytes; expires 2027-01-13). NPZ SHA-256: `d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b`. **C++ versus upstream parity: PASS**, including exact K4/V2 codes, all FP16 metadata bit patterns, and all 32,768 serialized bytes. The host-side QSA page/tile mapping and tile-publication state tests pass in [CI run #38](https://github.com/robertosantosx2/LEONES/actions/runs/49242167629) on GCC and Clang. A second host-only contract simulator now models canonical tile generations, stale resident-page rejection, selected-lane refill, eviction, and failed-publication atomicity; its new CTest target passed on GCC and Clang in [run #41](https://github.com/robertosantosx2/LEONES/actions/runs/49242814883); the independent upstream-golden rerun in that run is still in progress. The next integration contract is documented in [the QSA storage audit](../../../../docs/subprojects/Strata/KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md).  
+**State (2026-12-15):** C++17 self-tests PASS on GCC and Clang; pinned upstream CPU golden parity PASS; standalone CUDA FWHT, selected-lane decoder, Sinkhorn and K4V2 packer passed native SM86 checks; integrated FWHT → Sinkhorn → K4V2 encoding achieved exact 32,768/32,768-byte parity on an NVIDIA RTX 3050 Laptop (SM86), merged in [PR #355](https://github.com/robertosantosx2/LEONES/pull/355). No Strata runtime integration, model-quality or performance claim. The pinned upstream fixture was generated successfully in [GitHub Actions run #21](https://github.com/robertosantosx2/LEONES/actions/runs/49240354295). Artifact: `kvarn-k4v2-upstream-golden` (ID `16729690009`, 598,200 bytes; expires 2027-01-13). NPZ SHA-256: `d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b`. **C++ versus upstream parity: PASS**, including exact K4/V2 codes, all FP16 metadata bit patterns, and all 32,768 serialized bytes. The host-side QSA page/tile mapping and tile-publication state tests pass in [CI run #38](https://github.com/robertosantosx2/LEONES/actions/runs/49242167629) on GCC and Clang. A second host-only contract simulator now models canonical tile generations, stale resident-page rejection, selected-lane refill, eviction, and failed-publication atomicity; its new CTest target passed on GCC and Clang in [run #41](https://github.com/robertosantosx2/LEONES/actions/runs/49242814883); the independent upstream-golden rerun in that run is still in progress. The next integration contract is documented in [the QSA storage audit](../../../../docs/subprojects/Strata/KV-KVARN-QSA-STORAGE-CONTRACT-2026-12-14.md).  
 **Preset:** `kvarn_k4v2_g128`, `D=256`, `G=128`, `K_BITS=4`, `V_BITS=2`, `sinkhorn_iters=8`.
 
 ## Files
@@ -188,3 +188,28 @@ The CUDA workflow compiled both kernels with nvcc in [run #49422192393](https://
 The snapshot codec now exposes SnapshotCodec::encoded_size(), validating the snapshot and checking all size arithmetic before reserve(); see [PR #349](https://github.com/robertosantosx2/LEONES/pull/349). GCC, Clang, CTest, pinned Huawei golden comparison, V1 and runtime-v11 regression gates passed in [run #49421939520](https://github.com/robertosantosx2/LEONES/actions/runs/49421939520). The CUDA/refill compile PR #350 also passed the full CPU/golden and regression matrix in [run #49422192364](https://github.com/robertosantosx2/LEONES/actions/runs/49422192364), [run #49422192349](https://github.com/robertosantosx2/LEONES/actions/runs/49422192349) and [run #49422192510](https://github.com/robertosantosx2/LEONES/actions/runs/49422192510).
 
 All three implementation PRs are merged into the LEONES KVarN research branch. The selected-lane implementation was first proposed as #348, then rebased as #350 after the concurrent CUDA workflow change caused a merge conflict; #348 was closed as superseded.
+
+
+## Native CUDA device parity — 2026-12-15
+
+The standalone CUDA prototypes and their integrated fixed-profile pipeline have now been exercised on the MSI NVIDIA GeForce RTX 3050 Laptop GPU (SM86), using native `nvcc -arch=sm_86` compilation.
+
+| Component | Native device result |
+|---|---|
+| 256-point normalized FWHT | K max abs 9.53674e-7; V max abs 0; no values outside tolerance |
+| Selected-lane K4V2 decoder | 0 max abs error for tested pages 0, 1, 15, 30 and 31, both KV heads |
+| K4V2 packer | 0 mismatches across the complete 32,768-byte record |
+| Sinkhorn | K/V balanced matrices and all scale vectors within 5e-4 tolerance; observed max abs below 7.2e-7 |
+| Integrated FWHT → Sinkhorn → packer | **0 mismatches / 32,768 bytes** against the pinned upstream record |
+
+The integrated harness is `kvarn_cuda_e2e_parity.cu`; its fixture exporter uses only raw FP16 K/V and the expected final canonical record from the upstream NPZ. The actual CUDA stages produce the intermediate rotated/balanced values and packed record. The harness reports:
+
+```text
+GPU: NVIDIA GeForce RTX 3050 Laptop GPU compute 8.6
+K4V2 end-to-end record byte mismatches: 0/32768
+KVarN CUDA END-TO-END PARITY: PASS
+```
+
+The implementation and CI gates were merged in [PR #355](https://github.com/robertosantosx2/LEONES/pull/355), merge commit [`a16f901`](https://github.com/robertosantosx2/LEONES/commit/a16f901def6e917bec8f4589c4c10063aef8ecda). All seven PR-head checks passed before merge. Post-merge workflow runs are tracked separately and must be checked before declaring the merge CI complete.
+
+This remains a fixed-geometry numerical/serialization result, not a production Strata encoder. No claim is made for tile staging/publication, snapshot ABI, host/VRAM coherence, graph capture, concurrency, model quality or performance.
