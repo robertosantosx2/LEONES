@@ -270,3 +270,11 @@ The snapshot aggregation is an explicit [tile][layer] byte layout, not a
 silent reinterpretation of the current per-layer ConversationKv adapter.
 
 CTest target: `kvarn_qsa_session_lifecycle`.
+
+
+The session model also treats the incomplete FP16 tail as layer-specific:
+`kFp16BytesPerTokenPerLayer = 2,048` for two KV heads, K+V and D=256.
+Snapshot capture rejects a non-empty tail until all ten layer payloads are
+provided at the exact byte extent. Prefix restore either slices each layer's
+existing FP16 tail or decodes the boundary packed tile independently for all
+ten layers. A late-layer decode failure leaves the destination session intact.
