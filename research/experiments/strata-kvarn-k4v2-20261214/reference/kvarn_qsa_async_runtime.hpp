@@ -29,6 +29,12 @@ struct OperationKey {
 
 class RuntimeCoordinator {
 public:
+    RuntimeCoordinator() = default;
+    RuntimeCoordinator(const RuntimeCoordinator&) = delete;
+    RuntimeCoordinator& operator=(const RuntimeCoordinator&) = delete;
+    RuntimeCoordinator(RuntimeCoordinator&&) = delete;
+    RuntimeCoordinator& operator=(RuntimeCoordinator&&) = delete;
+
     static constexpr std::size_t kLayers = 10;
 
     class MaintenanceLease {
@@ -127,7 +133,8 @@ public:
     void abort(const OperationKey& key) {
         auto it = operations_.find(key);
         if (it == operations_.end()) throw std::out_of_range("unknown async operation");
-        if (it->second.stage == Stage::attention_reading ||
+        if (it->second.stage == Stage::page_table_visible ||
+            it->second.stage == Stage::attention_reading ||
             it->second.stage == Stage::attention_done ||
             it->second.stage == Stage::released)
             throw std::logic_error("cannot abort an operation after attention became visible");
