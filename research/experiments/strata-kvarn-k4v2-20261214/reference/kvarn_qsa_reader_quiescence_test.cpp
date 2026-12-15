@@ -64,12 +64,14 @@ int main() {
               "invalid candidate leaves the published generation unchanged");
 
         ReaderQuiescenceModel other(16);
-        bool foreign_lease = false;
+        check(other.try_publish(99, bytes(5)), "second model publishes its own tile");
         auto foreign = other.begin_read(99);
-        (void)foreign;
+        bool foreign_lease = false;
+        try { (void)model.record(foreign); }
+        catch (const std::invalid_argument&) { foreign_lease = true; }
+        check(foreign_lease, "a model rejects a lease owned by another model");
         (void)tile_zero_reader;
         (void)current;
-        (void)foreign_lease;
     } catch (const std::exception& e) {
         std::cerr << "kvarn_qsa_reader_quiescence_test: FAIL: " << e.what() << "\n";
         return 1;
