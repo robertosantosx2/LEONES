@@ -45,6 +45,9 @@ int main() {
         model.append_draft(tokens(127));
         check(model.accept_pending(encoder()).empty(), "127 accepted tokens do not publish");
         check(model.committed_tokens()==127 && model.tail_tokens()==127, "partial accepted tail retained");
+        model.cache_staging_lane(0,0,{1,2});
+        check(model.read_staging_lane(0,0)==std::vector<std::uint8_t>({1,2}),
+              "FP16 tail lane may be resident before tile publication");
         model.append_draft(tokens(2,127));
         model.reject_pending();
         check(model.committed_tokens()==127 && model.tail_tokens()==127, "rejected boundary draft changes nothing");
@@ -52,7 +55,9 @@ int main() {
         auto first=model.accept_pending(encoder());
         check(first.size()==1 && first[0].tile_id==0 && first[0].generation==1, "128th accepted token publishes tile zero");
         check(model.committed_tokens()==128 && model.tail_tokens()==0, "published tile clears staging");
-
+        bool stale_staging=false;
+        try { (void)model.read(0,0); } catch (const std::logic_error&) { stale_staging=true; }
+        check(stale_staging, "publication invalidates pre-publication FP16 resident lane");
         model.refill(0,0,decoder());
         model.refill(0,31,decoder());
         check(model.read(0,0)==std::vector<std::uint8_t>({7,0}), "selected page decode and read");
