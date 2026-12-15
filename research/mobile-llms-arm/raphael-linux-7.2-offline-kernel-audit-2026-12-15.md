@@ -365,3 +365,91 @@ La configuración `=y` no demuestra que el controlador enlace con el dispositivo
 La conclusión de velocidad no cambia: el controlador DWC3 activo del DTB sigue configurado como USB 2.0 High-Speed; el segundo wrapper que referencia USB3 continúa deshabilitado. La habilitación de USB role-switch no implica SuperSpeed.
 
 No se instaló ningún DEB Raphael, no se montó ni ejecutó rootfs, no se ejecutaron scripts de mantenimiento y no se modificó el Xiaomi. La validación sigue siendo offline y estática.
+
+
+## 15. Actualización: comparación de bindings DT upstream posterior a v7.2
+
+**Fecha de consulta:** 2026-12-16.  
+**Baseline:** Linux v7.2, commit `8d3ae59288f1e7d58d76558a6ee96d533bc5019f` (tag `v7.2`).  
+**Referencia posterior:** rama `master` de `torvalds/linux`, commit observado `0c96cc29d5403fd53da416cbb3689282fecf5b24` (2026-12-15 22:31:18 UTC).
+
+Esta comparación distingue la cobertura del baseline usado por el validador de la cobertura disponible en el upstream consultado posteriormente. No cambia retroactivamente el resultado de `dt-validate` ejecutado con los esquemas v7.2.
+
+### 15.1. Goodix GT9886: sigue sin binding integrado en el upstream consultado
+
+El inventario del directorio `Documentation/devicetree/bindings/input/touchscreen` en el commit upstream consultado contiene `goodix.yaml` y `goodix,gt9916.yaml`, pero no un binding GT9886/GTX8. El archivo `goodix.yaml` enumera compatibles Goodix tradicionales y no incluye `goodix,gt9886`.
+
+La búsqueda exacta del compatible `gt9886` en el código indexado del repositorio tampoco devolvió coincidencias. Por separado, existe una serie de parches del 18 de febrero de 2026 que propone documentar GT9886 y GT9896 como controladores GTX8:
+
+- Propuesta de binding: https://lists.openwall.net/linux-kernel/2026/02/17/1336
+
+**Clasificación:** el compatible del DTB Raphael `goodix,gt9886` no está cubierto por el binding upstream presente en el commit master consultado. Existe una propuesta upstream identificable, pero esta comprobación no acredita su aceptación o integración. No es correcto afirmar que la ausencia sea únicamente una limitación histórica de v7.2: continúa en el upstream inspeccionado el 16-12-2026.
+
+### 15.2. NXP TFA9874: propuesta reciente, no integrada en el árbol consultado
+
+El directorio upstream `Documentation/devicetree/bindings/sound` contiene `nxp,tfa989x.yaml`, pero no `nxp,tfa9873.yaml`. El binding existente enumera variantes TFA9890/9895/9897 y no incluye TFA9874.
+
+El 13 de diciembre de 2026 se publicó una propuesta independiente para documentar TFA9873 y TFA9874:
+
+- Propuesta: https://lkml.iu.edu/2612.1/14521.html
+
+**Clasificación:** `nxp,tfa9874` no está cubierto por el binding de sonido integrado en el commit master consultado. La propuesta tiene fecha muy reciente y no debe presentarse como código integrado. El DTB conserva un nodo de amplificador sin esquema aplicable en ese árbol.
+
+### 15.3. PM8150B charger: el binding existente no cubre SMB5/PM8150B
+
+El upstream consultado conserva `qcom,pmi8998-charger.yaml`, cuyo enum de compatibles incluye `qcom,pmi8998-charger` y `qcom,pm660-charger`, pero no `qcom,pm8150b-charger`.
+
+Existe una serie upstream de agosto de 2026 para añadir soporte SMB5, incluyendo PM8150B, al driver `qcom_smbx` y extender el binding correspondiente:
+
+- Serie v4 y discusión/seguimiento: https://lore-kernel.gnuweeb.org/linux-pm/d4cb606c-3d28-4316-8f7d-4bab14afe63e%40ixit.cz/t/
+- Propuesta inicial SMB5: https://lists.openwall.net/linux-kernel/2026/08/11/2494
+
+**Clasificación:** el compatible `qcom,pm8150b-charger` observado en Raphael no está enumerado por el binding upstream actual consultado. Hay trabajo upstream propuesto para SMB5/PM8150B, pero la presencia de la serie en la lista de correo no prueba que el binding ni el driver estén integrados en el commit de referencia. Este hallazgo se refiere al nodo charger, no al controlador PM8150B Type-C, que es un bloque distinto.
+
+### 15.4. Type-C PM8150B: compatible cubierto en upstream actual
+
+El archivo upstream `Documentation/devicetree/bindings/usb/qcom,pmic-typec.yaml` sí incluye `qcom,pm8150b-typec` en su enum de compatibles. También referencia el binding genérico del conector USB-C para el nodo `connector`.
+
+**Clasificación:** el compatible Type-C del DTB tiene cobertura de binding en el commit master consultado. Esto confirma disponibilidad de esquema, no valida automáticamente todas las propiedades del nodo ni demuestra funcionamiento en hardware. La configuración DRP/dual-role y el límite USB2 se mantienen según las conclusiones de las secciones 13 y 14.
+
+### 15.5. Adreno, GMU y GPUCC: compatibles cubiertos
+
+Los bindings upstream actuales consultados contienen:
+
+- `display/msm/gpu.yaml`: admite el patrón `qcom,adreno-640.1` seguido de `qcom,adreno`.
+- `display/msm/gmu.yaml`: define el bloque GMU y sus compatibles Qualcomm.
+- `clock/qcom,gpucc.yaml`: enumera explícitamente `qcom,sm8150-gpucc`.
+
+El binding GPU utiliza un patrón para el compatible Adreno con ID y revisión, por lo que `qcom,adreno-640.1` coincide con la forma admitida. GPUCC incluye expresamente SM8150.
+
+Referencias de los archivos upstream consultados:
+- https://github.com/torvalds/linux/blob/master/Documentation/devicetree/bindings/display/msm/gpu.yaml
+- https://github.com/torvalds/linux/blob/master/Documentation/devicetree/bindings/display/msm/gmu.yaml
+- https://github.com/torvalds/linux/blob/master/Documentation/devicetree/bindings/clock/qcom,gpucc.yaml
+
+**Clasificación:** los compatibles principales GPU/GMU/GPUCC de Raphael tienen cobertura de esquema upstream actual. Esto no es una prueba de validación completa de los nodos ni de inicialización/runtime de Adreno.
+
+### 15.6. Matriz de estado tras comparar v7.2 con upstream posterior
+
+| Nodo/compatible Raphael | Linux v7.2 baseline | Upstream master consultado 2026-12-16 | Interpretación |
+|---|---|---|---|
+| `xiaomi,raphael` | Sin binding de plataforma | No se identificó binding de plataforma Raphael | DT específico downstream/no integrado |
+| `goodix,gt9886` | Sin binding | Sin binding; propuesta GTX8 localizada | Compatible no cubierto; propuesta no equivale a integración |
+| `nxp,tfa9874` | Sin binding | Sin binding; propuesta del 13-12-2026 localizada | Compatible no cubierto; propuesta reciente |
+| `qcom,pm8150b-charger` | Sin binding aplicable | Binding PMI8998 no lo enumera; serie SMB5 localizada | No cubierto por el esquema consultado |
+| `qcom,pm8150b-typec` | Binding disponible | Binding disponible | Cobertura confirmada |
+| `qcom,adreno-640.1` | Binding GPU disponible | Patrón GPU lo admite | Cobertura confirmada |
+| `qcom,adreno-gmu-640.1` | Binding GMU disponible | Binding GMU disponible | Cobertura confirmada |
+| `qcom,sm8150-gpucc` | Binding GPUCC disponible | Enum explícito | Cobertura confirmada |
+
+Los errores adicionales observados en la validación v7.2 para pinctrl, UFS, SoundWire, APR/remoteproc, WCD934X y otros nodos no quedan resueltos por esta comparación selectiva. Deben conservarse como discrepancias pendientes, sin atribuirles automáticamente un defecto funcional.
+
+### 15.7. Método, trazabilidad y límites
+
+La comparación se realizó leyendo archivos de binding del repositorio oficial `torvalds/linux` y fijando la referencia de rama consultada al commit `0c96cc29d5403fd53da416cbb3689282fecf5b24`. El baseline de validación local continúa siendo el commit exacto del tag v7.2 indicado arriba. Los archivos de referencia de GPU, GMU, GPUCC, Type-C, Goodix, NXP y charger se consultaron en el árbol upstream; las propuestas de Goodix, TFA9874 y SMB5 se contrastaron con sus mensajes públicos de mailing list.
+
+La consulta no ejecutó una segunda validación completa del DTB contra todos los esquemas del commit master. Por tanto, la matriz expresa **cobertura/ausencia de compatibles**, no un resultado `dt-validate` sobre el árbol actual. Tampoco demuestra qué commits concretos downstream se usaron para construir el DEB Raphael.
+
+**Conclusión:** el subsistema Adreno/GMU/GPUCC y el Type-C PM8150B tienen bindings upstream disponibles; Goodix GT9886, TFA9874 y PM8150B charger siguen siendo compatibles no cubiertos por los bindings integrados en la referencia upstream consultada, aunque hay propuestas/series de desarrollo relacionadas. Esto es una distinción importante para interpretar los avisos del validador: ausencia de esquema no significa automáticamente que el nodo esté mal descrito o que el controlador no funcione.
+
+No se instaló ningún paquete kernel/firmware Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
