@@ -49,6 +49,13 @@ jobs:
             research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_k4v2_pack.cu \
             research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_pack_parity.cu \
             -o /tmp/kvarn_cuda_pack_parity
+      - name: Compile and link CUDA QSA event-chain adapter
+        run: |
+          nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_qsa_event_chain.cu \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_qsa_event_chain_compile.cu \
+            -o /tmp/kvarn_cuda_qsa_event_chain_compile
+
       - name: Compile and link device parity harness
         run: |
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
