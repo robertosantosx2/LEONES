@@ -6,6 +6,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -184,6 +185,10 @@ struct LayerResources {
 class SessionResources {
 public:
     SessionResources() = default;
+    ~SessionResources() {
+        // Never silently unpin storage that may still be visible to CUDA.
+        if (!layers_.empty()) std::terminate();
+    }
     SessionResources(const SessionResources&) = delete;
     SessionResources& operator=(const SessionResources&) = delete;
     SessionResources(SessionResources&&) = delete;
