@@ -126,7 +126,6 @@ static void test_abort_and_global_drain() {
     m.release();
 }
 
-
 static void test_stale_generation_cannot_become_visible_or_readable() {
     RuntimeCoordinator c;
     const auto old_visible = c.begin_encode(2, 5, 10);
@@ -169,6 +168,7 @@ static void test_stale_generation_cannot_become_visible_or_readable() {
     auto maintenance = c.try_begin_maintenance();
     CHECK(maintenance.active());
 }
+
 static void test_generation_publication_is_monotonic_and_refill_is_exclusive() {
     RuntimeCoordinator c;
     const auto first = c.begin_encode(3, 7, 4);
@@ -191,6 +191,8 @@ static void test_generation_publication_is_monotonic_and_refill_is_exclusive() {
     const auto stale = c.begin_encode(3, 7, 3);
     c.encode_done(stale);
     throws([&] { c.canonical_publish(stale); });
+    c.abort(stale);
+    CHECK(c.inflight_operations() == 0);
 }
 
 int main() {
