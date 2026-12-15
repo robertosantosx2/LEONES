@@ -1,4 +1,5 @@
 # Strata — desarrollo e integración de motores
+- [KVarN per-layer asynchronous runtime coordinator](KV-KVARN-QSA-ASYNC-RUNTIME-COORDINATOR-2026-12-15.md) — host-only state machine for per-layer encode/publication/refill/page-table/attention ordering, independent layer progress, and global maintenance drain; not CUDA runtime proof.
 - [KVarN QSA asynchronous publication and reader-ordering contract](./KV-KVARN-QSA-ASYNC-ORDERING-CONTRACT-2026-12-15.md)
 - [Strata QSA runtime ordering audit](./KV-KVARN-STRATA-RUNTIME-ORDERING-AUDIT-2026-12-15.md) — source audit at the pinned upstream commit: same-stream resolver/refill/attention ordering, pinned dual-address host backing, graph-capture constraints, missing cross-stream reader quiescence, and implementation gates.
 - [Strata prefill, snapshot, and lifecycle audit](./KV-KVARN-STRATA-PREFILL-SNAPSHOT-LIFECYCLE-AUDIT-2026-12-15.md) — traces the prefill `kv_released`/`kv_ready` event protocol, chunked K/V append, asynchronous snapshot parking, restore/prefix/swap, and session teardown boundaries.
