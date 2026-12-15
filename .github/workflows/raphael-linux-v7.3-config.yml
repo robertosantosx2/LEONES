@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C kernel rev-parse HEAD)" = "8611da353242a435dacb39444c8d5912eac1d27b"
-          curl -fsSL             https://raw.githubusercontent.com/GengWei1997/kernel-deb/28408edb7e26a7a7797db98de7f1fe4fbd6a1c2c/raphael.config             -o /tmp/kernel-deb-raphael.config
+          curl -fsSL https://raw.githubusercontent.com/GengWei1997/kernel-deb/28408edb7e26a7a7797db98de7f1fe4fbd6a1c2c/raphael.config -o /tmp/kernel-deb-raphael.config
           sha256sum /tmp/kernel-deb-raphael.config | tee packager-fragment.sha256
 
       - name: Install Kconfig host dependencies
@@ -48,18 +48,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          set +e
           bash scripts/validate-raphael-kernel-config.sh
+          audit_rc=$?
+          set -e
           mkdir -p artifacts/raphael-config-audit
           cp packager-fragment.sha256 artifacts/raphael-config-audit/
           {
             echo "KERNEL_SHA=$(git -C kernel rev-parse HEAD)"
             echo "KERNEL_REF=GengWei1997/linux@8611da353242a435dacb39444c8d5912eac1d27b"
             echo "PACKAGER_REF=GengWei1997/kernel-deb@28408edb7e26a7a7797db98de7f1fe4fbd6a1c2c"
+            echo "AUDIT_EXIT_CODE=$audit_rc"
           } | tee artifacts/raphael-config-audit/source-identity.txt
+          cp artifacts/raphael-config-audit/config-dependencies.txt artifacts/raphael-config-audit/ 2>/dev/null || true
+          exit "$audit_rc"
 
       - name: Upload configuration evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: raphael-linux-v7.3-config-audit
-          if-no-files-found: error
-          path: artifacts/raphael-config-audit/
+          if-no-files-found: warn
+          path: |
+            artifacts/raphael-config-audit/
