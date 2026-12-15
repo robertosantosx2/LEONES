@@ -80,6 +80,7 @@ Se ha abierto una línea de trabajo específica para conseguir un kernel Linux 7
 
 - [Trazabilidad del port Raphael v7.3](../../../research/mobile-llms-arm/raphael-linux-7.3-source-lineage-2026-12-16.md): commit upstream base, 65 commits adicionales, alcance por subsistema y límites de evidencia.
 - [Actualización a Linux estable 7.3.9](../../../research/mobile-llms-arm/raphael-linux-7.3-stable-base-2026-12-16.md): nuevo objetivo de mantenimiento y estrategia de rebase del patch stack Raphael.
+- [Conflicto FastRPC y aplazamiento SLPI](../../../research/mobile-llms-arm/raphael-linux-7.3.9-fastrpc-conflict-2026-12-16.md): preservación de Audio PD stable, ADSP habilitado y Sensors PD aplazado.
 - [Auditoría Device Tree y bindings v7.3](../../../research/mobile-llms-arm/raphael-linux-7.3-dt-bindings-audit-2026-12-16.md): cobertura upstream/downstream, Goodix GT9886, DTS, USB 2.0 y gates dt-schema.
 - [Auditoría de build y procedencia Debian v7.3](../../../research/mobile-llms-arm/raphael-linux-7.3-build-provenance-audit-2026-12-16.md): run histórico, discrepancias de configuración y problemas de reproducibilidad.
 - [Matriz de aceptación Linux 7.3](../../../research/mobile-llms-arm/raphael-linux-7.3-acceptance-matrix-2026-12-16.md): criterios por subsistema y gates hasta hardware verificado.
