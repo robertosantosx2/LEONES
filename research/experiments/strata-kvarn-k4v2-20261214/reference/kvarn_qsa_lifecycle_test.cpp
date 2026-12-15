@@ -77,10 +77,19 @@ int main() {
         LifecycleModel model;
         model.append_draft(tokens(256));
         const auto before = model.committed_tokens();
+        int encode_calls=0;
+        TileEncoder fail_second=[&](const std::vector<std::uint64_t>& input,
+                                    std::vector<std::uint8_t>& out) {
+            ++encode_calls;
+            if (input.size()!=kGroupTokens || encode_calls==2) return false;
+            out=record(3);
+            return true;
+        };
         bool failed=false;
-        try { (void)model.accept_pending(encoder(true)); } catch (const std::runtime_error&) { failed=true; }
-        check(failed && model.committed_tokens()==before && model.pending_tokens()==256 &&
-              model.published_tiles()==0, "encoder failure aborts entire multi-tile transaction");
+        try { (void)model.accept_pending(fail_second); } catch (const std::runtime_error&) { failed=true; }
+        check(failed && encode_calls==2 && model.committed_tokens()==before &&
+              model.pending_tokens()==256 && model.published_tiles()==0,
+              "second-tile encoder failure aborts entire multi-tile transaction");
         auto published=model.accept_pending(encoder(false,3));
         check(published.size()==2 && published[0].tile_id==0 && published[1].tile_id==1,
               "retry publishes both tiles atomically and in order");
