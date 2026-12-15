@@ -120,3 +120,33 @@ existing adapter ABI.
 ## Explicit non-claims
 
 This audit does not establish Strata runtime compatibility, ten-stream atomic publication, actual CUDA event ordering, pinned-host allocation lifetime, graph-capture safety, actual ConversationKv ABI compatibility, concurrent GPU reader quiescence, MTP/DFlash integration, Radix CoW integration, model quality or performance.
+
+## Strata ConversationKv vector scope — pinned-source confirmation
+
+The pinned source at `Niko1221/Strata@68d642db54d4e41054f74ff09d9d173dbcaa446d`
+resolves the adapter boundary: `SavedConversation::kv` is a
+`std::vector<ConversationKv>` containing the main QSA layers followed by the
+optional draft layer. The snapshot API documents `conversation_snapshot_sources`
+as producing one K/V source per QSA layer and then the draft. Therefore the
+existing five-part adapter is correctly a **per-layer** envelope; the outer
+session owns ten such entries for the Qwen4 target, not one ten-layer packed
+`ConversationKv`.
+
+The missing bridge is the ordering conversion:
+- Aggregate KVarN snapshot: `[tile][layer][KV head][32 KiB/head]`.
+- Each Strata `ConversationKv::k`: `[tile][KV head][32 KiB/head]` for one layer.
+- Each `ConversationKv::v`: that layer's FP16 sink followed by its FP16 tail.
+- `k_scale` and `v_scale` remain empty; `pooled` remains per-layer indexer data.
+
+The follow-up adapter `kvarn_strata_session_snapshot_adapter.hpp` now exports
+and imports exactly ten per-layer five-part records, transposing the aggregate
+tile/layer order without changing any record bytes. It adds the fixed 128-token
+FP16 sink to the post-sink coordinator extent and accepts sink/indexer payloads
+from their existing per-layer owners. Prefix restore delegates to the existing
+per-layer prefix adapter, with a layer-aware decoder, and commits the ten-layer
+destination only after every layer succeeds.
+
+This confirms the intended composition boundary; it does not claim that the
+reserved LEONES format tag or any KVarN byte layout is already accepted by
+upstream Strata. The optional draft/MTP entry remains excluded from the initial
+Qwen4 main-session target.
