@@ -19,7 +19,7 @@ encoding -> encoded -> canonical_published -> refilling -> resident_refilled -> 
 The corresponding runtime obligations are:
 
 1. Encoder completion must be observed before canonical bytes are published.
-2. Canonical publication is scoped to one layer/tile generation; other layer streams need not wait for a ten-layer commit.
+2. Canonical publication is scoped to one layer/tile generation; replacement of a tile is blocked while any attention reader still holds that tile, while unrelated layer/tile streams can proceed independently.
 3. Selected-lane refill must consume the exact published generation.
 4. Page-table visibility is forbidden until refill completion.
 5. Attention may begin only after page-table visibility.
@@ -55,7 +55,7 @@ The next implementation gate is a CUDA-backed adapter around the pinned SessionR
 The C++17 test covers:
 - independent layer progress while another layer has an active reader;
 - global maintenance refusal until every in-flight operation and reader drains;
-- prevention of skipped encode/refill/page-table/attention transitions;
+- prevention of skipped encode/refill/page-table/attention transitions and same-tile replacement while readers are active;
 - encoder and refill failure paths;
 - abort before visibility and rejection of maintenance while work is pending;
 - rejection of new work during maintenance.
