@@ -220,6 +220,31 @@ int main() {
             std::cerr << "Reader lease was not released after attention completion\n";
             return 1;
         }
+
+        // Cancellation after refill submission but before its completion event
+        // is recorded must synchronize the refill stream before releasing lease.
+        {
+            leones::kvarn::cuda::QsaCudaTileRead cancelled;
+            OperationDrain cancelled_drain{&cancelled};
+            CUDA_CHECK(cancelled.initialize());
+            encoder_marker_kernel<<<blocks, threads, 0, cuda.encoder>>>(cuda.encoded, kRecordBytes);
+            CUDA_CHECK(cudaGetLastError());
+            CUDA_CHECK(cancelled.record_encode_done(cuda.encoder));
+            CUDA_CHECK(cancelled.publish_and_acquire(store, 0, 0, record, cuda.publication));
+            CUDA_CHECK(cancelled.wait_canonical_published(cuda.refill));
+            refill_from_mapped_kernel<<<blocks, threads, 0, cuda.refill>>>(
+                cancelled.canonical_device_view()->data, cuda.resident, kRecordBytes);
+            CUDA_CHECK(cudaGetLastError());
+            if (!cancelled.lease_active()) {
+                std::cerr << "Cancellation test lost its reader lease before drain\n";
+                return 1;
+            }
+            CUDA_CHECK(cancelled.drain_and_release());
+            if (cancelled.lease_active() || !store.try_publish(0, 0, record)) {
+                std::cerr << "Cancellation drain did not release the pinned reader lease\n";
+                return 1;
+            }
+        }
     }
 
     std::cout << "KVarN CUDA pinned tile runtime: PASS; bytes=" << kRecordBytes
