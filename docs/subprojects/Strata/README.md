@@ -1,4 +1,5 @@
 # Strata — desarrollo e integración de motores
+- [KVarN QSA asynchronous publication and reader-ordering contract](./KV-KVARN-QSA-ASYNC-ORDERING-CONTRACT-2026-12-15.md)
 
 **Propósito:** espacio de desarrollo LEONES para auditorías, integración, optimización y validación del runtime Strata. Los informes distinguen los modelos y formatos realmente probados; no se mezclan checkpoints ni cuantizaciones.
 
