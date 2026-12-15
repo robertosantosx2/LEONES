@@ -87,3 +87,16 @@ Los PRs #390 y #392 se actualizarán para eliminar esos dos commits mediante un 
 - [PR #392 — ARM64 cross-build](https://github.com/robertosantosx2/LEONES/pull/392)
 
 **Límite:** no se ha probado SLPI ni ningún sensor en el teléfono. Esta decisión evita introducir un cambio de memoria compartida no validado en el kernel base.
+
+
+## Addendum — ADSP DTS conflict after deferring SLPI
+
+Dropping commit `31ca223` also removes the SLPI-related comment context expected by the later [`40c9b32` — start the ADSP](https://github.com/GengWei1997/linux/commit/40c9b32b9cce96b8e0fe609c5ccfe17d3435aed1) patch. The stable rebase therefore has a second, DTS-only conflict.
+
+The GitHub workflow resolves that one deliberately:
+- preserve the rebased Raphael DTS as the base;
+- enable `remoteproc_adsp` with `qcom/sm8150/Xiaomi/raphael/adsp.mbn`;
+- keep `remoteproc_slpi` disabled and document the deferral;
+- omit the `fastrpc_mem` reservation because the Sensors PD FastRPC implementation is deferred.
+
+This retains the ADSP needed for audio without enabling SLPI against an incompatible FastRPC heap implementation. The workflow asserts the ADSP/SLPI states and absence of the unused reserved heap before continuing.
