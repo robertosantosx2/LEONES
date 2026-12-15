@@ -97,6 +97,47 @@ static void test_dependencies_and_failure_recovery() {
     maintenance.release();
 }
 
+static void test_canonical_lease_covers_refill_and_attention() {
+    RuntimeCoordinator c;
+    const auto first = c.begin_encode(2, 5, 1);
+    c.encode_done(first);
+    c.canonical_publish(first);
+    c.begin_refill(first);
+
+    // A new generation for the same layer/tile is blocked from canonical
+    // publication onward, not merely after attention starts reading.
+    const auto replacement = c.begin_encode(2, 5, 2);
+    c.encode_done(replacement);
+    throws([&] { c.canonical_publish(replacement); });
+
+    // Independent tiles and layers retain forward progress during the lease.
+    const auto other_tile = c.begin_encode(2, 6, 1);
+    c.encode_done(other_tile);
+    c.canonical_publish(other_tile);
+    c.begin_refill(other_tile);
+    c.refill_done(other_tile);
+    c.page_table_visible(other_tile);
+    c.attention_begin(other_tile);
+    c.attention_done(other_tile);
+    c.release_reader(other_tile);
+
+    c.refill_done(first);
+    c.page_table_visible(first);
+    c.attention_begin(first);
+    c.attention_done(first);
+    c.release_reader(first);
+
+    // The blocked generation can publish only after the prior lease releases.
+    c.canonical_publish(replacement);
+    c.begin_refill(replacement);
+    c.refill_done(replacement);
+    c.page_table_visible(replacement);
+    c.attention_begin(replacement);
+    c.attention_done(replacement);
+    c.release_reader(replacement);
+    CHECK(c.inflight_operations() == 0);
+}
+
 static void test_visibility_and_reader_lifetime() {
     RuntimeCoordinator c;
     const auto k = c.begin_encode(9, 0, 1);
@@ -129,6 +170,7 @@ static void test_abort_and_global_drain() {
 int main() {
     test_per_layer_streams_are_independent();
     test_dependencies_and_failure_recovery();
+    test_canonical_lease_covers_refill_and_attention();
     test_visibility_and_reader_lifetime();
     test_abort_and_global_drain();
     std::cout << "KVarN per-layer async runtime coordinator: PASS" << std::endl;
