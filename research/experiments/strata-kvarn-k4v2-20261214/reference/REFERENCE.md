@@ -231,3 +231,12 @@ The CTest target `kvarn_strata_snapshot_adapter` passed on GCC and Clang, togeth
 Published tiles receive ordered IDs and generations. A resident lane records the generation it was decoded from; selected-lane refill is required before read, eviction drops only residency, unrelated tiles retain their current lanes, and restore clears all resident lanes while retaining canonical host records. The test covers 127/128-token publication, rejected draft at the boundary, multi-tile encoder failure and retry, exact canonical record sizing, selective refill, independent tile residency, restore invalidation and eviction.
 
 CTest target: `kvarn_qsa_lifecycle`. This remains a deterministic CPU contract with injected encoder/decoder callbacks. It does not execute the CUDA encoder/decoder, Strata CLOCK allocator, pinned-host storage, stream ordering, graph capture, concurrent readers, MTP ring or runtime snapshots. In particular, real runtime publication still needs a device/host synchronization and generation protocol that prevents in-flight attention reads from observing mixed tile generations.
+
+
+## QSA reader quiescence and generation publication — 2026-12-15
+
+`kvarn_qsa_reader_quiescence.hpp` adds a host-only publication gate for the race left outside the append/residency lifecycle model. Readers acquire an RAII lease that pins one tile generation. A replacement publication for that tile is refused while any lease remains active; after the final reader releases, publication atomically swaps the canonical record and advances its generation. Reader counts and publication are protected by a mutex, and unrelated tiles can progress independently.
+
+The CTest target `kvarn_qsa_reader_quiescence` covers multiple readers, deferred publication, final-reader quiescence, generation visibility, independent tile progress, invalid-record rejection and cross-model lease rejection.
+
+This is a deterministic host contract, not CUDA stream/event synchronization or a Strata attention-reader integration. The runtime must still connect lease lifetime to actual in-flight QSA kernels, establish producer/consumer stream ordering, handle cancellation/error paths, and remain graph-capture compatible. A mutex-based model is not a proposed CUDA hot-path implementation.
