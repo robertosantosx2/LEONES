@@ -17,7 +17,7 @@ make -C "$KERNEL_DIR" ARCH=arm64 olddefconfig
 cp "$KERNEL_DIR/.config" "$OUT/raphael-final.config"
 "$KERNEL_DIR/scripts/diffconfig" "$OUT/defconfig.config" "$OUT/raphael-final.config" > "$OUT/raphael.diffconfig"
 
-python3 - "$RAPHAEL_FRAGMENT" "$PACKAGER_FRAGMENT" "$OUT/fragment-conflicts.tsv" <<'PY'
+python3 - "$RAPHAEL_FRAGMENT" "$PACKAGER_FRAGMENT" "$OUT/fragment-conflicts.tsv" "$KERNEL_DIR/.config" <<'PY'
 import re, sys
 from pathlib import Path
 
@@ -43,21 +43,12 @@ print(f"CONFLICTING_SYMBOLS={len(conflicts)}")
 for k,a,b in conflicts:
     print(f"CONFIG_CONFLICT {k}: Raphael={a} packager={b}")
 
-def config_value(symbol):
-    p = Path(sys.argv[1]).parents[2] / ".config"
-    for line in p.read_text().splitlines():
-        if line.startswith(f"CONFIG_{symbol}="):
-            return line.split("=",1)[1]
-        if line == f"# CONFIG_{symbol} is not set":
-            return "n"
-    return "unset"
-
 required = {
     "DRM_PANEL_SAMSUNG_EA8076": "y",
     "SND_SOC_TFA9874": "m",
     "TOUCHSCREEN_GOODIX_GTX8": "m",
 }
-config = Path(sys.argv[1]).parents[2] / ".config"
+config = Path(sys.argv[4])
 actual = {}
 for symbol in required:
     actual[symbol] = "unset"
