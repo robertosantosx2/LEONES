@@ -35,10 +35,9 @@ Snapshot, restore, session swap, and teardown are different: they require a glob
 
 ## Failure and cancellation
 
-- Encoder failure retires the operation without canonical publication.
-- Refill failure retires the operation without page-table visibility.
-- A retry uses a new generation key; the previous published generation remains the authoritative state outside this coordinator.
-- Cancellation/abort is permitted only before attention can observe the candidate generation.
+- Encoder failure retires the operation before canonical publication; the prior canonical generation remains authoritative.
+- Refill failure occurs after canonical publication: the new canonical generation remains authoritative, but its resident mapping is not exposed. The operation enters a retryable refill-failed state and may retry refill against the same generation.
+- Cancellation/abort is permitted only before canonical publication. After publication, the runtime must finish or retry refill; it must not pretend the canonical commit was rolled back.
 - Once attention is active, the operation cannot be aborted; the runtime must wait for actual GPU completion before releasing the reader.
 - Maintenance cannot begin while any operation remains in flight, including an operation between producer stages.
 
@@ -56,7 +55,7 @@ The C++17 test covers:
 - independent layer progress while another layer has an active reader;
 - global maintenance refusal until every in-flight operation and reader drains;
 - prevention of skipped encode/refill/page-table/attention transitions and same-tile replacement while readers are active;
-- encoder and refill failure paths;
+- encoder failure and same-generation refill retry paths;
 - abort before visibility and rejection of maintenance while work is pending;
 - rejection of new work during maintenance.
 
