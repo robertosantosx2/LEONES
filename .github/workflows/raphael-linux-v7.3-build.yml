@@ -25,7 +25,34 @@ jobs:
           repository: GengWei1997/linux
           ref: 8611da353242a435dacb39444c8d5912eac1d27b
           path: kernel
-          fetch-depth: 1
+          fetch-depth: 100
+
+
+
+      - name: Rebase Raphael patch stack onto stable v7.3.9
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="c03c1a14507dfaf8b856c2608f9ac216021fc222"
+          source_head="8611da353242a435dacb39444c8d5912eac1d27b"
+          stable="d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5"
+          git -C kernel config user.name "LEONES CI"
+          git -C kernel config user.email "leones-ci@users.noreply.github.com"
+          git -C kernel checkout -B raphael-v7.3.0 "$source_head"
+          git -C kernel cat-file -e "$base^{commit}"
+          git -C kernel fetch --depth=1 "https://kernel.googlesource.com/pub/scm/linux/kernel/git/stable/linux-stable.git" refs/tags/v7.3.9:refs/tags/v7.3.9
+          resolved_stable="$(git -C kernel rev-parse 'v7.3.9^{commit}')"
+          test "$resolved_stable" = "$stable"
+          git -C kernel rebase --onto "$stable" "$base" raphael-v7.3.0
+          {
+            echo "UPSTREAM_STABLE_TAG=v7.3.9"
+            echo "UPSTREAM_STABLE_SHA=$resolved_stable"
+            echo "RAPHAEL_PATCH_BASE=$base"
+            echo "RAPHAEL_SOURCE_SHA=$source_head"
+            echo "RAPHAEL_REBASED_SHA=$(git -C kernel rev-parse HEAD)"
+            echo "REBASED_COMMITS=$(git -C kernel rev-list --count "$stable"..HEAD)"
+          } | tee kernel-integrated.txt
+          test -z "$(git -C kernel status --porcelain)"
 
       - name: Install ARM64 cross-build dependencies
         run: |
@@ -41,7 +68,7 @@ jobs:
           cd kernel
           test "$(git rev-parse HEAD)" = "8611da353242a435dacb39444c8d5912eac1d27b"
           {
-            echo "KERNEL_SHA=$(git rev-parse HEAD)"
+            echo "RAPHAEL_SOURCE_SHA=$(git rev-parse HEAD)"
             aarch64-linux-gnu-gcc --version | head -n1
             make --version | head -n1
           } | tee ../build-provenance.txt
@@ -96,5 +123,6 @@ jobs:
           if-no-files-found: error
           path: |
             build-provenance.txt
+            kernel-integrated.txt
             raphael-config-check.txt
             out/
