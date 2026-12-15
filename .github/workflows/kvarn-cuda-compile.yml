@@ -29,6 +29,17 @@ jobs:
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
             -c research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_fwht.cu \
             -o /tmp/kvarn_cuda_fwht.o
+      - name: Compile standalone CUDA Sinkhorn kernel
+        run: |
+          nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
+            -c research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_sinkhorn.cu \
+            -o /tmp/kvarn_cuda_sinkhorn.o
+      - name: Compile and link CUDA Sinkhorn parity harness
+        run: |
+          nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_sinkhorn.cu \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_sinkhorn_parity.cu \
+            -o /tmp/kvarn_cuda_sinkhorn_parity
       - name: Compile and link device parity harness
         run: |
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
@@ -43,4 +54,4 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check fixture exporter syntax
         run: |
-          python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py
+          python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py\n          python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_sinkhorn_fixture.py
