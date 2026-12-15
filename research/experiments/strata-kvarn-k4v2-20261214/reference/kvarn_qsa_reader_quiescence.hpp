@@ -22,6 +22,34 @@ private:
     };
 
 public:
+    class MaintenanceLease {
+    public:
+        MaintenanceLease() = default;
+        MaintenanceLease(const MaintenanceLease&) = delete;
+        MaintenanceLease& operator=(const MaintenanceLease&) = delete;
+        MaintenanceLease(MaintenanceLease&& other) noexcept
+            : owner_(std::exchange(other.owner_, nullptr)) {}
+        MaintenanceLease& operator=(MaintenanceLease&& other) noexcept {
+            if (this != &other) {
+                release();
+                owner_ = std::exchange(other.owner_, nullptr);
+            }
+            return *this;
+        }
+        ~MaintenanceLease() { release(); }
+        void release() noexcept {
+            if (owner_ != nullptr) {
+                owner_->release_maintenance();
+                owner_ = nullptr;
+            }
+        }
+        bool active() const noexcept { return owner_ != nullptr; }
+    private:
+        friend class ReaderQuiescenceModel;
+        explicit MaintenanceLease(ReaderQuiescenceModel* owner) noexcept : owner_(owner) {}
+        ReaderQuiescenceModel* owner_ = nullptr;
+    };
+
     class ReadLease {
     public:
         ReadLease() = default;
@@ -79,7 +107,7 @@ public:
         std::vector<std::uint8_t> candidate(record);
         std::lock_guard<std::mutex> lock(mutex_);
         auto& tile = tiles_[tile_id];
-        if (tile.active_readers != 0) return false;
+        if (maintenance_active_ || tile.active_readers != 0) return false;
         if (tile.generation == std::numeric_limits<std::uint64_t>::max())
             throw std::overflow_error("canonical tile generation overflow");
         tile.record.swap(candidate);
@@ -89,12 +117,17 @@ public:
 
     ReadLease begin_read(std::size_t tile_id) {
         std::lock_guard<std::mutex> lock(mutex_);
+        if (maintenance_active_)
+            throw std::logic_error("QSA reads are blocked by snapshot/restore maintenance");
         const auto it = tiles_.find(tile_id);
         if (it == tiles_.end() || it->second.generation == 0)
             throw std::out_of_range("cannot pin an unpublished KVarN tile");
         if (it->second.active_readers == std::numeric_limits<std::size_t>::max())
             throw std::overflow_error("active QSA reader count overflow");
+        if (active_readers_ == std::numeric_limits<std::size_t>::max())
+            throw std::overflow_error("global QSA reader count overflow");
         ++it->second.active_readers;
+        ++active_readers_;
         return ReadLease(this, tile_id, it->second.generation);
     }
 
@@ -108,6 +141,21 @@ public:
             it->second.active_readers == 0)
             throw std::logic_error("read lease no longer pins the requested generation");
         return it->second.record;
+    }
+
+    // Snapshot/restore takes an exclusive maintenance lease. It succeeds only
+    // at global reader quiescence and prevents new readers/publications until
+    // the lease is released, closing the check-then-act race around snapshots.
+    MaintenanceLease try_begin_maintenance() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (maintenance_active_ || active_readers_ != 0) return MaintenanceLease{};
+        maintenance_active_ = true;
+        return MaintenanceLease(this);
+    }
+
+    std::size_t active_readers_total() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return active_readers_;
     }
 
     std::uint64_t generation(std::size_t tile_id) const {
@@ -126,13 +174,22 @@ private:
     void release_reader(std::size_t tile_id) noexcept {
         std::lock_guard<std::mutex> lock(mutex_);
         const auto it = tiles_.find(tile_id);
-        if (it != tiles_.end() && it->second.active_readers != 0)
+        if (it != tiles_.end() && it->second.active_readers != 0) {
             --it->second.active_readers;
+            if (active_readers_ != 0) --active_readers_;
+        }
+    }
+
+    void release_maintenance() noexcept {
+        std::lock_guard<std::mutex> lock(mutex_);
+        maintenance_active_ = false;
     }
 
     const std::size_t record_bytes_;
     mutable std::mutex mutex_;
     std::map<std::size_t, TileState> tiles_;
+    std::size_t active_readers_ = 0;
+    bool maintenance_active_ = false;
 };
 
 } // namespace leones::kvarn::qsa::quiescence
