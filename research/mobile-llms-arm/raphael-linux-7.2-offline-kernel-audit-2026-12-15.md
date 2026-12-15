@@ -135,3 +135,45 @@ No extraer todavía el rootfs de 3 GiB ni ejecutar chroot, scripts, hooks o bina
 - Manifiesto de artefactos: https://github.com/robertosantosx2/LEONES/blob/research/raphael-linux-uefi-audit-20261215/research/mobile-llms-arm/raphael-linux-artifact-manifest-2026-12-15.md
 - Kernel upstream DTS proposal: https://lkml.iu.edu/hypermail/linux/kernel/2510.2/08987.html
 - Debian 7.2 release assets: https://github.com/GengWei1997/linux-xiaomi-raphael-uefi/releases/tag/kernel-v7.2
+
+
+## 9. Actualización: descompilación del DTB completada
+
+Esta sección supersede las afirmaciones anteriores de las secciones 6 y 7 que indicaban que el DTB aún no se había descompilado o que device-tree-compiler no estaba instalado. Se conserva el historial anterior para trazabilidad.
+
+### Herramienta instalada en el host
+
+Se instaló exclusivamente en el MSI Ubuntu el paquete oficial de Ubuntu Resolute: device-tree-compiler versión 1.7.2-2ubuntu1. Descarga: 227 kB. Espacio adicional informado por APT: 433 kB. APT instaló un único paquete nuevo; no actualizó ni eliminó otros paquetes en esta operación.
+
+### Resultado de descompilación
+
+Se ejecutó dtc -I dtb -O dts sobre el DTB extraído del DEB, sin instalar el kernel. La descompilación terminó correctamente y produjo inspection/sm8150-xiaomi-raphael.dts, con 6,423 líneas.
+
+`dtc` emitió advertencias estructurales, entre ellas: discrepancia de unit-address en /soc@0/ipa@1e00000; #address-cells/#size-cells innecesarios en algunos nodos; direcciones unitarias duplicadas en descripciones I2C/SPI/serial bajo GeniQUP; y graph child address en el conector Type-C. Se registran como deuda de validación. No se ha realizado validación completa con dt-validate contra bindings YAML ni determinado si cada advertencia es heredada, inocua o indicativa de un defecto.
+
+### Nodos y compatibles observados directamente
+
+- Raíz: compatible = xiaomi,raphael y qcom,sm8150.
+- Táctil: compatible = goodix,gt9886.
+- GPU: nodo gpu@2c00000, referencia a GMU y firmware qcom/sm8150/Xiaomi/raphael/a640_zap.mbn.
+- GMU: compatible qcom,adreno-gmu-640.1 y qcom,adreno-gmu.
+- Display: qcom,sm8150-mdss, controladores DSI y panel samsung,ams639rq08.
+- Wi-Fi: compatible qcom,wcn3990-wifi.
+- USB: controladores Qualcomm, PHY USB 2.0 y USB 3.x declarados, y nodos con usb-role-switch.
+
+La búsqueda de texto que detectó estas declaraciones no es una auditoría completa de propiedades, phandles, clocks, resets, regulators, power domains, pinctrl, interrupciones ni estados status. La presencia de USB3 PHY en el SoC/árbol no prueba que SuperSpeed esté habilitado en el conector Raphael; la propuesta upstream citada describe Type-C role switching High-Speed.
+
+### Interpretación
+
+El DTS confirma que el DTB empaquetado contiene descripciones explícitas y específicas de Raphael para Goodix GT9886, Adreno 640/GMU, panel Samsung AMS639RQ08, WCN3990 y USB role switching. Esto eleva la evidencia desde coincidencia de nombres/configuración a inspección directa del árbol distribuido.
+
+No demuestra que el kernel arranque, que los controladores enlacen, que firmware/GMU inicialicen, que la pantalla o táctil funcionen, que Wi-Fi/USB operen correctamente ni que exista aceleración gráfica Vulkan/OpenGL. Tampoco se ha comparado aún el DTS completo con el parche upstream ni validado contra los bindings del kernel.
+
+### Límites de seguridad y estado
+
+- No se instaló ningún DEB Raphael.
+- No se montó ni ejecutó el rootfs.
+- No se ejecutó ningún script de mantenimiento del paquete.
+- No se escribió en el teléfono ni se modificó bootloader, recovery, particiones, kernel, ROM o firmware.
+- Estado actualizado: ARTIFACTS_HASH_VERIFIED / STATIC_PACKAGE_AND_DTB_AUDIT_PARTIAL.
+- Siguiente trabajo recomendado: extraer bloques DTS completos de GPU/GMU, panel/DSI, Goodix, Wi-Fi y USB con sus propiedades; revisar clocks/regulators/power domains y estados; luego comparar con la propuesta upstream y validar bindings. Mantener el trabajo offline y no arrancar el dispositivo.
