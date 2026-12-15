@@ -66,9 +66,14 @@ jobs:
         run: |
           set -euo pipefail
           cd kernel
-          test "$(git rev-parse HEAD)" = "8611da353242a435dacb39444c8d5912eac1d27b"
+          actual="$(git rev-parse HEAD)"
+          expected="$(sed -n 's/^RAPHAEL_REBASED_SHA=//p' ../kernel-integrated.txt)"
+          test -n "$expected"
+          test "$actual" = "$expected"
           {
-            echo "RAPHAEL_SOURCE_SHA=$(git rev-parse HEAD)"
+            echo "KERNEL_SHA=$actual"
+            sed -n 's/^RAPHAEL_SOURCE_SHA=/&/p' ../kernel-integrated.txt
+            sed -n 's/^UPSTREAM_STABLE_SHA=/&/p' ../kernel-integrated.txt
             aarch64-linux-gnu-gcc --version | head -n1
             make --version | head -n1
           } | tee ../build-provenance.txt
@@ -97,7 +102,7 @@ jobs:
           cd kernel
           make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             Image.gz \
-            arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb \
+            qcom/sm8150-xiaomi-raphael.dtb \
             modules
 
       - name: Stage build outputs and module tree
