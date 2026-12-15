@@ -53,7 +53,7 @@ jobs:
           "$RUNNER_TEMP/dtschema-venv/bin/python" -m pip install dtschema
           echo "$RUNNER_TEMP/dtschema-venv/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/dtschema-venv/bin/python" -m pip freeze | tee dtschema-packages.txt
-          dt-validate --version || true
+          "$RUNNER_TEMP/dtschema-venv/bin/dt-validate" --version || true
 
       - name: Generate ARM64 defconfig
         run: make -C kernel ARCH=arm64 defconfig
@@ -61,7 +61,7 @@ jobs:
       - name: Compile the Raphael DTB
         run: |
           make -C kernel ARCH=arm64 -j2 \
-            arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb
+            qcom/sm8150-xiaomi-raphael.dtb
 
       - name: Validate relevant binding schemas
         shell: bash
