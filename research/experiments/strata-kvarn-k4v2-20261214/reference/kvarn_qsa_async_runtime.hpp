@@ -81,14 +81,27 @@ public:
     // Canonical publication is tile/layer scoped; other layer streams proceed independently.
     void canonical_publish(const OperationKey& key) {
         auto& op = require(key, Stage::encoded);
-        const auto readers = tile_readers_.find({key.layer, key.tile});
+        const auto tile = std::make_pair(key.layer, key.tile);
+        const auto readers = tile_readers_.find(tile);
         if (readers != tile_readers_.end() && readers->second != 0)
             throw std::logic_error("active readers block replacement of this layer/tile");
+        for (const auto& entry : operations_) {
+            if (entry.first.layer == key.layer && entry.first.tile == key.tile &&
+                entry.first.generation != key.generation &&
+                entry.second.stage == Stage::refilling)
+                throw std::logic_error("an earlier generation is still refilling this layer/tile");
+        }
+        const auto published = published_generation_.find(tile);
+        if (published != published_generation_.end() &&
+            key.generation <= published->second)
+            throw std::logic_error("canonical generation must increase monotonically");
+        published_generation_[tile] = key.generation;
         op.stage = Stage::canonical_published;
     }
 
     void begin_refill(const OperationKey& key) {
         auto& op = require(key, Stage::canonical_published);
+        require_current_generation(key);
         op.stage = Stage::refilling;
     }
 
@@ -102,6 +115,7 @@ public:
     void retry_refill(const OperationKey& key) {
         auto& op = require(key, Stage::refill_failed);
         check_open();
+        require_current_generation(key);
         op.stage = Stage::refilling;
         ++inflight_;
     }
@@ -109,11 +123,13 @@ public:
     // This is the only transition that makes the candidate page-table mapping readable.
     void page_table_visible(const OperationKey& key) {
         auto& op = require(key, Stage::resident_refilled);
+        require_current_generation(key);
         op.stage = Stage::page_table_visible;
     }
 
     void attention_begin(const OperationKey& key) {
         auto& op = require(key, Stage::page_table_visible);
+        require_current_generation(key);
         op.stage = Stage::attention_reading;
         ++readers_;
         ++tile_readers_[{key.layer, key.tile}];
@@ -171,6 +187,11 @@ private:
     void check_open() const {
         if (maintenance_) throw std::logic_error("session maintenance blocks new async work");
     }
+    void require_current_generation(const OperationKey& key) const {
+        const auto it = published_generation_.find({key.layer, key.tile});
+        if (it == published_generation_.end() || it->second != key.generation)
+            throw std::logic_error("operation generation is stale for this layer/tile");
+    }
     Operation& require(const OperationKey& key, Stage expected) {
         check_layer(key.layer);
         auto it = operations_.find(key);
@@ -182,6 +203,7 @@ private:
 
     std::map<OperationKey, Operation> operations_;
     std::map<std::pair<std::size_t, std::size_t>, std::size_t> tile_readers_;
+    std::map<std::pair<std::size_t, std::size_t>, std::uint64_t> published_generation_;
     std::size_t inflight_ = 0;
     std::size_t readers_ = 0;
     bool maintenance_ = false;
