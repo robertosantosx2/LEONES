@@ -112,7 +112,7 @@ int main() {
         check(!calculate_layout(385,overflow,true,l),"pooled byte overflow rejected");
         check(!calculate_layout(static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()),g,true,l),
               "rounded QSA cell extent outside signed metadata rejected");
-        check(!calculate_layout(385,g,false,l) && l.pooled_bytes==0,"indexer-free draft part is empty");
+        check(calculate_layout(385,g,false,l) && l.pooled_bytes==0,"indexer-free draft part is empty");
 
         std::cout<<"kvarn_strata_snapshot_adapter_test: "<<checks<<" checks passed\n";
         return 0;
