@@ -284,3 +284,27 @@ ten layers. A late-layer decode failure leaves the destination session intact.
 128-token FP16 sink. The sink remains separately owned and is not serialized by this
 post-sink aggregate coordinator. Its lease/maintenance state machine is single-threaded
 and host-only; it is not a mutex-backed or CUDA synchronization primitive.
+
+
+## Ten-layer Strata ConversationKv session adapter — 2026-12-15
+
+`kvarn_strata_session_snapshot_adapter.hpp` bridges the aggregate ten-layer
+post-sink session snapshot to Strata's actual outer representation:
+`SavedConversation::kv` is one `ConversationKv` per QSA layer, followed by
+an optional draft entry. This was checked against pinned
+`Niko1221/Strata@68d642db54d4e41054f74ff09d9d173dbcaa446d`.
+
+Export transposes `[tile][layer][KV head][32 KiB/head]` into ten independent
+per-layer `k` parts, and combines each layer's supplied FP16 sink and tail
+into its `v` part. Import performs the inverse mapping and keeps token IDs,
+sink bytes, indexer pooled rows and FP16 tail payloads as separate caller-owned
+metadata/payloads. `k_scale` and `v_scale` remain empty.
+
+Prefix restore delegates to the existing per-layer ConversationKv prefix
+adapter and passes the layer identity to the boundary decoder. The ten-layer
+destination is replaced only after all ten per-layer restores succeed.
+The helper adds the 128-token sink to the coordinator's post-sink extent.
+MTP/draft K/V is intentionally excluded from the initial main-session target.
+
+CTest target: `kvarn_strata_session_snapshot_adapter`. Host-only format and
+ordering contract; not upstream Strata ABI acceptance or runtime integration.
