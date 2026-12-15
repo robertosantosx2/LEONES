@@ -77,8 +77,11 @@ inline bool to_size(std::uint64_t n, std::size_t& out) {
 
 inline bool calculate_layout(std::uint64_t committed_tokens, const Geometry& g,
                              bool include_indexer, Layout& out) {
-    if (committed_tokens < kSinkTokens || g.heads != kKvHeads || g.head_dim != kHeadDim ||
-        g.page_size != kQsaPageSize || g.indexer_block == 0 || g.idx_dim == 0) return false;
+    if (committed_tokens < kSinkTokens ||
+        committed_tokens > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()) ||
+        g.heads != kKvHeads || g.head_dim != kHeadDim || g.page_size != kQsaPageSize ||
+        g.indexer_block == 0 || g.idx_dim == 0 ||
+        g.idx_dim > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) return false;
 
     const std::uint64_t after_sink = committed_tokens - kSinkTokens;
     const std::uint64_t tiles = after_sink / kGroupTokens;
