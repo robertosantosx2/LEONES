@@ -84,8 +84,14 @@ static void test_dependencies_and_failure_recovery() {
     c.canonical_publish(retry);
     c.begin_refill(retry);
     c.refill_done(retry, false);
-    CHECK(c.stage(retry) == Stage::failed);
+    CHECK(c.stage(retry) == Stage::refill_failed);
     CHECK(c.inflight_operations() == 0);
+    c.retry_refill(retry);
+    c.refill_done(retry);
+    c.page_table_visible(retry);
+    c.attention_begin(retry);
+    c.attention_done(retry);
+    c.release_reader(retry);
     auto maintenance = c.try_begin_maintenance();
     CHECK(maintenance.active());
     maintenance.release();
