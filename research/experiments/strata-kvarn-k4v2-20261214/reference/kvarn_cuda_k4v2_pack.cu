@@ -43,7 +43,7 @@ __global__ void pack_k_rows(const float* __restrict__ balanced,
     if (row >= kD) return;
     __shared__ float mins[128];
     __shared__ float maxs[128];
-    float lo = CUDART_INF_F, hi = -CUDART_INF_F;
+    float lo = INFINITY, hi = -INFINITY;
     for (unsigned c = threadIdx.x; c < kG; c += blockDim.x) {
         const float x = balanced[static_cast<std::size_t>(row) * kG + c];
         lo = fminf(lo, x);
@@ -93,7 +93,7 @@ __global__ void pack_v_rows(const float* __restrict__ balanced,
     if (row >= kG) return;
     __shared__ float mins[128];
     __shared__ float maxs[128];
-    float lo = CUDART_INF_F, hi = -CUDART_INF_F;
+    float lo = INFINITY, hi = -INFINITY;
     for (unsigned c = threadIdx.x; c < kD; c += blockDim.x) {
         const float x = balanced[static_cast<std::size_t>(row) * kD + c];
         lo = fminf(lo, x);
