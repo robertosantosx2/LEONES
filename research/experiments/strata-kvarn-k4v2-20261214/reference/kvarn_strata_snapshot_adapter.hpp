@@ -88,6 +88,7 @@ inline bool calculate_layout(std::uint64_t committed_tokens, const Geometry& g,
     const std::uint64_t tail = after_sink % kGroupTokens;
     if (committed_tokens > std::numeric_limits<std::uint64_t>::max() - (g.page_size - 1)) return false;
     const std::uint64_t cells = ((committed_tokens + g.page_size - 1) / g.page_size) * g.page_size;
+    if (cells > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) return false;
     const std::uint64_t pooled_rows = include_indexer ? committed_tokens / g.indexer_block + 1 : 0;
 
     std::uint64_t packed = 0, staging_tokens = 0, staging = 0, pooled = 0, tmp = 0;
