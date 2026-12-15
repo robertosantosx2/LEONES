@@ -1,4 +1,4 @@
-name: Raphael Linux v7.3 stable cross-build
+name: Raphael Linux v7.3.9 stable cross-build
 
 on:
   pull_request:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   arm64-kernel:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout pinned Raphael kernel source
         uses: actions/checkout@v4
@@ -51,8 +51,73 @@ jobs:
           grep -q '^drop 440c036' "$1"
           EOF
           chmod +x "$RUNNER_TEMP/raphael-sequence-editor.sh"
+          set +e
           GIT_SEQUENCE_EDITOR="$RUNNER_TEMP/raphael-sequence-editor.sh" \
             git -C kernel rebase -i --onto "$stable" "$base" raphael-v7.3.0
+          rebase_rc=$?
+          set -e
+          if [ "$rebase_rc" -ne 0 ]; then
+            current="$(git -C kernel rev-parse REBASE_HEAD)"
+            conflicts="$(git -C kernel diff --name-only --diff-filter=U)"
+            if [ "$current" != "40c9b32b9cce96b8e0fe609c5ccfe17d3435aed1" ] || \
+               [ "$conflicts" != "arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts" ]; then
+              echo "Unexpected stable rebase conflict at $current"
+              git -C kernel status --short
+              printf '%s\\n' "$conflicts"
+              exit 1
+            fi
+            git -C kernel checkout --ours -- arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path("kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts")
+          s = p.read_text()
+          marker = "Bring-up scope: the modem / ADSP / CDSP / SLPI firmware loaders are not"
+          idx = s.index(marker)
+          start = s.rfind("/*", 0, idx)
+          adsp = s.index("&remoteproc_adsp {", idx)
+          end = s.index("};", adsp) + 2
+          replacement = """/*
+           * The ADSP runs the audio DSP firmware and is the master of the SLIMbus
+           * instance the WCD9340 codec hangs off, so it has to be up for anything on
+           * the sound card to work.
+           *
+           * The image is the split PIL firmware from the phone's modem partition
+           * (adsp.mdt + adsp.bXX) squashed into a single .mbn with pil-squasher;
+           * adspr.jsn and adspua.jsn are the audio calibration files the ADSP asks
+           * for at runtime.
+           */
+          &remoteproc_adsp {
+          \\tfirmware-name = "qcom/sm8150/Xiaomi/raphael/adsp.mbn";
+          \\tstatus = "okay";
+          };"""
+          s = s[:start] + replacement + s[end:]
+          slpi = s.index("&remoteproc_slpi {")
+          slpi_end = s.index("};", slpi) + 2
+          slpi_block = s[slpi:slpi_end]
+          assert 'status = "disabled";' in slpi_block
+          assert 'status = "okay";' not in slpi_block
+          deferred = """/*
+           * Deferred on the stable v7.3.9 baseline until the Sensors PD FastRPC
+           * remote-heap ownership path is ported without changing ADSP Audio PD.
+           */
+          """
+          s = s[:slpi] + deferred + s[slpi:]
+          p.write_text(s)
+          dtsi = Path("kernel/arch/arm64/boot/dts/qcom/sm8150.dtsi").read_text()
+          assert "fastrpc_mem:" not in dtsi
+          assert "memory-region = <&fastrpc_mem>" not in dtsi
+          PY
+            git -C kernel add arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
+            set +e
+            GIT_EDITOR=true git -C kernel rebase --continue
+            continue_rc=$?
+            set -e
+            if [ "$continue_rc" -ne 0 ]; then
+              echo "Unexpected conflict after the reviewed ADSP/SLPI DTS resolution"
+              git -C kernel status --short
+              exit 1
+            fi
+          fi
           {
             echo "UPSTREAM_STABLE_TAG=v7.3.9"
             echo "UPSTREAM_STABLE_SHA=$resolved_stable"
@@ -60,10 +125,23 @@ jobs:
             echo "RAPHAEL_SOURCE_SHA=$source_head"
             echo "DROPPED_COMMITS=31ca22377e36a2924f3582d265434c18bb6ac734,440c0363cb92e1f3b443f2cd629fab06078836e8"
             echo "DROPPED_REASON=SLPI Sensors PD FastRPC conflicts with stable ADSP Audio PD heap ownership; SLPI remains disabled"
+            echo "MANUAL_DTS_RESOLUTION=40c9 ADSP enabled; SLPI disabled; fastrpc_mem omitted"
             echo "RAPHAEL_REBASED_SHA=$(git -C kernel rev-parse HEAD)"
             echo "REBASED_COMMITS=$(git -C kernel rev-list --count "$stable"..HEAD)"
           } | tee kernel-integrated.txt
           test -z "$(git -C kernel status --porcelain)"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts").read_text()
+          def node(name):
+              start = p.index(f"&{name} {{")
+              end = p.index("};", start)
+              return p[start:end]
+          assert 'status = "okay";' in node("remoteproc_adsp")
+          assert 'status = "disabled";' in node("remoteproc_slpi")
+          dtsi = Path("kernel/arch/arm64/boot/dts/qcom/sm8150.dtsi").read_text()
+          assert "fastrpc_mem:" not in dtsi
+          PY
 
       - name: Install ARM64 cross-build dependencies
         run: |
@@ -98,7 +176,7 @@ jobs:
           scripts/kconfig/merge_config.sh -m .config \
             arch/arm64/configs/sm8150-xiaomi-raphael.config
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
-          printf 'KERNEL_RELEASE=%s\n' "$(make -s ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- kernelrelease)" >> ../build-provenance.txt
+          printf 'KERNEL_RELEASE=%s\\n' "$(make -s ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- kernelrelease)" >> ../build-provenance.txt
           {
             grep -E '^(CONFIG_(DRM_MSM|DRM_PANEL_SAMSUNG_EA8076|SND_SOC_SM8150|SND_SOC_WCD934X|SND_SOC_TFA9874|TOUCHSCREEN_GOODIX_GTX8|REMOTEPROC|QCOM_Q6V5_ADSP|QCOM_Q6V5_MSS|QCOM_Q6V5_PAS|QCOM_FASTRPC|SCSI_UFS_QCOM|ATH10K_SNOC|USB_DWC3))=' .config
           } | tee ../raphael-config-check.txt
