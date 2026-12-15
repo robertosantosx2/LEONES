@@ -68,3 +68,16 @@ Esta campaña concreta el trabajo G1-G3 para la plataforma móvil de referencia,
 - [Protocolo NEPENTHES móvil](devices/XIAOMI-MI-9T-PRO-BENCHMARK-PROTOCOL.md)
 
 Checkpoint: Android/API, ABI, kernel, root y drivers UNKNOWN; almacenamiento libre >30 GB según el usuario. La campaña empieza sin root. No se autoriza modificación de bootloader, ROM, kernel ni firmware. No existen aún resultados físicos medidos. La matriz de rendimiento es una hipótesis de investigación y no un ranking observado.
+
+
+## Subcampaña — Xiaomi Mi 9T Pro / Linux 7.3
+
+Objetivo: kernel Linux 7.3 funcional, estable, reproducible y mantenible para `raphael` / SM8150.
+
+- [Trazabilidad de fuente](../../../research/mobile-llms-arm/raphael-linux-7.3-source-lineage-2026-12-16.md)
+- [Auditoría Device Tree y bindings](../../../research/mobile-llms-arm/raphael-linux-7.3-dt-bindings-audit-2026-12-16.md)
+- [Auditoría de build y procedencia](../../../research/mobile-llms-arm/raphael-linux-7.3-build-provenance-audit-2026-12-16.md)
+- [Matriz de aceptación](../../../research/mobile-llms-arm/raphael-linux-7.3-acceptance-matrix-2026-12-16.md)
+- [PR de CI DTB en GitHub Actions](https://github.com/robertosantosx2/LEONES/pull/390)
+
+Gates actuales: source lineage y auditorías documentales integradas; CI de Device Tree en curso; reconciliación de configuración y build reproducible pendientes; validación física pendiente y no autorizada. No promover a COMPATIBLE/BOOT_VERIFIED/ACCEPTED sin evidencias correspondientes.

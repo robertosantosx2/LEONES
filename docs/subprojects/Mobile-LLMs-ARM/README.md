@@ -72,3 +72,16 @@ El primer camino es Android sin root. La versión de Android, API, ABI, kernel, 
 La primera prueba física demostró carga y generación CPU con LFM2-700M-Q4_K_M: 120.4 tokens/s de prefill y 40.2 tokens/s de generación en una única ejecución exploratoria. Posteriormente, LFM2-2.6B-Q4_K_M se cargó y generó texto en dos ejecuciones CPU con configuración idéntica: 21.6/22.1 tokens/s de prompt y 11.4/11.3 tokens/s de generación; la repetición terminó con código 0. Ambas campañas siguen siendo exploratorias y no constituyen benchmarks sostenidos NEPENTHES. Véanse los informes enlazados para hashes, parámetros, memoria, sensores y límites. La zona térmica 54 (`pm8150b-wp-therm`) permanece sin identificar.
 
 La campaña no presupone que AIPerf, NVML, Nsight/CUPTI o QNN sean ejecutables en el teléfono. Se preservará la separación entre runner móvil, fuentes de telemetría Android y normalización posterior en NEPENTHES.
+
+
+## Linux nativo para Raphael — kernel 7.3
+
+Se ha abierto una línea de trabajo específica para conseguir un kernel Linux 7.3 funcional y mantenible para el Xiaomi Mi 9T Pro (raphael / Snapdragon 855 / SM8150). La referencia de desarrollo es el port downstream basado en Linux v7.3; su presencia en GitHub no equivale a compatibilidad demostrada.
+
+- [Trazabilidad del port Raphael v7.3](../../../research/mobile-llms-arm/raphael-linux-7.3-source-lineage-2026-12-16.md): commit upstream base, 65 commits adicionales, alcance por subsistema y límites de evidencia.
+- [Auditoría Device Tree y bindings v7.3](../../../research/mobile-llms-arm/raphael-linux-7.3-dt-bindings-audit-2026-12-16.md): cobertura upstream/downstream, Goodix GT9886, DTS, USB 2.0 y gates dt-schema.
+- [Auditoría de build y procedencia Debian v7.3](../../../research/mobile-llms-arm/raphael-linux-7.3-build-provenance-audit-2026-12-16.md): run histórico, discrepancias de configuración y problemas de reproducibilidad.
+- [Matriz de aceptación Linux 7.3](../../../research/mobile-llms-arm/raphael-linux-7.3-acceptance-matrix-2026-12-16.md): criterios por subsistema y gates hasta hardware verificado.
+- [CI de validación DT Raphael v7.3](https://github.com/robertosantosx2/LEONES/pull/390): compilación del DTB y validación de schemas en GitHub Actions sobre un SHA fijado.
+
+**Estado:** fuente localizada y auditoría documental integrada. La validación CI de DTB está en curso; no se declara kernel compilado, arrancado ni funcional en el teléfono. La campaña Android sin root sigue siendo la autoridad y no se autoriza modificar bootloader, recovery, particiones, kernel, ROM ni firmware.
