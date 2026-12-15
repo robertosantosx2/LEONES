@@ -4,7 +4,12 @@
 #include "kvarn_cuda_qsa_pinned_tile_read.cuh"
 
 #include <type_traits>
+#include <utility>
 
+using DeviceTileView = leones::kvarn::cuda::QsaCudaTileRead::CanonicalDeviceTileView;
+static_assert(std::is_same<decltype(std::declval<const leones::kvarn::cuda::QsaCudaTileRead&>().canonical_device_view()),
+                           const DeviceTileView*>::value,
+              "device alias accessor must return the lease-bound device view");
 static_assert(std::is_default_constructible<leones::kvarn::cuda::QsaCudaTileRead>::value,
               "pinned CUDA tile reader must be constructible");
 static_assert(!std::is_copy_constructible<leones::kvarn::cuda::QsaCudaTileRead>::value,
