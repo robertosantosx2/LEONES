@@ -1,0 +1,65 @@
+name: Raphael Linux v7.3 config reconciliation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/raphael-linux-v7.3-config.yml"
+      - "scripts/validate-raphael-kernel-config.sh"
+      - "research/mobile-llms-arm/raphael-linux-7.3-config-reconciliation-2026-12-16.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raphael-linux-v7.3-config-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  config-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout LEONES
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Raphael kernel source
+        uses: actions/checkout@v4
+        with:
+          repository: GengWei1997/linux
+          ref: 8611da353242a435dacb39444c8d5912eac1d27b
+          path: kernel
+          fetch-depth: 1
+
+      - name: Verify source identity and fetch historical packager fragment
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C kernel rev-parse HEAD)" = "8611da353242a435dacb39444c8d5912eac1d27b"
+          curl -fsSL             https://raw.githubusercontent.com/GengWei1997/kernel-deb/28408edb7e26a7a7797db98de7f1fe4fbd6a1c2c/raphael.config             -o /tmp/kernel-deb-raphael.config
+          sha256sum /tmp/kernel-deb-raphael.config | tee packager-fragment.sha256
+
+      - name: Install Kconfig host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential bc bison flex libssl-dev libelf-dev libncurses-dev python3
+
+      - name: Merge board fragment and compare packager settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/validate-raphael-kernel-config.sh
+          mkdir -p artifacts/raphael-config-audit
+          cp packager-fragment.sha256 artifacts/raphael-config-audit/
+          {
+            echo "KERNEL_SHA=$(git -C kernel rev-parse HEAD)"
+            echo "KERNEL_REF=GengWei1997/linux@8611da353242a435dacb39444c8d5912eac1d27b"
+            echo "PACKAGER_REF=GengWei1997/kernel-deb@28408edb7e26a7a7797db98de7f1fe4fbd6a1c2c"
+          } | tee artifacts/raphael-config-audit/source-identity.txt
+
+      - name: Upload configuration evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-config-audit
+          if-no-files-found: error
+          path: artifacts/raphael-config-audit/
