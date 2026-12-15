@@ -44,6 +44,8 @@ static void test_pinned_backing_and_per_layer_generations() {
         CHECK(layer0.tail_tokens() == 127);
         CHECK(layer0.tail_data()[0] == 0x31);
         CHECK(layer0.tail_data()[tail.size() - 1] == 0x31);
+        layer0.replace_tail({}, 0);
+        CHECK(layer0.tail_tokens() == 0);
 
         const std::vector<std::uint8_t> first(65536, 0xa5);
         CHECK(layer0.publish_tile(0, first) == 1);
