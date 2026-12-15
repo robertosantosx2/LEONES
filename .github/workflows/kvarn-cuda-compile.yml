@@ -5,6 +5,7 @@ on:
     paths:
       - research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_*.cu
       - research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_sinkhorn_fixture.py
       - .github/workflows/kvarn-cuda-compile.yml
   push:
     branches:
