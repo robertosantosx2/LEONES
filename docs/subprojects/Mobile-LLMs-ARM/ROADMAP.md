@@ -81,3 +81,13 @@ Objetivo: kernel Linux 7.3 funcional, estable, reproducible y mantenible para `r
 - [PR de CI DTB en GitHub Actions](https://github.com/robertosantosx2/LEONES/pull/390)
 
 Gates actuales: source lineage y auditorías documentales integradas; CI de Device Tree en curso; reconciliación de configuración y build reproducible pendientes; validación física pendiente y no autorizada. No promover a COMPATIBLE/BOOT_VERIFIED/ACCEPTED sin evidencias correspondientes.
+
+
+## Campaña secundaria — Samsung Galaxy S6 Edge+ (SM-G928F)
+
+Objetivo: evaluar inferencia compacta Android ARM64, runtime CPU, posible APK nativa y viabilidad documental de Linux/Debian sin alterar el teléfono.
+
+- [Perfil de hardware](../../../hardware/SAMSUNG-GALAXY-S6-EDGE-PLUS.md)
+- [Plan de campaña y gates](devices/SAMSUNG-GALAXY-S6-EDGE-PLUS-PLAN.md)
+
+Checkpoint inicial: dispositivo funcional según el usuario; variante SM-G928F comunicada; Android/API/ABI/kernel y estado físico de batería desconocidos. Especificaciones esperadas: Exynos 7420, Cortex-A57/A53, Mali-T760 MP8 y 4 GB RAM. Termux/llama.cpp no probados. El port Linux 6.6 hallado corresponde a SM-G9280, no al SM-G928F. G0 (inventario de solo lectura) es la siguiente gate. No root, bootloader unlock, recovery, particiones, kernel, ROM ni firmware.
