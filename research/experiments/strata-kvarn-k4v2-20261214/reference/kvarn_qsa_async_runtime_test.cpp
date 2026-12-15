@@ -129,30 +129,46 @@ static void test_abort_and_global_drain() {
 
 static void test_stale_generation_cannot_become_visible_or_readable() {
     RuntimeCoordinator c;
-    const auto old = c.begin_encode(2, 5, 10);
-    c.encode_done(old);
-    c.canonical_publish(old);
-    c.begin_refill(old);
-    c.refill_done(old);
-    // The old generation has a completed refill but has not become visible.
+    const auto old_visible = c.begin_encode(2, 5, 10);
+    c.encode_done(old_visible);
+    c.canonical_publish(old_visible);
+    c.begin_refill(old_visible);
+    c.refill_done(old_visible);
+    c.page_table_visible(old_visible);
+
     const auto current = c.begin_encode(2, 5, 11);
     c.encode_done(current);
     c.canonical_publish(current);
     c.begin_refill(current);
     c.refill_done(current);
-    throws([&] { c.page_table_visible(old); });
     c.page_table_visible(current);
-    throws([&] { c.attention_begin(old); });
+    throws([&] { c.attention_begin(old_visible); });
     c.attention_begin(current);
     c.attention_done(current);
     c.release_reader(current);
-    CHECK(c.inflight_operations() == 1);
-    // The superseded operation can be retired only by explicit abort before visibility.
-    throws([&] { c.abort(old); });
-    auto maintenance = c.try_begin_maintenance();
-    CHECK(!maintenance.active());
-}
+    c.retire_superseded(old_visible);
+    CHECK(c.inflight_operations() == 0);
 
+    const auto old_refilled = c.begin_encode(2, 5, 12);
+    c.encode_done(old_refilled);
+    c.canonical_publish(old_refilled);
+    c.begin_refill(old_refilled);
+    c.refill_done(old_refilled);
+    const auto newest = c.begin_encode(2, 5, 13);
+    c.encode_done(newest);
+    c.canonical_publish(newest);
+    throws([&] { c.page_table_visible(old_refilled); });
+    c.begin_refill(newest);
+    c.refill_done(newest);
+    c.page_table_visible(newest);
+    c.attention_begin(newest);
+    c.attention_done(newest);
+    c.release_reader(newest);
+    c.retire_superseded(old_refilled);
+    CHECK(c.inflight_operations() == 0);
+    auto maintenance = c.try_begin_maintenance();
+    CHECK(maintenance.active());
+}
 static void test_generation_publication_is_monotonic_and_refill_is_exclusive() {
     RuntimeCoordinator c;
     const auto first = c.begin_encode(3, 7, 4);
