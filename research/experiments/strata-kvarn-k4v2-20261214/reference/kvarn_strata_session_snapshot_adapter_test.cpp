@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "kvarn_strata_session_snapshot_adapter.hpp"
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstdint>
 #include <iostream>
@@ -117,14 +118,16 @@ static void test_prefix_restore_across_all_layers() {
         std::size_t decoded = 0;
         const bool ok = restore_prefix(
             restored, image, captured, requested, geometry, true,
-            [&decoded](std::size_t layer, const std::uint8_t* bytes, std::size_t size,
-                       std::uint64_t leading, std::vector<std::uint8_t>& fp16) {
+            [&decoded, requested](std::size_t layer, const std::uint8_t* bytes, std::size_t size,
+                                  std::uint64_t leading, std::vector<std::uint8_t>& fp16) {
                 CHECK(size == kLayerTileBytes);
                 CHECK(leading > 0 && leading < parts::kGroupTokens);
                 ++decoded;
                 fp16 = pattern(leading * qsa::kFp16BytesPerTokenPerLayer,
                                static_cast<std::uint8_t>(layer + 1));
-                CHECK(bytes[0] == static_cast<std::uint8_t>(layer + 1));
+                const std::uint64_t boundary_tile =
+                    (requested - parts::kSinkTokens) / parts::kGroupTokens;
+                CHECK(bytes[0] == static_cast<std::uint8_t>(boundary_tile * kQsaLayers + layer + 1));
                 return true;
             });
         CHECK(ok);
