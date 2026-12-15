@@ -216,3 +216,30 @@ La conclusión USB debe ser precisa: **el controlador habilitado está configura
 Pendiente: inspeccionar el nodo GPU clock controller completo y resolver phandles relevantes de regulators, pinctrl, endpoints, clocks y power domains; comparar el DTS con el parche upstream y bindings del kernel. Toda la evidencia sigue siendo estática, no prueba de ejecución real.
 
 No se instaló ningún paquete kernel/firmware Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
+
+
+## 11. Actualización: GPUCC y conector USB-C
+
+Esta sección completa la inspección estática de los nodos de reloj de GPU y del conector Type-C. Las conclusiones se limitan a las propiedades declaradas en el DTS descompilado.
+
+### GPU clock controller e IOMMU
+
+El nodo `clock-controller@2c90000` declara `compatible = "qcom,sm8150-gpucc"`, región MMIO `0x2c90000`, entradas `bi_tcxo`, `gcc_gpu_gpll0_clk_src` y `gcc_gpu_gpll0_div_clk_src`, y proporciona `#clock-cells`, `#reset-cells` y `#power-domain-cells`. Su phandle es referenciado por el GMU y el IOMMU. El nodo no contiene `status` explícito; en Device Tree la ausencia de esa propiedad normalmente deja el nodo disponible, pero no prueba que el driver se enlace ni que el hardware se inicialice.
+
+El IOMMU Adreno/SM8150 declara relojes `ahb`, `bus` e `iface`, un power domain procedente de GPUCC y sus interrupciones globales. En conjunto con las referencias GPU→GMU→GPUCC/IOMMU, OPPs y firmware ZAP ya documentados, el DTS presenta una descripción estática consistente del subsistema Adreno 640. Sigue sin existir evidencia runtime de inicialización de GMU, render node, Mesa/Freedreno o aceleración OpenGL/Vulkan.
+
+### PM8150B Type-C y alimentación VBUS
+
+El PM8150B declara un regulador `qcom,pm8150b-vbus-reg` habilitado, con límites declarados de 500,000 µA mínimo y 3,000,000 µA máximo. El controlador `qcom,pm8150b-typec` también está habilitado y declara interrupciones para detección de cable/RID, VBUS, cambios de estado CC, attach/detach, mensajes USB-PD y cambios de rol. Referencia el regulador VBUS y una alimentación para el PHY de PD.
+
+El conector hijo `usb-c-connector` declara `power-role = "dual"`, `data-role = "dual"`, `self-powered`, source PDOs y sink PDOs, y un endpoint enlazado al endpoint del controlador DWC3 activo. Esto acredita que el árbol describe gestión Type-C, alimentación VBUS y roles duales; no demuestra negociación PD, carga, OTG, intercambio de roles ni funcionamiento físico.
+
+### Límite de velocidad USB
+
+Se mantiene el hallazgo de la sección 10: el DWC3 activo `a6f8800` tiene un controlador hijo limitado a `maximum-speed = "high-speed"` y usa únicamente `usb2-phy`. El segundo wrapper `a8f8800`, cuyo controlador hijo referencia USB2 y USB3 PHY, está `status = "disabled"`. Por tanto, la descripción del conector Type-C con roles duales no debe confundirse con soporte SuperSpeed: **el enlace USB habilitado en este DTB está configurado como USB 2.0 High-Speed**. Los PDOs y la presencia de PHY USB3 en otros nodos no alteran esta conclusión.
+
+### Estado y límites
+
+La inspección de los fragmentos GPUCC/IOMMU y PM8150B Type-C cierra la revisión estática enfocada de estos nodos. Pendiente queda validar los bindings aplicables, resolver las referencias de alimentación/PHY y comparar el árbol con la propuesta upstream. Ninguno de estos hallazgos prueba funcionamiento real.
+
+No se instaló ningún DEB Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
