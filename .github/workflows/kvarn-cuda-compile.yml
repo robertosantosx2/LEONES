@@ -29,6 +29,12 @@ jobs:
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
             -c research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_fwht.cu \
             -o /tmp/kvarn_cuda_fwht.o
+      - name: Compile and link CUDA K4V2 packer parity harness
+        run: |
+          nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_k4v2_pack.cu \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_pack_parity.cu \
+            -o /tmp/kvarn_cuda_pack_parity
       - name: Compile and link device parity harness
         run: |
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
@@ -44,3 +50,4 @@ jobs:
       - name: Check fixture exporter syntax
         run: |
           python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py
+          python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_pack_fixture.py
