@@ -43,12 +43,23 @@ jobs:
           git -C kernel fetch --depth=1 "https://github.com/gregkh/linux.git" refs/tags/v7.3.9:refs/tags/v7.3.9
           resolved_stable="$(git -C kernel rev-parse 'v7.3.9^{commit}')"
           test "$resolved_stable" = "$stable"
-          git -C kernel rebase --onto "$stable" "$base" raphael-v7.3.0
+          cat > "$RUNNER_TEMP/raphael-sequence-editor.sh" <<'EOF'
+          #!/bin/sh
+          set -eu
+          sed -i \
+            -e 's/^pick 31ca22377e/drop 31ca22377e/' \
+            -e 's/^pick 440c0363/drop 440c0363/' "$1"
+          EOF
+          chmod +x "$RUNNER_TEMP/raphael-sequence-editor.sh"
+          GIT_SEQUENCE_EDITOR="$RUNNER_TEMP/raphael-sequence-editor.sh" \
+            git -C kernel rebase -i --onto "$stable" "$base" raphael-v7.3.0
           {
             echo "UPSTREAM_STABLE_TAG=v7.3.9"
             echo "UPSTREAM_STABLE_SHA=$resolved_stable"
             echo "RAPHAEL_PATCH_BASE=$base"
             echo "RAPHAEL_SOURCE_SHA=$source_head"
+            echo "DROPPED_COMMITS=31ca22377e36a2924f3582d265434c18bb6ac734,440c0363cb92e1f3b443f2cd629fab06078836e8"
+            echo "DROPPED_REASON=SLPI Sensors PD FastRPC conflicts with stable ADSP Audio PD heap ownership; SLPI remains disabled"
             echo "RAPHAEL_REBASED_SHA=$(git -C kernel rev-parse HEAD)"
             echo "REBASED_COMMITS=$(git -C kernel rev-list --count "$stable"..HEAD)"
           } | tee kernel-integrated.txt
