@@ -75,6 +75,9 @@ public:
     // Canonical publication is tile/layer scoped; other layer streams proceed independently.
     void canonical_publish(const OperationKey& key) {
         auto& op = require(key, Stage::encoded);
+        const auto readers = tile_readers_.find({key.layer, key.tile});
+        if (readers != tile_readers_.end() && readers->second != 0)
+            throw std::logic_error("active readers block replacement of this layer/tile");
         op.stage = Stage::canonical_published;
     }
 
@@ -99,13 +102,18 @@ public:
         auto& op = require(key, Stage::page_table_visible);
         op.stage = Stage::attention_reading;
         ++readers_;
+        ++tile_readers_[{key.layer, key.tile}];
     }
 
     void attention_done(const OperationKey& key) {
         auto& op = require(key, Stage::attention_reading);
-        op.stage = Stage::attention_done;
         if (readers_ == 0) throw std::logic_error("reader count underflow");
+        const auto it = tile_readers_.find({key.layer, key.tile});
+        if (it == tile_readers_.end() || it->second == 0)
+            throw std::logic_error("tile reader count underflow");
+        if (--it->second == 0) tile_readers_.erase(it);
         --readers_;
+        op.stage = Stage::attention_done;
     }
 
     void release_reader(const OperationKey& key) {
@@ -163,6 +171,7 @@ private:
     }
 
     std::map<OperationKey, Operation> operations_;
+    std::map<std::pair<std::size_t, std::size_t>, std::size_t> tile_readers_;
     std::size_t inflight_ = 0;
     std::size_t readers_ = 0;
     bool maintenance_ = false;
