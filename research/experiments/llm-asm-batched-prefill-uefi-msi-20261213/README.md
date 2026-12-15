@@ -382,3 +382,77 @@ These figures are environment-specific CI measurements, not a controlled compari
 ### Status and limits
 
 PR #313 remains **Draft and open**. The branch has not been built or run on the MSI; no new OVMF/KVM runtime or hardware performance claim is made for commit `90b72e68`. The #298 results in Section 10 remain tied exclusively to `207033f`. Do not mark the new head fully green until the failed toolchain job is rerun successfully and exact-head functional validation is completed.
+
+
+## 12. 2026-12-15 addendum — PR #313 exact-head MSI native build, UEFI and inference
+
+This section records the user-provided MSI terminal output for the exact PR #313 head. It supersedes the earlier Section 11 statement that MSI runtime validation was pending. It does **not** replace the outstanding GitHub CI infrastructure rerun and does not claim a controlled batched-prefill performance comparison.
+
+### Source identity and native validation
+
+- Repository: [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm)
+- PR: [#313](https://github.com/alesha-pro/llm.asm/pull/313)
+- Exact checkout: `~/llm-asm-pr313-validation`
+- HEAD verified before validation: `90b72e68cced610d7d057941ae696cef57e93aa3`
+- `make -j4 all`: PASS.
+- `make -j2 check-all`: PASS.
+- `make test-bb-failures`: PASS, including Q8_0/Q1_0 batch boundaries 8/9, 32/33 and 128/129, odd GQA ratio 3, forced allocation failures 1/2/3, Q1/Q8 parity and 22 invalid Q1_0 headers. Greedy tokens/logit rows were bit-identical.
+- The only worktree status entries after tests were the three untracked `build-bb-fail-1/`, `build-bb-fail-2/`, and `build-bb-fail-3/` evidence build directories; the checked-out source HEAD remained unchanged.
+
+### Native UEFI image and artifact checks
+
+- Kernel: `build/os/asm-llm-os.elf64`, ELF64 x86-64.
+- Loader: `build/uefi/BOOTX64.EFI`, PE32+ EFI application for x86-64 (24,576 bytes).
+- Image builder: `scripts/mkuefi.sh` plus `scripts/mkuefi_img.py`; the shell script was invoked with Bash. The initial mistaken Python invocation failed immediately with a SyntaxError and did not produce an image; the corrected Bash invocation completed with exit code 0.
+- Disk image: `~/logs/llm-pr313-native/uefi-qwen4b-313.img`, approximately 4.0 GiB.
+- FAT32 ESP was inspected at its MBR partition offset (1 MiB). It contained:
+  - `EFI/BOOT/BOOTX64.EFI`: 24,576 bytes.
+  - `LLM/KERNEL.ELF`: 73,968 bytes.
+  - `LLM/MODEL.000`: 2,147,483,648 bytes.
+  - `LLM/MODEL.001`: 2,136,938,688 bytes.
+- Combined model payload: 4,284,422,336 bytes. Both chunks were enumerated by the FAT32 inspection and by the UEFI loader.
+
+### Exact-head OVMF/KVM boot and model load
+
+- Host: MSI Thin 15 B12UC, Intel Core i7-12650H (AVX2+FMA).
+- Firmware: OVMF 4M; QEMU 10.2.1 with KVM.
+- Guest configuration: 8 GiB configured, 2 vCPU; bare-metal kernel reported 4094 MiB RAM and 2/2 cores online.
+- Model: Qwen3-4B Q8_0, 4086 MiB, 36 layers, 32 query heads / 8 KV heads.
+- UEFI loader recognized both model chunks, validated the .asmbin header and reported `memory check : OK`.
+- Loader completed `reading model`, reported `model loaded : magic OK`, then transferred control through `ExitBootServices`.
+- Kernel initialized and reached the interactive bare-metal chat prompt.
+- Reported boot time: 161.11 ms; arena: 19 MiB; context capacity: 2048 tokens.
+
+### Functional inference
+
+A virtual keyboard prompt was sent through the QEMU monitor using `sendkey` (COM1 output was captured to a file). The guest received the prompt and generated a coherent answer:
+
+```text
+asm-llm> hi
+Hello! How can I assist you today? 😊
+prefill: 13 tok in 1266.65 ms (10.26 tok/s)
+decode : 11 tok in 1314.58 ms (7.61 tok/s, cores=2) ctx=26/2048
+```
+
+This confirms model execution and token generation on the exact PR #313 source head in the native UEFI/bare-metal path under OVMF/KVM. The reported throughput is specific to this 2-vCPU QEMU/KVM run; it is not native-host throughput, not an RTX/CUDA result, and not a controlled batch=1 versus batch=32 comparison. Do not compare it directly with the earlier #298 benchmark.
+
+### Evidence files and status
+
+Run directory: `~/logs/llm-pr313-native/ovmf-qwen4b-313/`
+- `serial.log`: UEFI loader, model load, kernel startup and inference transcript.
+- `qemu.log`: QEMU launcher output.
+- `OVMF_VARS.fd`: private writable OVMF variable store.
+- Monitor socket: `monitor.sock` while the VM is running.
+
+The guest was still running after the inference check (`VM status: running`). A clean guest shutdown and confirmation that QEMU exited remain operational cleanup steps; preserve the serial log and image.
+
+### Updated gate assessment
+
+- Exact-head native build and checks: PASS.
+- Exact-head UEFI image construction and FAT32 contents: PASS.
+- Exact-head OVMF/KVM boot, full model load and kernel startup: PASS.
+- Exact-head functional Qwen3-4B inference: PASS.
+- Controlled MSI performance A/B for the new head: NOT RUN.
+- CI: still 16/17 jobs passed, with the single Linux x86-64 toolchain job blocked before compilation by the external Microsoft package feed HTTP 403; CodeQL passed. A maintainer/manual rerun remains outstanding.
+
+PR #313 remains open and Draft; no merge was performed.
