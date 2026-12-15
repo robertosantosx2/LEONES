@@ -213,3 +213,12 @@ KVarN CUDA END-TO-END PARITY: PASS
 The implementation and CI gates were merged in [PR #355](https://github.com/robertosantosx2/LEONES/pull/355), merge commit [`a16f901`](https://github.com/robertosantosx2/LEONES/commit/a16f901def6e917bec8f4589c4c10063aef8ecda). All seven PR-head checks passed before merge. Post-merge workflow runs are tracked separately and must be checked before declaring the merge CI complete.
 
 This remains a fixed-geometry numerical/serialization result, not a production Strata encoder. No claim is made for tile staging/publication, snapshot ABI, host/VRAM coherence, graph capture, concurrency, model quality or performance.
+
+
+## Strata ConversationKv snapshot-envelope adapter — 2026-12-15
+
+`kvarn_strata_snapshot_adapter.hpp` models the audited Strata `ConversationKv` five-part envelope while preserving the existing outer session-file v1 structure. It maps complete aligned K4V2/G128 records to `k`, FP16 sink plus incomplete tail to `v`, leaves `k_scale`/`v_scale` empty because metadata is embedded in each record, and preserves QSA indexer rows in `pooled`. The proposed format tag is reserved only in this LEONES reference; it is not an upstream Strata identifier and must be reconciled with the selected fork before runtime use.
+
+Prefix restore keeps only complete packed tiles. If the requested extent ends inside a published tile, an injected decoder must materialize the requested leading tokens into FP16 staging; if it ends in the source's incomplete FP16 tail, those bytes are copied directly. Validation and decoder failure leave the destination unchanged. Tests cover 128/129/255/256/257/384/385 boundaries, two-head record sizing, QSA page rounding, indexer spare rows, malformed metadata/part extents, checked arithmetic and transactional failure.
+
+The CTest target `kvarn_strata_snapshot_adapter` passed on GCC and Clang, together with the pinned upstream golden comparison, V1 regression and runtime-v11 regression, at PR #358 head `e97b9dee45d5e33ca959d9f270a8507d8ecf0972` (CPU reference run [#49558316907](https://github.com/robertosantosx2/LEONES/actions/runs/49558316907), V1 [#49558316855](https://github.com/robertosantosx2/LEONES/actions/runs/49558316855), runtime-v11 [#49558317003](https://github.com/robertosantosx2/LEONES/actions/runs/49558317003)). This is a host-only envelope contract, not actual Strata session-file, runtime snapshot, prefix-restore, allocator or CUDA integration. See [PR #358](https://github.com/robertosantosx2/LEONES/pull/358).
