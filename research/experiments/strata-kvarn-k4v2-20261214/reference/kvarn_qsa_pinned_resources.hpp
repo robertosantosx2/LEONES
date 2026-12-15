@@ -146,10 +146,32 @@ private:
 };
 
 struct LayerResources {
-    PinnedRegion sink;
-    PinnedRegion fp16_tail;
-    PinnedRegion canonical_records;
+    // Mirrors QsaState's one mapped host allocation per QSA layer. The
+    // canonical KVarN payload is partitioned by stable offsets inside it.
+    PinnedRegion allocation;
+    std::size_t sink_offset = 0, sink_bytes = 0;
+    std::size_t fp16_tail_offset = 0, fp16_tail_bytes = 0;
+    std::size_t canonical_records_offset = 0, canonical_records_bytes = 0;
     std::size_t record_capacity = 0;
+
+    void* sink_cpu() const noexcept {
+        return static_cast<std::uint8_t*>(allocation.cpu()) + sink_offset;
+    }
+    void* sink_device() const noexcept {
+        return static_cast<std::uint8_t*>(allocation.device()) + sink_offset;
+    }
+    void* fp16_tail_cpu() const noexcept {
+        return static_cast<std::uint8_t*>(allocation.cpu()) + fp16_tail_offset;
+    }
+    void* fp16_tail_device() const noexcept {
+        return static_cast<std::uint8_t*>(allocation.device()) + fp16_tail_offset;
+    }
+    void* canonical_records_cpu() const noexcept {
+        return static_cast<std::uint8_t*>(allocation.cpu()) + canonical_records_offset;
+    }
+    void* canonical_records_device() const noexcept {
+        return static_cast<std::uint8_t*>(allocation.device()) + canonical_records_offset;
+    }
 };
 
 class SessionResources {
@@ -185,20 +207,28 @@ public:
         }
 
         std::vector<LayerResources> candidate;
-        candidate.reserve(geometry.qsa_layers);
-        for (std::size_t layer = 0; layer < geometry.qsa_layers; ++layer) {
-            auto sink = PinnedRegion::create(ops, plan.sink_bytes_per_layer, preference);
-            if (!sink) return false;
-            auto tail = PinnedRegion::create(ops, plan.tail_capacity_bytes_per_layer, preference);
-            if (!tail) return false;
-            auto records = PinnedRegion::create(ops, record_capacity, preference);
-            if (!records) return false;
-            LayerResources resources;
-            resources.sink = std::move(*sink);
-            resources.fp16_tail = std::move(*tail);
-            resources.canonical_records = std::move(*records);
-            resources.record_capacity = max_tiles;
-            candidate.push_back(std::move(resources));
+        try {
+            candidate.reserve(geometry.qsa_layers);
+            const std::size_t tail_offset = plan.sink_bytes_per_layer;
+            const std::size_t records_offset = canonical_checked_add(
+                tail_offset, plan.tail_capacity_bytes_per_layer);
+            for (std::size_t layer = 0; layer < geometry.qsa_layers; ++layer) {
+                auto allocation = PinnedRegion::create(ops, total_bytes / geometry.qsa_layers,
+                                                       preference);
+                if (!allocation) return false;
+                LayerResources resources;
+                resources.allocation = std::move(*allocation);
+                resources.sink_offset = 0;
+                resources.sink_bytes = plan.sink_bytes_per_layer;
+                resources.fp16_tail_offset = tail_offset;
+                resources.fp16_tail_bytes = plan.tail_capacity_bytes_per_layer;
+                resources.canonical_records_offset = records_offset;
+                resources.canonical_records_bytes = record_capacity;
+                resources.record_capacity = max_tiles;
+                candidate.push_back(std::move(resources));
+            }
+        } catch (...) {
+            return false;
         }
         layers_.swap(candidate);
         plan_ = plan;
