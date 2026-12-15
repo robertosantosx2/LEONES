@@ -98,7 +98,7 @@ jobs:
           scripts/kconfig/merge_config.sh -m .config \
             arch/arm64/configs/sm8150-xiaomi-raphael.config
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
-          printf "KERNEL_RELEASE=%s\\n" "$(make -s ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- kernelrelease)" >> ../build-provenance.txt
+          printf 'KERNEL_RELEASE=%s\n' "$(make -s ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- kernelrelease)" >> ../build-provenance.txt
           {
             grep -E '^(CONFIG_(DRM_MSM|DRM_PANEL_SAMSUNG_EA8076|SND_SOC_SM8150|SND_SOC_WCD934X|SND_SOC_TFA9874|TOUCHSCREEN_GOODIX_GTX8|REMOTEPROC|QCOM_Q6V5_ADSP|QCOM_Q6V5_MSS|QCOM_Q6V5_PAS|QCOM_FASTRPC|SCSI_UFS_QCOM|ATH10K_SNOC|USB_DWC3))=' .config
           } | tee ../raphael-config-check.txt
