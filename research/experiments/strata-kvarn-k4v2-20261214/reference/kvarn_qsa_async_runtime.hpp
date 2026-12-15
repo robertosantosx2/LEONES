@@ -14,7 +14,7 @@ namespace leones::kvarn::qsa::async_runtime {
 
 enum class Stage : std::uint8_t {
     encoding, encoded, canonical_published, refilling, resident_refilled,
-    page_table_visible, attention_reading, attention_done, released, refill_failed, failed
+    page_table_visible, attention_reading, attention_done, released, refill_failed, superseded, failed
 };
 
 struct OperationKey {
@@ -151,6 +151,24 @@ public:
         op.stage = Stage::released;
         if (inflight_ == 0) throw std::logic_error("in-flight count underflow");
         --inflight_;
+    }
+
+    // Retire work whose canonical generation has been superseded before it acquired a reader.
+    void retire_superseded(const OperationKey& key) {
+        auto it = operations_.find(key);
+        if (it == operations_.end()) throw std::out_of_range("unknown async operation");
+        const auto current = published_generation_.find({key.layer, key.tile});
+        if (current == published_generation_.end() || current->second == key.generation)
+            throw std::logic_error("operation is not superseded");
+        const auto stage = it->second.stage;
+        if (stage != Stage::canonical_published && stage != Stage::resident_refilled &&
+            stage != Stage::page_table_visible && stage != Stage::refill_failed)
+            throw std::logic_error("operation stage cannot be retired as superseded");
+        if (stage != Stage::refill_failed) {
+            if (inflight_ == 0) throw std::logic_error("in-flight count underflow");
+            --inflight_;
+        }
+        it->second.stage = Stage::superseded;
     }
 
     // A failed producer can be retired only before attention can observe its generation.
