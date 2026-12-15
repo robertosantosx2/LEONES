@@ -100,7 +100,7 @@ public:
         if (this != &other) {
             reset();
             ops_ = std::move(other.ops_);
-            allocation_ = std::exchange(other.allocation_, {});
+            allocation_ = std::exchange(other.allocation_, Allocation{});
         }
         return *this;
     }
