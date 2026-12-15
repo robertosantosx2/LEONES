@@ -308,3 +308,26 @@ MTP/draft K/V is intentionally excluded from the initial main-session target.
 
 CTest target: `kvarn_strata_session_snapshot_adapter`. Host-only format and
 ordering contract; not upstream Strata ABI acceptance or runtime integration.
+
+
+## Mapped-pinned canonical resource owner — 2026-12-15
+
+`kvarn_qsa_pinned_resources.hpp` models Strata's audited per-QSA-layer host
+allocation strategy without invoking CUDA. It injects `cudaHostAllocMapped`,
+`mmap + cudaHostRegisterMapped`, device-alias and release operations, then
+tests fallback order and rollback if registration or alias acquisition fails.
+
+The session owner reserves one contiguous mapped region per QSA layer with
+stable offsets for sink, FP16 tail capacity and canonical tile records. This
+matches the existing `QsaState` one-host-allocation-per-layer shape and
+accounts for fixed tile capacity. Construction is all-layer transactional;
+a failure in a later layer releases every earlier candidate. Reinitialization
+is refused until the caller explicitly drains and releases the current owner.
+
+The pinned Strata source comment describes its existing KV host copy as
+process-lifetime; `session_release()` does not free/unregister it. The model's
+explicit release hook is therefore a proposed stronger ownership contract, not
+a claim about existing Strata behavior. The caller must drain GPU readers and
+DMA before release.
+
+CTest target: `kvarn_qsa_pinned_resources`. Fake-backend host tests only.
