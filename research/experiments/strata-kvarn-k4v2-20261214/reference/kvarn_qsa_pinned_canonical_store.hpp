@@ -9,7 +9,6 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
-#include <atomic>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -85,7 +84,6 @@ public:
         auto* destination = static_cast<std::uint8_t*>(resources_->canonical_records_cpu()) +
                             tile_id * record_bytes_;
         std::memcpy(destination, record.data(), record_bytes_);
-        std::atomic_thread_fence(std::memory_order_release);
         generations_[tile_id] = next_generation;
         if (tile_id == published_tiles_) ++published_tiles_;
         return next_generation;
@@ -94,7 +92,6 @@ public:
     CanonicalTileView tile(std::size_t tile_id) const {
         if (tile_id >= published_tiles_ || generations_[tile_id] == 0)
             throw std::out_of_range("pinned canonical tile is not published");
-        std::atomic_thread_fence(std::memory_order_acquire);
         return {records_data() + tile_id * record_bytes_, record_bytes_,
                 generations_[tile_id]};
     }
@@ -117,8 +114,7 @@ private:
 
 class CanonicalPinnedStore {
 public:
-    explicit CanonicalPinnedStore(SessionResources& resources)
-        : resources_(&resources) {
+    explicit CanonicalPinnedStore(SessionResources& resources) {
         if (resources.layer_count() != CanonicalGeometry{}.qsa_layers ||
             resources.max_tiles() == 0)
             throw std::invalid_argument("pinned canonical session resources are not initialized");
@@ -146,7 +142,6 @@ public:
 private:
     // SessionResources must outlive this view and may only be released after
     // this store and every external reader have stopped using its pointers.
-    SessionResources* resources_;
     std::vector<CanonicalLayerView> layers_;
 };
 
