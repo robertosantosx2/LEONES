@@ -36,10 +36,13 @@ struct Allocation {
     Backing backing = Backing::cuda_host_alloc;
 };
 
-inline bool backend_complete(const BackendOps& ops) {
+inline bool can_cuda_host_alloc(const BackendOps& ops) {
     return static_cast<bool>(ops.cuda_host_alloc_mapped) &&
            static_cast<bool>(ops.cuda_free_host) &&
-           static_cast<bool>(ops.anonymous_map) &&
+           static_cast<bool>(ops.cuda_host_get_device_pointer);
+}
+inline bool can_registered_mapping(const BackendOps& ops) {
+    return static_cast<bool>(ops.anonymous_map) &&
            static_cast<bool>(ops.cuda_host_register_mapped) &&
            static_cast<bool>(ops.cuda_host_unregister) &&
            static_cast<bool>(ops.anonymous_unmap) &&
@@ -78,15 +81,19 @@ inline std::optional<Allocation> try_registered_mapping(BackendOps& ops,
 inline std::optional<Allocation> allocate_mapped(BackendOps& ops,
                                                   std::size_t bytes,
                                                   Preference preference) {
-    if (!bytes || !backend_complete(ops)) return std::nullopt;
+    if (!bytes) return std::nullopt;
     if (preference == Preference::host_alloc_only)
-        return try_cuda_host_alloc(ops, bytes);
+        return can_cuda_host_alloc(ops) ? try_cuda_host_alloc(ops, bytes) : std::nullopt;
     if (preference == Preference::register_first) {
-        if (auto allocation = try_registered_mapping(ops, bytes)) return allocation;
-        return try_cuda_host_alloc(ops, bytes);
+        if (can_registered_mapping(ops))
+            if (auto allocation = try_registered_mapping(ops, bytes)) return allocation;
+        if (can_cuda_host_alloc(ops)) return try_cuda_host_alloc(ops, bytes);
+        return std::nullopt;
     }
-    if (auto allocation = try_cuda_host_alloc(ops, bytes)) return allocation;
-    return try_registered_mapping(ops, bytes);
+    if (can_cuda_host_alloc(ops))
+        if (auto allocation = try_cuda_host_alloc(ops, bytes)) return allocation;
+    if (can_registered_mapping(ops)) return try_registered_mapping(ops, bytes);
+    return std::nullopt;
 }
 
 class PinnedRegion {
