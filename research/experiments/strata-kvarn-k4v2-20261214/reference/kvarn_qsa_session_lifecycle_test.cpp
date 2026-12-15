@@ -156,7 +156,7 @@ static void test_snapshot_restore_and_prefix_boundaries() {
                 assert(tile.size() == kLayerTileBytes);
                 assert(leading > 0 && leading < kGroupTokens);
                 ++decoded_layers;
-                fp16.assign(leading * 64, static_cast<std::uint8_t>(layer));
+                fp16.assign(leading * kFp16BytesPerTokenPerLayer, static_cast<std::uint8_t>(layer));
                 return true;
             });
         assert(ok);
@@ -185,6 +185,31 @@ static void test_snapshot_restore_and_prefix_boundaries() {
     target.end_maintenance();
 }
 
+
+static void test_fp16_incomplete_tail_snapshot() {
+    SessionLifecycleModel source;
+    append(source, 0, 400);
+    for (std::size_t layer = 0; layer < kLayers; ++layer)
+        source.set_fp16_tail_payload(
+            layer, Record(16 * kFp16BytesPerTokenPerLayer, static_cast<std::uint8_t>(layer)));
+    assert(source.begin_maintenance());
+    const Snapshot snap = source.capture();
+    source.end_maintenance();
+    assert(snap.tail.size() == 16);
+    for (std::size_t layer = 0; layer < kLayers; ++layer)
+        assert(snap.fp16_tail_by_layer[layer].size() == 16 * kFp16BytesPerTokenPerLayer);
+
+    SessionLifecycleModel restored;
+    assert(restored.begin_maintenance());
+    assert(restored.restore_prefix(snap, 385, {}));
+    assert(restored.accepted_tokens() == 385);
+    assert(restored.tail_tokens() == 1);
+    const Snapshot prefix = restored.capture();
+    for (std::size_t layer = 0; layer < kLayers; ++layer)
+        assert(prefix.fp16_tail_by_layer[layer].size() == kFp16BytesPerTokenPerLayer);
+    restored.end_maintenance();
+}
+
 static void test_snapshot_blocked_by_any_layer_reader() {
     SessionLifecycleModel m;
     append(m, 0, 128);
@@ -210,6 +235,7 @@ int main() {
     test_late_layer_failure_is_atomic_and_retryable();
     test_aggregate_layout_and_layer_residency();
     test_snapshot_restore_and_prefix_boundaries();
+    test_fp16_incomplete_tail_snapshot();
     test_snapshot_blocked_by_any_layer_reader();
     std::cout << "KVarN ten-layer session lifecycle: PASS\n";
     return 0;
