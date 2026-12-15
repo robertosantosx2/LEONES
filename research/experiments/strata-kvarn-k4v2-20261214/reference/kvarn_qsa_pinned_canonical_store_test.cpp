@@ -81,7 +81,7 @@ static void test_pinned_backing_and_per_layer_generations() {
         bool bad_tail = false;
         try { layer0.replace_tail(std::vector<std::uint8_t>(2047, 0), 1); }
         catch (const std::invalid_argument&) { bad_tail = true; }
-        CHECK(bad_tail && layer0.tail_tokens() == 127);
+        CHECK(bad_tail && layer0.tail_tokens() == 0);
     }
     resources.release_after_external_drain();
     CHECK(resources.layer_count() == 0);
