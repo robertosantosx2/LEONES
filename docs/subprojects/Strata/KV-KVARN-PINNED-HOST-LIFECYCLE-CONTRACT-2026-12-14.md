@@ -51,3 +51,27 @@ The design must not assume that `cudaHostAllocMapped`, `cudaHostRegister`, or de
 ## Not established
 
 No pinned-host allocation, CUDA DMA, GPU page refill, allocator teardown, hardware compatibility or performance result is claimed by this document. The first implementation milestone remains mode-1 main-session QSA only; MTP mode 2 and Radix remain separate.
+
+## Pinned-host allocator behavior in the audited Strata source
+
+Pinned to `Niko1221/Strata@68d642db54d4e41054f74ff09d9d173dbcaa446d`:
+
+- `QsaState` records one layer's host CPU base, device alias and allocation byte count.
+- `qsa_state_init()` obtains one host KV allocation per streamed QSA layer, then derives the format-specific pool pointers from the mapped device alias.
+- `kv_host_alloc()` prefers `cudaHostAllocMapped | cudaHostAllocPortable` on ordinary platforms and falls back to anonymous `mmap` + `cudaHostRegisterPortable | cudaHostRegisterMapped`. On WSL it normally tries registration first; `STRATA_KV_HOST_REGISTER` can force the order. The Windows branch uses the `cudaHostAlloc` path.
+- `cudaHostGetDevicePointer()` supplies the device alias after backing allocation/registration.
+- The source comment explicitly describes this KV copy as process-lifetime. `session_release()` releases owned RoPE tables but does not free/unregister the QSA host KV allocation; no matching KV-host unregistration/free path appears in the audited `layer.cpp` / `session.cpp` path.
+
+This matters for KVarN ownership. A runtime port must make an explicit choice: preserve process-lifetime pool ownership, or introduce a new owner whose teardown is called only after request submission stops and every DMA/reader is drained. It must not attach an ordinary destructor to a buffer that CUDA may still read. The current Strata behavior is not evidence that a KVarN allocation can be freed at session release.
+
+## Host-only resource owner model
+
+`kvarn_qsa_pinned_resources.hpp` models the fallback policy through injected operations (no CUDA calls). It uses **one mapped-pinned allocation per QSA layer**, matching the upstream `QsaState` allocation granularity, with stable offsets for:
+
+1. FP16 sink;
+2. reserved FP16 tail;
+3. fixed-capacity canonical K4V2 records.
+
+The owner records the CPU pointer, device alias, backing strategy and byte extent. It handles both allocation orders, falls back between `cudaHostAlloc` and `mmap + cudaHostRegister`, and unwinds a backing allocation if registration or device-alias acquisition fails. Building all layer allocations is transactional: a failure in a later layer releases every earlier candidate allocation and leaves the existing owner untouched. Reinitialization is refused until the caller explicitly drains and releases the current owner.
+
+The model's `release_after_external_drain()` is deliberately a caller contract, not a GPU synchronization primitive. The fake-backend tests exercise fallback ordering, alias failure, partial ten-layer construction, checked capacity and exactly-once release. They do not prove CUDA driver behavior, actual pinned-memory limits, mapped visibility or stream quiescence.
