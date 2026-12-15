@@ -13,7 +13,7 @@ This adapter closes the ownership gap between the canonical pinned record and as
 Create one `QsaCudaTileRead` per (layer, tile, generation) operation and keep its owning `QuiescentCanonicalStore` and `SessionResources` alive longer than the adapter.
 
 1. Initialize the adapter and record encoder completion.
-2. `publish_and_acquire()` synchronizes encoder completion, calls the store's atomic `try_publish_and_begin_read()`, and records canonical publication. The returned canonical view and move-only reader lease refer to the same committed generation.
+2. `publish_and_acquire()` synchronizes encoder completion, calls the store's atomic `try_publish_and_begin_read()`, and records canonical publication. The returned host view, mapped device alias and move-only reader lease refer to the same committed generation.
 3. Queue the canonical-publication wait on the refill stream, submit selected-lane decode, and record refill completion.
 4. Queue refill completion on the page-table stream, complete the page-table update, and record page-table visibility.
 5. Queue page-table visibility on the attention stream, submit attention, and record attention completion.
@@ -25,7 +25,7 @@ On failure or cancellation, `drain_and_release()` drains the furthest downstream
 
 The adapter is non-copyable and non-movable. Its destructor terminates if it still owns a reader lease or if an initialized event chain was not explicitly drained. This deliberately prevents silent lease release while a CUDA operation might still reference pinned canonical bytes.
 
-The canonical view is exposed only while the lease is active. The caller must not cache or use that pointer after the lease is released.
+Both the host canonical view and the lease-validated mapped device alias are exposed only while the lease is active. The CUDA decoder must use the device alias, not the host pointer. The caller must not cache or use either pointer after the lease is released.
 
 ## Limitations
 
