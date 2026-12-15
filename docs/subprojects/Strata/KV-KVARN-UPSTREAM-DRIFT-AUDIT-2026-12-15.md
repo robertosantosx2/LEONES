@@ -63,9 +63,10 @@ The research branch has merged the following contracts:
 - #365: chunked-prefill publication transaction;
 - #366: snapshot/restore gated on global reader quiescence;
 - #368–#369: ten-layer session lifecycle and aggregate-to-per-layer snapshot adapter;
-- #370–#372: mapped-pinned resource ownership, per-layer canonical storage and tile-scoped reader leases.
+- #370–#372: mapped-pinned resource ownership, per-layer canonical storage and tile-scoped reader leases;
+- #373: per-layer asynchronous operation coordinator and global session-maintenance drain (host-only model).
 
-The latest merged research-branch head is `7ad67c39532b6063e7f0c07b69fd12c3c02f62fc` (PR #372). Its three PR-head CI workflows passed: GCC/Clang C++ reference, V1 regression and runtime-v11 regression. These results validate host contracts and repository regressions, not CUDA stream ordering or a Strata runtime implementation.
+The research branch subsequently merged PR #373, adding a deterministic per-layer async operation coordinator and session-wide maintenance gate. Its merge commit is `bc6b57087d51faaace573e5bd5c1feb436445ee7`. The coordinator is still host-only: it does not create CUDA events, wait across streams, prove mapped-pinned visibility, manage real CLOCK/page-table state, drain GPU work, or establish graph-capture safety. The PR #373 C++17 test validates the host transition model only. The latest merged research-branch head at the time of this audit is `bc6b57087d51faaace573e5bd5c1feb436445ee7` (PR #373).
 
 ## Integration decision
 
