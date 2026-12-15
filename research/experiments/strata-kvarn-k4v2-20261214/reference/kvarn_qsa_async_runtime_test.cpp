@@ -24,6 +24,7 @@ static void finish(RuntimeCoordinator& c, const OperationKey& k) {
     c.begin_refill(k);
     c.refill_done(k);
     c.page_table_visible(k);
+    throws([&] { c.abort(k); });
     c.attention_begin(k);
     c.attention_done(k);
     c.release_reader(k);
