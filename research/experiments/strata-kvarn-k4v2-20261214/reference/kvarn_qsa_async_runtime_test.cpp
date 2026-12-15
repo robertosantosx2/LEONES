@@ -8,7 +8,7 @@
 using namespace leones::kvarn::qsa::async_runtime;
 
 #define CHECK(expr) do { if (!(expr)) { \
-    std::cerr << "CHECK failed: " #expr << " at " << __FILE__ << ':' << __LINE__ << std::endl; \\
+    std::cerr << "CHECK failed: " #expr << " at " << __FILE__ << ':' << __LINE__ << std::endl; \
     std::abort(); \
 } } while (false)
 
