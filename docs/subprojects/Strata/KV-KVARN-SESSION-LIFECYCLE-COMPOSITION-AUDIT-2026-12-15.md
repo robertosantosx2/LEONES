@@ -80,9 +80,9 @@ This is a host-level desired transaction. Runtime implementation must replace th
 
 The global maintenance lease from `kvarn_qsa_reader_quiescence.hpp` is suitable as a host contract gate. It is not a GPU drain. A production snapshot/restore must additionally stop new work submission for the session, wait for every relevant compute/copy stream and asynchronous D2H transfer, and hold the maintenance interval until the complete aggregate state has been captured or restored. Restore must be transactional across all ten layer stores and the outer ConversationKv/session metadata.
 
-## Scope of the next implementation PR
+## Integration requirements
 
-The integrated test should add a session coordinator over ten independent layer states and verify:
+The integrated host model adds a session coordinator over ten independent layer states and verifies:
 
 - accepted and rejected speculative input;
 - chunk partitions such as 127+1, 64+64, 129+127, and multi-tile chunks;
@@ -95,7 +95,7 @@ The integrated test should add a session coordinator over ten independent layer 
 - prefix restore at 127/128/129/255/256/257 tokens, with per-layer decode for partial packed tiles;
 - corrupted aggregate snapshots leave every layer and the session extent unchanged.
 
-Until that coordinator exists and passes GCC/Clang CI, do not claim end-to-end session lifecycle composition is validated.
+The implementation follow-up below records the host-model coverage and GCC/Clang CI result. The runtime and ABI non-claims below remain in force.
 
 ## Implementation follow-up
 
@@ -111,7 +111,7 @@ serializes aggregate records in [tile][layer] order. Prefix restore requires
 per-layer decoding when the requested boundary cuts through a packed tile.
 The late-layer failure test verifies rollback across all ten layers and retry.
 
-This implementation is still a proposed host contract. It does not establish
+This model's accepted-token extent begins after the fixed 128-token FP16 sink; sink storage remains separately owned. It is a deterministic single-threaded host state machine, not a thread-safe synchronization primitive. This implementation is still a proposed host contract. It does not establish
 a corresponding ten-stream CUDA commit primitive in Strata. The per-layer
 ConversationKv adapter remains a separate 65,536-byte-per-layer format
 boundary; this model's aggregate 655,360-byte tile is not wired into the
