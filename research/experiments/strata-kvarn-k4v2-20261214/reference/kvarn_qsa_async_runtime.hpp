@@ -150,7 +150,7 @@ public:
     }
 
     MaintenanceLease try_begin_maintenance() {
-        if (maintenance_ || inflight_ != 0 || readers_ != 0) return {};
+        if (maintenance_ || inflight_ != 0 || readers_ != 0 || !tile_leases_.empty()) return {};
         maintenance_ = true;
         return MaintenanceLease(this);
     }
