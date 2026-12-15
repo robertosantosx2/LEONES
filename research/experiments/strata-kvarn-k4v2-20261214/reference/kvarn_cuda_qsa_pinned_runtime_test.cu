@@ -95,6 +95,17 @@ struct OperationDrain {
 } // namespace
 
 int main() {
+    const cudaError_t map_flags = cudaSetDeviceFlags(cudaDeviceMapHost);
+    if (map_flags != cudaSuccess && map_flags != cudaErrorSetOnActiveProcess) {
+        if (map_flags == cudaErrorNoDevice) {
+            std::cout << "KVarN CUDA pinned tile runtime: SKIP (no CUDA device)\\n";
+            return 77;
+        }
+        std::cerr << "Unable to enable mapped host memory: "
+                  << cudaGetErrorString(map_flags) << '\\n';
+        return 1;
+    }
+
     int device_count = 0;
     const cudaError_t count_status = cudaGetDeviceCount(&device_count);
     if (count_status != cudaSuccess || device_count == 0) {
