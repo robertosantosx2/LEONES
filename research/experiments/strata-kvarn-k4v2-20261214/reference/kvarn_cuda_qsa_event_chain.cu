@@ -58,12 +58,12 @@ cudaError_t QsaEventChain::wait_canonical_published(cudaStream_t stream) {
     if (!canonical_recorded_ || canonical_wait_queued_)
         return cudaErrorNotReady;
     const cudaError_t status = cudaStreamWaitEvent(stream, canonical_published_, 0);
-    if (status == cudaSuccess) canonical_wait_queued_ = true;
+    if (status == cudaSuccess) { canonical_wait_queued_ = true; refill_stream_ = stream; }
     return status;
 }
 
 cudaError_t QsaEventChain::record_refill_done(cudaStream_t stream) {
-    if (!canonical_wait_queued_ || refill_recorded_)
+    if (!canonical_wait_queued_ || refill_recorded_ || stream != refill_stream_)
         return cudaErrorNotReady;
     const cudaError_t status = cudaEventRecord(refill_done_, stream);
     if (status == cudaSuccess) refill_recorded_ = true;
@@ -74,7 +74,7 @@ cudaError_t QsaEventChain::wait_refill_done(cudaStream_t stream) {
     if (!refill_recorded_ || refill_wait_queued_)
         return cudaErrorNotReady;
     const cudaError_t status = cudaStreamWaitEvent(stream, refill_done_, 0);
-    if (status == cudaSuccess) refill_wait_queued_ = true;
+    if (status == cudaSuccess) { refill_wait_queued_ = true; page_table_stream_ = stream; }
     return status;
 }
 
@@ -86,7 +86,8 @@ cudaError_t QsaEventChain::synchronize_refill_done() {
 }
 
 cudaError_t QsaEventChain::record_page_table_visible(cudaStream_t stream) {
-    if ((!refill_wait_queued_ && !refill_synchronized_) || page_table_recorded_)
+    if ((!refill_wait_queued_ && !refill_synchronized_) || page_table_recorded_ ||
+        (refill_wait_queued_ && stream != page_table_stream_))
         return cudaErrorNotReady;
     const cudaError_t status = cudaEventRecord(page_table_visible_, stream);
     if (status == cudaSuccess) page_table_recorded_ = true;
@@ -97,12 +98,12 @@ cudaError_t QsaEventChain::wait_page_table_visible(cudaStream_t stream) {
     if (!page_table_recorded_ || page_table_wait_queued_)
         return cudaErrorNotReady;
     const cudaError_t status = cudaStreamWaitEvent(stream, page_table_visible_, 0);
-    if (status == cudaSuccess) page_table_wait_queued_ = true;
+    if (status == cudaSuccess) { page_table_wait_queued_ = true; attention_stream_ = stream; }
     return status;
 }
 
 cudaError_t QsaEventChain::record_attention_done(cudaStream_t stream) {
-    if (!page_table_wait_queued_ || attention_recorded_)
+    if (!page_table_wait_queued_ || attention_recorded_ || stream != attention_stream_)
         return cudaErrorNotReady;
     const cudaError_t status = cudaEventRecord(attention_done_, stream);
     if (status == cudaSuccess) attention_recorded_ = true;
