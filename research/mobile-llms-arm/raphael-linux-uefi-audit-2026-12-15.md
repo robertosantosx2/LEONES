@@ -193,6 +193,29 @@ Fuentes:
 - [Workflow de compilación por dispositivo](https://github.com/Project-Aloha/mu_aloha_platforms/blob/main/.github/workflows/selected_device.yml)
 - [Release histórica 2402.86](https://github.com/Project-Aloha/mu_aloha_platforms/releases/tag/2402.86)
 
+## 13. Kernel package line alternativa: kernel-deb v7.3
+
+La auditoría encontró un repositorio separado y no archivado, `GengWei1997/kernel-deb`, con release `kernel-v7.3` publicada el 2026-10-09. Publica los cuatro paquetes Raphael (imagen, headers, firmware y ALSA). SHA-256 publicados por GitHub:
+
+- `linux-image-xiaomi-raphael.deb`: `81219dccedfdc346911aeaae2e9b60e8fd9b8c13368910df316bcbd582f90787`
+- `linux-headers-xiaomi-raphael.deb`: `8aa4a03b256204efec24a053664bcd92d5f3404df18e99fa7922a33e747efc3c`
+- `firmware-xiaomi-raphael.deb`: `84aa7b61efd2e2e4ee20db54f491b80afccfbb78ca165e78a4c6a451868a849d`
+- `alsa-xiaomi-raphael.deb`: `58d5f60ae6ac23daa9e3f8f520e27c9e4cc95da16cc76fa327bb46ff76646c1a`
+
+Enlaces:
+- [Release kernel-v7.3](https://github.com/GengWei1997/kernel-deb/releases/tag/kernel-v7.3)
+- [Repositorio kernel-deb](https://github.com/GengWei1997/kernel-deb)
+
+El workflow de rootfs acepta un parámetro `kernel_repository`, por lo que técnicamente puede configurarse para descargar desde `GengWei1997/kernel-deb` con versión `7.3`. Sin embargo, la imagen rootfs preconstruida publicada en `linux-xiaomi-raphael-uefi` integra kernel 7.2. **No mezclar 7.2 rootfs con 7.3 kernel por defecto**: primero se deben inspeccionar los paquetes y verificar compatibilidad de ABI, módulos, firmware, initramfs, DTB y configuración GRUB. La opción de menor incertidumbre para la primera validación offline sigue siendo el conjunto rootfs/kernel 7.2 de la misma release; 7.3 queda como candidato de actualización separado.
+
+## 14. Estado de ejecución y decisión actual
+
+- Rootfs 7.2: assets y digest identificados; todavía no descargados ni verificados localmente.
+- Kernel 7.3: paquete alternativo identificado; no se ha demostrado compatibilidad con el rootfs 7.2.
+- UEFI: source target Raphael presente en Project-Aloha main; binario público de release es antiguo y no se ha localizado un artefacto reciente verificable de Raphael.
+- Teléfono: no conectado, no modificado y no flasheado.
+- Próxima tarea autorizada: preparar un manifiesto de artefactos y un plan de inspección offline en MSI. Antes de descargar, comprobar espacio libre y confirmar que el proceso solo lee/descomprime/inspecciona, sin ejecutar scripts del paquete ni de la imagen.
+
 ## 12. Fuentes
 
 - Repositorio y README: https://github.com/GengWei1997/linux-xiaomi-raphael-uefi
