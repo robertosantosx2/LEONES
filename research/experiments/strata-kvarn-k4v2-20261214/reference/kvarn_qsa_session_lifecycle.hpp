@@ -176,7 +176,8 @@ public:
         check_layer(layer);
         check_page(page);
         if (maintenance_) throw std::logic_error("maintenance blocks residency changes");
-        if (tile < complete_tiles_) throw std::logic_error("tile already canonically published");
+        if (tile != complete_tiles_ || tail_.empty())
+            throw std::logic_error("staging lanes require the current incomplete tile");
         if (bytes.empty()) throw std::invalid_argument("empty staging lane");
         resident_[layer][{tile, page}] = Resident{0, std::move(bytes)};
     }
@@ -250,6 +251,8 @@ public:
         if (!maintenance_) throw std::logic_error("restore requires maintenance lease");
         if (snapshot.tail.size() >= kGroupTokens ||
             snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kGroupTokens ||
+            snapshot.complete_tiles * kGroupTokens >
+                std::numeric_limits<std::size_t>::max() - snapshot.tail.size() ||
             snapshot.accepted_tokens != snapshot.complete_tiles * kGroupTokens + snapshot.tail.size() ||
             snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kAggregateTileBytes ||
             snapshot.aggregate_records.size() != snapshot.complete_tiles * kAggregateTileBytes)
@@ -284,6 +287,8 @@ public:
         if (snapshot.tail.size() >= kGroupTokens ||
             snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kGroupTokens ||
             snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kAggregateTileBytes ||
+            snapshot.complete_tiles * kGroupTokens >
+                std::numeric_limits<std::size_t>::max() - snapshot.tail.size() ||
             snapshot.accepted_tokens != snapshot.complete_tiles * kGroupTokens + snapshot.tail.size() ||
             snapshot.aggregate_records.size() != snapshot.complete_tiles * kAggregateTileBytes)
             return false;
