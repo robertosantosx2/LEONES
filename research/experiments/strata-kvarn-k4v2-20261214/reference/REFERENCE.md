@@ -240,3 +240,47 @@ CTest target: `kvarn_qsa_lifecycle`. This remains a deterministic CPU contract w
 The CTest target `kvarn_qsa_reader_quiescence` covers multiple readers, deferred publication, final-reader quiescence, generation visibility, independent tile progress, invalid-record rejection and cross-model lease rejection.
 
 This is a deterministic host contract, not CUDA stream/event synchronization or a Strata attention-reader integration. The runtime must still connect lease lifetime to actual in-flight QSA kernels, establish producer/consumer stream ordering, handle cancellation/error paths, and remain graph-capture compatible. A mutex-based model is not a proposed CUDA hot-path implementation.
+
+
+## Ten-layer session lifecycle composition — 2026-12-15
+
+`kvarn_qsa_session_lifecycle.hpp` and its CTest target compose accepted/draft
+append state, ten independent per-layer canonical stores, 4-token resident
+pages, generation-bound read leases, global maintenance, aggregate snapshots
+and prefix restore. The model fixes the record scope explicitly:
+
+- 65,536 bytes per QSA layer/tile (2 KV heads × 32 KiB/head);
+- 655,360 bytes per model tile (10 layers in ascending order);
+- aggregate byte order: [tile][layer][KV head][32 KiB/head record].
+
+A chunk is prepared for every affected layer before any layer is committed.
+Injected failure in layer 9 leaves all ten canonical maps, accepted extent,
+tail and pending draft unchanged; retry then publishes every layer. Snapshot
+capture requires global maintenance and verifies all ten layer tile extents.
+Restore is transactional and clears every layer's resident pages. Prefix tests
+cover 127/128/129/255/256/257 tokens; when a prefix cuts through a packed tile,
+the decoder is called independently for each layer and produces layer-specific
+FP16 tail staging.
+
+This is a host-only session coordinator contract. It deliberately does not
+claim that Strata's ten CUDA streams already provide the modeled global commit
+barrier, GPU reader leases, stream drain, pinned-host lifetime, graph-capture
+safety, actual ConversationKv ABI compatibility, or runtime snapshot support.
+The snapshot aggregation is an explicit [tile][layer] byte layout, not a
+silent reinterpretation of the current per-layer ConversationKv adapter.
+
+CTest target: `kvarn_qsa_session_lifecycle`.
+
+
+The session model also treats the incomplete FP16 tail as layer-specific:
+`kFp16BytesPerTokenPerLayer = 2,048` for two KV heads, K+V and D=256.
+Snapshot capture rejects a non-empty tail until all ten layer payloads are
+provided at the exact byte extent. Prefix restore either slices each layer's
+existing FP16 tail or decodes the boundary packed tile independently for all
+ten layers. A late-layer decode failure leaves the destination session intact.
+
+
+**Extent boundary:** the ten-layer session coordinator starts immediately after the fixed
+128-token FP16 sink. The sink remains separately owned and is not serialized by this
+post-sink aggregate coordinator. Its lease/maintenance state machine is single-threaded
+and host-only; it is not a mutex-backed or CUDA synchronization primitive.
