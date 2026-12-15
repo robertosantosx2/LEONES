@@ -278,3 +278,9 @@ Snapshot capture rejects a non-empty tail until all ten layer payloads are
 provided at the exact byte extent. Prefix restore either slices each layer's
 existing FP16 tail or decodes the boundary packed tile independently for all
 ten layers. A late-layer decode failure leaves the destination session intact.
+
+
+**Extent boundary:** the ten-layer session coordinator starts immediately after the fixed
+128-token FP16 sink. The sink remains separately owned and is not serialized by this
+post-sink aggregate coordinator. Its lease/maintenance state machine is single-threaded
+and host-only; it is not a mutex-backed or CUDA synchronization primitive.
