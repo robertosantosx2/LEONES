@@ -177,3 +177,42 @@ No demuestra que el kernel arranque, que los controladores enlacen, que firmware
 - No se escribió en el teléfono ni se modificó bootloader, recovery, particiones, kernel, ROM o firmware.
 - Estado actualizado: ARTIFACTS_HASH_VERIFIED / STATIC_PACKAGE_AND_DTB_AUDIT_PARTIAL.
 - Siguiente trabajo recomendado: extraer bloques DTS completos de GPU/GMU, panel/DSI, Goodix, Wi-Fi y USB con sus propiedades; revisar clocks/regulators/power domains y estados; luego comparar con la propuesta upstream y validar bindings. Mantener el trabajo offline y no arrancar el dispositivo.
+
+
+## 10. Actualización: revisión enfocada de nodos y limitación USB
+
+Esta sección complementa y supersede, cuando corresponda, las conclusiones preliminares de las secciones 4, 5 y 9. Se inspeccionaron fragmentos del DTS descompilado; no se ha completado aún la resolución de todos los phandles ni la validación contra bindings.
+
+### Goodix GT9886
+
+El controlador I2C padre aparece habilitado (`status = "okay"`). El nodo `goodix@5d` declara `compatible = "goodix,gt9886"`, dirección `0x5d`, AVDD/VDDIO, interrupción extendida, GPIO de reset y dimensiones 0x438 × 0x924 (1080 × 2340). El nodo hijo no incluye una propiedad `status` explícita en el fragmento inspeccionado. Esto confirma la descripción DT del panel táctil, no el funcionamiento del controlador ni la correspondencia final de GPIO/IRQ en ejecución.
+
+### Adreno 640 y GMU
+
+`gpu@2c00000` declara `compatible = "qcom,adreno-640.1", "qcom,adreno"`, `status = "okay"`, IOMMU, tabla OPP de seis frecuencias (257, 345, 427, 499.2, 585 y 675 MHz), referencia a GMU y firmware ZAP `qcom/sm8150/Xiaomi/raphael/a640_zap.mbn`.
+
+`gmu@2c6a000` declara `qcom,adreno-gmu-640.1`, dos interrupciones nombradas HFI/GMU, cinco relojes, dominios CX/GX, IOMMU, tabla OPP y `status = "okay"`. Es una configuración DT explícita y razonablemente completa para Adreno 640/GMU. No demuestra inicialización del firmware, binding de los drivers ni aceleración OpenGL/Vulkan.
+
+### Samsung AMOLED y DSI
+
+El controlador DSI en `ae94000` aparece habilitado, declara byte/pixel/core/interface/bus clocks, power domain, PHY, refgen y vdda supplies, y endpoint de cuatro lanes. El panel `samsung,ams639rq08` aparece con `status = "okay"`, supplies VDDIO/VDD3P3/VSN/VSP, GPIO de reset, pinctrl default/sleep y endpoint enlazado. La presencia de dos controladores DSI en el SoC no significa que ambos se usen para el panel. Falta validar el enlace completo y secuencias de encendido frente al binding/driver.
+
+### WCN3990
+
+`wifi@18800000` declara `compatible = "qcom,wcn3990-wifi"`, `status = "okay"`, región de memoria, relojes, interrupciones, IOMMU, seis referencias de alimentación y `qcom,calibration-variant = "Xiaomi_raphael"`. Esto es evidencia de una configuración específica para Raphael; no acredita asociación Wi-Fi ni operación de radio.
+
+### USB: limitación del controlador activo
+
+El wrapper DWC3 en `a6f8800` está habilitado. Su controlador hijo `usb@a600000` declara únicamente `usb2-phy`, `usb-role-switch` y `maximum-speed = "high-speed"`. Por tanto, el controlador USB activo representado en este DTB está limitado a High-Speed (USB 2.0).
+
+El segundo wrapper DWC3 en `a8f8800`, cuyo hijo referencia `usb2-phy` y `usb3-phy`, declara `status = "disabled"`. La presencia de PHY USB3 en el árbol del SoC no equivale a SuperSpeed habilitado para el conector de Raphael. Este hallazgo concuerda con la propuesta upstream consultada, que describe Type-C role switching High-Speed. El soporte kernel ConfigFS NCM sigue siendo una capacidad de software para gadget networking, pero no elimina esta limitación física/configuracional del enlace.
+
+### Conclusión revisada
+
+La inspección de fragmentos confirma declaraciones explícitas para Goodix GT9886, Adreno 640/GMU, Samsung AMS639RQ08, WCN3990 y USB role switching. La configuración de GPU/GMU incluye OPP, clocks y power domains; pantalla y táctil incluyen supplies, reset y enlaces; Wi-Fi incluye rails y calibración específica.
+
+La conclusión USB debe ser precisa: **el controlador habilitado está configurado como USB 2.0 High-Speed; el segundo controlador con PHY USB3 está deshabilitado**. No anunciar USB 3.x operativo a partir de este DTB.
+
+Pendiente: inspeccionar el nodo GPU clock controller completo y resolver phandles relevantes de regulators, pinctrl, endpoints, clocks y power domains; comparar el DTS con el parche upstream y bindings del kernel. Toda la evidencia sigue siendo estática, no prueba de ejecución real.
+
+No se instaló ningún paquete kernel/firmware Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
