@@ -81,9 +81,10 @@ public:
     // Canonical publication is tile/layer scoped; other layer streams proceed independently.
     void canonical_publish(const OperationKey& key) {
         auto& op = require(key, Stage::encoded);
-        const auto readers = tile_readers_.find({key.layer, key.tile});
-        if (readers != tile_readers_.end() && readers->second != 0)
-            throw std::logic_error("active readers block replacement of this layer/tile");
+        const auto readers = tile_leases_.find({key.layer, key.tile});
+        if (readers != tile_leases_.end() && readers->second != 0)
+            throw std::logic_error("active canonical leases block replacement of this layer/tile");
+        ++tile_leases_[{key.layer, key.tile}];
         op.stage = Stage::canonical_published;
     }
 
@@ -122,16 +123,16 @@ public:
     void attention_done(const OperationKey& key) {
         auto& op = require(key, Stage::attention_reading);
         if (readers_ == 0) throw std::logic_error("reader count underflow");
-        const auto it = tile_readers_.find({key.layer, key.tile});
-        if (it == tile_readers_.end() || it->second == 0)
-            throw std::logic_error("tile reader count underflow");
-        if (--it->second == 0) tile_readers_.erase(it);
         --readers_;
         op.stage = Stage::attention_done;
     }
 
     void release_reader(const OperationKey& key) {
         auto& op = require(key, Stage::attention_done);
+        const auto lease = tile_leases_.find({key.layer, key.tile});
+        if (lease == tile_leases_.end() || lease->second == 0)
+            throw std::logic_error("canonical tile lease underflow");
+        if (--lease->second == 0) tile_leases_.erase(lease);
         op.stage = Stage::released;
         if (inflight_ == 0) throw std::logic_error("in-flight count underflow");
         --inflight_;
@@ -181,7 +182,9 @@ private:
     }
 
     std::map<OperationKey, Operation> operations_;
-    std::map<std::pair<std::size_t, std::size_t>, std::size_t> tile_readers_;
+    // A canonical generation is leased from publication until explicit
+    // release after attention completion, including refill/page-table stages.
+    std::map<std::pair<std::size_t, std::size_t>, std::size_t> tile_leases_;
     std::size_t inflight_ = 0;
     std::size_t readers_ = 0;
     bool maintenance_ = false;
