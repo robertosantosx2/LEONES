@@ -56,7 +56,7 @@ La integración CI excluirá explícitamente los commits:
 - `31ca22377e36a2924f3582d265434c18bb6ac734`
 - `440c0363cb92e1f3b443f2cd629fab06078836e8`
 
-Resultado esperado: rebase de **63 de los 65 commits**, preservando el soporte upstream de Audio PD y dejando `remoteproc_slpi` deshabilitado. No se anunciará soporte de acelerómetro, giroscopio, proximidad ni luz a través de SLPI.
+Resultado esperado: excluir explícitamente esos dos commits del patch stack de 65 entradas y rebasar las 63 restantes. Git puede omitir además commits que ya estén presentes en v7.3.9. Se preserva el soporte upstream de Audio PD y `remoteproc_slpi` queda deshabilitado. No se anunciará soporte de acelerómetro, giroscopio, proximidad ni luz a través de SLPI.
 
 Esto es una reducción de alcance intencional para obtener una base estable y comprobable, no una resolución silenciosa del conflicto.
 
