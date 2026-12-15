@@ -21,7 +21,7 @@ Se incorpora `GengWei1997/linux-xiaomi-raphael-uefi` como candidato prioritario 
 - Release de imágenes: https://github.com/GengWei1997/linux-xiaomi-raphael-uefi/releases/tag/latest
 - README: https://github.com/GengWei1997/linux-xiaomi-raphael-uefi/blob/master/README.md
 
-La release `kernel-v7.2` fue publicada el 2026-08-19. La release `latest` contiene imágenes rootfs etiquetadas 7.1 y 7.2; el nombre `latest` no debe interpretarse como mantenimiento activo ni como garantía de que sus binarios sean la última versión de Linux disponible.
+La release `latest` fue publicada el 2026-07-14 y recibió assets 7.2 el 2026-08-19; `kernel-v7.2` fue publicada el 2026-08-19. El nombre `latest` no debe interpretarse como mantenimiento activo ni como garantía de que sus binarios sean la última versión de Linux disponible. SHA-256 de GitHub para los assets 7.2: Debian Server `5ef250ada76f7c133370bf2d3c180e5e1cac40d48e67c3b1c7f35ae80489f1c5`; Debian GNOME `65340f394d41d5edccd158280e47937f3b43f9c744b5a46a02242a83bafbcdc8`; Debian Phosh `3e0470e65e6b47935fa94ae9d9b22180548cd701913a54dbe8c1debdf3169230`. Kernel image DEB `e864b459f5cedc23e754b53cbd815243e8fbcf987751995bdbb3e14d520e6de6`; firmware DEB `54e4886099c5d0a2b3fe8e93808817f6c2c9a4436ba7ebc324cc8502f1fa5b4f`; headers DEB `89f8562f637e95b557cf822ccca2f7d16f75884c1d30e2c2cbb1343e59f0ddd2`; ALSA DEB `f3d4ca05d01a7358f29b6c496d1520e647470ca8772588bcfabaf073ac3093da`. Son los digest publicados por la API de GitHub para los assets, no una verificación local de descargas.
 
 **Licencia:** no se identificó un archivo LICENSE en la raíz del repositorio durante la inspección. No redistribuir código, imágenes, firmware ni paquetes derivados desde LEONES hasta aclarar la licencia y las obligaciones de cada componente.
 
@@ -152,7 +152,48 @@ No promover a `COMPATIBLE` hasta verificar procedencia/licencia, paquetes, arran
 
 La campaña del Mi 9T Pro sigue siendo Android sin root y no autoriza cambios de bootloader, recovery, particiones, kernel, ROM o firmware. Este dossier registra una línea Linux nativa exploratoria; no reemplaza ni modifica el plan vigente. Cualquier decisión de instalar o arrancar Linux en el teléfono requiere una autorización humana explícita y una gate de seguridad/reversión aprobada.
 
-## 10. Fuentes
+## 10. Auditoría ampliada de scripts y workflow
+
+Se fijó el árbol upstream `master` en commit `d84e159c8bdebd0eae5938b466fa7a08ab4a089c` (2026-08-19), que es el último commit de la rama observada.
+
+Hallazgos estáticos adicionales:
+
+- `scripts/12-create-users.sh` establece por defecto `ROOT_PASS=1234` y `USER_PASS=1234`, habilita `PermitRootLogin yes` y `PasswordAuthentication yes`. No es aceptable arrancar esta imagen conectada sin modificar estas políticas y credenciales.
+- `.github/workflows/build-system.yml` interpola varios valores de `workflow_dispatch` directamente dentro de bloques `run:` y comandos `curl`. Requiere validación estricta de allowlist y paso mediante variables de entorno; no reutilizar el workflow en un fork expuesto sin corregirlo.
+- Las descargas de paquetes kernel usan `curl -sL`, sin `--fail`, sin comprobación de tamaño ni SHA-256 antes de instalar. La verificación posterior de `rootfs.7z` no autentica los paquetes de entrada.
+- El job de build usa `continue-on-error: true`; una conclusión global verde puede coexistir con una variante fallida. Hay que inspeccionar cada job y sus artefactos.
+- El workflow asigna `contents: write` a nivel de workflow aunque el job principal de build no necesita publicar directamente. Revisar mínimo privilegio y separar publicación.
+- `raphael-kernel_build.sh` clona `GengWei1997/linux` por una rama construida a partir del argumento, aplica un parche y descarga `uefi-raphael.config` desde otra rama sin fijar commit ni verificar hash. La build no es reproducible con la información actual.
+- `scripts/12-create-users.sh` también activa SSH por contraseña para root. El primer arranque debe considerarse aislado hasta que se endurezca SSH.
+- `scripts/13-config-power.sh` enmascara sleep/suspend/hibernate en las variantes de escritorio. Esto puede impedir suspensión real y afectar autonomía/temperatura; medir antes de usar como móvil cotidiano.
+- `scripts/07-config-locale.sh` fuerza `Asia/Shanghai` y `zh_CN.UTF-8`; LEONES debe preparar un override de `Europe/Madrid` y locale elegido, no asumir que las variables declaradas en build config cambian esos valores.
+- `scripts/11-config-fstab.sh` presupone etiquetas de partición `linux` y `esp`; no aporta un mapa de particiones verificado para el SKU real del teléfono.
+- `scripts/17-cleanup.sh` renombra los kernel/initramfs de forma genérica con glob y tolera fallos. Debe validarse que exactamente un kernel y un initramfs fueron producidos antes de crear la imagen final.
+
+La revisión detecta riesgos de seguridad y reproducibilidad, pero no demuestra que todos se exploten en la imagen ya publicada. La prioridad es inspeccionar el rootfs sin ejecutarlo y determinar qué configuraciones se materializaron realmente.
+
+## 11. Dependencia UEFI: Project-Aloha
+
+La imagen UEFI indicada por el README procede de [Project-Aloha/mu_aloha_platforms](https://github.com/Project-Aloha/mu_aloha_platforms), no del repositorio de rootfs.
+
+Hallazgos relevantes:
+
+- El repositorio está activo, con licencia declarada BSD-2-Clause, y recibió actividad/push el 2026-12-14.
+- La rama `main` contiene un target específico `Platforms/SurfaceDuo1Pkg/Device/xiaomi-raphael`, con DTB Linux y Android, configuración de pantalla 1080×2340 y datos SMBIOS para Xiaomi K20 Pro / Raphael.
+- El README lista Xiaomi K20 Pro (`xiaomi-raphael`) como target Snapdragon 855 con soporte DSDT.
+- La release pública que contiene `xiaomi-raphael_NOSB.img` es `2402.86`, publicada el 2024-03-14. Ese binario no debe tratarse como equivalente a una build del código actual.
+- La última ejecución de `Build UEFI for selected Device` visible en el historial consultado es de 2026-10-28; el commit actual de `main` observado es posterior. No se ha encontrado una imagen de Raphael de esa revisión actual en un artefacto verificable.
+- El workflow `selected_device.yml` ofrece `xiaomi-raphael` como opción manual y llama a `build_device.yml`; el runner de compilación es Ubuntu x86_64. El README advierte expresamente que no se debe compilar UEFI desde el teléfono.
+
+**Decisión:** separar el rootfs Debian del boot firmware. Para futuras pruebas, priorizar una build UEFI reproducible desde el código actual de Project-Aloha, fijada a un SHA y validada en CI; no flashear el asset binario de 2024 ni asumir que la imagen NOSB es segura/compatible con el estado actual del teléfono. La disponibilidad de Secure Boot off tampoco sustituye el análisis del boot chain y las implicaciones de desbloqueo.
+
+Fuentes:
+- [Project-Aloha/mu_aloha_platforms](https://github.com/Project-Aloha/mu_aloha_platforms)
+- [Target xiaomi-raphael](https://github.com/Project-Aloha/mu_aloha_platforms/tree/main/Platforms/SurfaceDuo1Pkg/Device/xiaomi-raphael)
+- [Workflow de compilación por dispositivo](https://github.com/Project-Aloha/mu_aloha_platforms/blob/main/.github/workflows/selected_device.yml)
+- [Release histórica 2402.86](https://github.com/Project-Aloha/mu_aloha_platforms/releases/tag/2402.86)
+
+## 12. Fuentes
 
 - Repositorio y README: https://github.com/GengWei1997/linux-xiaomi-raphael-uefi
 - Release kernel-v7.2: https://github.com/GengWei1997/linux-xiaomi-raphael-uefi/releases/tag/kernel-v7.2
