@@ -169,6 +169,23 @@ static void test_partial_session_construction_rolls_back() {
     CHECK(state->map_calls == 0 && state->register_calls == 0);
 }
 
+
+static void test_platform_specific_backend_surface() {
+    int frees = 0;
+    auto ops = std::make_shared<BackendOps>();
+    ops->cuda_host_alloc_mapped = [](std::size_t n) -> void* { return new std::uint8_t[n]; };
+    ops->cuda_free_host = [&frees](void* p) {
+        ++frees;
+        delete[] static_cast<std::uint8_t*>(p);
+    };
+    ops->cuda_host_get_device_pointer = [](void* p) -> void* { return p; };
+    {
+        auto region = PinnedRegion::create(ops, 512, Preference::host_alloc_only);
+        CHECK(region.has_value() && region->bytes() == 512);
+    }
+    CHECK(frees == 1);
+}
+
 static void test_invalid_geometry_and_overflow_fail_before_allocation() {
     auto state = std::make_shared<FakeState>();
     SessionResources resources;
@@ -188,6 +205,7 @@ int main() {
     test_device_alias_failure_rolls_back_before_fallback();
     test_ten_layer_resource_plan_and_release();
     test_partial_session_construction_rolls_back();
+    test_platform_specific_backend_surface();
     test_invalid_geometry_and_overflow_fail_before_allocation();
     std::cout << "KVarN mapped-pinned resource lifecycle: PASS\n";
     return 0;
