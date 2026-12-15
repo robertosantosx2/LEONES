@@ -6,6 +6,7 @@
 #include "kvarn_qsa_session_lifecycle.hpp"
 #include "kvarn_strata_snapshot_adapter.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -47,6 +48,7 @@ inline bool valid_post_sink_snapshot(const qsa::Snapshot& source,
         source.accepted_tokens != committed_tokens - parts::kSinkTokens ||
         !parts::calculate_layout(committed_tokens, geometry, include_indexer, layout) ||
         source.complete_tiles != layout.complete_tiles ||
+        source.complete_tiles > std::numeric_limits<std::size_t>::max() / kAggregateTileBytes ||
         source.tail.size() != layout.tail_tokens ||
         source.aggregate_records.size() != source.complete_tiles * kAggregateTileBytes)
         return false;
