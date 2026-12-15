@@ -183,6 +183,8 @@ static void test_generation_publication_is_monotonic_and_refill_is_exclusive() {
     c.canonical_publish(second);
     c.begin_refill(second);
     c.refill_done(second);
+    throws([&] { c.page_table_visible(first); });
+    c.retire_superseded(first);
     c.page_table_visible(second);
     c.attention_begin(second);
     c.attention_done(second);
