@@ -36,7 +36,7 @@ __global__ void initialize(const float* input, float* cur, float* lc, float* lr,
     if (i < kRows * kCols) cur[i] = input[i];
     if (i < kCols) { lc[i] = 0.0f; bc[i] = 1.0f; }
     if (i < kRows) { lr[i] = 0.0f; br[i] = 1.0f; }
-    if (i == 0) *best_imb = CUDART_INF_F;
+    if (i == 0) *best_imb = INFINITY;
 }
 __global__ void column_std(const float* cur, float* out) {
     const int c = blockIdx.x * blockDim.x + threadIdx.x;
@@ -72,8 +72,8 @@ __global__ void choose_best(const float* cs, const float* rs,
                             const float* lc, const float* lr,
                             float* bc, float* br, float* best_imb) {
     if (blockIdx.x || threadIdx.x) return;
-    float cmin = CUDART_INF_F, cmax = 0.0f;
-    float rmin = CUDART_INF_F, rmax = 0.0f;
+    float cmin = INFINITY, cmax = 0.0f;
+    float rmin = INFINITY, rmax = 0.0f;
     for (int c=0;c<kCols;++c) { cmin=fminf(cmin,cs[c]); cmax=fmaxf(cmax,cs[c]); }
     for (int r=0;r<kRows;++r) { rmin=fminf(rmin,rs[r]); rmax=fmaxf(rmax,rs[r]); }
     const float imb = cmax/fmaxf(cmin,1.0e-8f) + rmax/fmaxf(rmin,1.0e-8f);
