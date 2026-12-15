@@ -270,3 +270,61 @@ El DTB distribuido comparte una base sustancial con la propuesta Raphael, y la c
 Fuente primaria: https://lkml.iu.edu/hypermail/linux/kernel/2510.2/08987.html (especialmente descripción inicial de funciones, nodos GPU/panel, Type-C y DWC3). La propuesta tiene fecha 22-10-2025; no demuestra que el paquete kernel 7.2 se construyera desde ese parche ni que lo integre sin cambios.
 
 No se instaló ningún paquete Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
+
+
+## 13. Actualización: resolución de firmware Adreno y política de rol PM8150B Type-C
+
+Esta sección cierra las dos comprobaciones estáticas abiertas en la sección 12, contrastando el DTB/paquetes con el código y los bindings de Linux v7.2. La referencia de código utilizada es el tag upstream `v7.2`; no se ha demostrado todavía que el árbol downstream que produjo el DEB sea idéntico byte a byte a ese tag.
+
+### 13.1. Firmware ZAP Adreno: ruta literal coherente
+
+El nodo ZAP del DTB distribuido declara:
+
+`qcom/sm8150/Xiaomi/raphael/a640_zap.mbn`
+
+El paquete `firmware-xiaomi-raphael` contiene el fichero en exactamente esa ruta, incluida la `X` mayúscula de `Xiaomi`. La revisión de `drivers/gpu/drm/msm/adreno/adreno_gpu.c` en Linux v7.2 confirma que `zap_shader_load_mdt()` lee la propiedad `firmware-name` del nodo `zap-shader`; cuando existe, asigna esa cadena a `fwname` y llama directamente a `request_firmware_direct()`. En este camino no normaliza el case ni recurre al nombre alternativo de la tabla de GPUs.
+
+Código revisado: https://github.com/torvalds/linux/blob/v7.2/drivers/gpu/drm/msm/adreno/adreno_gpu.c
+
+**Resultado:** la ruta declarada por el DTB y el fichero incluido en el paquete de firmware son literalmente coincidentes. La diferencia frente a la propuesta DTS upstream (que escribe `xiaomi` en minúsculas) no constituye un fallo de resolución dentro del conjunto DTB + firmware distribuido. Debe conservarse como diferencia downstream respecto al parche, no como defecto confirmado.
+
+**Límite:** esto demuestra coherencia estática de nombres. No prueba que el nodo reservado ZAP, la firma/clave del firmware, el GMU, la inicialización de GPU o el renderizado funcionen en el dispositivo.
+
+### 13.2. PM8150B Type-C: DRP está admitido por el binding y el driver v7.2
+
+El binding genérico `usb-connector.yaml` define `power-role = "dual"` como Dual Role Port (DRP). El binding específico `qcom,pmic-typec.yaml` referencia ese esquema para el nodo `connector` del controlador Qualcomm PMIC Type-C.
+
+Fuentes:
+- https://github.com/torvalds/linux/blob/v7.2/Documentation/devicetree/bindings/connector/usb-connector.yaml
+- https://github.com/torvalds/linux/blob/v7.2/Documentation/devicetree/bindings/usb/qcom,pmic-typec.yaml
+
+El driver PM8150B de Linux v7.2 se encuentra en `drivers/usb/typec/tcpm/qcom/`. En `qcom_pmic_typec_port.c`, la función `qcom_pmic_typec_port_start_toggling()` contempla explícitamente `TYPEC_PORT_DRP` y lo traduce a `EN_TRY_SNK`; el inicio del controlador configura igualmente el modo inicial TRY_SNK. El driver principal registra el controlador `qcom,pm8150b-typec` y conecta el Type-C port manager con TCPM.
+
+Código revisado:
+- https://github.com/torvalds/linux/blob/v7.2/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec.c
+- https://github.com/torvalds/linux/blob/v7.2/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_port.c
+- https://github.com/torvalds/linux/blob/v7.2/drivers/usb/typec/tcpm/tcpm.c
+
+El fragmento de configuración de construcción `uefi-raphael.config` en `GengWei1997/kernel-deb` activa `CONFIG_TYPEC=y`, `CONFIG_TYPEC_TCPM=y` y `CONFIG_TYPEC_QCOM_PMIC=y`. El script de construcción Raphael descarga ese fragmento desde `kernel-deb/main`. Esta evidencia respalda que el driver está previsto en la configuración de construcción, aunque el fragmento remoto no está fijado por hash/commit en el script y, por ello, no sustituye la lectura de la configuración final embebida en el DEB.
+
+Fuentes:
+- https://github.com/GengWei1997/kernel-deb/blob/main/uefi-raphael.config
+- https://github.com/GengWei1997/linux-xiaomi-raphael-uefi/blob/master/raphael-kernel_build.sh
+
+**Resultado:** `power-role = "dual"` es una declaración válida DRP y el driver PM8150B de Linux v7.2 contiene una ruta explícita para DRP. La diferencia con la propuesta upstream (`power-role = "source"`) no es por sí misma una incompatibilidad del binding ni una función no implementada por el driver v7.2. El DTB downstream expresa una política de puerto más amplia que la propuesta upstream, y el driver incluye la lógica de toggling DRP.
+
+**Límites:** no se ha validado el DTS contra el binding con `dt-validate`; no se ha probado el controlador en runtime; y no se ha verificado en hardware el comportamiento de carga, source/sink, PD negotiation, role swaps o VBUS. La presencia de source PDOs y sink PDOs en el DTB no debe confundirse con una prueba de negociación satisfactoria.
+
+### 13.3. Estado revisado de las dos diferencias
+
+| Tema | Resultado estático | Estado |
+|---|---|---|
+| Adreno ZAP firmware path | DTB y paquete firmware usan exactamente `Xiaomi`; Linux v7.2 consume literalmente `firmware-name` | Coherente en artefactos; runtime no probado |
+| PM8150B `power-role = "dual"` | Binding define DRP y driver v7.2 implementa `TYPEC_PORT_DRP` | Compatible en diseño; runtime no probado |
+| USB SuperSpeed | DWC3 activo sigue limitado a High-Speed y el segundo wrapper sigue disabled | No hay evidencia de USB 3.x operativo |
+
+### 13.4. Seguridad y siguiente paso
+
+Las dos dudas de compatibilidad estática quedan resueltas favorablemente, con las limitaciones anteriores. No se requiere una nueva instalación ni extracción adicional en el MSI para estas dos comprobaciones. La siguiente validación útil, si se decide continuar, sería comprobar en el MSI el `.config` final del DEB para `CONFIG_TYPEC_QCOM_PMIC` y `CONFIG_TYPEC_TCPM`, y validar el DTS con los bindings correspondientes; ambas son comprobaciones offline de solo lectura.
+
+No se instaló ningún DEB Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
