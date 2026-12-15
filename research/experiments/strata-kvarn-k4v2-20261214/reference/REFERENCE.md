@@ -331,3 +331,19 @@ a claim about existing Strata behavior. The caller must drain GPU readers and
 DMA before release.
 
 CTest target: `kvarn_qsa_pinned_resources`. Fake-backend host tests only.
+
+
+## Pinned-backed canonical tile store — 2026-12-15
+
+`kvarn_qsa_pinned_canonical_store.hpp` connects the fixed per-layer pinned
+resource regions to the canonical KVarN tile lifecycle. It writes the FP16
+sink, tail staging and complete aligned records directly into the CPU view of
+the mapped allocation; tile views point into the same allocation's record
+range, not a second heap copy. Per-layer generation counters remain host
+metadata, and record capacity is fixed at resource creation.
+
+The view is deliberately sequential and host-only. It does not provide
+cross-thread reader synchronization, CUDA visibility guarantees, or a lease
+that protects a tile pointer from concurrent replacement. The resource owner
+must outlive every view and reader, and can be released only after the external
+GPU/DMA drain. CTest target: `kvarn_qsa_pinned_canonical_store`.
