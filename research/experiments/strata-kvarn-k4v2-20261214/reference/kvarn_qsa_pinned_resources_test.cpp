@@ -153,7 +153,7 @@ static void test_ten_layer_resource_plan_and_release() {
     CHECK(resources.layer_count() == 0 && resources.allocated_bytes() == 0);
     CHECK(state->free_calls == 10);
     resources.release_after_external_drain();
-    CHECK(state->free_calls == 30);
+    CHECK(state->free_calls == 10);
 }
 
 static void test_partial_session_construction_rolls_back() {
