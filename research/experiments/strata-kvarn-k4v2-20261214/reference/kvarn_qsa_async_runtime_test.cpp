@@ -47,7 +47,7 @@ static void test_per_layer_streams_are_independent() {
     c.page_table_visible(b);
     c.attention_begin(b);
     CHECK(c.active_readers() == 2);
-    throws([&] { (void)c.try_begin_maintenance(); });
+    CHECK(!c.try_begin_maintenance().active());
     c.attention_done(a);
     c.release_reader(a);
     c.attention_done(b);
