@@ -40,7 +40,7 @@ jobs:
           git -C kernel config user.email "leones-ci@users.noreply.github.com"
           git -C kernel checkout -B raphael-v7.3.0 "$source_head"
           git -C kernel cat-file -e "$base^{commit}"
-          git -C kernel fetch --depth=1 "https://kernel.googlesource.com/pub/scm/linux/kernel/git/stable/linux-stable.git" refs/tags/v7.3.9:refs/tags/v7.3.9
+          git -C kernel fetch --depth=1 "https://github.com/gregkh/linux.git" refs/tags/v7.3.9:refs/tags/v7.3.9
           resolved_stable="$(git -C kernel rev-parse 'v7.3.9^{commit}')"
           test "$resolved_stable" = "$stable"
           git -C kernel rebase --onto "$stable" "$base" raphael-v7.3.0
