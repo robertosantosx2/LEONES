@@ -74,6 +74,14 @@ La primera prueba física demostró carga y generación CPU con LFM2-700M-Q4_K_M
 La campaña no presupone que AIPerf, NVML, Nsight/CUPTI o QNN sean ejecutables en el teléfono. Se preservará la separación entre runner móvil, fuentes de telemetría Android y normalización posterior en NEPENTHES.
 
 
+## Campaña de dispositivo — Samsung Galaxy A30s
+
+Se ha archivado un expediente para evaluar el Galaxy A30s como plataforma ARM64 secundaria de inferencia compacta y Linux de usuario. No sustituye al Xiaomi Mi 9T Pro de referencia.
+
+- [Expediente Samsung Galaxy A30s (2026-12-16)](devices/SAMSUNG-GALAXY-A30S-RESEARCH-2026-12-16.md)
+
+**Estado:** investigación documental archivada; G0 pendiente. ADB se instaló en el MSI, pero la primera consulta devolvió `no devices/emulators found`. Código de modelo, SoC efectivo, RAM, Android/API, ABI, kernel y GPU de la unidad permanecen UNKNOWN. No se declara ejecución de Termux/Debian, inferencia LLM, benchmark ni soporte Linux nativo. La campaña inicial conserva Android y prohíbe modificar bootloader, recovery, particiones, kernel, ROM o firmware.
+
 ## Linux nativo para Raphael — kernel 7.3
 
 Se ha abierto una línea de trabajo específica para conseguir un kernel Linux 7.3 funcional y mantenible para el Xiaomi Mi 9T Pro (raphael / Snapdragon 855 / SM8150). La referencia de desarrollo es el port downstream basado en Linux v7.3; su presencia en GitHub no equivale a compatibilidad demostrada.
