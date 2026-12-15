@@ -1,0 +1,19 @@
+diff a/data/prospection/source_coverage_report.json b/data/prospection/source_coverage_report.json	(rejected hunks)
+@@ -1,5 +1,5 @@
+ {
+-  "generated_at": "2026-12-14T21:00:21.695851+00:00",
++  "generated_at": "2026-12-15T23:35:46.484645+00:00",
+   "registered_sources": 24,
+   "sources": [
+     {
+@@ -206,8 +206,8 @@
+       "url": "https://git.zx2c4.com/cgit/",
+       "kind": "git-web",
+       "priority": "medium",
+-      "status": "http_error",
+-      "http_status": 502,
++      "status": "reachable",
++      "http_status": 200,
+       "final_url": "https://git.zx2c4.com/cgit/",
+       "authentication_configured": false
+     },

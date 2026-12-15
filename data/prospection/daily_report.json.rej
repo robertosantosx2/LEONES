@@ -1,0 +1,31 @@
+diff a/data/prospection/daily_report.json b/data/prospection/daily_report.json	(rejected hunks)
+@@ -1,24 +1,24 @@
+ {
+-  "generated_at": "2026-12-14T21:05:43.555029+00:00",
++  "generated_at": "2026-12-15T23:39:53.737242+00:00",
+   "input": "data/prospection/classified_discoveries.ndjson",
+-  "total_discoveries": 256,
++  "total_discoveries": 257,
+   "by_type": {
+     "software": 181,
+     "model": 40,
+-    "paper": 35
++    "paper": 36
+   },
+   "by_source": {
+     "github": 87,
+     "huggingface": 40,
+-    "huggingface-papers": 35,
+     "framagit": 20,
++    "huggingface-papers": 36,
+     "gitlab": 39,
+     "forgejo-instance:gitea.com": 28,
+     "fossil-instance:fossil-scm.org": 6,
+     "cgit-instance:git.zx2c4.com": 1
+   },
+   "by_publication_status": {
+-    "review": 256
++    "review": 257
+   },
+   "license_unknown": 154
+ }

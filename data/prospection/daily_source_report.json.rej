@@ -1,0 +1,8 @@
+diff a/data/prospection/daily_source_report.json b/data/prospection/daily_source_report.json	(rejected hunks)
+@@ -1,5 +1,5 @@
+ {
+-  "generated_at": "2026-12-14T21:00:25.913739+00:00",
++  "generated_at": "2026-12-15T23:35:49.604269+00:00",
+   "status": "planned",
+   "sources_in_registry": 24,
+   "discovery_queries": 859,
