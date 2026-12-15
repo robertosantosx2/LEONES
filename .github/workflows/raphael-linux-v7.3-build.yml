@@ -102,11 +102,554 @@ jobs:
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           printf "KERNEL_RELEASE=%s\\n" "$(make -s ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- kernelrelease)" >> ../build-provenance.txt
           {
-            grep -E '^(CONFIG_DRM_PANEL_SAMSUNG_EA8076|CONFIG_SND_SOC_TFA9874|CONFIG_TOUCHSCREEN_GOODIX_GTX8)=' .config
+            grep -E '^(CONFIG_(DRM_MSM|DRM_PANEL_SAMSUNG_EA8076|SND_SOC_SM8150|SND_SOC_WCD934X|SND_SOC_TFA9874|TOUCHSCREEN_GOODIX_GTX8|REMOTEPROC|QCOM_Q6V5_ADSP|QCOM_Q6V5_MSS|QCOM_Q6V5_PAS|QCOM_FASTRPC|SCSI_UFS_QCOM|ATH10K_SNOC|USB_DWC3))=' .config
           } | tee ../raphael-config-check.txt
-          grep -q '^CONFIG_DRM_PANEL_SAMSUNG_EA8076=y$' .config
-          grep -q '^CONFIG_SND_SOC_TFA9874=m$' .config
-          grep -q '^CONFIG_TOUCHSCREEN_GOODIX_GTX8=m$' .config
+          grep -q '^CONFIG_DRM_MSM=y
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_DRM_PANEL_SAMSUNG_EA8076=y
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_SND_SOC_SM8150=m
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_SND_SOC_WCD934X=m
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_SND_SOC_TFA9874=m
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_TOUCHSCREEN_GOODIX_GTX8=m
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_REMOTEPROC=y
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_QCOM_Q6V5_ADSP=m
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_QCOM_Q6V5_MSS=m
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_QCOM_Q6V5_PAS=m
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_QCOM_FASTRPC=m
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_SCSI_UFS_QCOM=m
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_ATH10K_SNOC=m
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
+          grep -q '^CONFIG_USB_DWC3=y
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3-arm64-cross-build
+          if-no-files-found: error
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            raphael-config-check.txt
+            out/
+ .config
 
       - name: Build ARM64 kernel, Raphael DTB and modules
         shell: bash
