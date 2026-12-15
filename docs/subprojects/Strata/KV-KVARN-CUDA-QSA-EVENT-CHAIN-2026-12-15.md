@@ -25,7 +25,7 @@ The adapter checks that transitions are not skipped, that each event is recorded
 
 ## Drain and lifetime
 
-`drain()` synchronizes the latest recorded stage in the dependency chain. The caller must successfully drain every outstanding operation before releasing pinned allocations, destroying dependent runtime state, or entering session maintenance. Event-chain destruction does not itself establish that the pinned owner or reader lease is safe to release.
+`drain()` synchronizes the latest recorded event, or synchronizes the furthest downstream stream that has already accepted a prerequisite wait. This also covers cancellation or an event-recording failure after downstream work was submitted but before its completion event could be recorded. The caller must successfully drain every outstanding operation before releasing pinned allocations, destroying dependent runtime state, or entering session maintenance. Event-chain destruction does not itself establish that the pinned owner or reader lease is safe to release.
 
 A refill failure after canonical publication does not roll back canonical bytes. The caller must retry refill against the same published generation or keep the page-table mapping unavailable and fail the request safely. It must not expose a partially refilled lane.
 
