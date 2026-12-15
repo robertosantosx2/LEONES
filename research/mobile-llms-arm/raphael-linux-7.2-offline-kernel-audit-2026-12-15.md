@@ -88,13 +88,27 @@ Fuente: https://lkml.iu.edu/hypermail/linux/kernel/2510.2/08987.html
 
 La coincidencia del nombre del DTB del paquete, firmware Adreno y configuración DRM/DSI con esa propuesta refuerza que el conjunto está preparado específicamente para Raphael. Sin embargo, todavía no se ha descompilado el DTB del DEB ni comparado su contenido con el parche upstream. Tampoco se ha probado que el parche esté integrado exactamente en el kernel distribuido. La propuesta DTS es una referencia técnica, no evidencia de funcionamiento del binario.
 
-## 6. Evaluación y próximos pasos
+## 6. Extracción del DTB — resultado MSI
+
+El DTB se extrajo directamente del archivo de sistema del DEB mediante `dpkg-deb --fsys-tarfile | tar -xOf`, sin instalar el paquete.
+
+- Ruta local: `inspection/sm8150-xiaomi-raphael.dtb`
+- Tamaño: 108,440 bytes.
+- SHA-256 local: `ecb34b114ed942cb951ea69ae6a52dc4dc92b1468ecb2376ddc47c7b11c27565`
+- Extracción: completada y tamaño coherente con el inventario del paquete.
+- Herramienta `dtc`: no encontrada en PATH (`command -v dtc` no devolvió ruta).
+
+El hash registra la identidad del DTB extraído para futuras comparaciones. **Todavía no se ha decodificado ni inspeccionado su árbol de nodos**; por tanto, no atribuirle aún los compatibles, nodos GPU/GMU, panel, Goodix o USB de la propuesta upstream. La correlación descrita en la sección anterior sigue siendo indirecta hasta realizar la descompilación.
+
+Siguiente paso: comprobar si el MSI ya dispone de utilidades alternativas (`fdtdump`, `fdtget`, `file`) antes de instalar herramientas. Si no existen, decidir si se instala únicamente el paquete de herramientas Device Tree Compiler desde los repositorios Ubuntu configurados, verificando antes el espacio y el origen del paquete. No ejecutar el contenido del DTB.
+
+## 7. Evaluación y próximos pasos
 
 **Conclusión:** el conjunto Debian Server/kernel/firmware 7.2 ha pasado la verificación de hashes y una inspección estática inicial razonablemente positiva. Es un candidato válido para continuar la auditoría offline, no para instalación ni arranque físico.
 
 Siguientes tareas documentales/offline:
 
-1. Extraer el DTB del DEB sin instalarlo y descompilarlo con `dtc` si está disponible.
+1. Decodificar el DTB extraído con una herramienta disponible o instalar de forma controlada `device-tree-compiler` tras comprobar procedencia y espacio.
 2. Inspeccionar nodos `gpu`, `gmu`, `mdss`, DSI/panel, Goodix, USB controller/PHY/role-switch y clocks/power domains.
 3. Revisar aliases/dependencias de los módulos Goodix y controladores relevantes.
 4. Comparar el DTB descompilado con la propuesta upstream, distinguiendo coincidencias de diferencias.
@@ -102,7 +116,7 @@ Siguientes tareas documentales/offline:
 
 No extraer todavía el rootfs de 3 GiB ni ejecutar chroot, scripts, hooks o binarios. No desbloquear bootloader, no escribir particiones y no arrancar el teléfono. El plan vigente Android sin root continúa siendo la autoridad.
 
-## 7. Referencias
+## 8. Referencias
 
 - PR LEONES: https://github.com/robertosantosx2/LEONES/pull/384
 - Manifiesto de artefactos: https://github.com/robertosantosx2/LEONES/blob/research/raphael-linux-uefi-audit-20261215/research/mobile-llms-arm/raphael-linux-artifact-manifest-2026-12-15.md
