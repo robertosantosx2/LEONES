@@ -98,14 +98,14 @@ int main() {
     int device_count = 0;
     const cudaError_t count_status = cudaGetDeviceCount(&device_count);
     if (count_status != cudaSuccess || device_count == 0) {
-        std::cout << "KVarN CUDA pinned tile runtime: SKIP (no CUDA device)\\n";
+        std::cout << "KVarN CUDA pinned tile runtime: SKIP (no CUDA device)\n";
         return 77;
     }
 
     cudaDeviceProp properties{};
     CUDA_CHECK(cudaGetDeviceProperties(&properties, 0));
     if (!properties.canMapHostMemory) {
-        std::cout << "KVarN CUDA pinned tile runtime: SKIP (mapped host memory unavailable)\\n";
+        std::cout << "KVarN CUDA pinned tile runtime: SKIP (mapped host memory unavailable)\n";
         return 77;
     }
     CUDA_CHECK(cudaSetDevice(0));
@@ -141,7 +141,7 @@ int main() {
     leones::kvarn::qsa::CanonicalGeometry geometry;
     if (!resources.create(geometry, 1, backend,
                           leones::kvarn::qsa::pinned::Preference::host_alloc_only)) {
-        std::cerr << "Failed to allocate ten mapped-pinned QSA layers\\n";
+        std::cerr << "Failed to allocate ten mapped-pinned QSA layers\n";
         return 1;
     }
 
@@ -170,11 +170,11 @@ int main() {
             operation.canonical_device_view() == nullptr ||
             operation.canonical_device_view()->data == nullptr ||
             operation.canonical_device_view()->bytes != kRecordBytes) {
-            std::cerr << "Canonical host/device views or reader lease are invalid\\n";
+            std::cerr << "Canonical host/device views or reader lease are invalid\n";
             return 1;
         }
         if (store.try_publish(0, 0, record)) {
-            std::cerr << "Same-tile publication was not blocked by the active reader\\n";
+            std::cerr << "Same-tile publication was not blocked by the active reader\n";
             return 1;
         }
 
@@ -206,7 +206,7 @@ int main() {
             return 1;
         }
         if (operation.lease_active() || !store.try_publish(0, 0, record)) {
-            std::cerr << "Reader lease was not released after attention completion\\n";
+            std::cerr << "Reader lease was not released after attention completion\n";
             return 1;
         }
     }
