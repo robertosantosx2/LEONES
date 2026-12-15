@@ -243,3 +243,30 @@ Se mantiene el hallazgo de la sección 10: el DWC3 activo `a6f8800` tiene un con
 La inspección de los fragmentos GPUCC/IOMMU y PM8150B Type-C cierra la revisión estática enfocada de estos nodos. Pendiente queda validar los bindings aplicables, resolver las referencias de alimentación/PHY y comparar el árbol con la propuesta upstream. Ninguno de estos hallazgos prueba funcionamiento real.
 
 No se instaló ningún DEB Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
+
+
+## 12. Contraste con la propuesta DTS upstream de Raphael
+
+Se contrastaron los fragmentos del DTB distribuido con la propuesta publicada el 22 de octubre de 2025, titulada `[PATCH 2/2] arm64: dts: qcom: sm8150: Add support for Xiaomi Redmi K20 Pro` (Piyush Raj Chouhan): https://lkml.iu.edu/hypermail/linux/kernel/2510.2/08987.html
+
+### Coincidencias principales
+
+- La propuesta identifica `xiaomi,raphael` sobre `qcom,sm8150`, igual que la raíz del DTB inspeccionado.
+- GPU Adreno 640/GMU, firmware ZAP, panel Samsung AMS639RQ08, WCN3990 y controlador Goodix GT9886 coinciden en la intención de plataforma.
+- La propuesta configura Type-C role switching High-Speed, elimina el PHY USB3 del DWC3 activo y declara `maximum-speed = "high-speed"`. Coincide con el DTB distribuido: controlador activo High-Speed/USB2 y segundo wrapper DWC3 con USB3 deshabilitado. Esto confirma que la limitación USB2 no es un hallazgo accidental de la lectura parcial: está alineada con la configuración explícita de la propuesta Raphael.
+- La propuesta usa cuatro lanes DSI para el panel y el DTB distribuido también declara cuatro lanes y el mismo compatible de panel.
+- La propuesta sólo deja un comentario `goodix,gt9886 @5d` en el nodo I2C19; el DTB distribuido incluye un nodo hijo GT9886 con dirección, supplies, IRQ, reset y dimensiones.
+
+### Diferencias que requieren cautela
+
+1. **Firmware Adreno: mayúsculas/minúsculas.** La propuesta usa `qcom/sm8150/xiaomi/raphael/a640_zap.mbn` (directorio `xiaomi` en minúsculas). El DTB distribuido usa `qcom/sm8150/Xiaomi/raphael/a640_zap.mbn` (directorio `Xiaomi` con X mayúscula), y el paquete firmware auditado contiene el blob bajo la ruta con `Xiaomi` mayúscula. Por tanto, DTB y paquete distribuido son coherentes entre sí, pero difieren literalmente de la ruta upstream. En Linux las rutas son sensibles a mayúsculas/minúsculas: la compatibilidad depende de que el consumidor solicite exactamente la ruta que contiene el paquete. No se debe normalizar ni renombrar el blob sin comprobar el kernel/driver y el paquete completo.
+2. **Rol de alimentación Type-C.** La propuesta declara `power-role = "source"`, `data-role = "dual"` y un source PDO fijo de 5 V/3 A. El DTB distribuido declara `power-role = "dual"`, `data-role = "dual"`, además de source PDOs y sink PDOs. Es una diferencia funcional relevante en la política de rol de alimentación, no una prueba por sí sola de error: hace falta revisar el binding y el código/versión del controlador PM8150B Type-C que acompaña al kernel para determinar si el DTB distribuido soporta realmente ambos roles.
+3. **Goodix.** La propuesta upstream sólo documenta el dispositivo mediante comentario; el DTB distribuido añade propiedades activas. Esto puede ser una ampliación downstream y no constituye por sí misma una regresión.
+
+### Evaluación
+
+El DTB distribuido comparte una base sustancial con la propuesta Raphael, y la configuración USB High-Speed-only coincide explícitamente. No es una copia textual exacta: al menos el case del path del firmware Adreno y la política `power-role` Type-C difieren. Estas dos diferencias deben quedar abiertas como comprobaciones de compatibilidad/procedencia, sin etiquetarlas como defectos confirmados.
+
+Fuente primaria: https://lkml.iu.edu/hypermail/linux/kernel/2510.2/08987.html (especialmente descripción inicial de funciones, nodos GPU/panel, Type-C y DWC3). La propuesta tiene fecha 22-10-2025; no demuestra que el paquete kernel 7.2 se construyera desde ese parche ni que lo integre sin cambios.
+
+No se instaló ningún paquete Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
