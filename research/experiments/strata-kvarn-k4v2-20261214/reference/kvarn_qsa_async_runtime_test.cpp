@@ -101,7 +101,7 @@ static void test_visibility_and_reader_lifetime() {
 static void test_abort_and_global_drain() {
     RuntimeCoordinator c;
     const auto k = c.begin_encode(0, 0, 1);
-    throws([&] { (void)c.try_begin_maintenance(); });
+    CHECK(!c.try_begin_maintenance().active());
     c.abort(k);
     CHECK(c.inflight_operations() == 0);
     auto m = c.try_begin_maintenance();
