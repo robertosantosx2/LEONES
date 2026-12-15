@@ -14,7 +14,7 @@ namespace leones::kvarn::qsa::async_runtime {
 
 enum class Stage : std::uint8_t {
     encoding, encoded, canonical_published, refilling, resident_refilled,
-    page_table_visible, attention_reading, attention_done, released, failed
+    page_table_visible, attention_reading, attention_done, released, refill_failed, failed
 };
 
 struct OperationKey {
@@ -94,8 +94,16 @@ public:
 
     void refill_done(const OperationKey& key, bool success = true) {
         auto& op = require(key, Stage::refilling);
-        if (!success) { op.stage = Stage::failed; --inflight_; return; }
+        if (!success) { op.stage = Stage::refill_failed; --inflight_; return; }
         op.stage = Stage::resident_refilled;
+    }
+
+    // Retry a failed lane refill from the already-published canonical generation.
+    void retry_refill(const OperationKey& key) {
+        auto& op = require(key, Stage::refill_failed);
+        check_open();
+        op.stage = Stage::refilling;
+        ++inflight_;
     }
 
     // This is the only transition that makes the candidate page-table mapping readable.
@@ -133,13 +141,8 @@ public:
     void abort(const OperationKey& key) {
         auto it = operations_.find(key);
         if (it == operations_.end()) throw std::out_of_range("unknown async operation");
-        if (it->second.stage == Stage::page_table_visible ||
-            it->second.stage == Stage::attention_reading ||
-            it->second.stage == Stage::attention_done ||
-            it->second.stage == Stage::released)
-            throw std::logic_error("cannot abort an operation after attention became visible");
-        if (it->second.stage == Stage::failed || it->second.stage == Stage::released)
-            throw std::logic_error("operation is already retired");
+        if (it->second.stage != Stage::encoding && it->second.stage != Stage::encoded)
+            throw std::logic_error("abort is only safe before canonical publication");
         it->second.stage = Stage::failed;
         if (inflight_ == 0) throw std::logic_error("in-flight count underflow");
         --inflight_;
