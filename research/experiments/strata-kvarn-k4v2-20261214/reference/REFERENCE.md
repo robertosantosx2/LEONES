@@ -347,3 +347,19 @@ cross-thread reader synchronization, CUDA visibility guarantees, or a lease
 that protects a tile pointer from concurrent replacement. The resource owner
 must outlive every view and reader, and can be released only after the external
 GPU/DMA drain. CTest target: `kvarn_qsa_pinned_canonical_store`.
+
+
+## Pinned canonical reader quiescence — 2026-12-15
+
+`kvarn_qsa_pinned_reader_quiescence.hpp` wraps the pinned-backed canonical
+store with a mutex-protected lease manager. A read lease pins one
+(layer,tile,generation); replacement of that tile is refused until its final
+reader releases, while unrelated layers/tiles remain independently writable.
+A global maintenance lease succeeds only at zero readers and blocks all new
+reads/publications for its full lifetime.
+
+This is a host synchronization model around CPU-visible mapped storage. It
+does not synchronize CUDA streams, GPU readers or DMA and must not be used as
+a substitute for the runtime event/fence protocol. The resource owner must
+outlive the store and every lease. CTest target:
+`kvarn_qsa_pinned_reader_quiescence`.
