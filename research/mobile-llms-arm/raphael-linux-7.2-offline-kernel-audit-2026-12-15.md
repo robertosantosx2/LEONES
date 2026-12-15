@@ -575,3 +575,97 @@ No es correcto resumir el resultado como “DTB inválido” sin matices, pero t
 La siguiente comprobación offline debe comparar los bloques DTS completos y los bindings/drivers del árbol exacto que produjo el DEB. Priorizar UFS, pinctrl, PMIC SDAM/charger y ADSP/APR. Sólo después de esa correlación se podrá distinguir con confianza entre divergencia legítima de versión y defecto de descripción.
 
 No se corrigió ni reescribió el DTB. No se instaló ningún DEB Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
+
+
+## 17. Correlación downstream: trazabilidad del build v7.2 y contraste UFS/pinctrl con v7.3
+
+**Fecha de consulta:** 2026-12-16. Esta sección separa la procedencia demostrable del build v7.2 de la comparación técnica con la rama downstream posterior disponible.
+
+### 17.1. El build v7.2 queda identificado a nivel de workflow
+
+El Release `kernel-v7.2` de `GengWei1997/kernel-deb` declara build ID `37803614686-73` y fecha de construcción 2026-10-09 00:24:47 (Asia/Shanghai). El identificador corresponde al workflow run:
+
+- https://github.com/GengWei1997/kernel-deb/actions/runs/37803614686
+- Run ID: `37803614686`, run number `73`, branch de `kernel-deb`: `7.2`.
+- Commit del repositorio de build: `a6e6428f39d8ac2a6d39c6a9c6b240eae7587090`.
+- Resultado del job: `success`; runner: `ubuntu-24.04-arm`.
+
+El workflow de ese commit ejecuta explícitamente:
+
+```bash
+sudo bash raphael-kernel_build.sh 7.2
+```
+
+El script `raphael-kernel_build.sh` en ese mismo commit contiene:
+
+```bash
+git clone https://github.com/GengWei1997/linux.git --branch raphael-$1 --depth 1 linux
+```
+
+Por tanto, el build v7.2 solicitó la rama `raphael-7.2` del repositorio `GengWei1997/linux`, con clon superficial (`--depth 1`). La configuración se copia como `raphael.config` y se aplica a `defconfig` antes de `deb-pkg`.
+
+Fuentes reproducibles:
+- Workflow: https://github.com/GengWei1997/kernel-deb/blob/a6e6428f39d8ac2a6d39c6a9c6b240eae7587090/.github/workflows/%E7%BC%96%E8%AF%91kernel.yml
+- Script: https://github.com/GengWei1997/kernel-deb/blob/a6e6428f39d8ac2a6d39c6a9c6b240eae7587090/raphael-kernel_build.sh
+- Release: https://github.com/GengWei1997/kernel-deb/releases/tag/kernel-v7.2
+
+### 17.2. Limitación actual de trazabilidad del commit fuente v7.2
+
+En la consulta actual de referencias GitHub de `GengWei1997/linux` sólo aparecen las ramas `master` y `raphael-v7.3.0`. La referencia `raphael-7.2` solicitada por el script del build histórico ya no está publicada y la API de GitHub no resuelve esa rama. El identificador de versión del DEB auditado (`7.2.0-gbcea8a2fbf62-1`) incluye el sufijo corto `bcea8a2fbf62`, pero la consulta de ese prefijo como commit en el repositorio actual tampoco resuelve un objeto.
+
+**Conclusión de procedencia:** se ha identificado inequívocamente qué rama y repositorio pidió el workflow histórico, pero no se ha recuperado el commit completo ni el árbol exacto de esa rama. No es correcto afirmar que la rama actual v7.3 sea la fuente exacta del DEB v7.2. El estado de trazabilidad del source commit v7.2 queda como **no recuperado desde las referencias públicas actuales**.
+
+### 17.3. UFS: el árbol downstream v7.3 contiene la forma completa que exige el binding
+
+La rama publicada actualmente `raphael-v7.3.0`, HEAD `8611da353242a435dacb39444c8d5912eac1d27b`, contiene:
+
+- `arch/arm64/boot/dts/qcom/sm8150.dtsi`: nodo `ufs_mem_hc` compatible con `qcom,sm8150-ufshc`, dos entradas `reg`, `reg-names = "std", "ice"`, nueve `clock-names` y nueve `clocks`.
+- `arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts`: habilita `&ufs_mem_hc`, conecta VCC/VCCQ/VCCQ2, mantiene reset GPIO 175 y declara `qcom,no-runtime-pm`.
+- El binding `Documentation/devicetree/bindings/ufs/qcom,ufs.yaml` de esa rama exige para SM8150 nueve clocks, nueve nombres, al menos dos registros, dos nombres de registro y `reg-names`.
+
+Referencias fijadas a la rama/HEAD consultada:
+- DTS SoC: https://github.com/GengWei1997/linux/blob/8611da353242a435dacb39444c8d5912eac1d27b/arch/arm64/boot/dts/qcom/sm8150.dtsi
+- DTS Raphael: https://github.com/GengWei1997/linux/blob/8611da353242a435dacb39444c8d5912eac1d27b/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
+- Binding UFS: https://github.com/GengWei1997/linux/blob/8611da353242a435dacb39444c8d5912eac1d27b/Documentation/devicetree/bindings/ufs/qcom,ufs.yaml
+
+La rama v7.3 actual, por tanto, presenta un nodo UFS completo respecto a esas cardinalidades. Esto es un contraste favorable con el error de cardinalidad del DTB v7.2, pero **no demuestra por sí solo que el error v7.2 se haya corregido entre versiones**: falta el árbol exacto `raphael-7.2` y no se ha ejecutado el validador sobre el DTB v7.3.
+
+La propia descripción Raphael v7.3 documenta una limitación adicional: el autor indica que el dispositivo UFS pierde funcionalidad cuando el PHY QMP se apaga durante runtime PM; por ello mantiene clock gating, clock scaling y runtime autosuspend desactivados hasta que el PHY pueda recalibrarse en cada encendido. Es una nota de ingeniería del árbol downstream, no una prueba independiente ni una validación sobre nuestro dispositivo.
+
+### 17.4. Pinctrl: dos causas diferentes en la comparación disponible
+
+En el DTS Raphael v7.3 consultado, las propiedades `tp_active`, `tp_int_suspend` y `tp_reset_suspend` que aparecían en el registro v7.2 ya no aparecen en el bloque `&tlmm` de esa rama. No puede afirmarse que se eliminaran como corrección específica sin recuperar el commit v7.2 y su historial.
+
+Sí se observa que el grupo `wcd-intr-default-state` conserva:
+
+```dts
+pins = "gpio123";
+function = "gpio";
+drive-strength = <2>;
+bias-pull-down;
+input-enable;
+```
+
+El binding compartido `pinctrl/qcom,tlmm-common.yaml` declara expresamente `input-enable: false`, porque el estado de entrada es el comportamiento predeterminado y no debe codificarse como propiedad activa en ese esquema.
+
+Referencias:
+- DTS Raphael: https://github.com/GengWei1997/linux/blob/8611da353242a435dacb39444c8d5912eac1d27b/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
+- Binding TLMM común: https://github.com/GengWei1997/linux/blob/8611da353242a435dacb39444c8d5912eac1d27b/Documentation/devicetree/bindings/pinctrl/qcom,tlmm-common.yaml
+- Binding SM8150: https://github.com/GengWei1997/linux/blob/8611da353242a435dacb39444c8d5912eac1d27b/Documentation/devicetree/bindings/pinctrl/qcom,sm8150-pinctrl.yaml
+
+**Resultado:** la discrepancia `input-enable` no parece ser simplemente un desfase histórico de v7.2: persiste en la rama downstream v7.3 consultada frente al binding común que acompaña a esa misma rama. Es una incompatibilidad de esquema concreta; el significado eléctrico pretendido (entrada por defecto) puede conservarse omitiendo la propiedad, pero no se modifica el DTS distribuido ni se propone un parche sin comprobar el árbol exacto del build y ejecutar validación.
+
+### 17.5. Estado de correlación
+
+| Hallazgo v7.2 | Evidencia downstream v7.3 | Estado |
+|---|---|---|
+| UFS: cardinalidad de recursos | DTS base declara 2 reg + 2 reg-names y 9 clocks/nombres, como exige el binding | Contraste favorable; corrección entre versiones no demostrada |
+| UFS runtime/PHY | Raphael v7.3 desactiva runtime PM por un problema documentado de recuperación del PHY | Riesgo técnico explícito en el árbol posterior |
+| Pinctrl `tp_*` | No aparecen en el bloque TLMM de Raphael v7.3 | Ausencia observada; causa/historial no demostrado |
+| Pinctrl `input-enable` | Persiste en WCD interrupt state, mientras TLMM common lo declara falso | Incompatibilidad de esquema que persiste en v7.3 |
+
+### 17.6. Siguiente paso seguro
+
+Para cerrar la correlación v7.2 se necesita recuperar una copia verificable de la fuente exacta solicitada por el build histórico (`GengWei1997/linux`, rama `raphael-7.2`, commit indicado por el build). Las referencias públicas actuales no bastan. Si el usuario conserva una copia local del repositorio clonado por el workflow, un bundle Git o el árbol fuente usado para generar el DEB, se podrá validar su HEAD y comparar directamente UFS/pinctrl.
+
+Hasta entonces, usar v7.3 como contraste, no como sustituto. No se ha modificado ningún DTS/DTB, no se instaló ningún paquete Raphael, no se montó ni ejecutó rootfs y el teléfono no se modificó.
