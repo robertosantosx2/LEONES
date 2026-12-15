@@ -98,11 +98,11 @@ int main() {
     const cudaError_t map_flags = cudaSetDeviceFlags(cudaDeviceMapHost);
     if (map_flags != cudaSuccess && map_flags != cudaErrorSetOnActiveProcess) {
         if (map_flags == cudaErrorNoDevice) {
-            std::cout << "KVarN CUDA pinned tile runtime: SKIP (no CUDA device)\\n";
+            std::cout << "KVarN CUDA pinned tile runtime: SKIP (no CUDA device)\n";
             return 77;
         }
         std::cerr << "Unable to enable mapped host memory: "
-                  << cudaGetErrorString(map_flags) << '\\n';
+                  << cudaGetErrorString(map_flags) << '\n';
         return 1;
     }
 
