@@ -106,6 +106,8 @@ public:
     // becomes visible. This is a host contract, not a claim about CUDA streams.
     std::size_t accept_pending(const LayerEncoder& encode) {
         if (maintenance_) throw std::logic_error("session maintenance blocks append");
+        if (active_readers_ != 0)
+            throw std::logic_error("active QSA readers block canonical publication");
         if (!encode && !pending_.empty()) throw std::invalid_argument("missing layer encoder");
         if (pending_.size() > std::numeric_limits<std::size_t>::max() - accepted_tokens_ ||
             pending_.size() > std::numeric_limits<std::size_t>::max() - tail_.size())
@@ -118,6 +120,8 @@ public:
             throw std::overflow_error("tile count overflow");
 
         struct Prepared { std::size_t layer; std::size_t tile; Record bytes; };
+        if (completed > std::numeric_limits<std::size_t>::max() / kLayers)
+            throw std::overflow_error("prepared layer/tile count overflow");
         std::vector<Prepared> prepared;
         prepared.reserve(completed * kLayers);
         std::size_t offset = 0;
@@ -278,6 +282,8 @@ public:
         if (!maintenance_) throw std::logic_error("prefix restore requires maintenance lease");
         if (requested_tokens > snapshot.accepted_tokens) return false;
         if (snapshot.tail.size() >= kGroupTokens ||
+            snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kGroupTokens ||
+            snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kAggregateTileBytes ||
             snapshot.accepted_tokens != snapshot.complete_tiles * kGroupTokens + snapshot.tail.size() ||
             snapshot.aggregate_records.size() != snapshot.complete_tiles * kAggregateTileBytes)
             return false;
