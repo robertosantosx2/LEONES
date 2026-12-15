@@ -97,6 +97,26 @@ The integrated test should add a session coordinator over ten independent layer 
 
 Until that coordinator exists and passes GCC/Clang CI, do not claim end-to-end session lifecycle composition is validated.
 
+## Implementation follow-up
+
+The host-only ten-layer composition model is now implemented in
+`research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_qsa_session_lifecycle.hpp`
+with CTest coverage in `kvarn_qsa_session_lifecycle_test.cpp` and target
+`kvarn_qsa_session_lifecycle`.
+
+The model prepares all affected layer/tile records before committing any of
+them, uses independent per-layer generations and resident-page maps, tracks
+global read leases, gates snapshot/restore with exclusive maintenance, and
+serializes aggregate records in [tile][layer] order. Prefix restore requires
+per-layer decoding when the requested boundary cuts through a packed tile.
+The late-layer failure test verifies rollback across all ten layers and retry.
+
+This implementation is still a proposed host contract. It does not establish
+a corresponding ten-stream CUDA commit primitive in Strata. The per-layer
+ConversationKv adapter remains a separate 65,536-byte-per-layer format
+boundary; this model's aggregate 655,360-byte tile is not wired into the
+existing adapter ABI.
+
 ## Explicit non-claims
 
 This audit does not establish Strata runtime compatibility, ten-stream atomic publication, actual CUDA event ordering, pinned-host allocation lifetime, graph-capture safety, actual ConversationKv ABI compatibility, concurrent GPU reader quiescence, MTP/DFlash integration, Radix CoW integration, model quality or performance.
