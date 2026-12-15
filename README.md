@@ -71,6 +71,7 @@ La directiva es transversal a la raíz de LEONES y sus subproyectos. Su adopció
 
 - [Documentación](docs/subprojects/Mobile-LLMs-ARM/README.md) · [Roadmap](docs/subprojects/Mobile-LLMs-ARM/ROADMAP.md) · [Feed JSON](web/data/mobile-llms-arm.json) · [Fuentes](research/mobile-llms-arm/sources.json).
 - **Plataforma móvil de referencia:** [Xiaomi Mi 9T Pro — 6 GB RAM, octa-core hasta 2,84 GHz (datos comunicados; pendiente caracterización)](hardware/XIAOMI-MI-9T-PRO-6GB.md).
+- **Plataforma experimental secundaria:** [Samsung Galaxy S6 Edge+ SM-G928F — Exynos 7420, campaña Android/Linux/LLM (inventario físico pendiente)](hardware/SAMSUNG-GALAXY-S6-EDGE-PLUS.md) · [plan de campaña](docs/subprojects/Mobile-LLMs-ARM/devices/SAMSUNG-GALAXY-S6-EDGE-PLUS-PLAN.md).
 - Prospección diaria de GitHub y Reddit integrada en [Daily Atlas Prospection](.github/workflows/daily-prospection.yml); X mantiene búsquedas directas hasta disponer de API autorizada.
 - Descubierto no significa aprobado ni medido. Las pruebas físicas requieren protocolo y evidencia.
 
