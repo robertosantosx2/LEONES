@@ -39,7 +39,7 @@ bash scripts/run_kvarn_cuda_qsa_pinned_runtime.sh
 Expected final line:
 
 ```
-KVarN CUDA pinned tile runtime: PASS; bytes=65536; checksum=<deterministic value>
+KVarN CUDA pinned tile runtime: PASS; bytes=65536; checksum=8355840
 ```
 
 The script compiles for `sm_86` and runs the test. This is the first hardware gate for the event/lease composition. It validates mapped allocation, device alias reads, cross-stream event ordering, page-table publication ordering, attention completion, cancellation drain, and lease release; it does not validate production Strata integration, graph capture, concurrency under multiple requests, model quality, or performance.
