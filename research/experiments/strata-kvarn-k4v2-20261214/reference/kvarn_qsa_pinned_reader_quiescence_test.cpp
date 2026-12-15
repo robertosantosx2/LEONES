@@ -140,7 +140,10 @@ static void test_atomic_publish_and_reader_acquisition() {
         CHECK(store.try_publish(3, 1, second_record)); // other tile is independent
 
         const auto leased_view = store.read(first->lease);
+        const auto device_view = store.device_read(first->lease);
         CHECK(leased_view.generation == first->view.generation);
+        CHECK(device_view.generation == first->view.generation);
+        CHECK(device_view.data == leased_view.data); // fake backend maps CPU/device aliases identically
         first.reset(); // lease remains held for the complete asynchronous read lifetime
         CHECK(store.active_readers(3, 0) == 0);
 

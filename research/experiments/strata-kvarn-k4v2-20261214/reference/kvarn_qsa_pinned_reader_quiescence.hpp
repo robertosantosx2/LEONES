@@ -177,6 +177,19 @@ public:
         return view;
     }
 
+    CanonicalDeviceTileView device_read(const ReadLease& lease) const {
+        if (lease.owner_ != this || !lease.active())
+            throw std::invalid_argument("foreign or inactive pinned KVarN read lease");
+        std::lock_guard<std::mutex> lock(mutex_);
+        const auto it = readers_.find({lease.layer_, lease.tile_});
+        if (it == readers_.end() || it->second == 0)
+            throw std::logic_error("pinned KVarN reader lease is no longer active");
+        const auto view = store_.layer(lease.layer_).tile_device(lease.tile_);
+        if (view.generation != lease.generation_)
+            throw std::logic_error("pinned KVarN device generation changed while leased");
+        return view;
+    }
+
     MaintenanceLease try_begin_maintenance() {
         std::lock_guard<std::mutex> lock(mutex_);
         if (maintenance_active_ || active_readers_ != 0) return MaintenanceLease{};
