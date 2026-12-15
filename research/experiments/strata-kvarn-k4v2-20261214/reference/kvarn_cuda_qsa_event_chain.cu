@@ -119,9 +119,15 @@ cudaError_t QsaEventChain::synchronize_attention_done() {
 
 cudaError_t QsaEventChain::drain() {
     if (!initialized_) return cudaErrorInvalidResourceHandle;
+    // Prefer the furthest downstream stream that has already accepted a wait.
+    // This also drains work submitted after that wait if recording its completion
+    // event failed or cancellation arrived between launch and event record.
     if (attention_recorded_) return cudaEventSynchronize(attention_done_);
+    if (page_table_wait_queued_) return cudaStreamSynchronize(attention_stream_);
     if (page_table_recorded_) return cudaEventSynchronize(page_table_visible_);
+    if (refill_wait_queued_) return cudaStreamSynchronize(page_table_stream_);
     if (refill_recorded_) return cudaEventSynchronize(refill_done_);
+    if (canonical_wait_queued_) return cudaStreamSynchronize(refill_stream_);
     if (canonical_recorded_) return cudaEventSynchronize(canonical_published_);
     if (encode_recorded_) return cudaEventSynchronize(encode_done_);
     return cudaSuccess;
