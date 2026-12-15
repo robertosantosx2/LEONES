@@ -123,9 +123,10 @@ static void test_aggregate_layout_and_layer_residency() {
     m.end_maintenance();
     // A speculative FP16 staging view for tile 2 must disappear when all
     // ten layer records for that tile are atomically published.
+    append(m, 256, 127);
     for (std::size_t layer = 0; layer < kLayers; ++layer)
         m.cache_staging_lane(layer, 2, 3, Record(8, static_cast<std::uint8_t>(layer)));
-    append(m, 256, 128);
+    append(m, 383, 1);
     for (std::size_t layer = 0; layer < kLayers; ++layer)
         assert(m.resident_pages(layer, 2) == 0);
 }
