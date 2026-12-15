@@ -18,6 +18,8 @@ Los subproyectos amplían LEONES sin convertirlos en dependencias obligatorias d
 | nvdriver | driver NVIDIA experimental para Linux (kernel-space, Rust/C) | [`nvdriver/README.md`](nvdriver/README.md) · [upstream](https://github.com/QuixiAI/nvdriver) | Submódulo fijado a `4472b75`; investigación documental; sin build, instalación ni validación física LEONES |
 | Inference Optimization | corpus de técnicas de optimización de inferencia (kernels, cuantización, caché, speculative decoding, scheduling, serving y medición) | [`inference-optimization/README.md`](inference-optimization/README.md) · [upstream](https://github.com/lxe/inference-optimization) | Submódulo fijado a `2a7b6faac1f2`; fuente externa CC0 para contenido original, avisos de terceros preservados; solo referencia documental, no runtime ni evidencia LEONES |
 
+| Mobile-LLMs-ARM | investigación de LLMs y runtimes en Android/Linux ARM; campañas por dispositivo | [README](Mobile-LLMs-ARM/README.md) · [roadmap](Mobile-LLMs-ARM/ROADMAP.md) | Xiaomi Mi 9T Pro como referencia; Samsung Galaxy A30s en investigación documental, inventario físico pendiente |
+
 ### Piezas relacionadas
 
 - [`INTEGRATION_MATRIX.md`](INTEGRATION_MATRIX.md) — matriz global de subproyectos e integraciones.
