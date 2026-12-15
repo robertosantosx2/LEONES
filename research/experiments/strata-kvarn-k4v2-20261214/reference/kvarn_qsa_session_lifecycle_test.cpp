@@ -173,6 +173,23 @@ static void test_snapshot_restore_and_prefix_boundaries() {
         restored.end_maintenance();
     }
 
+    SessionLifecycleModel prefix_failure;
+    append(prefix_failure, 0, 128);
+    CHECK(prefix_failure.begin_maintenance());
+    const bool prefix_ok = prefix_failure.restore_prefix(
+        snap, 129,
+        [](std::size_t layer, const Record&, std::size_t leading, Record& fp16) {
+            if (layer == kLayers - 1) return false;
+            fp16.assign(leading * kFp16BytesPerTokenPerLayer,
+                        static_cast<std::uint8_t>(layer));
+            return true;
+        });
+    CHECK(!prefix_ok);
+    CHECK(prefix_failure.accepted_tokens() == 128);
+    CHECK(prefix_failure.complete_tiles() == 1);
+    CHECK(prefix_failure.generation(0, 0) == 1);
+    prefix_failure.end_maintenance();
+
     SessionLifecycleModel target;
     append(target, 0, 128);
     const auto before = target.accepted_tokens();
