@@ -88,31 +88,33 @@ Fuente: https://lkml.iu.edu/hypermail/linux/kernel/2510.2/08987.html
 
 La coincidencia del nombre del DTB del paquete, firmware Adreno y configuración DRM/DSI con esa propuesta refuerza que el conjunto está preparado específicamente para Raphael. Sin embargo, todavía no se ha descompilado el DTB del DEB ni comparado su contenido con el parche upstream. Tampoco se ha probado que el parche esté integrado exactamente en el kernel distribuido. La propuesta DTS es una referencia técnica, no evidencia de funcionamiento del binario.
 
-## 6. Extracción del DTB — resultado MSI
+## 6. Extracción y validación de formato del DTB
 
 El DTB se extrajo directamente del archivo de sistema del DEB mediante `dpkg-deb --fsys-tarfile | tar -xOf`, sin instalar el paquete.
 
 - Ruta local: `inspection/sm8150-xiaomi-raphael.dtb`
 - Tamaño: 108,440 bytes.
 - SHA-256 local: `ecb34b114ed942cb951ea69ae6a52dc4dc92b1468ecb2376ddc47c7b11c27565`
-- Extracción: completada y tamaño coherente con el inventario del paquete.
-- Herramienta `dtc`: no encontrada en PATH (`command -v dtc` no devolvió ruta).
+- `file` identifica el artefacto como: Device Tree Blob, version 17, size 108440, boot CPU 0, string block 4968 bytes y structure block 103416 bytes.
+- No se encuentran en PATH `dtc`, `fdtdump`, `fdtget` ni `fdtput`.
+- `dpkg -l device-tree-compiler` no muestra el paquete instalado.
 
-El hash registra la identidad del DTB extraído para futuras comparaciones. **Todavía no se ha decodificado ni inspeccionado su árbol de nodos**; por tanto, no atribuirle aún los compatibles, nodos GPU/GMU, panel, Goodix o USB de la propuesta upstream. La correlación descrita en la sección anterior sigue siendo indirecta hasta realizar la descompilación.
+La identificación por `file` confirma que el blob tiene una cabecera reconocible de DTB/FDT versión 17 y tamaños internos coherentes con el tamaño total. **No equivale a validar semánticamente el árbol ni sus nodos.** El DTB aún no se ha descompilado.
 
-Siguiente paso: comprobar si el MSI ya dispone de utilidades alternativas (`fdtdump`, `fdtget`, `file`) antes de instalar herramientas. Si no existen, decidir si se instala únicamente el paquete de herramientas Device Tree Compiler desde los repositorios Ubuntu configurados, verificando antes el espacio y el origen del paquete. No ejecutar el contenido del DTB.
+Antes de instalar herramientas, el siguiente paso será consultar `apt-cache policy device-tree-compiler` y el espacio disponible. Si el paquete procede de los repositorios Ubuntu configurados y el impacto es pequeño, se podrá instalar únicamente el decodificador en el MSI. No se instalará nada en el teléfono ni dentro del rootfs Debian.
 
 ## 7. Evaluación y próximos pasos
 
-**Conclusión:** el conjunto Debian Server/kernel/firmware 7.2 ha pasado la verificación de hashes y una inspección estática inicial razonablemente positiva. Es un candidato válido para continuar la auditoría offline, no para instalación ni arranque físico.
+**Conclusión:** el conjunto Debian Server/kernel/firmware 7.2 ha pasado la verificación de hashes y una inspección estática inicial razonablemente positiva. El DTB extraído está identificado como FDT versión 17, pero sus nodos aún no se han inspeccionado. Es un candidato válido para continuar la auditoría offline, no para instalación ni arranque físico.
 
 Siguientes tareas documentales/offline:
 
-1. Decodificar el DTB extraído con una herramienta disponible o instalar de forma controlada `device-tree-compiler` tras comprobar procedencia y espacio.
-2. Inspeccionar nodos `gpu`, `gmu`, `mdss`, DSI/panel, Goodix, USB controller/PHY/role-switch y clocks/power domains.
-3. Revisar aliases/dependencias de los módulos Goodix y controladores relevantes.
-4. Comparar el DTB descompilado con la propuesta upstream, distinguiendo coincidencias de diferencias.
-5. Añadir los resultados al dossier y mantener los estados de compatibilidad/funcionalidad como no demostrados.
+1. Consultar procedencia/candidato del paquete `device-tree-compiler` y espacio libre local.
+2. Decodificar el DTB sin ejecutar su contenido.
+3. Inspeccionar nodos `gpu`, `gmu`, `mdss`, DSI/panel, Goodix, USB controller/PHY/role-switch y clocks/power domains.
+4. Revisar aliases/dependencias de los módulos Goodix y controladores relevantes.
+5. Comparar el DTB descompilado con la propuesta upstream, distinguiendo coincidencias de diferencias.
+6. Añadir los resultados al dossier y mantener los estados de compatibilidad/funcionalidad como no demostrados.
 
 No extraer todavía el rootfs de 3 GiB ni ejecutar chroot, scripts, hooks o binarios. No desbloquear bootloader, no escribir particiones y no arrancar el teléfono. El plan vigente Android sin root continúa siendo la autoridad.
 
