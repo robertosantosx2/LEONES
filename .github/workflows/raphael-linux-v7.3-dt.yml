@@ -34,7 +34,7 @@ jobs:
           actual="$(git -C kernel rev-parse HEAD)"
           expected="8611da353242a435dacb39444c8d5912eac1d27b"
           test "$actual" = "$expected"
-          printf 'RAPHAEL_SOURCE_SHA=%s\\n' "$actual" | tee kernel-source.txt
+          printf 'RAPHAEL_SOURCE_SHA=%s\n' "$actual" | tee kernel-source.txt
 
       - name: Rebase Raphael patch stack onto stable v7.3.9
         shell: bash
@@ -72,7 +72,7 @@ jobs:
                [ "$conflicts" != "arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts" ]; then
               echo "Unexpected stable rebase conflict at $current"
               git -C kernel status --short
-              printf '%s\\n' "$conflicts"
+              printf '%s\n' "$conflicts"
               exit 1
             fi
             git -C kernel checkout --ours -- arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
@@ -96,8 +96,8 @@ jobs:
            * for at runtime.
            */
           &remoteproc_adsp {
-          \\tfirmware-name = "qcom/sm8150/Xiaomi/raphael/adsp.mbn";
-          \\tstatus = "okay";
+          \tfirmware-name = "qcom/sm8150/Xiaomi/raphael/adsp.mbn";
+          \tstatus = "okay";
           };"""
           s = s[:start] + replacement + s[end:]
           slpi = s.index("&remoteproc_slpi {")
