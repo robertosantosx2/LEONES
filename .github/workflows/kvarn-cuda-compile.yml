@@ -5,6 +5,7 @@ on:
     paths:
       - research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_*.cu
       - research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_e2e_fixture.py
       - .github/workflows/kvarn-cuda-compile.yml
   push:
     branches:
@@ -29,6 +30,19 @@ jobs:
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
             -c research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_fwht.cu \
             -o /tmp/kvarn_cuda_fwht.o
+      - name: Compile and link CUDA end-to-end parity harness
+        run: |
+          nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_fwht.cu \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_sinkhorn.cu \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_k4v2_pack.cu \
+            research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_e2e_parity.cu \
+            -o /tmp/kvarn_cuda_e2e_parity
+      - name: Compile standalone CUDA Sinkhorn kernel
+        run: |
+          nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
+            -c research/experiments/strata-kvarn-k4v2-20261214/reference/kvarn_cuda_sinkhorn.cu \
+            -o /tmp/kvarn_cuda_sinkhorn.o
       - name: Compile and link CUDA K4V2 packer parity harness
         run: |
           nvcc -std=c++17 -Xcompiler=-Wall,-Wextra,-Wconversion \
@@ -51,3 +65,4 @@ jobs:
         run: |
           python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_parity_fixture.py
           python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_pack_fixture.py
+          python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/prepare_cuda_e2e_fixture.py
