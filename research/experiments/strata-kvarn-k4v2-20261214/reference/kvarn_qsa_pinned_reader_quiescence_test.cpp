@@ -119,10 +119,73 @@ static void test_lease_generation_and_owner_validation() {
     resources.release_after_external_drain();
 }
 
+
+static void test_atomic_publish_and_reader_acquisition() {
+    SessionResources resources;
+    CanonicalGeometry geometry;
+    CHECK(resources.create(geometry, 2, fake_ops(), Preference::host_alloc_only));
+    {
+        QuiescentCanonicalStore store(resources);
+        const std::vector<std::uint8_t> first_record(65536, 0x41);
+        const std::vector<std::uint8_t> second_record(65536, 0x42);
+
+        auto first = store.try_publish_and_begin_read(3, 0, first_record);
+        CHECK(first.has_value());
+        CHECK(first->lease.active());
+        CHECK(first->lease.layer() == 3 && first->lease.tile() == 0);
+        CHECK(first->view.generation == 1 && first->view.data[0] == 0x41);
+        CHECK(store.active_readers(3, 0) == 1);
+        CHECK(!store.try_publish(3, 0, second_record));
+        CHECK(!store.try_publish_and_begin_read(3, 0, second_record));
+        CHECK(store.try_publish(3, 1, second_record)); // other tile is independent
+
+        const auto leased_view = store.read(first->lease);
+        CHECK(leased_view.generation == first->view.generation);
+        first.reset(); // lease remains held for the complete asynchronous read lifetime
+        CHECK(store.active_readers(3, 0) == 0);
+
+        auto second = store.try_publish_and_begin_read(3, 0, second_record);
+        CHECK(second.has_value());
+        CHECK(second->view.generation == 2 && second->view.data[0] == 0x42);
+        second.reset();
+        CHECK(store.active_readers_total() == 0);
+    }
+    resources.release_after_external_drain();
+}
+
+static void test_atomic_publish_respects_maintenance_and_failure() {
+    SessionResources resources;
+    CanonicalGeometry geometry;
+    CHECK(resources.create(geometry, 1, fake_ops(), Preference::host_alloc_only));
+    {
+        QuiescentCanonicalStore store(resources);
+        const std::vector<std::uint8_t> record(65536, 0x51);
+        const std::vector<std::uint8_t> invalid(17, 0x52);
+        auto maintenance = store.try_begin_maintenance();
+        CHECK(maintenance.active());
+        CHECK(!store.try_publish_and_begin_read(0, 0, record).has_value());
+        maintenance.release();
+
+        bool rejected = false;
+        try { (void)store.try_publish_and_begin_read(0, 0, invalid); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        CHECK(rejected);
+        CHECK(store.active_readers_total() == 0);
+
+        auto published = store.try_publish_and_begin_read(0, 0, record);
+        CHECK(published.has_value());
+        CHECK(published->view.generation == 1);
+        published.reset();
+    }
+    resources.release_after_external_drain();
+}
+
 int main() {
     test_tile_scoped_readers_and_generation_visibility();
     test_global_maintenance_blocks_all_layers();
     test_lease_generation_and_owner_validation();
+    test_atomic_publish_and_reader_acquisition();
+    test_atomic_publish_respects_maintenance_and_failure();
     std::cout << "KVarN pinned canonical reader quiescence: PASS\n";
     return 0;
 }
