@@ -190,3 +190,11 @@ The fork branch `research/kvarn-runtime-integration-20261216` exists at the audi
 The 128-token-to-32-page mapping is confirmed. The primary blocker is a transactional model-level publication and reader-quiescence protocol across incremental writes, speculative accepted-prefix commits, page eviction/refill, graph replay, snapshots and session teardown. Geometry must also be gated against the actual loaded model; q4_lite is synthetic and the reference currently assumes ten QSA layers. Production runtime code must not start until these contracts are explicit and testable.
 
 **Evidence classification:** SOURCE-AUDITED. No runtime code changed. No build, model-quality, throughput or end-to-end memory result is claimed.
+
+## 12. Hosted fork validation dispatch (2026-12-16)
+
+The current-upstream source audit was updated after merging two LEONES CI control-plane workflows into main:
+- `.github/workflows/strata-coldstore-port-check.yml` checks the current-main Strata fork ColdStore port (branch `research/coldstore-native-offset-safety-20261216`), building the CPU-check target set and running the two native ColdStore regressions.
+- `.github/workflows/strata-adaptive-dma-check.yml` checks the fork Adaptive DMA implementation branch (PR #12 head `research/adaptive-gguf-mmap-impl-20261214`), rejecting CPU/SYCL/HIP configurations and compiling CUDA 13.0 SM86 plus `dma_batch_parity`.
+
+This commit is the branch/path trigger for those workflows. Their results are separate evidence and must be recorded in their respective execution issues; this source audit remains SOURCE-AUDITED only.
