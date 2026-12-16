@@ -365,6 +365,8 @@ outlive the store and every lease. CTest target:
 `kvarn_qsa_pinned_reader_quiescence`.
 
 
+CI note: `kvarn-reference.yml` is published on `main` and its pull-request path filter now runs only when files under this reference tree change. Workflow-only PRs no longer attempt to build this tree against a base branch that does not contain it.
+
 ## Geometry-sized host lifecycle and model commit contracts — 2026-12-16
 
 The host reference now separates the q4_lite ten-layer fixture from the selected QSA layer count:
