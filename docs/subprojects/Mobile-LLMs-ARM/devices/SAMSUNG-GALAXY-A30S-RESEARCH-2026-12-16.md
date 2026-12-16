@@ -1,8 +1,8 @@
 # Samsung Galaxy A30s — expediente de investigación móvil (2026-12-16)
 
 **Proyecto padre:** [Mobile-LLMs-ARM](../README.md)  
-**Estado:** investigación documental archivada; identificación física y validación pendientes.  
-**Clasificación de evidencia:** `source_verified` para referencias documentales; dispositivo aún `pending_review`; ninguna ejecución LLM ni benchmark LEONES declarado.
+**Estado:** G0 de identificación física completado mediante ADB; G1-G6 pendientes.  
+**Clasificación de evidencia:** identidad y propiedades básicas `device_observed`; inferencia, rendimiento, aceleración y Linux nativo aún no demostrados.
 
 ## 1. Objetivo y alcance
 
@@ -17,64 +17,38 @@ Evaluar el Samsung Galaxy A30s como plataforma secundaria de experimentación pa
 
 El A30s se considera un candidato adicional; **no sustituye** al Xiaomi Mi 9T Pro, que sigue siendo la plataforma móvil de referencia de LEONES.
 
-## 2. Identidad y hardware: ficha provisional
+## 2. Identidad y hardware: inventario observado
 
-La familia Galaxy A30s se comercializó con SoC Samsung Exynos 7904 y configuraciones de memoria/almacenamiento dependientes del mercado. Las especificaciones publicadas habitualmente incluyen CPU ARM Cortex-A73/A53 y GPU Mali-G71 MP2. Estos datos son una referencia de modelo, no una identificación de la unidad física.
+La unidad conectada por ADB se identifica como Samsung Galaxy A30s `SM-A307FN`, dispositivo `a30s`, producto `a30seea`. Las propiedades siguientes proceden de una captura ADB en el MSI Ubuntu; describen el estado observado y no deben confundirse con benchmarks.
 
-| Campo | Referencia de familia | Estado en la unidad LEONES |
+| Campo | Valor observado | Evidencia / matiz |
 |---|---|---|
-| Modelo comercial | Samsung Galaxy A30s | Pendiente de ADB |
-| Código de modelo | Familia SM-A307* | Desconocido |
-| SoC | Exynos 7904 | Pendiente de confirmar |
-| CPU | 2× Cortex-A73 + 6× Cortex-A53 | Referencia documental |
-| GPU | Mali-G71 MP2 | Pendiente de confirmar controlador |
-| RAM | Variantes comercializadas de 3/4 GB | Desconocida |
-| Almacenamiento | Variantes de 32/64/128 GB según mercado | Desconocido |
-| ABI | Se espera ARM64 en el sistema compatible | Pendiente de ADB |
-| Android/API | No inferir por antigüedad del modelo | Desconocido |
-| Kernel | Build exacto desconocido | Desconocido |
-| Root/bootloader | No comprobado | No modificar |
+| Modelo | Samsung Galaxy A30s `SM-A307FN` | `ro.product.model` |
+| Device / product | `a30s` / `a30seea` | `getprop` |
+| SoC | Exynos 7904 | `ro.hardware=exynos7904`; plataforma `universal7904` |
+| ABI | `arm64-v8a` | ARM64 confirmado |
+| Android | 11 / API 30 | Captura de `getprop` |
+| Parche de seguridad | 2023-08-01 | Captura de `getprop` |
+| Kernel | Linux `4.4.177-22825772` | `aarch64`; build observado |
+| Memoria | `MemTotal=3813616 kB` (≈3,64 GiB) | MemAvailable ≈1,53 GiB en esa captura; variable |
+| CPU | ARMv8-A; procesadores 0–3 muestran `part 0xd03` (Cortex-A53) | Salida compartida sólo mostró los primeros 4 bloques; falta topología completa |
+| GPU | ARM Mali-G71 | `dumpsys SurfaceFlinger` |
+| API gráfica | OpenGL ES 3.2; driver string `v1.r26p0-01eac0` | No demuestra Vulkan ni backend LLM GPU |
+| Almacenamiento | `/data`: filesystem 109G, 68G disponibles (39% usado) | `df -h /data`; no equivale necesariamente a capacidad comercial total |
+| ADB | `device` | Conexión USB y autorización operativas durante captura |
 
-### Estado de conexión e inventario
+### Evidencia de captura y límites
 
-El MSI Ubuntu instaló correctamente el paquete `adb` de Ubuntu (`1:34.0.5-12build1`) y el daemon ADB arrancó en el puerto local 5037. En la primera consulta, ADB devolvió:
+- `adb devices -l` identificó `model:SM_A307FN`, `device:a30s`, `product:a30seea`.
+- `ro.hardware=exynos7904`, `ro.board.platform=universal7904`, ABI `arm64-v8a`.
+- Android 11, API 30, parche `2023-08-01`.
+- Kernel `4.4.177-22825772`, compilado para `aarch64`.
+- `/proc/meminfo` informó `MemTotal: 3813616 kB` y `MemAvailable: 1602972 kB` en el instante de captura. La memoria disponible cambia con la carga Android.
+- Los primeros cuatro bloques visibles de `/proc/cpuinfo` reportaron `CPU part: 0xd03` (Cortex-A53). La captura se limitó a `head -35`, por lo que **no permite certificar el mapa completo de ocho núcleos ni identificar los Cortex-A73 directamente**.
+- SurfaceFlinger reportó `ARM, Mali-G71` y OpenGL ES 3.2. No se consultó ni validó Vulkan.
+- `df -h /data` reportó un filesystem de 109G con 68G disponibles.
 
-```text
-adb: no devices/emulators found
-```
-
-Por tanto, **no se ha leído ninguna propiedad del teléfono**. No se conoce aún su código de modelo, RAM, Android, ABI, kernel ni GPU. La instalación de ADB en el MSI sí está confirmada; la conexión USB y la autorización RSA del teléfono siguen pendientes.
-
-Comprobación inicial en el MSI (usuario normal):
-
-```bash
-adb version
-lsusb | grep -iE 'samsung|04e8' || true
-adb devices -l
-```
-
-Con el teléfono desbloqueado, cable USB de datos y Depuración USB autorizada, capturar:
-
-```bash
-OUT="$HOME/a30s-hardware-inventory.txt"
-{
-  adb shell getprop ro.product.model
-  adb shell getprop ro.product.device
-  adb shell getprop ro.product.vendor.device
-  adb shell getprop ro.build.version.release
-  adb shell getprop ro.build.version.sdk
-  adb shell getprop ro.hardware
-  adb shell getprop ro.board.platform
-  adb shell getprop ro.product.cpu.abi
-  adb shell uname -a
-  adb shell cat /proc/meminfo | head -12
-  adb shell cat /proc/cpuinfo | head -35
-  adb shell dumpsys SurfaceFlinger | grep -iE 'mali|G71|G52' || true
-  adb shell df -h /data
-} 2>&1 | tee "$OUT"
-```
-
-No almacenar números de serie, IMEI, cuentas ni identificadores personales en el expediente público. Si se necesitan para diagnóstico local, mantenerlos fuera de Git.
+No se incorporó el número de serie ADB ni otros identificadores únicos en este expediente público. El inventario completo permanece local en `~/a30s-hardware-inventory.txt`.
 
 ## 3. Rutas de software evaluadas
 
@@ -112,7 +86,7 @@ No se publican estimaciones de tokens/s ni garantías de que un modelo quepa. La
 
 ## 5. Protocolo de validación LEONES
 
-1. **G0 — Identidad:** modelo exacto, SoC, RAM, almacenamiento, Android/API, ABI, kernel y estado de depuración.
+1. **G0 — Identidad:** completado para modelo, SoC, ABI, Android/API, parche, kernel, RAM reportada, GPU/OpenGL ES y almacenamiento visible. Pendiente completar topología CPU y características de memoria/energía.
 2. **G1 — Entorno:** Termux y Debian PRoot; registrar versiones, arquitectura y límites de permisos.
 3. **G2 — Runtime:** compilar/instalar llama.cpp ARM64; registrar commit, flags y backend.
 4. **G3 — Smoke test:** modelo pequeño, contexto limitado, prompt fijo y generación reproducible.
@@ -151,8 +125,8 @@ Cada ejecución debe registrar dispositivo/código de modelo, sistema, runtime y
 
 ## 9. Estado y siguiente gate
 
-**Estado archivado:** investigación documental y plan de validación creados.  
-**Pendiente inmediato:** conectar el A30s por USB, autorizar ADB y completar G0.  
-**No demostrado:** variante exacta, RAM, versión Android, GPU/driver, ejecución Debian, inferencia LLM, rendimiento, eficiencia energética y Linux nativo.
+**Estado actual:** G0 completado mediante ADB en `SM-A307FN`; evidencia observada incorporada en este expediente.  
+**Siguiente gate:** completar la caracterización de CPU (topología), zRAM/swap, Vulkan y thermal zones antes de instalar runtimes.  
+**No demostrado:** Debian/PRoot instalado, inferencia LLM, rendimiento, eficiencia energética, backend Vulkan/Mali funcional y Linux nativo.
 
 La campaña sólo avanzará de `pending_review` a `reproduced` o `measured` con evidencias identificables del dispositivo y artefactos reproducibles.
