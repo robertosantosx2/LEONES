@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/raphael-linux-v7.3-build.yml"
+      - "scripts/apply-raphael-stable-dt-fixes.py"
       - "research/mobile-llms-arm/raphael-linux-7.3-*.md"
   workflow_dispatch:
 
@@ -245,9 +246,15 @@ jobs:
         with:
           name: raphael-linux-v7.3.9-arm64-cross-build
           if-no-files-found: error
+          compression-level: 0
           path: |
             build-provenance.txt
             kernel-integrated.txt
             kernel-dtb-fixes.patch
             raphael-config-check.txt
-            out/
+            out/Image.gz
+            out/sm8150-xiaomi-raphael.dtb
+            out/.config
+            out/System.map
+            out/modules.tar.gz
+            out/SHA256SUMS
