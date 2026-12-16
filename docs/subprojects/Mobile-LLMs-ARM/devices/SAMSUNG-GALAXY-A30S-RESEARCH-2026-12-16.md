@@ -45,7 +45,7 @@ La unidad conectada por ADB se identifica como Samsung Galaxy A30s `SM-A307FN`, 
 - Kernel `4.4.177-22825772`, compilado para `aarch64`.
 - `/proc/meminfo` informó `MemTotal: 3813616 kB` y `MemAvailable: 1602972 kB` en el instante de captura. La memoria disponible cambia con la carga Android.
 - Los primeros cuatro bloques visibles de `/proc/cpuinfo` reportaron `CPU part: 0xd03` (Cortex-A53). La captura se limitó a `head -35`, por lo que **no permite certificar el mapa completo de ocho núcleos ni identificar los Cortex-A73 directamente**.
-- SurfaceFlinger reportó `ARM, Mali-G71` y OpenGL ES 3.2. No se consultó ni validó Vulkan.
+- SurfaceFlinger reportó `ARM, Mali-G71` y OpenGL ES 3.2. La enumeración Vulkan y la ejecución física de compute se validaron posteriormente; véase el informe enlazado en la sección 9.
 - `df -h /data` reportó un filesystem de 109G con 68G disponibles.
 
 No se incorporó el número de serie ADB ni otros identificadores únicos en este expediente público. El inventario completo permanece local en `~/a30s-hardware-inventory.txt`.
