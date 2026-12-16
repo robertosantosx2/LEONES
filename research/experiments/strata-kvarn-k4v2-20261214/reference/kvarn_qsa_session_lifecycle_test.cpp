@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "kvarn_qsa_session_lifecycle.hpp"
+#include "kvarn_strata_session_snapshot_adapter.hpp"
 
 #include <cstdlib>
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
+#include <tuple>
 #include <vector>
 
 using namespace leones::kvarn::qsa::session;
+
+static_assert(std::tuple_size<
+    leones::kvarn::strata_session_snapshot::LayerBytesT<12>>::value == 12,
+    "snapshot adapter layer extent must follow the selected QSA geometry");
 
 #define CHECK(expr) do { if (!(expr)) { \
     std::cerr << "CHECK failed: " #expr << " at " << __FILE__ << ':' << __LINE__ << '\n'; \

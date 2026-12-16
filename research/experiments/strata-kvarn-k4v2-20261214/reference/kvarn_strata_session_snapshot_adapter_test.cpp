@@ -185,7 +185,60 @@ static void test_late_layer_failure_and_invalid_part_are_atomic() {
                         restored, sink_out, pooled_out));
 }
 
+template <std::size_t Layers>
+static void test_variable_layer_snapshot_adapter() {
+    parts::Geometry geometry;
+    geometry.idx_dim = 64;
+    constexpr std::uint64_t total_tokens = 256;
+    qsa::SnapshotT<Layers> source;
+    source.accepted_tokens = total_tokens - parts::kSinkTokens;
+    source.complete_tiles = 1;
+    source.aggregate_records.resize(qsa::kAggregateTileBytesFor<Layers>);
+    for (std::size_t layer = 0; layer < Layers; ++layer) {
+        const auto value = static_cast<std::uint8_t>(layer + 17);
+        const auto begin = source.aggregate_records.begin() +
+                           static_cast<std::ptrdiff_t>(layer * qsa::kLayerTileBytes);
+        std::fill(begin, begin + static_cast<std::ptrdiff_t>(qsa::kLayerTileBytes), value);
+    }
+
+    parts::Layout layout;
+    CHECK(parts::calculate_layout(total_tokens, geometry, true, layout));
+    LayerBytesT<Layers> sink;
+    LayerBytesT<Layers> pooled;
+    const std::size_t sink_bytes = static_cast<std::size_t>(
+        parts::kSinkTokens * geometry.heads * 2 * geometry.head_dim * parts::kFp16Bytes);
+    for (std::size_t layer = 0; layer < Layers; ++layer) {
+        sink[layer] = pattern(sink_bytes, static_cast<std::uint8_t>(layer + 71));
+        pooled[layer] = pattern(layout.pooled_bytes, static_cast<std::uint8_t>(layer + 91));
+    }
+
+    SessionPartsT<Layers> image;
+    CHECK(export_parts(image, source, total_tokens, sink, pooled, geometry, true));
+    CHECK(image.qsa_layers.size() == Layers);
+    CHECK(validate(image, total_tokens, geometry, true));
+    SessionPartsT<Layers> wrong_layer_count = image;
+    wrong_layer_count.qsa_layers.pop_back();
+    CHECK(!validate(wrong_layer_count, total_tokens, geometry, true));
+    for (std::size_t layer = 0; layer < Layers; ++layer) {
+        CHECK(image.qsa_layers[layer].k.size() == qsa::kLayerTileBytes);
+        CHECK(image.qsa_layers[layer].k.front() == static_cast<std::uint8_t>(layer + 17));
+    }
+
+    qsa::SnapshotT<Layers> restored;
+    LayerBytesT<Layers> restored_sink;
+    LayerBytesT<Layers> restored_pooled;
+    CHECK(import_parts(image, total_tokens, source.tail, geometry, true,
+                       restored, restored_sink, restored_pooled));
+    CHECK(restored.aggregate_records == source.aggregate_records);
+    CHECK(restored_sink == sink);
+    CHECK(restored_pooled == pooled);
+}
+
 int main() {
+    test_variable_layer_snapshot_adapter<1>();
+    test_variable_layer_snapshot_adapter<2>();
+    test_variable_layer_snapshot_adapter<10>();
+    test_variable_layer_snapshot_adapter<12>();
     test_export_import_round_trip();
     test_prefix_restore_across_all_layers();
     test_late_layer_failure_and_invalid_part_are_atomic();
