@@ -541,3 +541,8 @@ The discrepancy is now confirmed by fetching the actual loader file at all three
 ### First controlled promotion — #413
 
 After the exact-head CI/review audit, upstream PR #413 was marked **Ready for review** (no code or head SHA changed). Its description was corrected to remove the stale Draft wording. GitHub confirms it remains open, mergeable, and at head `4e6927e6456a72d4a5ab064f0ff86b7e0704ab9b`; all 22 check-runs on that exact head are successful. This is the first portfolio item promoted to maintainer review. No merge is claimed and no maintainer approval has yet been received.
+
+
+### Second controlled promotion — #268 reframed as CI-only
+
+The #268 PR has been corrected to match its actual diff: title `ci: assemble UEFI loader in GitHub Actions`, with a body explicitly limiting the scope to the CI assembly guard and disclaiming retry-cleanup implementation/runtime coverage. It was marked Ready for review; head SHA `bb49ffde71d85bc608357ba9685d2b66b47d3759` is unchanged, and GitHub reports it mergeable with 16/16 checks successful. The actual retry-cleanup source work remains a separate future PR and is not represented as delivered.
