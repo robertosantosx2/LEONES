@@ -198,3 +198,5 @@ The current-upstream source audit was updated after merging two LEONES CI contro
 - `.github/workflows/strata-adaptive-dma-check.yml` checks the fork Adaptive DMA implementation branch (PR #12 head `research/adaptive-gguf-mmap-impl-20261214`), rejecting CPU/SYCL/HIP configurations and compiling CUDA 13.0 SM86 plus `dma_batch_parity`.
 
 This commit is the branch/path trigger for those workflows. Their results are separate evidence and must be recorded in their respective execution issues; this source audit remains SOURCE-AUDITED only.
+
+The native ColdStore validation workflow is now merged into LEONES main (PR #427); this follow-up source-audit commit requests its post-merge run against the current fork branch.
