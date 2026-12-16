@@ -80,6 +80,7 @@ Se ha archivado un expediente para evaluar el Galaxy A30s como plataforma ARM64 
 
 - [Expediente Samsung Galaxy A30s (2026-12-16)](devices/SAMSUNG-GALAXY-A30S-RESEARCH-2026-12-16.md)
 - [Inventario físico CPU, memoria y Vulkan (2026-12-16)](devices/SAMSUNG-A30S-VULKAN-HARDWARE-INVENTORY-2026-12-16.md)
+- [Microbenchmark Vulkan compute Android ARM64](../../../projects/mobile-vulkan-smoke/a30s/README.md) · [workflow de compilación](../../../.github/workflows/a30s-vulkan-compute-smoke.yml)
 
 **Estado:** G0 físico completado en `SM-A307FN`: Exynos 7904, ARM64, Android 11, kernel 4.4.177, 3,64 GiB RAM, 6×Cortex-A53 + 2×Cortex-A73, Mali-G71 y Vulkan 1.1.131 enumerado mediante `vkjson`; ZRAM configurada a 2 GiB. La ejecución de shaders compute, inferencia LLM CPU/Vulkan, rendimiento y soporte Linux nativo siguen pendientes. No se han modificado bootloader, recovery, particiones, kernel, ROM ni firmware.
 
