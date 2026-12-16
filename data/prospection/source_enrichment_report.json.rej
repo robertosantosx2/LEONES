@@ -1,20 +1,10 @@
 diff a/data/prospection/source_enrichment_report.json b/data/prospection/source_enrichment_report.json	(rejected hunks)
-@@ -1,13 +1,13 @@
- {
-   "input": "data/prospection/enriched_discoveries.ndjson",
-   "output": "data/prospection/enriched_discoveries_sources.ndjson",
--  "repositories_processed": 256,
--  "gitlab": 44,
-+  "repositories_processed": 257,
-+  "gitlab": 50,
+@@ -6,7 +6,7 @@
    "forgejo": 28,
--  "unchanged": 169,
-+  "unchanged": 170,
+   "unchanged": 170,
    "errors": 0,
--  "licenses_found": 37,
--  "error": 15,
-+  "licenses_found": 38,
-+  "error": 9,
+-  "licenses_found": 38,
++  "licenses_found": 39,
+   "error": 9,
    "workers": 12,
    "request_timeout_seconds": 10,
-   "max_items": 500,

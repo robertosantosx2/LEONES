@@ -3,8 +3,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
  {
    "schema_version": 1,
    "project": "Mobile-LLMs-ARM",
--  "generated_at": "2026-12-14T21:01:26Z",
-+  "generated_at": "2026-12-15T23:37:00Z",
+-  "generated_at": "2026-12-15T23:55:27Z",
++  "generated_at": "2026-12-16T00:22:35Z",
    "publication_is_not_approval": true,
    "automatic_recommendation": false,
    "items": [
@@ -12,8 +12,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "C",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "hastyheat-com/x1e-yoga-slim7x-npu-linux",
@@ -21,8 +21,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Shell",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "J-ratio/edge-ai-recon",
@@ -30,8 +30,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "C++",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Lone-Warrrior14/astrobot-mobile",
@@ -39,8 +39,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "JavaScript",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "qhy991/Awesome-On-Device-Inference",
@@ -48,8 +48,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": null,
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "qidiso/llama-hexagon.cpp",
@@ -57,8 +57,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": null,
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Stephen062811/AegisCode",
@@ -66,8 +66,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Viswanath129/unlocking-the-power-of-npu",
@@ -75,8 +75,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "VitalikDen0/Bonsai2-NPU",
@@ -84,8 +84,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "C",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "xiziphus/np2-llm-bench",
@@ -93,8 +93,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Shell",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "YawLabs/snapdragon-genie-server",
@@ -102,8 +102,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Zrald1/Snap-llm-phone",
@@ -111,177 +111,122 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "On-device LLM serving for Snapdragon mobile phones - CPU + Adreno GPU + Hexagon NPU. Privacy-first AI inference with speculative decoding, prompt caching, thread pinning, and vision model support.",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z",
-+      "discovered_at": "2026-12-15T23:37:00Z",
+-      "discovered_at": "2026-12-15T23:55:27Z",
++      "discovered_at": "2026-12-16T00:22:35Z",
        "stars": 1,
        "pushed_at": "2026-08-24T00:27:26Z",
        "license": null,
-@@ -185,35 +185,49 @@
+@@ -185,7 +185,7 @@
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
--      "name": "fasternfaster/bindx-open",
--      "url": "https://github.com/fasternfaster/bindx-open",
-+      "name": "alexeyw/knotwork",
-+      "url": "https://github.com/alexeyw/knotwork",
-       "category": "android",
-       "platforms": [],
--      "description": "Open-source Android client SDK & AIDL specification for BindX on-device AI inference (dev.bindx:client)",
--      "stars": 1,
--      "pushed_at": "2026-12-12T21:16:58Z",
-+      "description": "An AI agent you build, not just prompt. Local-first Android agent with on-device inference (LiteRT-LM), pipelines you assemble yourself, MCP tool calling, and your confirmation before any risky action.",
-+      "stars": 73,
-+      "pushed_at": "2026-12-14T22:08:27Z",
-       "license": "Apache-2.0",
+       "name": "alexeyw/knotwork",
+@@ -199,7 +199,7 @@
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
--      "name": "GijungKim/expo-local-llm",
--      "url": "https://github.com/GijungKim/expo-local-llm",
-+      "name": "Desert-Ant-Labs/desert-ant-core",
-+      "url": "https://github.com/Desert-Ant-Labs/desert-ant-core",
-       "category": "android",
-       "platforms": [],
--      "description": "Expo module for on-device LLM inference via Apple Foundation Models (iOS) and Gemini Nano (Android)",
--      "stars": 17,
--      "pushed_at": "2026-12-13T21:38:08Z",
--      "license": "MIT",
--      "language": "TypeScript",
-+      "description": "On-device AI SDKs for Apple, Android, Linux, Windows, and the web. Specialized models and local LLMs that run offline in Swift, Kotlin, and JavaScript on Ant Kernels, Core ML, WebGPU, and WebAssembly.",
-+      "stars": 479,
-+      "pushed_at": "2026-12-15T15:35:22Z",
-+      "license": "NOASSERTION",
-+      "language": "Swift",
-+      "source": "GitHub Search API",
-+      "status": "discovered",
-+      "discovered_at": "2026-12-15T23:37:00Z"
-+    },
-+    {
-+      "name": "fasternfaster/bindx-open",
-+      "url": "https://github.com/fasternfaster/bindx-open",
-+      "category": "android",
-+      "platforms": [],
-+      "description": "Open-source Android client SDK & AIDL specification for BindX on-device AI inference (dev.bindx:client)",
-+      "stars": 1,
-+      "pushed_at": "2026-12-15T21:10:55Z",
-+      "license": "Apache-2.0",
-+      "language": "Kotlin",
+       "name": "Desert-Ant-Labs/desert-ant-core",
+@@ -213,7 +213,7 @@
+       "language": "Swift",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
+     },
+     {
+       "name": "fasternfaster/bindx-open",
+@@ -227,7 +227,7 @@
+       "language": "Kotlin",
+       "source": "GitHub Search API",
+       "status": "discovered",
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "gthgomez/PrismLocal",
-@@ -227,7 +241,7 @@
+@@ -241,7 +241,7 @@
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "hyzd2016/Astrlocal",
-@@ -241,7 +255,7 @@
+@@ -255,7 +255,7 @@
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "jiannan614/Jnna-Chat",
-@@ -255,7 +269,7 @@
+@@ -269,7 +269,7 @@
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "leehack/llamadart",
-@@ -264,12 +278,12 @@
-       "platforms": [],
-       "description": "Cross-platform on-device LLM inference for Dart & Flutter: GGUF via llama.cpp and LiteRT-LM on Android, iOS, macOS, Windows, Linux and web.",
-       "stars": 97,
--      "pushed_at": "2026-12-14T20:39:50Z",
-+      "pushed_at": "2026-12-15T22:21:10Z",
-       "license": "MIT",
+@@ -283,7 +283,7 @@
        "language": "Dart",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "llamatik/Llamatik",
-@@ -278,12 +292,12 @@
-       "platforms": [],
-       "description": "True on-device AI SDK for Kotlin Multiplatform (Android, iOS, Desktop, JVM, WASM). LLM inference, Speech-to-Text, Image Generation, Agent Framework and RAG — powered by llama.cpp, whisper.cpp and stable-diffusion.cpp.",
-       "stars": 252,
--      "pushed_at": "2026-12-14T09:29:44Z",
-+      "pushed_at": "2026-12-15T19:22:10Z",
-       "license": "NOASSERTION",
+@@ -297,7 +297,7 @@
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "local-llm-net/llamafu",
-@@ -297,7 +311,7 @@
+@@ -311,7 +311,7 @@
        "language": "Dart",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "NickMonrad/kernel-ai-assistant",
-@@ -306,12 +320,12 @@
+@@ -320,12 +320,12 @@
        "platforms": [],
        "description": "Jandal AI — Local-first Android AI assistant with on-device LLM inference, semantic memory, and extensible skill framework",
        "stars": 39,
--      "pushed_at": "2026-12-13T00:25:17Z",
-+      "pushed_at": "2026-12-15T23:28:48Z",
+-      "pushed_at": "2026-12-15T23:52:56Z",
++      "pushed_at": "2026-12-16T00:21:58Z",
        "license": "Apache-2.0",
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "vandoanh1999/on-device-butterfly-llm",
-@@ -325,21 +339,7 @@
+@@ -339,7 +339,7 @@
        "language": "C++",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
--    },
--    {
--      "name": "visitor257/Ponko",
--      "url": "https://github.com/visitor257/Ponko",
--      "category": "android",
--      "platforms": [],
--      "description": "Offline-capable AI app for Android: on-device chat (.litertlm / .gguf) with image and file input, drawing (stable-diffusion.cpp GGUF, optional Vulkan GPU) and image tagging (ONNX tagger). Optional GPU acceleration; all inference runs locally; no telemetry.",
--      "stars": 5,
--      "pushed_at": "2026-12-12T12:15:27Z",
--      "license": "MIT",
--      "language": "C++",
--      "source": "GitHub Search API",
--      "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "AiPaca (candidate)",
@@ -289,8 +234,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de aplicación local, pendiente de verificación.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "PocketLLM (candidate)",
@@ -298,8 +243,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de runtime, pendiente de verificación.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "MobileCore / TuiMa (candidate)",
@@ -307,24 +252,17 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de runtime Android y API local; verificar proyecto, alcance, licencia y soporte real.",
        "source": "curated research lead",
        "status": "pending_review",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "AbuZar-Ansarii/PocketStrike",
-@@ -384,13 +384,13 @@
-       "category": "arm",
-       "platforms": [],
-       "description": " PocketStrike is a privacy-first mobile AI workstation. It combines zero-cloud native on-device GGUF inference (ARM NEON accelerated)   │ with frontier cloud LLMs, multi-step ReAct agent tools, Model Context Protocol (MCP) servers, self-evolving cross-session memory, and FLUX neural image   │ generation.",
--      "stars": 187,
-+      "stars": 188,
-       "pushed_at": "2026-08-27T07:13:31Z",
-       "license": "MIT",
+@@ -390,7 +390,7 @@
        "language": "Dart",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Parasaran-Python/pocket-llm-server",
@@ -332,8 +270,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "punnppz321v2/PocketStrike",
@@ -341,8 +279,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Dart",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "KleidiAI",
@@ -350,8 +288,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Kernels optimizados para CPUs Arm.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "PocketTune (candidate)",
@@ -359,8 +297,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de autotuning, pendiente de verificación.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Mobile AI Node (candidate)",
@@ -368,8 +306,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de teléfono Android como nodo de inferencia/API; verificar actividad y seguridad.",
        "source": "curated research lead",
        "status": "pending_review",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "PhoneBorg (candidate)",
@@ -377,8 +315,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de clúster móvil, pendiente de verificación.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Adams-404/clearport-cli",
@@ -386,8 +324,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Shell",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Carmonacu/realme-gt2-second-life",
@@ -395,72 +333,53 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Shell",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "clixgvvv/AndroidLLMServerScript",
-@@ -509,7 +509,21 @@
+@@ -509,7 +509,7 @@
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
-+    },
-+    {
-+      "name": "hangyolkim-droid/ondev",
-+      "url": "https://github.com/hangyolkim-droid/ondev",
-+      "category": "linux-mobile",
-+      "platforms": [],
-+      "description": "The on-device LLM builder — a model + a target device → an optimized, packaged, reproducibly measured local runtime. Wraps llama.cpp.",
-+      "stars": 0,
-+      "pushed_at": "2026-10-06T14:01:23Z",
-+      "license": "MIT",
-+      "language": "Python",
-+      "source": "GitHub Search API",
-+      "status": "discovered",
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
+     },
+     {
+       "name": "hangyolkim-droid/ondev",
+@@ -523,7 +523,7 @@
+       "language": "Python",
+       "source": "GitHub Search API",
+       "status": "discovered",
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Huangqia123/termux-ai-harness",
-@@ -523,7 +537,7 @@
+@@ -537,7 +537,7 @@
        "language": "JavaScript",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "postmarketOS",
-@@ -535,7 +549,7 @@
+@@ -549,7 +549,7 @@
        "description": "Distribución Linux móvil.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "POuria25/phone-llm-server",
-@@ -549,21 +563,7 @@
+@@ -563,7 +563,7 @@
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
--    },
--    {
--      "name": "R-Dilipkumar/offline-android-harness",
--      "url": "https://github.com/R-Dilipkumar/offline-android-harness",
--      "category": "linux-mobile",
--      "platforms": [],
--      "description": "Rodeai — a local, privacy-first AI agent harness for Android that writes its own tools. Ask for anything: it works out the steps, runs them on your phone, and saves what worked as a new tool. Gemma 4 on-device via llama.cpp, any GGUF. Intents, Shizuku, Termux. Runs offline, zero data egress: no cloud, no API keys, no root.",
--      "stars": 1,
--      "pushed_at": "2026-12-13T23:19:02Z",
--      "license": "MIT",
--      "language": "Kotlin",
--      "source": "GitHub Search API",
--      "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "RobiiAragon/offline-it-helpdesk",
@@ -468,8 +387,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "sanatani-hackers/Llama.cpp-termux",
@@ -477,8 +396,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Shell",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "sidx1-scratch/prefrontal",
@@ -486,8 +405,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "JavaScript",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Termux",
@@ -495,8 +414,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Entorno terminal Android.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "tifagg/android-ai-server",
@@ -504,8 +423,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "tigrohvost/pi-deck",
@@ -513,8 +432,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Java",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Ubuntu Touch",
@@ -522,8 +441,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Sistema Linux móvil.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "user01234-sl/Termux-AI",
@@ -531,8 +450,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Droid Harness (candidate)",
@@ -540,8 +459,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de agentes de programación en Android; verificar repositorio y reproducibilidad.",
        "source": "curated research lead",
        "status": "pending_review",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "Awesome Mobile LLMs",
@@ -549,8 +468,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Recopilación de investigación móvil.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "ExecuTorch",
@@ -558,8 +477,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Runtime edge de PyTorch.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "LiteRT",
@@ -567,8 +486,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Runtime de Google AI Edge.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "llama.cpp",
@@ -576,8 +495,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Motor GGUF con backends CPU/GPU.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      },
      {
        "name": "MLC LLM",
@@ -585,23 +504,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Compilación y despliegue de modelos.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-14T21:01:26Z"
-+      "discovered_at": "2026-12-15T23:37:00Z"
+-      "discovered_at": "2026-12-15T23:55:27Z"
++      "discovered_at": "2026-12-16T00:22:35Z"
      }
    ],
    "sources": {
-@@ -758,12 +758,12 @@
-       {
-         "query": "android",
-         "status": "ok",
--        "total_count": 123
-+        "total_count": 124
-       },
-       {
-         "query": "termux",
-         "status": "ok",
--        "total_count": 15
-+        "total_count": 14
-       },
-       {
-         "query": "arm",

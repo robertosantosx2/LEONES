@@ -6,8 +6,13 @@
   "forgejo": 28,
   "unchanged": 170,
   "errors": 0,
+<<<<<<< ours
   "licenses_found": 40,
   "error": 7,
+=======
+  "licenses_found": 39,
+  "error": 9,
+>>>>>>> theirs
   "workers": 12,
   "request_timeout_seconds": 10,
   "max_items": 500,

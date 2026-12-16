@@ -1,8 +1,15 @@
 diff a/data/prospection/additional_forge_report.json b/data/prospection/additional_forge_report.json	(rejected hunks)
-@@ -1,5 +1,5 @@
+@@ -1,11 +1,11 @@
  {
--  "generated_at": "2026-12-14T21:00:51.875343+00:00",
-+  "generated_at": "2026-12-15T23:36:31.773620+00:00",
+-  "generated_at": "2026-12-15T23:55:05.618688+00:00",
++  "generated_at": "2026-12-16T00:22:01.849052+00:00",
    "sources": 5,
    "raw_results_by_source": {
      "onedev-instance:code.onedev.io": 0,
+     "fossil-instance:fossil-scm.org": 12,
+     "fossil-instance:fossilrepo.io": 0,
+-    "cgit-instance:git.zx2c4.com": 2,
++    "cgit-instance:git.zx2c4.com": 1,
+     "phorge-instance:phorge.it": 0
+   },
+   "unique_discoveries": 7,

@@ -1,5 +1,9 @@
 {
+<<<<<<< ours
   "generated_at": "2026-12-16T00:15:59.371404+00:00",
+=======
+  "generated_at": "2026-12-16T00:21:11.095858+00:00",
+>>>>>>> theirs
   "sources_total": 25,
   "registered_sources": 24,
   "discovered_instance_batch": 2,

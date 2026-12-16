@@ -1,94 +1,82 @@
 diff a/data/prospection/enrichment_report.json b/data/prospection/enrichment_report.json	(rejected hunks)
-@@ -1,9 +1,9 @@
- {
-   "input": "data/prospection/discovery_input.ndjson",
-   "output": "data/prospection/enriched_discoveries.ndjson",
--  "repositories_processed": 256,
-+  "repositories_processed": 257,
-   "enriched_ok": 76,
--  "non_github_preserved": 169,
-+  "non_github_preserved": 170,
-   "errors": 11,
-   "github_token_used": true,
-   "diagnostics": [
 @@ -12,70 +12,70 @@
        "status": 404,
        "error_type": "HTTP 404",
        "message": "Not Found",
--      "rate_limit_remaining": "4992"
-+      "rate_limit_remaining": "4632"
+-      "rate_limit_remaining": "4272"
++      "rate_limit_remaining": "4946"
      },
      {
        "repository": "cool-japan/kizzasi",
        "status": 404,
        "error_type": "HTTP 404",
        "message": "Not Found",
--      "rate_limit_remaining": "4985"
-+      "rate_limit_remaining": "4625"
+-      "rate_limit_remaining": "4265"
++      "rate_limit_remaining": "4939"
      },
      {
        "repository": "wish-maker/minder",
        "status": 404,
        "error_type": "HTTP 404",
        "message": "Not Found",
--      "rate_limit_remaining": "4965"
-+      "rate_limit_remaining": "4605"
+-      "rate_limit_remaining": "4245"
++      "rate_limit_remaining": "4919"
      },
      {
        "repository": "arshad1416/HA_Automation_Pi",
        "status": 404,
        "error_type": "HTTP 404",
        "message": "Not Found",
--      "rate_limit_remaining": "4954"
-+      "rate_limit_remaining": "4594"
+-      "rate_limit_remaining": "4234"
++      "rate_limit_remaining": "4908"
      },
      {
        "repository": "priceisaacuwjh3036/ai-server-rust-llm-api",
        "status": 404,
        "error_type": "HTTP 404",
        "message": "Not Found",
--      "rate_limit_remaining": "4950"
-+      "rate_limit_remaining": "4590"
+-      "rate_limit_remaining": "4230"
++      "rate_limit_remaining": "4904"
      },
      {
        "repository": "benlmadan9-star/eco-mesh-sdk",
        "status": 404,
        "error_type": "HTTP 404",
        "message": "Not Found",
--      "rate_limit_remaining": "4949"
-+      "rate_limit_remaining": "4589"
+-      "rate_limit_remaining": "4229"
++      "rate_limit_remaining": "4903"
      },
      {
        "repository": "wisent-ai/brama",
        "status": 404,
        "error_type": "HTTP 404",
        "message": "Not Found",
--      "rate_limit_remaining": "4939"
-+      "rate_limit_remaining": "4579"
+-      "rate_limit_remaining": "4219"
++      "rate_limit_remaining": "4893"
      },
      {
        "repository": "nathandywrbennett4919/adam-local-ai-executor",
        "status": 404,
        "error_type": "HTTP 404",
        "message": "Not Found",
--      "rate_limit_remaining": "4937"
-+      "rate_limit_remaining": "4577"
+-      "rate_limit_remaining": "4217"
++      "rate_limit_remaining": "4891"
      },
      {
        "repository": "dong382258137/claw-code",
        "status": 404,
        "error_type": "HTTP 404",
        "message": "Not Found",
--      "rate_limit_remaining": "4931"
-+      "rate_limit_remaining": "4571"
+-      "rate_limit_remaining": "4211"
++      "rate_limit_remaining": "4885"
      },
      {
        "repository": "ramaiahsvn/aim.pat",
        "status": 404,
        "error_type": "HTTP 404",
        "message": "Not Found",
--      "rate_limit_remaining": "4924"
-+      "rate_limit_remaining": "4564"
+-      "rate_limit_remaining": "4204"
++      "rate_limit_remaining": "4878"
      }
    ],
    "note": "GitHub repositories are enriched through the GitHub API. Non-GitHub evidence is preserved for source-specific enrichment and is not treated as an error."

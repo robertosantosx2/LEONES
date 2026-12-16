@@ -1,19 +1,21 @@
 diff a/data/prospection/source_coverage_report.json b/data/prospection/source_coverage_report.json	(rejected hunks)
 @@ -1,5 +1,5 @@
  {
--  "generated_at": "2026-12-14T21:00:21.695851+00:00",
-+  "generated_at": "2026-12-15T23:35:46.484645+00:00",
+-  "generated_at": "2026-12-15T23:54:36.174165+00:00",
++  "generated_at": "2026-12-16T00:21:00.151926+00:00",
    "registered_sources": 24,
    "sources": [
      {
-@@ -206,8 +206,8 @@
+@@ -206,9 +206,9 @@
        "url": "https://git.zx2c4.com/cgit/",
        "kind": "git-web",
        "priority": "medium",
--      "status": "http_error",
--      "http_status": 502,
+-      "status": "error",
+-      "error_type": "TimeoutError",
+-      "message": "The read operation timed out",
 +      "status": "reachable",
 +      "http_status": 200,
-       "final_url": "https://git.zx2c4.com/cgit/",
++      "final_url": "https://git.zx2c4.com/cgit/",
        "authentication_configured": false
      },
+     {
