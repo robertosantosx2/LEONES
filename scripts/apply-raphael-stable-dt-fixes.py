@@ -115,6 +115,19 @@ edit(battery, battery_anchor, battery_props + battery_anchor)
 charger_schema = "Documentation/devicetree/bindings/power/supply/qcom,pm8150b-charger.yaml"
 edit(
     charger_schema,
+    "properties:\n  compatible:",
+    "properties:\n  status: true\n\n  compatible:",
+)
+
+haptics_schema = "Documentation/devicetree/bindings/input/qcom,pm8150b-haptics.yaml"
+edit(
+    haptics_schema,
+    "properties:\n  compatible:",
+    "properties:\n  status: true\n\n  compatible:",
+)
+
+edit(
+    charger_schema,
     "  interrupts:\n    maxItems: 2\n",
     "  interrupts:\n    maxItems: 3\n",
 )
