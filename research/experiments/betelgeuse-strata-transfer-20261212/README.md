@@ -358,13 +358,15 @@ Se ha pasado del RFC a una primera implementación diagnóstica en una rama aisl
 
 ## 17. Execution update — Oracle collector reconciliation (2026-12-16)
 
-The original Hy4-Flash collector in STRATA PR #5 was not the runtime path used by the target `qwen4exp` model. It has been closed as superseded and must not be used as evidence for Qwen4Exp.
+The original Hy4-Flash-only collector and the two fork-native alternatives were reconciled against the upstream contribution. The fork PRs #5, #6 and #7 are now closed as historical/superseded paths; their branches and evidence remain available for reference.
 
-Two replacement approaches were retained for distinct reasons:
+**Canonical implementation:** [Niko1221/Strata PR #9677](https://github.com/Niko1221/Strata/pull/9677), based on upstream `main`. Its exact-head validation includes:
+- CUDA compile-only builds (144/144 and 210/210 steps in the recorded configurations).
+- Native CPU build and CTest (246 passed, 10 skipped).
+- Real Qwen4Exp trace capture (80 records, zero invalid IDs/non-finite features).
+- DFlash2 speculative acceptance (16/44 drafts) with 1,280 trace records.
+- UBTree tree-commit execution (13 tree rounds, 1,320 trace records), with the trace inspector validating accepted-row publication.
 
-- **PR #6 — generic Qwen4 native generation collector:** clean `main` base; records the normalized router-input FP32 row and exact top-k IDs from the generic generation/verifier path. It has source-level validation only; CUDA compile, MSI trace, and capture-off/on equivalence remain NOT RUN.
-- **PR #7 — native verifier doorbell collector:** strongest implementation for accepted-prefix/tree publication. MSI build and native-pack smoke passed: 80 records, 40/40 blocks, zero invalid expert IDs and zero non-finite features. It deliberately limits capture to a single-stage/full-layer-range verifier. Accepted speculative draft and selected tree-path runtime tests remain NOT RUN.
+The PR remains open upstream; it is not represented as merged or maintainer-accepted. Its validation demonstrates trace capture/publication, not a routing-quality or performance improvement.
 
-PR #7 currently targets the historical trace-collector branch that also served as PR #5's base. Do not merge it into the integration line until a clean-base port/rebase proves that the obsolete Hy4-Flash implementation is not pulled in. Keep PR #6 as a clean-base fallback until that ancestry issue is resolved.
-
-The Oracle remains an observation source for offline analysis/training. It is not a router, predictor, or prefetch scheduler in this milestone. WYN remains a separate mathematical/routing-calibration track.
+The Oracle remains an observation source for offline analysis/training. It is not a router or prefetch scheduler in this milestone. WYN remains a separate mathematical/routing-calibration track.
