@@ -1,19 +1,7 @@
 {
   "schema_version": 1,
   "project": "Mobile-LLMs-ARM",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-  "generated_at": "2026-12-16T00:17:12Z",
-=======
-  "generated_at": "2026-12-16T00:22:35Z",
->>>>>>> theirs
-=======
-  "generated_at": "2026-12-16T00:28:14Z",
->>>>>>> theirs
-=======
-  "generated_at": "2026-12-16T00:32:56Z",
->>>>>>> theirs
+  "generated_at": "2026-12-16T00:47:06Z",
   "publication_is_not_approval": true,
   "automatic_recommendation": false,
   "items": [
@@ -29,19 +17,7 @@
       "language": "C",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "hastyheat-com/x1e-yoga-slim7x-npu-linux",
@@ -55,19 +31,7 @@
       "language": "Shell",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "J-ratio/edge-ai-recon",
@@ -81,19 +45,7 @@
       "language": "C++",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Lone-Warrrior14/astrobot-mobile",
@@ -107,19 +59,7 @@
       "language": "JavaScript",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "qhy991/Awesome-On-Device-Inference",
@@ -133,19 +73,7 @@
       "language": null,
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "qidiso/llama-hexagon.cpp",
@@ -159,19 +87,7 @@
       "language": null,
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Stephen062811/AegisCode",
@@ -185,19 +101,7 @@
       "language": "Python",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Viswanath129/unlocking-the-power-of-npu",
@@ -211,19 +115,7 @@
       "language": "Python",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "VitalikDen0/Bonsai2-NPU",
@@ -237,19 +129,7 @@
       "language": "C",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "xiziphus/np2-llm-bench",
@@ -263,19 +143,7 @@
       "language": "Shell",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "YawLabs/snapdragon-genie-server",
@@ -289,19 +157,7 @@
       "language": "Python",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Zrald1/Snap-llm-phone",
@@ -311,19 +167,7 @@
       "description": "On-device LLM serving for Snapdragon mobile phones - CPU + Adreno GPU + Hexagon NPU. Privacy-first AI inference with speculative decoding, prompt caching, thread pinning, and vision model support.",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z",
-=======
-      "discovered_at": "2026-12-16T00:22:35Z",
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z",
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z",
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z",
       "stars": 1,
       "pushed_at": "2026-08-24T00:27:26Z",
       "license": null,
@@ -341,19 +185,7 @@
       "language": "Kotlin",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "alexeyw/knotwork",
@@ -367,19 +199,7 @@
       "language": "Kotlin",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Desert-Ant-Labs/desert-ant-core",
@@ -393,19 +213,7 @@
       "language": "Swift",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "fasternfaster/bindx-open",
@@ -419,19 +227,7 @@
       "language": "Kotlin",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "gthgomez/PrismLocal",
@@ -445,19 +241,7 @@
       "language": "Kotlin",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "hyzd2016/Astrlocal",
@@ -471,19 +255,7 @@
       "language": "Kotlin",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "jiannan614/Jnna-Chat",
@@ -497,19 +269,7 @@
       "language": "Kotlin",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "leehack/llamadart",
@@ -523,19 +283,7 @@
       "language": "Dart",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "llamatik/Llamatik",
@@ -549,19 +297,7 @@
       "language": "Kotlin",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "local-llm-net/llamafu",
@@ -575,19 +311,7 @@
       "language": "Dart",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "NickMonrad/kernel-ai-assistant",
@@ -596,36 +320,12 @@
       "platforms": [],
       "description": "Jandal AI — Local-first Android AI assistant with on-device LLM inference, semantic memory, and extensible skill framework",
       "stars": 39,
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "pushed_at": "2026-12-16T00:08:20Z",
-=======
-      "pushed_at": "2026-12-16T00:21:58Z",
->>>>>>> theirs
-=======
-      "pushed_at": "2026-12-16T00:21:58Z",
->>>>>>> theirs
-=======
-      "pushed_at": "2026-12-16T00:21:58Z",
->>>>>>> theirs
+      "pushed_at": "2026-12-16T00:36:26Z",
       "license": "Apache-2.0",
       "language": "Kotlin",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "vandoanh1999/on-device-butterfly-llm",
@@ -639,19 +339,7 @@
       "language": "C++",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "AiPaca (candidate)",
@@ -663,19 +351,7 @@
       "description": "Candidato de aplicación local, pendiente de verificación.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "PocketLLM (candidate)",
@@ -688,19 +364,7 @@
       "description": "Candidato de runtime, pendiente de verificación.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "MobileCore / TuiMa (candidate)",
@@ -712,19 +376,7 @@
       "description": "Candidato de runtime Android y API local; verificar proyecto, alcance, licencia y soporte real.",
       "source": "curated research lead",
       "status": "pending_review",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "AbuZar-Ansarii/PocketStrike",
@@ -738,19 +390,7 @@
       "language": "Dart",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Parasaran-Python/pocket-llm-server",
@@ -764,19 +404,7 @@
       "language": "Kotlin",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "punnppz321v2/PocketStrike",
@@ -790,19 +418,7 @@
       "language": "Dart",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "KleidiAI",
@@ -814,19 +430,7 @@
       "description": "Kernels optimizados para CPUs Arm.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "PocketTune (candidate)",
@@ -838,19 +442,7 @@
       "description": "Candidato de autotuning, pendiente de verificación.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Mobile AI Node (candidate)",
@@ -863,19 +455,7 @@
       "description": "Candidato de teléfono Android como nodo de inferencia/API; verificar actividad y seguridad.",
       "source": "curated research lead",
       "status": "pending_review",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "PhoneBorg (candidate)",
@@ -887,19 +467,7 @@
       "description": "Candidato de clúster móvil, pendiente de verificación.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Adams-404/clearport-cli",
@@ -913,19 +481,7 @@
       "language": "Shell",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Carmonacu/realme-gt2-second-life",
@@ -939,19 +495,7 @@
       "language": "Shell",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "clixgvvv/AndroidLLMServerScript",
@@ -965,19 +509,7 @@
       "language": "Python",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "hangyolkim-droid/ondev",
@@ -991,19 +523,7 @@
       "language": "Python",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Huangqia123/termux-ai-harness",
@@ -1017,19 +537,7 @@
       "language": "JavaScript",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "postmarketOS",
@@ -1041,19 +549,7 @@
       "description": "Distribución Linux móvil.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "POuria25/phone-llm-server",
@@ -1067,19 +563,7 @@
       "language": "Python",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "RobiiAragon/offline-it-helpdesk",
@@ -1093,19 +577,7 @@
       "language": "Python",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "sanatani-hackers/Llama.cpp-termux",
@@ -1119,19 +591,7 @@
       "language": "Shell",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "sidx1-scratch/prefrontal",
@@ -1145,19 +605,7 @@
       "language": "JavaScript",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Termux",
@@ -1169,19 +617,7 @@
       "description": "Entorno terminal Android.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "tifagg/android-ai-server",
@@ -1195,19 +631,7 @@
       "language": "Python",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "tigrohvost/pi-deck",
@@ -1221,19 +645,7 @@
       "language": "Java",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Ubuntu Touch",
@@ -1245,19 +657,7 @@
       "description": "Sistema Linux móvil.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "user01234-sl/Termux-AI",
@@ -1271,19 +671,7 @@
       "language": "Python",
       "source": "GitHub Search API",
       "status": "discovered",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Droid Harness (candidate)",
@@ -1296,19 +684,7 @@
       "description": "Candidato de agentes de programación en Android; verificar repositorio y reproducibilidad.",
       "source": "curated research lead",
       "status": "pending_review",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "Awesome Mobile LLMs",
@@ -1322,19 +698,7 @@
       "description": "Recopilación de investigación móvil.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "ExecuTorch",
@@ -1347,19 +711,7 @@
       "description": "Runtime edge de PyTorch.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "LiteRT",
@@ -1372,19 +724,7 @@
       "description": "Runtime de Google AI Edge.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "llama.cpp",
@@ -1397,19 +737,7 @@
       "description": "Motor GGUF con backends CPU/GPU.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     },
     {
       "name": "MLC LLM",
@@ -1422,19 +750,7 @@
       "description": "Compilación y despliegue de modelos.",
       "status": "pending_review",
       "source": "curated research lead",
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:17:12Z"
-=======
-      "discovered_at": "2026-12-16T00:22:35Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:28:14Z"
->>>>>>> theirs
-=======
-      "discovered_at": "2026-12-16T00:32:56Z"
->>>>>>> theirs
+      "discovered_at": "2026-12-16T00:47:06Z"
     }
   ],
   "sources": {

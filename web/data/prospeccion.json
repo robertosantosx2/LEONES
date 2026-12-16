@@ -1,17 +1,5 @@
 {
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-  "generated_at": "2026-12-16T00:20:18.391832+00:00",
-=======
-  "generated_at": "2026-12-16T00:25:41.101946+00:00",
->>>>>>> theirs
-=======
-  "generated_at": "2026-12-16T00:30:42.751424+00:00",
->>>>>>> theirs
-=======
-  "generated_at": "2026-12-16T00:35:34.476518+00:00",
->>>>>>> theirs
+  "generated_at": "2026-12-16T00:49:53.168113+00:00",
   "source": "data/prospection/classified_discoveries.ndjson",
   "publication_is_not_approval": true,
   "items": [
@@ -2453,6 +2441,111 @@
     },
     {
       "discovery_id": null,
+      "name": "insilicogen/GM-LLM-Mistral-24B-LoRA",
+      "repository": "insilicogen/GM-LLM-Mistral-24B-LoRA",
+      "url": "https://huggingface.co/insilicogen/GM-LLM-Mistral-24B-LoRA",
+      "description": "",
+      "category": "model",
+      "type": "model",
+      "license": null,
+      "open_weight": false,
+      "source": "huggingface",
+      "updated": null,
+      "stars": null,
+      "status": "pending",
+      "publication_status": "review",
+      "license_gate": null,
+      "provenance": {
+        "adapter": "huggingface-models",
+        "source_id": "huggingface"
+      }
+    },
+    {
+      "discovery_id": null,
+      "name": "insilicogen/GM-LLM-Kanana-30B-LoRA",
+      "repository": "insilicogen/GM-LLM-Kanana-30B-LoRA",
+      "url": "https://huggingface.co/insilicogen/GM-LLM-Kanana-30B-LoRA",
+      "description": "",
+      "category": "model",
+      "type": "model",
+      "license": null,
+      "open_weight": false,
+      "source": "huggingface",
+      "updated": null,
+      "stars": null,
+      "status": "pending",
+      "publication_status": "review",
+      "license_gate": null,
+      "provenance": {
+        "adapter": "huggingface-models",
+        "source_id": "huggingface"
+      }
+    },
+    {
+      "discovery_id": null,
+      "name": "insilicogen/GM-LLM-Gemma4-26B-LoRA",
+      "repository": "insilicogen/GM-LLM-Gemma4-26B-LoRA",
+      "url": "https://huggingface.co/insilicogen/GM-LLM-Gemma4-26B-LoRA",
+      "description": "",
+      "category": "model",
+      "type": "model",
+      "license": null,
+      "open_weight": false,
+      "source": "huggingface",
+      "updated": null,
+      "stars": null,
+      "status": "pending",
+      "publication_status": "review",
+      "license_gate": null,
+      "provenance": {
+        "adapter": "huggingface-models",
+        "source_id": "huggingface"
+      }
+    },
+    {
+      "discovery_id": null,
+      "name": "insilicogen/GM-LLM-Gemma3-27B-LoRA",
+      "repository": "insilicogen/GM-LLM-Gemma3-27B-LoRA",
+      "url": "https://huggingface.co/insilicogen/GM-LLM-Gemma3-27B-LoRA",
+      "description": "",
+      "category": "model",
+      "type": "model",
+      "license": null,
+      "open_weight": false,
+      "source": "huggingface",
+      "updated": null,
+      "stars": null,
+      "status": "pending",
+      "publication_status": "review",
+      "license_gate": null,
+      "provenance": {
+        "adapter": "huggingface-models",
+        "source_id": "huggingface"
+      }
+    },
+    {
+      "discovery_id": null,
+      "name": "insilicogen/GM-LLM-EXAONE-32B-LoRA",
+      "repository": "insilicogen/GM-LLM-EXAONE-32B-LoRA",
+      "url": "https://huggingface.co/insilicogen/GM-LLM-EXAONE-32B-LoRA",
+      "description": "",
+      "category": "model",
+      "type": "model",
+      "license": null,
+      "open_weight": false,
+      "source": "huggingface",
+      "updated": null,
+      "stars": null,
+      "status": "pending",
+      "publication_status": "review",
+      "license_gate": null,
+      "provenance": {
+        "adapter": "huggingface-models",
+        "source_id": "huggingface"
+      }
+    },
+    {
+      "discovery_id": null,
       "name": "rafy2342/llm-eval-gate-qwen05b",
       "repository": "rafy2342/llm-eval-gate-qwen05b",
       "url": "https://huggingface.co/rafy2342/llm-eval-gate-qwen05b",
@@ -2645,111 +2738,6 @@
       "name": "TujiaNLP/tujia-llm-8b-v0.6",
       "repository": "TujiaNLP/tujia-llm-8b-v0.6",
       "url": "https://huggingface.co/TujiaNLP/tujia-llm-8b-v0.6",
-      "description": "",
-      "category": "model",
-      "type": "model",
-      "license": null,
-      "open_weight": false,
-      "source": "huggingface",
-      "updated": null,
-      "stars": null,
-      "status": "pending",
-      "publication_status": "review",
-      "license_gate": null,
-      "provenance": {
-        "adapter": "huggingface-models",
-        "source_id": "huggingface"
-      }
-    },
-    {
-      "discovery_id": null,
-      "name": "acytoo/llm-tut",
-      "repository": "acytoo/llm-tut",
-      "url": "https://huggingface.co/acytoo/llm-tut",
-      "description": "",
-      "category": "model",
-      "type": "model",
-      "license": null,
-      "open_weight": false,
-      "source": "huggingface",
-      "updated": null,
-      "stars": null,
-      "status": "pending",
-      "publication_status": "review",
-      "license_gate": null,
-      "provenance": {
-        "adapter": "huggingface-models",
-        "source_id": "huggingface"
-      }
-    },
-    {
-      "discovery_id": null,
-      "name": "yapayzekaders/Ismek_LLM_Uygulamalari_Dersi",
-      "repository": "yapayzekaders/Ismek_LLM_Uygulamalari_Dersi",
-      "url": "https://huggingface.co/yapayzekaders/Ismek_LLM_Uygulamalari_Dersi",
-      "description": "",
-      "category": "model",
-      "type": "model",
-      "license": null,
-      "open_weight": false,
-      "source": "huggingface",
-      "updated": null,
-      "stars": null,
-      "status": "pending",
-      "publication_status": "review",
-      "license_gate": null,
-      "provenance": {
-        "adapter": "huggingface-models",
-        "source_id": "huggingface"
-      }
-    },
-    {
-      "discovery_id": null,
-      "name": "cyttic/exp42-crnn-p0pre-aug-human10bi-hhdgeom-llmgen-50k-seed43",
-      "repository": "cyttic/exp42-crnn-p0pre-aug-human10bi-hhdgeom-llmgen-50k-seed43",
-      "url": "https://huggingface.co/cyttic/exp42-crnn-p0pre-aug-human10bi-hhdgeom-llmgen-50k-seed43",
-      "description": "",
-      "category": "model",
-      "type": "model",
-      "license": null,
-      "open_weight": false,
-      "source": "huggingface",
-      "updated": null,
-      "stars": null,
-      "status": "pending",
-      "publication_status": "review",
-      "license_gate": null,
-      "provenance": {
-        "adapter": "huggingface-models",
-        "source_id": "huggingface"
-      }
-    },
-    {
-      "discovery_id": null,
-      "name": "Ironwood-LLM-Team/Firehouse-Cactus-1.15-GGUF",
-      "repository": "Ironwood-LLM-Team/Firehouse-Cactus-1.15-GGUF",
-      "url": "https://huggingface.co/Ironwood-LLM-Team/Firehouse-Cactus-1.15-GGUF",
-      "description": "",
-      "category": "model",
-      "type": "model",
-      "license": null,
-      "open_weight": false,
-      "source": "huggingface",
-      "updated": null,
-      "stars": null,
-      "status": "pending",
-      "publication_status": "review",
-      "license_gate": null,
-      "provenance": {
-        "adapter": "huggingface-models",
-        "source_id": "huggingface"
-      }
-    },
-    {
-      "discovery_id": null,
-      "name": "Ironwood-LLM-Team/Firehouse-Cactus-1.15",
-      "repository": "Ironwood-LLM-Team/Firehouse-Cactus-1.15",
-      "url": "https://huggingface.co/Ironwood-LLM-Team/Firehouse-Cactus-1.15",
       "description": "",
       "category": "model",
       "type": "model",
@@ -4469,31 +4457,9 @@
     },
     {
       "discovery_id": null,
-      "name": "neodevox82/eenllmm",
-      "repository": "neodevox82/eenllmm",
-      "url": "https://gitlab.com/neodevox82/eenllmm",
-      "description": "",
-      "category": "software",
-      "type": "software",
-      "license": null,
-      "open_weight": false,
-      "source": "gitlab",
-      "updated": null,
-      "stars": null,
-      "status": "pending",
-      "publication_status": "review",
-      "license_gate": null,
-      "provenance": {
-        "adapter": "gitlab",
-        "source_id": "gitlab"
-      }
-    },
-    {
-      "discovery_id": null,
-<<<<<<< ours
-      "name": "opendoccn3/love-llm-wiki",
-      "repository": "opendoccn3/love-llm-wiki",
-      "url": "https://gitlab.com/opendoccn3/love-llm-wiki",
+      "name": "opendoccn3/wealth-llm-wiki",
+      "repository": "opendoccn3/wealth-llm-wiki",
+      "url": "https://gitlab.com/opendoccn3/wealth-llm-wiki",
       "description": "",
       "category": "software",
       "type": "software",
@@ -4515,57 +4481,31 @@
       "name": "neodevox82/eenllmm",
       "repository": "neodevox82/eenllmm",
       "url": "https://gitlab.com/neodevox82/eenllmm",
-=======
+      "description": "",
+      "category": "software",
+      "type": "software",
+      "license": null,
+      "open_weight": false,
+      "source": "gitlab",
+      "updated": null,
+      "stars": null,
+      "status": "pending",
+      "publication_status": "review",
+      "license_gate": null,
+      "provenance": {
+        "adapter": "gitlab",
+        "source_id": "gitlab"
+      }
+    },
+    {
+      "discovery_id": null,
       "name": "opendoccn3/mystery-llm-wiki",
       "repository": "opendoccn3/mystery-llm-wiki",
       "url": "https://gitlab.com/opendoccn3/mystery-llm-wiki",
->>>>>>> theirs
       "description": "",
       "category": "software",
       "type": "software",
       "license": null,
-      "open_weight": false,
-      "source": "gitlab",
-      "updated": null,
-      "stars": null,
-      "status": "pending",
-      "publication_status": "review",
-      "license_gate": null,
-      "provenance": {
-        "adapter": "gitlab",
-        "source_id": "gitlab"
-      }
-    },
-    {
-      "discovery_id": null,
-      "name": "Murchiz-Mur/nim-mcp-server",
-      "repository": "Murchiz-Mur/nim-mcp-server",
-      "url": "https://gitlab.com/Murchiz-Mur/nim-mcp-server",
-      "description": "MCP server that adds LLM ability to search and index code using RAG",
-      "category": "software",
-      "type": "software",
-      "license": "MIT",
-      "open_weight": false,
-      "source": "gitlab",
-      "updated": null,
-      "stars": null,
-      "status": "pending",
-      "publication_status": "review",
-      "license_gate": null,
-      "provenance": {
-        "adapter": "gitlab",
-        "source_id": "gitlab"
-      }
-    },
-    {
-      "discovery_id": null,
-      "name": "opendoccn3/love-llm-wiki",
-      "repository": "opendoccn3/love-llm-wiki",
-      "url": "https://gitlab.com/opendoccn3/love-llm-wiki",
-      "description": "",
-      "category": "software",
-      "type": "software",
-      "license": "AGPL-3.0",
       "open_weight": false,
       "source": "gitlab",
       "updated": null,
@@ -4601,13 +4541,13 @@
     },
     {
       "discovery_id": null,
-      "name": "zekihan/family-tab",
-      "repository": "zekihan/family-tab",
-      "url": "https://gitlab.com/zekihan/family-tab",
-      "description": "Personal ledger of what family members owe for purchases, paid at once or in installments",
+      "name": "opendoccn3/love-llm-wiki",
+      "repository": "opendoccn3/love-llm-wiki",
+      "url": "https://gitlab.com/opendoccn3/love-llm-wiki",
+      "description": "",
       "category": "software",
       "type": "software",
-      "license": "AGPL-3.0",
+      "license": null,
       "open_weight": false,
       "source": "gitlab",
       "updated": null,
@@ -4629,6 +4569,27 @@
       "category": "software",
       "type": "software",
       "license": "AGPL-3.0",
+      "open_weight": false,
+      "source": "gitlab",
+      "updated": null,
+      "stars": null,
+      "status": "pending",
+      "publication_status": "review",
+      "license_gate": null,
+      "provenance": {
+        "adapter": "gitlab",
+        "source_id": "gitlab"
+      }
+    },
+    {
+      "discovery_id": null,
+      "name": "Murchiz-Mur/nim-mcp-server",
+      "repository": "Murchiz-Mur/nim-mcp-server",
+      "url": "https://gitlab.com/Murchiz-Mur/nim-mcp-server",
+      "description": "MCP server that adds LLM ability to search and index code using RAG",
+      "category": "software",
+      "type": "software",
+      "license": "MIT",
       "open_weight": false,
       "source": "gitlab",
       "updated": null,
@@ -6025,6 +5986,27 @@
       "provenance": {
         "adapter": "fossil",
         "source_id": "fossil-instance:fossil-scm.org"
+      }
+    },
+    {
+      "discovery_id": null,
+      "name": "cgit",
+      "repository": "cgit",
+      "url": "https://git.zx2c4.com/cgit/",
+      "description": "",
+      "category": "software",
+      "type": "software",
+      "license": null,
+      "open_weight": false,
+      "source": "cgit-instance:git.zx2c4.com",
+      "updated": null,
+      "stars": null,
+      "status": "pending",
+      "publication_status": "review",
+      "license_gate": null,
+      "provenance": {
+        "adapter": "cgit",
+        "source_id": "cgit-instance:git.zx2c4.com"
       }
     }
   ]

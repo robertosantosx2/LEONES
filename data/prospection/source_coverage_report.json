@@ -1,17 +1,5 @@
 {
-<<<<<<< ours
-<<<<<<< ours
-<<<<<<< ours
-  "generated_at": "2026-12-16T00:15:48.936980+00:00",
-=======
-  "generated_at": "2026-12-16T00:21:00.151926+00:00",
->>>>>>> theirs
-=======
-  "generated_at": "2026-12-16T00:27:00.251187+00:00",
->>>>>>> theirs
-=======
-  "generated_at": "2026-12-16T00:31:50.559396+00:00",
->>>>>>> theirs
+  "generated_at": "2026-12-16T00:46:21.185829+00:00",
   "registered_sources": 24,
   "sources": [
     {
@@ -218,9 +206,9 @@
       "url": "https://git.zx2c4.com/cgit/",
       "kind": "git-web",
       "priority": "medium",
-      "status": "reachable",
-      "http_status": 200,
-      "final_url": "https://git.zx2c4.com/cgit/",
+      "status": "error",
+      "error_type": "URLError",
+      "message": "<urlopen error [Errno 104] Connection reset by peer>",
       "authentication_configured": false
     },
     {
