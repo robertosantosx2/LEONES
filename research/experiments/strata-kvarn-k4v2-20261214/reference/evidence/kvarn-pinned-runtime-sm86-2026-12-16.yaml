@@ -1,0 +1,92 @@
+schema: strata-evidence-v1
+run_id: kvarn-pinned-runtime-sm86-2026-12-16
+date_utc: "2026-12-16"
+lane: KVarN
+purpose: "Execute the isolated mapped-pinned CUDA QSA runtime adapter on native SM86 and verify canonical record access, stream ordering, page-table visibility and reader lease release."
+
+source:
+  repository: robertosantosx2/LEONES
+  branch: "detached worktree based on PR #385 merge commit"
+  commit: 14a9492341c40db7c6ef5ec209bcbf2d37713dd3
+  base_repository: robertosantosx2/LEONES
+  base_commit: null
+  pull_request: "https://github.com/robertosantosx2/LEONES/pull/398"
+  dirty_tree: false
+  evidence_document: "https://github.com/robertosantosx2/LEONES/blob/research/strata-kvarn-k4v2-design-2026-12-14/research/experiments/strata-kvarn-k4v2-20261214/KV-KVARN-CUDA-PINNED-RUNTIME-SM86-EVIDENCE-2026-12-16.md"
+
+feature:
+  flags: []
+  kv_format: kvarn-k4v2
+  kv_mode: isolated-mapped-pinned-runtime-adapter
+  expert_source: none
+  routing_mode: none
+  speculative_mode: none
+
+model:
+  name: "Deterministic 64 KiB KVarN canonical tile record; no inference model weights"
+  quantization: "K4/V2 canonical record, two KV heads"
+  files:
+    - path_or_artifact_id: "kvarn-k4v2-upstream-golden; GitHub artifact ID 16729303645"
+      sha256: "d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b"
+  tokenizer_or_adapter_sha256: null
+
+workload:
+  prompt_id: null
+  prompt_sha256: null
+  prompt_tokens: null
+  context_tokens: null
+  generated_tokens: null
+  batch_size: null
+  concurrency: 1
+  seed: null
+  sampling: null
+  max_context: null
+
+hardware:
+  cpu: "Intel Core i7-12650H"
+  ram_bytes: 15891378995
+  gpu: "NVIDIA RTX 3050 Laptop GPU"
+  gpu_arch: sm_86
+  vram_bytes: 4294967296
+  driver: null
+  cuda_or_rocm_or_oneapi: "NVCC 13.4.92"
+  os_kernel: null
+
+execution:
+  command: "bash scripts/run_kvarn_cuda_qsa_pinned_runtime.sh"
+  exit_code: 0
+  elapsed_seconds: null
+  logs:
+    - "https://github.com/robertosantosx2/LEONES/pull/398"
+    - "https://github.com/robertosantosx2/LEONES/blob/research/strata-kvarn-k4v2-design-2026-12-14/research/experiments/strata-kvarn-k4v2-20261214/KV-KVARN-CUDA-PINNED-RUNTIME-SM86-EVIDENCE-2026-12-16.md"
+  workflow_runs: []
+
+result:
+  evidence_state:
+    - BUILT
+    - RUNTIME-SMOKE
+  passed:
+    - "Native NVCC compilation with -std=c++17 -arch=sm_86"
+    - "cudaHostAllocMapped | cudaHostAllocPortable allocation and cudaHostGetDevicePointer alias acquisition"
+    - "64 KiB canonical record read through mapped device alias"
+    - "Cross-stream ordering for canonical publication, refill, page-table visibility and attention"
+    - "Deterministic checksum verification"
+    - "Same-tile writer exclusion while a reader lease is active; writer admitted after attention completion"
+    - "Cancellation/drain after refill submission but before its completion event is recorded"
+  failed: []
+  not_run:
+    - "Production Strata CLOCK resolver, page table and attention integration"
+    - "CUDA Graph capture/replay"
+    - "Multi-request or multi-session concurrency"
+    - "Model-quality evaluation"
+    - "End-to-end memory or performance benchmark"
+    - "MTP/DFlash integration"
+  limitations:
+    - "This validates the isolated LEONES eager-path CUDA adapter only."
+    - "The test does not prove that Strata's current same-stream CLOCK path is safe for independent cross-stream publication."
+    - "The exact NVIDIA driver version, OS/kernel build and wall-clock duration were not captured in the evidence record."
+  metrics:
+    bytes: 65536
+    checksum: 8355840
+    gpu_arch: sm_86
+    native_arch_flag: "-arch=sm_86"
