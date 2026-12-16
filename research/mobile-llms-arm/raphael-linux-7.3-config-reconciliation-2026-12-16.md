@@ -1,7 +1,7 @@
 # Raphael Linux 7.3 — reconciliación de configuración y empaquetado
 
 **Fecha:** 2026-12-16  
-**Estado:** `STATIC_CONFIG_MISMATCH_FOUND / CI_RECONCILIATION_PENDING`  
+**Estado:** `STATIC_CONFIG_MISMATCH_FOUND / CI_RECONCILIATION_PASS`  
 **Método:** revisión de fuentes fijadas en GitHub; la verificación Kconfig se ejecuta en GitHub Actions. No se usa el MSI ni se modifica el teléfono.
 
 ## Hallazgos
@@ -20,6 +20,23 @@ El repositorio de empaquetado `GengWei1997/kernel-deb`, commit `28408edb7e26a7a7
 | Goodix GTx8 | `CONFIG_TOUCHSCREEN_GOODIX_GTX8=m` | `CONFIG_TOUCHSCREEN_GOODIX_GTX8=m` |
 
 El DTS de la rama actual declara `samsung,ea8076` y `nxp,tfa9874`. Por ello los símbolos AMS639RQ08/TFA9872 del fragmento antiguo no son una configuración coherente para el DTS actual. El símbolo Goodix sí coincide.
+
+La ejecución correcta de CI (con el merge_config ejecutado desde el árbol kernel) confirmó los tres símbolos críticos:
+- `CONFIG_DRM_PANEL_SAMSUNG_EA8076=y`
+- `CONFIG_SND_SOC_TFA9874=m`
+- `CONFIG_TOUCHSCREEN_GOODIX_GTX8=m`
+
+También identificó cinco contradicciones adicionales entre el fragmento de placa y el fragmento genérico del empaquetador:
+
+| Símbolo | Raphael | Empaquetador |
+|---|---:|---:|
+| `CONFIG_LEDS_CLASS_FLASH` | `m` | `y` |
+| `CONFIG_LOCALVERSION` | `-raphael` | `-sm8150` |
+| `CONFIG_QCOM_OCMEM` | `y` | `n` |
+| `CONFIG_ZRAM` | `y` | `m` |
+| `CONFIG_ZSMALLOC` | `y` | `m` |
+
+La configuración específica de Raphael se mantiene como fuente canónica; no se deben importar esos cinco valores del fragmento genérico sin revisar su impacto.
 
 ## Problema adicional de selección de fuente
 
@@ -57,3 +74,8 @@ La comparación es informativa respecto al fragmento histórico del empaquetador
 ## Límites
 
 No se ha instalado ningún paquete Raphael, no se ha arrancado el kernel y no se ha modificado el teléfono. El estado de funcionalidad de cada subsistema sigue pendiente de pruebas físicas autorizadas por separado.
+
+
+## Resultado del gate
+
+La auditoría Kconfig de la rama fuente v7.3.0 pasa con el procedimiento correcto. La configuración integrada sobre stable v7.3.9 se valida además en el cross-build independiente [PR #392](https://github.com/robertosantosx2/LEONES/pull/392), que comprueba los símbolos de pantalla, audio, Goodix, remoteproc, FastRPC, UFS y Wi-Fi.
