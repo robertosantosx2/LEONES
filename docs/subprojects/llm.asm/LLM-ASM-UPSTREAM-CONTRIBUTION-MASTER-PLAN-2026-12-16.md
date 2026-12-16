@@ -536,3 +536,8 @@ The discrepancy is now confirmed by fetching the actual loader file at all three
 - The older #181 head `fbeec17f3ef8143b1400f96bb3fd57d362b95b8e` contains a `cleanup_allocations` routine, but the reviewed version still has `sub rsp, 0x20` (the maintainer requested `0x28`) and `read_model` closes a chunk handle without clearing its ownership slot. It therefore does not satisfy the maintainer's requested fixes.
 
 **Definitive disposition:** #268 is currently a CI-only UEFI assembly guard, not a retry-cleanup source extraction. Its title/body are inaccurate relative to the actual diff. Do not merge it under the cleanup claim. The actual retry-cleanup work must be implemented as a fresh, narrowly scoped source change on current main, with the 0x28 stack fix, handle ownership clearing, and OVMF retry/error-path tests; alternatively, if the maintainer prefers, reframe #268 as a CI-only guard and create a separate source PR. No such code change has been made yet.
+
+
+### First controlled promotion — #413
+
+After the exact-head CI/review audit, upstream PR #413 was marked **Ready for review** (no code or head SHA changed). Its description was corrected to remove the stale Draft wording. GitHub confirms it remains open, mergeable, and at head `4e6927e6456a72d4a5ab064f0ff86b7e0704ab9b`; all 22 check-runs on that exact head are successful. This is the first portfolio item promoted to maintainer review. No merge is claimed and no maintainer approval has yet been received.
