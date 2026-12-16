@@ -6,6 +6,8 @@ on:
       - research/strata-kvarn-k4v2-design-2026-12-14
     paths:
       - .github/workflows/strata-coldstore-port-check.yml
+      - docs/subprojects/Strata/KV-KVARN-UPSTREAM-SOURCE-AUDIT-2026-12-16.md
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/**
   pull_request:
     paths:
       - .github/workflows/strata-coldstore-port-check.yml
@@ -37,9 +39,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends cmake ninja-build zstd libzstd-dev
       - name: Configure Strata CPU check preset
         run: cmake -S Strata/engine --preset cpu-check
-      - name: Build Strata and focused regressions
-        run: |
-          cmake --build Strata/engine/build/cpu-check --parallel 2
-      - name: Run native ColdStore regressions
-        run: |
-          ctest --test-dir Strata/engine/build/cpu-check -R '^(ink_cold_store_native_file_test|strata_native_artifact_coldstore_test)$' --output-on-failure
+      - name: Build all CPU-check targets
+        run: cmake --build Strata/engine/build/cpu-check --parallel 2
+      - name: Run full CPU CTest suite
+        working-directory: Strata/engine
+        run: ctest --preset cpu-check
