@@ -82,7 +82,7 @@ Se ha archivado un expediente para evaluar el Galaxy A30s como plataforma ARM64 
 - [Inventario físico CPU, memoria y Vulkan (2026-12-16)](devices/SAMSUNG-A30S-VULKAN-HARDWARE-INVENTORY-2026-12-16.md)
 - [Microbenchmark Vulkan compute Android ARM64](../../../projects/mobile-vulkan-smoke/a30s/README.md) · [workflow de compilación](../../../.github/workflows/a30s-vulkan-compute-smoke.yml)
 
-**Estado:** G0 físico completado en `SM-A307FN`: Exynos 7904, ARM64, Android 11, kernel 4.4.177, 3,64 GiB RAM, 6×Cortex-A53 + 2×Cortex-A73, Mali-G71 y Vulkan 1.1.131 enumerado mediante `vkjson`; ZRAM configurada a 2 GiB. La ejecución de shaders compute, inferencia LLM CPU/Vulkan, rendimiento y soporte Linux nativo siguen pendientes. No se han modificado bootloader, recovery, particiones, kernel, ROM ni firmware.
+**Estado:** G0 físico completado y primer gate de ejecución Vulkan compute superado en `SM-A307FN`. Además del inventario, el ejecutable Android ARM64 creó un pipeline en la Mali-G71, despachó 4 workgroups × 64 invocaciones, leyó 256 resultados y verificó `checksum=99712` con `A30S_VULKAN_COMPUTE_SMOKE: PASS`. Evidencia reproducible: [ejecución física Vulkan (2026-12-16)](devices/SAMSUNG-A30S-VULKAN-COMPUTE-PHYSICAL-2026-12-16.md). Esto demuestra compute funcional para el smoke test, no inferencia LLM ni rendimiento útil. Pendientes: microbenchmark de latencia/throughput, medición térmica/energética e inferencia CPU/Vulkan. No se han modificado bootloader, recovery, particiones, kernel, ROM ni firmware.
 
 ## Linux nativo para Raphael — kernel 7.3
 
