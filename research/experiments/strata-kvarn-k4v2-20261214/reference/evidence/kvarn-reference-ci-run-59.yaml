@@ -1,0 +1,102 @@
+schema: strata-evidence-v1
+run_id: kvarn-reference-ci-2026-12-14-run-59
+date_utc: "2026-12-14T11:01:39Z"
+lane: KVarN
+purpose: "Validate the host-only K4V2 reference against the pinned Huawei KVarN CPU golden fixture and run C++17 contract tests."
+
+source:
+  repository: robertosantosx2/LEONES
+  branch: research/strata-kvarn-k4v2-design-2026-12-14
+  commit: 90d6ff9f4db5e11550ff6a80d44c024573575437
+  base_repository: robertosantosx2/LEONES
+  base_commit: null
+  pull_request: null
+  dirty_tree: false
+  workflow: https://github.com/robertosantosx2/LEONES/actions/runs/49271086683
+
+feature:
+  flags: []
+  kv_format: kvarn-k4v2
+  kv_mode: host-reference-only
+  expert_source: none
+  routing_mode: none
+  speculative_mode: none
+
+model:
+  name: "Deterministic KVarN K4V2 golden fixture; no inference model weights"
+  quantization: "K4/V2, D=256, G=128, sinkhorn_iters=8"
+  files:
+    - path_or_artifact_id: "kvarn-k4v2-upstream-golden (GitHub artifact ID 16729303645)"
+      sha256: "d72dc271bcf3ea81b2e1e0730a3510b436ab3567ac6cbe5df45b7b0fb2b29e4b"
+  tokenizer_or_adapter_sha256: null
+
+workload:
+  prompt_id: null
+  prompt_sha256: null
+  prompt_tokens: null
+  context_tokens: null
+  generated_tokens: null
+  batch_size: null
+  concurrency: null
+  seed: null
+  sampling: null
+  max_context: null
+
+hardware:
+  cpu: "GitHub-hosted ubuntu-latest runner; exact CPU model not captured by workflow"
+  ram_bytes: null
+  gpu: "none; CPU-only reference/golden job"
+  gpu_arch: null
+  vram_bytes: 0
+  driver: null
+  cuda_or_rocm_or_oneapi: null
+  os_kernel: "GitHub-hosted ubuntu-latest; exact image/kernel revision not captured"
+
+execution:
+  command: |
+    cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-reference -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=<g++|clang++>
+    cmake --build build-kvarn-reference --parallel 2
+    ctest --test-dir build-kvarn-reference --output-on-failure
+    python research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py --kvarn-root KVarN --device cpu --output artifacts/kvarn_k4v2_golden.npz
+    cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-golden -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
+    cmake --build build-kvarn-golden --target kvarn_k4v2_golden_compare --parallel 2
+    python research/experiments/strata-kvarn-k4v2-20261214/reference/compare_upstream_golden.py --npz artifacts/kvarn_k4v2_golden.npz --comparator build-kvarn-golden/kvarn_k4v2_golden_compare
+  exit_code: 0
+  elapsed_seconds: 49
+  logs:
+    - https://github.com/robertosantosx2/LEONES/actions/runs/49271086683
+  workflow_runs:
+    - https://github.com/robertosantosx2/LEONES/actions/runs/49271086683
+
+result:
+  evidence_state:
+    - BUILT
+    - UNIT-TESTED
+    - CI-PASS
+  passed:
+    - "build-and-test (g++): success"
+    - "build-and-test (clang++): success"
+    - "upstream-golden: success"
+    - "All five host-side CTest targets passed under GCC and Clang"
+    - "Pinned Huawei KVarN source commit 9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428 generated the deterministic fixture"
+    - "K4/V2 packed codes, six FP16 metadata fields and the complete 32,768-byte aligned record matched the C++ reference"
+  failed: []
+  not_run:
+    - "No CUDA or Strata runtime integration"
+    - "No QSA page allocation, CLOCK eviction/refill or CUDA graph validation"
+    - "No model-quality or performance benchmark"
+    - "No actual Qwen4 model weights or prompt inference"
+  limitations:
+    - "Evidence applies only to the pinned D=256/G=128 K4V2 CPU reference fixture."
+    - "The exact GitHub runner CPU model and RAM size were not recorded."
+    - "This run predates the 2026-12-16 current-upstream source audit and does not validate the current Strata runtime."
+  metrics:
+    qsa_pages_per_kvarn_tile: 32
+    qsa_page_tokens: 4
+    kvarn_group_tokens: 128
+    raw_bytes_per_head_tile: 26880
+    aligned_bytes_per_head_tile: 32768
+    quantized_code_mismatches: 0
+    fp16_metadata_bit_mismatches: 0
+    serialized_record_byte_mismatches: 0
+    serialized_record_bytes_compared: 32768
