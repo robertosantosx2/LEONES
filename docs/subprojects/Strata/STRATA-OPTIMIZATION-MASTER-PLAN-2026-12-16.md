@@ -88,7 +88,7 @@ The KVarN work lives on LEONES branch research/strata-kvarn-k4v2-design-2026-12-
 
 ## 5. KVarN technical decision and blocking constraints
 
-The design target is opt-in STRATA_KV_KVARN, initially K4/V2, D=256, group=128, for the ten full-attention layers in Qwen4-35B-A3B. GDN/recurrent state is out of scope. Existing FP16, INT8, FP8, Q4_0 and K8V4 paths remain unchanged.
+The design target is opt-in STRATA_KV_KVARN, initially K4/V2, D=256, group=128, restricted to the q4_lite synthetic geometry (40 trunk layers / 10 QSA layers) until the loaded production model metadata is independently matched. The q4_lite header explicitly says it is synthetic, not a published model geometry; default Flash-Next has 48 trunk / 12 QSA layers. The current LEONES reference hardcodes ten QSA layers, so no general-model compatibility is claimed. GDN/recurrent state is out of scope. Existing FP16, INT8, FP8, Q4_0 and K8V4 paths remain unchanged.
 
 The first production correctness path is: encode canonical KVarN tiles, reconstruct selected K/V lanes to FP16, and reuse existing Strata attention. Fused packed attention is deferred until measurements justify it.
 
@@ -143,11 +143,11 @@ A blocked or externally pending gate must remain visibly BLOCKED/PENDING; never 
 ## 9. Execution sequence
 
 ### Phase 0 — Control plane (completed)
-- Master plan PR #418 merged into LEONES main.
+- Master plan PR #418, evidence protocol PR #419, progress update PR #420 and source-link/status fix PR #421 merged into LEONES main; each passed the required LEONES checks.
 - Six linked issue threads #412–#417 created and populated with current findings.
 - Repository SHAs and existing PR graph recorded.
-- Shared evidence/benchmark protocol drafted in PR #419 (checks pending).
-- KVarN current-upstream source audit committed to the KVarN integration branch; dedicated fork implementation branch created from current upstream SHA.
+- Shared evidence/benchmark protocol is published and linked from the Strata subproject index.
+- KVarN current-upstream source audit committed and expanded on the KVarN integration branch; dedicated fork implementation branch created from current upstream SHA.
 
 ### Phase 1 — Parallel source and contract refresh
 - A: refresh KVarN/QSA integration audit against current Strata main.
@@ -186,12 +186,12 @@ A blocked or externally pending gate must remain visibly BLOCKED/PENDING; never 
 
 ## 10. Immediate next actions
 
-1. Resolve the KVarN transactional tile staging/accepted-prefix design before changing runtime code; the source audit is complete but implementation is not.
-2. Reconcile Adaptive DMA #9–#12 against upstream PR #9675, including the #9675 scope overlap with mapped-host MoE combine; no Actions runs are recorded for the fork stack.
-3. Use the existing WYN and Oracle evidence to update their PR bodies/review states when upstream write access is available; no review submissions/threads or CI check-runs were found in this audit.
-4. Keep #7448/#7552/#7449 Draft until current-head CI and runtime gates are satisfied.
-5. Compare #9035/#402 policy boundaries against KVarN and produce deterministic policy tests before any scheduler implementation.
-6. Merge the shared evidence protocol PR #419 only after its LEONES checks pass, then apply its manifest to all six lanes.
+1. Resolve the KVarN model-level transaction and same-stream/cross-stream publication choice; keep production coding blocked until the accepted-prefix, prefill, CLOCK, snapshot and teardown contracts are testable.
+2. Decide whether KVarN remains restricted to q4_lite synthetic geometry or parameterize the reference and tests for additional model geometries; match actual loaded model metadata before any compatibility claim.
+3. Reconcile Adaptive DMA #9–#12 against upstream PR #9675, including the #9675 scope overlap with mapped-host MoE combine; no Actions runs are recorded for the fork stack.
+4. Use the existing WYN and Oracle evidence to prepare upstream review updates; upstream metadata write access is unavailable from this connection, and no upstream review threads/CI check-runs were found in this audit.
+5. Keep #7448/#7552/#7449 Draft until current-head CI and runtime gates are satisfied.
+6. Compare #9035/#402 policy boundaries against KVarN and produce deterministic policy tests before any scheduler implementation. The evidence protocol is already merged and applies to all lanes.
 
 ## 11. Change log
 
@@ -201,3 +201,5 @@ A blocked or externally pending gate must remain visibly BLOCKED/PENDING; never 
 - 2026-12-16: Shared evidence/benchmark protocol PR #419 merged after all four LEONES checks passed.
 
 - 2026-12-16: Master-plan progress update PR #420 merged after all four LEONES checks passed; fixed the KVarN source-audit link to its research branch.
+
+- 2026-12-16: KVarN audit expanded with geometry and lifecycle blockers: q4_lite is synthetic; default Flash-Next is 12 QSA layers; current CLOCK is same-stream only; prefill uses kv_released/kv_ready; snapshots are per-layer; MTP ring is separate; session_release does not sync; ten-layer CUDA publication atomicity is unproven.
