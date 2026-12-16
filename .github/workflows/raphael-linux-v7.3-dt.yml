@@ -209,7 +209,7 @@ jobs:
         shell: bash
         continue-on-error: true
         run: |
-          dt-validate -c \
+          dt-validate -c -m -v \
             -s kernel/Documentation/devicetree/bindings/processed-schema.json \
             --json-output dt-validation.json \
             kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb
