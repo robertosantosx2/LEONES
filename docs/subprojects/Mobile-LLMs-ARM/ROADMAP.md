@@ -76,7 +76,7 @@ Objetivo: caracterizar el A30s como nodo ARM64 secundario y evaluar inferencia c
 
 - [Expediente y estado de evidencia](devices/SAMSUNG-GALAXY-A30S-RESEARCH-2026-12-16.md)
 
-G0 pendiente: ADB instalado en el MSI, pero no se detectó ningún dispositivo. No inferir variante, RAM, Android, GPU o kernel. G1-G6 no iniciados. Mantener Android sin root y no modificar bootloader, recovery, particiones, kernel, ROM ni firmware. El Xiaomi Mi 9T Pro conserva su condición de referencia móvil.
+G0 físico completado en `SM-A307FN`: Exynos 7904, Android 11, ARM64, kernel 4.4.177, 3,64 GiB RAM, CPU 6×A53 + 2×A73, Mali-G71 y Vulkan 1.1.131 enumerado mediante `vkjson`; ZRAM configurada a 2 GiB. Siguiente gate: microbenchmark Vulkan compute con dispatch y checksum verificable. No se declara aún ejecución de shader ni inferencia GPU. Mantener Android sin root y no modificar bootloader, recovery, particiones, kernel, ROM ni firmware. El Xiaomi Mi 9T Pro conserva su condición de referencia móvil.
 
 ## Subcampaña — Xiaomi Mi 9T Pro / Linux 7.3
 
