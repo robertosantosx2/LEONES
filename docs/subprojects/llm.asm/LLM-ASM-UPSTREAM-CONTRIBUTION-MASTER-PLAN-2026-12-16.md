@@ -460,3 +460,68 @@ Automated Capy review comments are not maintainer approval. #146 has positive ma
 - Master-plan review: [LEONES PR #425](https://github.com/robertosantosx2/LEONES/pull/425).
 - This checkpoint is a GitHub metadata/source review. It does not claim that every fork PR's tests have been run in this session.
 
+
+
+## 12. Maintainer-review and dependency-DAG audit — 2026-12-16
+
+This addendum records a deeper review-submission/thread and PR-description/diff audit. It corrects the interpretation of #268 and makes maintainer requirements explicit.
+
+### Maintainer requirements recovered from historical PRs
+
+**Batched prefill lineage (#181 → #270/#298 → #313):**
+- The maintainer required a build-time-only allocation-failure seam, no production runtime flag/branch, parity tests for forced fallback and unsupported-GQA geometry, and Q1_0 parity after rebasing.
+- The maintainer later identified UEFI cleanup defects in #181 and explicitly requested that retry-cleanup be split into its own PR.
+- On #298, the maintainer requested: (1) do not reserve batched score maps for quantization types that always take per-token prefill; (2) rebase after #300 and preserve Q4_0 batching while keeping Q4_K/Q1_0 on safe paths; (3) compare performance against current main, not the older batch=1 baseline.
+- #313's current description reports that allocation fallback tests are wired into CI, Q1_0/AVX1 remain safe fallbacks, Q4_0 batching is integrated, and exact-head MSI/OVMF/KVM inference passed. Its remaining recorded blockers are dirty/non-mergeable state and one CI infrastructure failure (external Microsoft package feed HTTP 403 before compilation); a controlled MSI batch A/B for this exact head is still absent.
+- Treat the #298 maintainer review as the acceptance checklist for #313; do not infer approval merely because #313 currently has no review submission attached.
+
+**GA107 (#187 → #289):**
+- The maintainer's CHANGES_REQUESTED review on #187 states that adding `10de:25a2` to `gpu_pci_id_table` activates the GA10x driver probe and real hardware bring-up; it is not just HUD metadata.
+- Required evidence: bare-metal boot log on the target GA107 showing probe/GSP boot and at least M2 (or exact failure point), confirmation that the dGPU is powered/reachable in the laptop boot configuration, and reported VRAM. If GSP boot fails, use a separate seen-but-unsupported metadata list rather than enabling the match.
+- #289's body still says physical validation is not claimed. Keep it **RFC_FIRST / hardware-evidence gate**, not UPSTREAM_NOW. MSI validation is required for this workstream, but only after a controlled, low-risk boot plan.
+
+**AVX-VNNI (#146):**
+- The current exact head `2be6675df6a480b4129509b54fe3d727f7fa9f7f` has 10/10 checks and the documented MSI validation, but GitHub reports dirty/non-mergeable against current main.
+- The inline Capy finding about AVX1 macro placement is resolved/outdated on this head; Capy is automated analysis, not a maintainer approval.
+- The current maintainer feedback in the available review history is not a request for changes on this exact head. Rebase is still required; after rebase, rerun checks and differential validation because SHA changes invalidate exact-head evidence.
+
+### #268 description/diff mismatch — must resolve before promotion
+
+The current #268 PR body claims it extracts UEFI retry-cleanup source changes from #181, including ownership tracking, stack alignment and chunk-handle clearing. However, the live PR diff against its declared base `910ebef7cd2355b09780663d5f295f63bc9479fb` contains only a GitHub Actions workflow addition that assembles `BOOTX64.EFI`; no `uefi_loader.asm` source diff is present. The PR currently has 16/16 check-runs successful and is mergeable, but its advertised implementation is not represented in its current diff. **Do not mark #268 as the cleanup extraction or ask for merge until the source/base discrepancy is explained.** Inspect the base file and the historical #181 commits; if the cleanup code is already in main, retitle/reframe #268 as a UEFI assembly CI guard. If not, create a genuine focused source PR from the exact required cleanup commits plus its test.
+
+### Fork dependency DAG (confirmed by base/head SHA equality)
+
+- `#8 → #9 → #10 → #11 → #12` is a strict linear stack: each PR's base SHA equals the preceding PR's head SHA. #8 is the root feature on fork main; downstream PRs cannot be promoted out of order. All five are Draft, open and currently mergeable as a stack. Keep the entire chain **RFC_FIRST**; first decide whether session persistence belongs in upstream scope.
+- #14 is a separate open, non-Draft scheduler proposal based on fork main; #13 is its earlier import, closed unmerged. #14 has 17 commits/10 files, mergeable status, and 2 successful check-runs. The only recorded review on #13 is a self-authored static audit identifying System V stack-alignment violations; #14's head name indicates a follow-up alignment fix, but there is no independent maintainer review. Keep #14 as an architectural RFC/design candidate, not an upstream-ready feature.
+- #4, #5 and #3 all target the old integration commit `46228fcf8f64b2086ac08c90ff467e8ea2b49fcd`, which is the head of closed/unmerged upstream #112. They are not cleanly based on fork main. Before any promotion, extract the useful MoE/contract work onto current main or the accepted successor baseline; do not carry the historical integration branch forward.
+- #1 targets the head of closed/unmerged upstream #99 (`84518d9d677d013f4d551ad5aa9d21859202d0c7`). It is benchmark evidence for #146, not an independent upstream delivery.
+- #2 is research-only and based on fork main.
+- #13 is closed/unmerged; #14 is the maintained successor candidate.
+
+### Revised workstream decisions
+
+| Workstream | Decision | Next gate |
+|---|---|---|
+| #413 generic thread-pool callback | **UPSTREAM_NOW candidate** | No submitted maintainer review; request/await review, preserve exact-head CI evidence. |
+| #411 UEFI activation preflight | **UPSTREAM_NOW candidate** | One focused source commit, but MSI OVMF memory-preflight runtime validation remains explicitly unperformed; validate before claiming hardware/runtime completeness. |
+| #268 | **RECLASSIFY_PENDING** | Resolve description/diff mismatch; likely CI-only guard unless source comparison proves otherwise. |
+| #313 batched prefill | **UPSTREAM_NOW candidate after reconciliation** | Resolve dirty state, obtain clean CI/manual rerun, satisfy #298 maintainer checklist and run controlled current-main MSI A/B. |
+| #289 GA107 PCI ID | **RFC_FIRST / hardware gate** | Target MSI bare-metal probe/GSP/M2 evidence or change to seen-but-unsupported metadata. |
+| #271 expert offload | **RESEARCH / runtime gate** | Exact-head CI is green, but no runtime parity, zero-cache/model-fit path and planner-log evidence on the mainline port. |
+| #146 AVX-VNNI | **UPSTREAM_NOW candidate after rebase** | Rebase current main; rerun exact-head CI and differential CPU validation. |
+| Fork #14 scheduler | **RFC_FIRST** | Explain integration boundary against current upstream #107/runtime scheduler; independent ABI review and CI before splitting. |
+| Fork #8–#12 persistence | **DEFER / RFC_FIRST** | One architecture decision for the entire stack before implementation promotion. |
+| Fork #4/#5 MoE | **RESEARCH** | Rebase from orphan integration ancestry; prove consumer and reconcile with #271. |
+| Fork #3 contract audit | **RESEARCH → tests/docs input** | Extract relevant assertions into #313 test/doc gate. |
+| Fork #1 benchmark | **EVIDENCE** | Refresh benchmark against current #146 baseline after rebase. |
+
+### Wave 0 exit criteria
+
+Wave 0 is not complete until:
+1. #268's diff/body mismatch is resolved.
+2. #313's exact maintainer checklist is represented as explicit test/benchmark gates.
+3. The #8–#12 and #4/#5/#3/#1 ancestry is recorded and no PR is accidentally promoted from an orphan integration base.
+4. Every candidate has a current head SHA, base SHA, mergeability, exact-head CI state, submitted reviews, unresolved threads, validation scope and next action.
+5. No hardware-dependent claim is marked complete without target-device evidence.
+
+No upstream or fork PR was modified, rebased, retargeted, closed or merged during this audit.
