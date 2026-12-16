@@ -80,7 +80,7 @@ Objetivo: kernel Linux 7.3 funcional, estable, reproducible y mantenible para `r
 - [Matriz de aceptación](../../../research/mobile-llms-arm/raphael-linux-7.3-acceptance-matrix-2026-12-16.md)
 - [PR de CI DTB en GitHub Actions](https://github.com/robertosantosx2/LEONES/pull/407)
 
-Gates actuales: source lineage verificada; Kconfig PASS; rebase estable de 63 commits; DTB y bindings PASS; strict dt-validate PASS con cero errores y cero advertencias; cross-build ARM64 final en curso en PR #392; validación física pendiente y no autorizada. No promover a COMPATIBLE/BOOT_VERIFIED/ACCEPTED sin evidencias correspondientes.
+Gates actuales: source lineage verificada; Kconfig PASS; rebase estable de 63 commits; DTB y bindings PASS; strict dt-validate PASS con cero errores y cero advertencias; cross-build ARM64 PASS en PR #392; artefacto publicado (run #18), con una repetición de empaquetado optimizado #19 no bloqueante; validación física pendiente y no autorizada. No promover a COMPATIBLE/BOOT_VERIFIED/ACCEPTED sin evidencias correspondientes.
 
 
 ### Base estable de mantenimiento
