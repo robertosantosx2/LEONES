@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-16  
 **Base examinada:** Linux v7.3 upstream y `GengWei1997/linux:raphael-v7.3.0`  
-**Estado:** `STATIC_DT_REVIEW / DT_SCHEMA_CI_PENDING`  
+**Estado:** `STATIC_DT_REVIEW / GITHUB_ACTIONS_STRICT_SCHEMA_GATE_PENDING`  
 **Límite:** inspección de fuentes GitHub. No se ejecutó `dtc`, `dt-validate`, `dtbs_check` ni una compilación local; no hay prueba física.
 
 ## 1. Diferencias importantes frente a Linux v7.3 upstream
@@ -102,3 +102,10 @@ No aceptar el Device Tree hasta disponer de:
 - [Informe de auditoría 7.2 y clasificación de dt-validate](raphael-linux-7.2-offline-kernel-audit-2026-12-15.md)
 
 **Estado final:** cobertura de fuente DTS identificada; validación formal de v7.3 pendiente. Ningún hardware ni partición del Xiaomi ha sido modificado.
+
+
+## GitHub Actions update — 2026-12-16
+
+The first strict stable-v7.3.9 workflow run (#16, commit `bd07abd74da57eee66f1626332a8655c2546d993`) completed the pinned-source rebase, DTB compilation and all selected `dt_binding_check` targets. The strict `dt-validate -c --json-output` stage then reported eight error-level diagnostics: the SPMI parent schema did not dispatch the PM8150B charger to its dedicated binding, and it routed the PM8150B H-bridge through the unrelated PMIH0108 haptics binding.
+
+The standard `status` properties were added to the PM8150B-specific schemas in merged PR #405. PR #407 adds the missing SPMI parent-schema references and reruns the strict gate. Until that rerun passes, this audit remains a static/source review plus a failed first schema gate; it is not a clean DTB acceptance.

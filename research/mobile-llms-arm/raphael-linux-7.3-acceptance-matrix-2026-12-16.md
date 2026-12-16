@@ -113,3 +113,13 @@ El objetivo solo se considerará alcanzado cuando:
 - las pruebas y artefactos puedan repetirse desde un checkpoint limpio.
 
 Hasta entonces el estado permanece `STABLE_REBASE_CI_IN_PROGRESS / SLPI_DEFERRED`.
+
+
+## GitHub CI status — 2026-12-16
+
+- **Kconfig reconciliation:** PASS in GitHub Actions run #5. The Raphael-specific fragment resolves the EA8076 panel, TFA9874 amplifier and Goodix GTX8 symbols as expected.
+- **Device Tree compilation:** PASS on the pinned Linux v7.3.9 rebase.
+- **Binding schema build:** PASS for the selected binding set.
+- **Strict DTB validation:** first run reported eight errors in PM8150B SPMI child-binding dispatch. The standard status-property correction is merged in #405; parent-schema routing is under rerun in #407. This gate is not yet accepted.
+- **ARM64 kernel cross-build:** running in #392; no successful build artifact is claimed until the job and artifact upload complete.
+- **Physical boot and hardware operation:** NOT TESTED. The phone remains untouched; no bootloader, recovery, partition, kernel, ROM or firmware changes are authorized by this research workflow.

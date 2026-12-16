@@ -1,7 +1,7 @@
 # Raphael Linux 7.3 — reconciliación de configuración y empaquetado
 
 **Fecha:** 2026-12-16  
-**Estado:** `STATIC_CONFIG_MISMATCH_FOUND / CI_RECONCILIATION_PASS`  
+**Estado:** `STATIC_CONFIG_MISMATCH_FOUND / GITHUB_ACTIONS_KCONFIG_GATE_PASS`  
 **Método:** revisión de fuentes fijadas en GitHub; la verificación Kconfig se ejecuta en GitHub Actions. No se usa el MSI ni se modifica el teléfono.
 
 ## Hallazgos
@@ -79,3 +79,8 @@ No se ha instalado ningún paquete Raphael, no se ha arrancado el kernel y no se
 ## Resultado del gate
 
 La auditoría Kconfig de la rama fuente v7.3.0 pasa con el procedimiento correcto. La configuración integrada sobre stable v7.3.9 se valida además en el cross-build independiente [PR #392](https://github.com/robertosantosx2/LEONES/pull/392), que comprueba los símbolos de pantalla, audio, Goodix, remoteproc, FastRPC, UFS y Wi-Fi.
+
+
+## Estado del baseline estable
+
+La auditoría de fragmentos Kconfig se ejecutó en GitHub Actions sobre la fuente Raphael fijada y pasó en run #5. Este resultado valida la fusión y los símbolos críticos del fragmento de placa; no es una compilación del kernel ni una prueba de hardware. El cross-build sobre stable v7.3.9 se sigue registrando por separado en PR #392.
