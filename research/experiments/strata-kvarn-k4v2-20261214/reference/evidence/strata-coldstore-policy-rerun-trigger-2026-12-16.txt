@@ -1,0 +1,1 @@
+Rerun trigger after synchronizing the branch-local ColdStore workflow with LEONES main. Strata branch research/coldstore-native-offset-safety-20261216 now includes the extracted source policy helper, adapter/native policy test, and CMake registration. Rebuild all CPU-check targets and run the complete cpu-check CTest preset. No result is claimed by this trigger file.
