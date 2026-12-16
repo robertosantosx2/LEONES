@@ -1,6 +1,6 @@
 name: Strata fork Adaptive DMA compile check
 
-# This workflow-file change deliberately triggers pull_request_target to validate the pinned Strata PR #12 head.
+# Use pull_request (not pull_request_target): this compile-only job needs no elevated token permissions.
 # Keep this gate compile-only; GPU runtime and performance evidence are separate acceptance stages.
 
 on:
@@ -10,7 +10,7 @@ on:
     paths:
       - docs/subprojects/Strata/KV-KVARN-UPSTREAM-SOURCE-AUDIT-2026-12-16.md
       - research/experiments/strata-kvarn-k4v2-20261214/reference/**
-  pull_request_target:
+  pull_request:
     branches:
       - main
     paths:
