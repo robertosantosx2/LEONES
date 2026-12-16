@@ -117,7 +117,8 @@ public:
         auto& op = require(key, Stage::page_table_visible);
         op.stage = Stage::attention_reading;
         ++readers_;
-        ++tile_readers_[{key.layer, key.tile}];
+        // The canonical tile lease was acquired at publication; attention
+        // only tracks active readers and must not acquire a second lease.
     }
 
     void attention_done(const OperationKey& key) {
