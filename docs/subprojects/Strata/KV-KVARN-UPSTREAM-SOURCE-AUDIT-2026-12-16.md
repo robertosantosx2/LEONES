@@ -108,8 +108,85 @@ Keep the representation (KVarN), residency policy (QSA/CLOCK), snapshot persiste
 - Existing FP16/INT8/FP8/Q4_0/K8V4 modes unchanged.
 - Model quality and end-to-end memory/performance measured separately.
 
-## 9. Decision
+## 9. Additional current-main lifecycle and geometry blockers
 
-The 128-token-to-32-page mapping is confirmed, but the main integration risk is more specific than a simple granularity conversion: KVarN's canonical encode/commit unit must remain transactional across Strata's per-token writes, speculative accepted-prefix commits, page eviction/refill and conversation prefix restore. This is the first blocker to resolve before coding the production path.
+The previous sections establish the format and page-size boundary. A deeper current-main inspection adds the following blockers; these are source observations, not runtime tests.
+
+### 9.1 Target geometry must be explicit
+
+- Current `qsa_real_shapes()` takes its geometry from `kCompiledGeometry`; its nearby comment describes the default Flash-Next shape and must not be mistaken for every configured model.
+- The default Flash-Next geometry is 48 trunk layers / 12 QSA layers.
+- `engine/include/strata/core/geometries/q4_lite.hpp` is explicitly a synthetic scaled target, with 40 trunk layers / 10 QSA layers, 2 KV heads and D=256. It is not a published model geometry.
+- The LEONES KVarN reference defaults to ten QSA layers in its canonical allocator and session lifecycle model. It must either be parameterized from the actual compiled/model geometry or remain explicitly restricted to q4_lite.
+- Do not claim compatibility with the user's full Qwen4-35B-A3B model from q4_lite source geometry alone. Before runtime enablement, compare the loaded model metadata with the compiled geometry and the KVarN golden fixture. A mismatch must fail closed.
+
+### 9.2 Existing CLOCK residency is same-stream, not a cross-stream lease protocol
+
+In the current QSA decode path, selection, `qsa_kv_resolve`, refill and attention are ordered on the supplied compute stream. The resolver's CLOCK map has no reader lease, reader count or per-slot generation check. This is safe only under the caller's existing ordering assumptions.
+
+KVarN publication/encoding/refill cannot run on an independent stream and mutate/reuse a resident QSA slot while an earlier attention graph may still read it. The LEONES lease/generation coordinator is a host contract; it does not itself establish CUDA completion. The runtime must either:
+- keep the initial decode publication/refill/attention operations on one ordered stream, or
+- add explicit producer/consumer events and slot/tile leases that block eviction, replacement and page-table visibility until all readers complete.
+
+A new page-table mapping must become visible only after its complete selected-lane decode is ready. A failed event record/query/synchronization must fail closed and retain the canonical/pinned backing.
+
+### 9.3 Prefill has a distinct one-pool, two-stream handoff
+
+Current `prefill.cpp` uses a single reusable KV staging pool with `kv_copy`, `kv_released` and `kv_ready`. The compute stream records release after the prior attention reader; the copy stream waits, stages the next layer's existing host K/V prefix, records ready; compute waits before consuming the pool.
+
+This protocol stages the existing identity-layout QSA pages. It is not the KVarN encode/publish protocol. KVarN prefill must preserve:
+- a committed FP16 tail across chunk boundaries;
+- transactional acceptance when a chunk completes one or more 128-token tiles;
+- ordering between tile encode, canonical publish, selected-page decode, and the next layer's use of the shared staging pool;
+- failure rollback without exposing a partial tile or overwriting a tail still used by a later chunk.
+
+The existing prefill staging pool is not a substitute for KVarN's canonical store or its per-layer decode scratch.
+
+### 9.4 Snapshot scope is per QSA layer; the KVarN codec is aggregate
+
+Current `SavedConversation::kv` stores a vector of per-layer `ConversationKv` entries. Each entry has its own format/geometry and five buffers: K, V, K scale, V scale and pooled indexer rows.
+
+The LEONES KVarN snapshot codec's default geometry is aggregate across ten QSA layers (32,768 bytes/head × 2 KV heads × 10 layers = 655,360 bytes per model tile). The Strata snapshot adapter is per-layer (65,536 bytes per layer/tile). The LEONES adapter transposes aggregate tile/layer order into ten per-layer records. Do not copy one per-layer record into an aggregate codec tile or multiply layer counts twice.
+
+Prefix restore inside a complete 128-token tile must use the exact decoder to materialize the requested prefix into FP16 tail staging. Snapshot restore must invalidate all resident page generations and refill selected pages before attention. This adapter/codec composition is host-contract validated only; actual Strata ABI integration remains unproven.
+
+### 9.5 MTP draft KV is a separate ring and remains out of scope
+
+Current `mtp.cpp` temporarily switches the global KV format settings for the draft state and initializes a separate ring-backed QSA state. The first KVarN milestone must target ordinary main-session QSA only. Do not convert the MTP draft ring, change its INT8 fallback, or let KVarN configuration leak through the global format toggles. MTP/DFlash compatibility is a later explicit workstream with accepted/rejected prefix tests.
+
+### 9.6 Session teardown does not itself drain CUDA work
+
+Current `session_release()` releases QSA host backing and elastic resources; it does not perform a device-wide synchronization itself. Callers must establish quiescence before release. KVarN must attach its pinned resources to an owner whose destructor cannot unpin/free canonical tiles until every encoder, refill and attention reader has completed. Error paths must retain resources if CUDA cannot prove quiescence.
+
+### 9.7 Graph capture is a hard integration boundary
+
+Current `CapturedGraph` captures the QSA body, instantiates a fixed graph and records a completion event after each replay. KVarN decode/refill must use preallocated buffers and stable device addresses, with no host allocation, vector growth, blocking copy, page-table CPU mutation or host synchronization inside capture. Any dynamic tile publication or maintenance work must happen outside the captured body and be fenced before replay consumes it.
+
+### 9.8 Ten-layer publication is not proven atomic by the host model
+
+The LEONES session lifecycle model prepares all ten layer records before swapping host maps, but no current Strata code proves a single atomic commit across ten independent QSA layer streams. A failure after publishing some layers could otherwise leave a mixed-generation model tile.
+
+Before production implementation, define a model-level transaction:
+1. Prepare and validate every layer's encoded record and metadata.
+2. Keep the candidate generation invisible to all QSA page tables.
+3. Enqueue all required device work and verify completion for every layer.
+4. Publish one model/session generation only after every layer is ready, or provide a rollback protocol that cannot expose mixed generations.
+5. On failure, drain all candidate operations before freeing buffers and retain the previous committed generation.
+
+The first integration must not assume that host-side map swap semantics provide CUDA-wide atomicity.
+
+## 10. Updated decision and implementation gate
+
+The current-main source audit is complete, but production KVarN runtime coding remains blocked on four explicit design decisions:
+1. geometry gating (q4_lite synthetic target versus actual model metadata; no hardcoded ten-layer assumption outside the gated target);
+2. one-stream versus cross-stream lease/event ordering for CLOCK eviction and selected-lane refill;
+3. transactional accepted-prefix/prefill tile publication with a model-level multi-layer commit;
+4. versioned per-layer snapshot adapter/codec composition, prefix restore and session teardown quiescence.
+
+The fork branch `research/kvarn-runtime-integration-20261216` exists at the audited upstream base, but contains no KVarN runtime code yet. This is intentional: the next code change must implement a proven contract, not turn a host simulator into a production claim.
+
+## 11. Decision
+
+The 128-token-to-32-page mapping is confirmed. The primary blocker is a transactional model-level publication and reader-quiescence protocol across incremental writes, speculative accepted-prefix commits, page eviction/refill, graph replay, snapshots and session teardown. Geometry must also be gated against the actual loaded model; q4_lite is synthetic and the reference currently assumes ten QSA layers. Production runtime code must not start until these contracts are explicit and testable.
 
 **Evidence classification:** SOURCE-AUDITED. No runtime code changed. No build, model-quality, throughput or end-to-end memory result is claimed.
