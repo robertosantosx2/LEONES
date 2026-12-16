@@ -46,23 +46,25 @@ Los valores de memoria son instantáneos y dependen de la carga Android. `/proc/
 - heap size: `0xe4d81000` bytes (≈3,58 GiB)
 - `maxMemoryAllocationSize`: `0xe4d81000` bytes
 
-El heap Vulkan representa memoria del sistema compartida con la GPU; **no es VRAM dedicada ni memoria libre garantizada**. La familia de colas anuncia capacidad compute, pero la enumeración no demuestra ejecución correcta de shaders.
+El heap Vulkan representa memoria del sistema compartida con la GPU; **no es VRAM dedicada ni memoria libre garantizada**. La enumeración por sí sola no demostraba ejecución de shaders; esa incertidumbre se resolvió después con el smoke test físico descrito en [SAMSUNG-A30S-VULKAN-COMPUTE-PHYSICAL-2026-12-16.md](SAMSUNG-A30S-VULKAN-COMPUTE-PHYSICAL-2026-12-16.md).
 
 OpenGL ES: `ro.opengles.version=196610` (3.2). La propiedad `ro.hardware.vulkan.version=4198400` corresponde a Vulkan 1.1.0; la consulta específica `vkjson` devuelve la versión más precisa del dispositivo, 1.1.131.
 
 ## Límites de la captura
 
 - Las zonas térmicas bajo `/sys/class/thermal/thermal_zone*` no expusieron `type` ni `temp` en la sesión ADB sin root. Esto no demuestra ausencia de sensores.
-- No se ha ejecutado todavía un pipeline compute, dispatch de shader, readback ni checksum en la Mali-G71.
+- **Validado posteriormente:** pipeline compute, dispatch, readback y checksum en la Mali-G71; véase el informe de evidencia física enlazado arriba.
 - No se ha ejecutado inferencia LLM con backend Vulkan.
 - No se ha medido throughput, latencia, energía ni throttling sostenido.
 
-## Siguiente gate experimental
+## Estado del gate y siguiente experimento
 
-1. Compilar un microbenchmark Android ARM64 que cree instancia/dispositivo Vulkan y seleccione una cola compute.
-2. Crear un pipeline compute, despachar un shader determinista sobre un buffer y leer el resultado desde CPU.
-3. Verificar checksum y repetir ejecuciones para detectar errores o inestabilidad.
-4. Medir tiempos de dispatch y transferencias, manteniendo separados los resultados de latencia GPU y CPU.
-5. Solo después, probar un runtime LLM con backend Vulkan y compararlo con CPU usando el mismo modelo, cuantización, prompt y contexto.
+**Smoke test físico PASS:** el ejecutable Android ARM64 creó un pipeline compute, ejecutó 4 workgroups × 64 invocaciones, procesó 256 elementos, leyó los resultados y verificó checksum `99712`. Salida final: `A30S_VULKAN_COMPUTE_SMOKE: PASS`. El test valida ejecución funcional básica, no rendimiento.
+
+Siguiente experimento:
+1. Implementar un microbenchmark Android ARM64 con tamaños de buffer y cargas crecientes.
+2. Medir por separado overhead de envío, dispatch y readback, además del throughput efectivo.
+3. Repetir ejecuciones y registrar condiciones térmicas/energéticas y variación.
+4. Solo después, probar un runtime LLM con backend Vulkan y compararlo con CPU usando el mismo modelo, cuantización, prompt y contexto.
 
 No root, desbloqueo, flasheo ni modificación de kernel/firmware forman parte de esta campaña.
