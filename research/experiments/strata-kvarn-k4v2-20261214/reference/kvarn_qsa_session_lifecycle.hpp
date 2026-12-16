@@ -91,10 +91,10 @@ public:
         std::uint64_t generation() const noexcept { return generation_; }
     private:
         friend class SessionLifecycleModelT<Layers>;
-        ReadLease(SessionLifecycleModel* owner, std::size_t layer,
+        ReadLease(SessionLifecycleModelT<Layers>* owner, std::size_t layer,
                   std::size_t tile, std::uint64_t generation) noexcept
             : owner_(owner), layer_(layer), tile_(tile), generation_(generation) {}
-        SessionLifecycleModel* owner_ = nullptr;
+        SessionLifecycleModelT<Layers>* owner_ = nullptr;
         std::size_t layer_ = 0;
         std::size_t tile_ = 0;
         std::uint64_t generation_ = 0;
