@@ -15,3 +15,6 @@ Related:
 - LEONES execution issue #413.
 - Strata fork PRs #9–#12.
 - Upstream PR #9675 (PR9539 implementation line).
+
+
+The workflow is now merged into LEONES main. PR #428 changes the workflow file to trigger the first post-merge CUDA compile run against the pinned Strata fork PR #12 head. The run is compile/configuration-only and must not be reported as a hardware runtime pass.
