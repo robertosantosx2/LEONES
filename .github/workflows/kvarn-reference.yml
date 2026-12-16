@@ -1,0 +1,79 @@
+name: KVarN K4V2 CPU reference (C++17)
+
+on:
+  push:
+    branches:
+      - research/strata-kvarn-k4v2-design-2026-12-14
+    paths:
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/**
+      - .github/workflows/kvarn-reference.yml
+  pull_request:
+    paths:
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/**
+      - .github/workflows/kvarn-reference.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax-check upstream fixture generator
+        run: python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py research/experiments/strata-kvarn-k4v2-20261214/reference/compare_upstream_golden.py
+      - name: Configure
+        run: cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-reference -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+      - name: Build
+        run: cmake --build build-kvarn-reference --parallel 2
+      - name: Test
+        run: ctest --test-dir build-kvarn-reference --output-on-failure
+
+  upstream-golden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned Huawei KVarN source
+        uses: actions/checkout@v4
+        with:
+          repository: huawei-csl/KVarN
+          ref: 9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428
+          path: KVarN
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU fixture dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Generate upstream K4V2 golden fixture
+        run: |
+          python research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py \
+            --kvarn-root KVarN \
+            --device cpu \
+            --output artifacts/kvarn_k4v2_golden.npz
+      - name: Build C++ golden comparator
+        run: |
+          cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-golden -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
+          cmake --build build-kvarn-golden --target kvarn_k4v2_golden_compare --parallel 2
+      - name: Compare C++ reference against upstream fixture
+        run: |
+          python research/experiments/strata-kvarn-k4v2-20261214/reference/compare_upstream_golden.py \
+            --npz artifacts/kvarn_k4v2_golden.npz \
+            --comparator build-kvarn-golden/kvarn_k4v2_golden_compare
+      - name: Upload golden fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: kvarn-k4v2-upstream-golden
+          path: |
+            artifacts/kvarn_k4v2_golden.npz
+            artifacts/kvarn_k4v2_golden.npz.json
+          if-no-files-found: error
+          retention-days: 30
