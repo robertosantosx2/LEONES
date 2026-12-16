@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-16  
 **Target:** rebased Raphael kernel on stable v7.3.9.  
-**Status:** proposed integration fixes; must pass dt_binding_check and strict DTB diagnostics before merge.
+**Status:** initial schema fixes integrated; PM8150B parent-binding dispatch under strict CI rerun.
 
 ## Why this series exists
 
@@ -46,6 +46,8 @@ The first strict DTB pass showed that generic JSON Schema `type: string/integer/
 The validator also uses `dt-validate -c` (`--compatible-match`) so a node with a Raphael-specific compatible is checked against its most-specific binding rather than also being rejected by a broader PMIC fallback schema.
 
 
-## Follow-up — standard status properties
+## PM8150B dispatch correction — 2026-12-16
 
-The strict DTB pass narrowed the remaining failures to the PM8150B charger and haptics nodes. Both nodes are enabled in the board DTS, but their vendor bindings had `additionalProperties: false` without declaring the standard `status` property. The integration script now adds `status: true` to both bindings; no hardware properties or driver behavior are changed.
+The first strict DTB run compiled the board DTB and selected binding schemas but reported eight error-level diagnostics. The SPMI PMIC parent schema did not route the charger to `qcom,pm8150b-charger.yaml`, and routed PM8150B H-bridge haptics through the unrelated PMIH0108 binding. PR #405 added the standard `status` property to both specific schemas; PR #407 adds the missing parent-schema references and reruns strict validation.
+
+Acceptance remains conditional on zero error-level diagnostics. No warning suppression or compatible substitution is used.
