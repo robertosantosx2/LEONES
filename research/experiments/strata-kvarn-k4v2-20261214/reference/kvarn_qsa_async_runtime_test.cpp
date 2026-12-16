@@ -229,10 +229,9 @@ static void test_generation_publication_is_monotonic() {
     c.abort(stale);
     CHECK(c.inflight_operations() == 0);
 
-    const auto duplicate = c.begin_encode(3, 7, 4);
-    c.encode_done(duplicate);
-    throws([&] { c.canonical_publish(duplicate); });
-    c.abort(duplicate);
+    // Operation keys are unique for the coordinator lifetime, so the same
+    // generation cannot be reintroduced after its original operation retires.
+    throws([&] { (void)c.begin_encode(3, 7, 4); });
 
     const auto newer = c.begin_encode(3, 7, 5);
     finish(c, newer);
