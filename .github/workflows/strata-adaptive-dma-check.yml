@@ -1,5 +1,7 @@
 name: Strata fork Adaptive DMA compile check
 
+# Post-merge trigger PR: execute this gate against the pinned fork branch after the workflow is on LEONES main.
+
 on:
   push:
     branches:
