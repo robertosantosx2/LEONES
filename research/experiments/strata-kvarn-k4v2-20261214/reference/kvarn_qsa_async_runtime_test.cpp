@@ -218,11 +218,33 @@ static void test_abort_and_global_drain() {
     m.release();
 }
 
+static void test_generation_publication_is_monotonic() {
+    RuntimeCoordinator c;
+    const auto first = c.begin_encode(3, 7, 4);
+    finish(c, first);
+
+    const auto stale = c.begin_encode(3, 7, 3);
+    c.encode_done(stale);
+    throws([&] { c.canonical_publish(stale); });
+    c.abort(stale);
+    CHECK(c.inflight_operations() == 0);
+
+    const auto duplicate = c.begin_encode(3, 7, 4);
+    c.encode_done(duplicate);
+    throws([&] { c.canonical_publish(duplicate); });
+    c.abort(duplicate);
+
+    const auto newer = c.begin_encode(3, 7, 5);
+    finish(c, newer);
+    CHECK(c.inflight_operations() == 0);
+}
+
 int main() {
     test_per_layer_streams_are_independent();
     test_dependencies_and_failure_recovery();
     test_canonical_lease_covers_refill_and_attention();
     test_terminal_refill_failure_requires_explicit_drain();
+    test_generation_publication_is_monotonic();
     test_visibility_and_reader_lifetime();
     test_abort_and_global_drain();
     std::cout << "KVarN per-layer async runtime coordinator: PASS" << std::endl;
