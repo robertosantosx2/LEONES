@@ -2,6 +2,7 @@
 
 <<<<<<< ours
 <<<<<<< ours
+<<<<<<< ours
 Generated: 2026-12-16T00:20:18.510748+00:00
 Input: `data/prospection/classified_discoveries.ndjson`
 Discoveries: **257**
@@ -17,6 +18,12 @@ Generated: 2026-12-16T00:30:42.844797+00:00
 Input: `data/prospection/classified_discoveries.ndjson`
 Discoveries: **256**
 Without declared license: **153**
+>>>>>>> theirs
+=======
+Generated: 2026-12-16T00:35:34.589313+00:00
+Input: `data/prospection/classified_discoveries.ndjson`
+Discoveries: **257**
+Without declared license: **152**
 >>>>>>> theirs
 
 ## By type

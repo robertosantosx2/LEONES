@@ -1,12 +1,16 @@
 {
 <<<<<<< ours
 <<<<<<< ours
+<<<<<<< ours
   "generated_at": "2026-12-16T00:20:18.510748+00:00",
 =======
   "generated_at": "2026-12-16T00:25:41.197801+00:00",
 >>>>>>> theirs
 =======
   "generated_at": "2026-12-16T00:30:42.844797+00:00",
+>>>>>>> theirs
+=======
+  "generated_at": "2026-12-16T00:35:34.589313+00:00",
 >>>>>>> theirs
   "input": "data/prospection/classified_discoveries.ndjson",
   "total_discoveries": 256,
@@ -18,8 +22,8 @@
   "by_source": {
     "github": 87,
     "huggingface": 40,
-    "framagit": 20,
     "huggingface-papers": 36,
+    "framagit": 20,
     "gitlab": 39,
     "forgejo-instance:gitea.com": 28,
     "fossil-instance:fossil-scm.org": 6
@@ -29,11 +33,15 @@
   },
 <<<<<<< ours
 <<<<<<< ours
+<<<<<<< ours
   "license_unknown": 152
 =======
   "license_unknown": 153
 >>>>>>> theirs
 =======
   "license_unknown": 153
+>>>>>>> theirs
+=======
+  "license_unknown": 152
 >>>>>>> theirs
 }

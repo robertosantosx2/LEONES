@@ -1,12 +1,16 @@
 diff a/data/prospection/source_coverage_report.json b/data/prospection/source_coverage_report.json	(rejected hunks)
-@@ -1,5 +1,5 @@
+@@ -1,9 +1,5 @@
  {
+-<<<<<<< ours
 -  "generated_at": "2026-12-16T00:15:48.936980+00:00",
-+  "generated_at": "2026-12-16T00:27:00.251187+00:00",
+-=======
+-  "generated_at": "2026-12-16T00:21:00.151926+00:00",
+->>>>>>> theirs
++  "generated_at": "2026-12-16T00:31:50.559396+00:00",
    "registered_sources": 24,
    "sources": [
      {
-@@ -129,9 +129,9 @@
+@@ -133,9 +129,9 @@
        "url": "https://onedev.io/",
        "kind": "forge-software",
        "priority": "medium",

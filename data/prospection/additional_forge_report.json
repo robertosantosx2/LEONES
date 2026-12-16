@@ -1,6 +1,7 @@
 {
 <<<<<<< ours
 <<<<<<< ours
+<<<<<<< ours
   "generated_at": "2026-12-16T00:16:40.527756+00:00",
 =======
   "generated_at": "2026-12-16T00:22:01.849052+00:00",
@@ -8,12 +9,19 @@
 =======
   "generated_at": "2026-12-16T00:27:54.593042+00:00",
 >>>>>>> theirs
+=======
+  "generated_at": "2026-12-16T00:32:32.901147+00:00",
+>>>>>>> theirs
   "sources": 5,
   "raw_results_by_source": {
     "onedev-instance:code.onedev.io": 0,
     "fossil-instance:fossil-scm.org": 12,
     "fossil-instance:fossilrepo.io": 0,
+<<<<<<< ours
     "cgit-instance:git.zx2c4.com": 0,
+=======
+    "cgit-instance:git.zx2c4.com": 2,
+>>>>>>> theirs
     "phorge-instance:phorge.it": 0
   },
   "unique_discoveries": 6,
