@@ -1,7 +1,7 @@
 # Xiaomi Mi 9T Pro — handoff de validación MSI para Linux 7.3.9
 
 **Dispositivo objetivo:** Xiaomi Mi 9T Pro / Redmi K20 Pro, codename `raphael`, Qualcomm SM8150 / Snapdragon 855.  
-**Estado:** `GITHUB_DT_AND_KCONFIG_PASS / ARM64_BUILD_ARTIFACT_REFRESH_IN_PROGRESS / MSI_READ_ONLY_PREFLIGHT_NEXT`.
+**Estado:** `GITHUB_KERNEL_BUILD_PASS / MSI_READ_ONLY_PREFLIGHT_NEXT / OPTIMIZED_ARTIFACT_REFRESH_NON_BLOCKING`.
 
 ## 1. Qué queda demostrado en GitHub
 
@@ -12,7 +12,13 @@
 - Bindings seleccionados validados.
 - `dt-validate -c --json-output`: cero errores y cero advertencias.
 - Kconfig: EA8076=y, TFA9874=m, Goodix GTX8=m.
-- Cross-build ARM64 de `Image.gz`, DTB y módulos: primera ejecución satisfactoria; la ejecución final con el script de integración ya fusionado está en curso en [PR #392](https://github.com/robertosantosx2/LEONES/pull/392).
+- Cross-build ARM64: PASS en run #18. Artefacto [raphael-linux-v7.3.9-arm64-cross-build](https://github.com/robertosantosx2/LEONES/actions/runs/49679956531/artifacts/16946828638), 866,196,299 bytes; digest ZIP SHA-256 `39b83f3b0537457b66ea53a77f2f0cdc6f8f50c2c5c664f0550c9d41bb070723`.
+- Rebase del build run #18: SHA `4826b4641febc76a0381afd935bae1f98d3a8fcd`, 63 commits sobre la base estable.
+- SHA-256 `Image.gz`: `839504688e0268b31d48e0a95b92546b9111c6fbe555a0f68effd7791210abbc`.
+- SHA-256 DTB Raphael: `ac7a0bf3e461c121b154580a7f80ab6cd4e5af531cc4e73e7074da0cfedd67a0`.
+- SHA-256 `System.map`: `636d450d813ff1fdd0dc83090ddaa4eea084882b4995748c0174440202975201`.
+- SHA-256 `modules.tar.gz`: `077c26af0be14d35f3c3a1e93f3de34e5d42fdb01371313617af24d8f9280b08`.
+- La repetición #19, ya con el script de integración fusionado y manifiesto de artefacto optimizado, sigue en curso en GitHub Actions; no bloquea el preflight MSI de solo lectura.
 
 Estos resultados prueban integración de fuentes, Device Tree y compilación cruzada. **No prueban arranque ni funcionamiento físico en el teléfono.**
 
@@ -54,7 +60,7 @@ No publicar números de serie, IMEI, identificadores únicos ni datos personales
 4. Verificar una copia de seguridad recuperable de las imágenes originales y un procedimiento de restauración.
 5. Comprobar que la imagen resultante incluye los módulos correspondientes al mismo `KERNELRELEASE`.
 
-El artefacto actual contiene kernel, DTB y módulos; no debe confundirse con una imagen Android `boot.img` ya empaquetada y lista para arrancar.
+El artefacto publicado contiene kernel, DTB y módulos; no debe confundirse con una imagen Android `boot.img` ya empaquetada y lista para arrancar. La ejecución #19 puede publicar un paquete más pequeño, pero el run #18 ya demuestra la compilación cruzada.
 
 ## 4. Límites de seguridad
 
