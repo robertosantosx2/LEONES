@@ -1,6 +1,7 @@
 name: Strata fork Adaptive DMA compile check
 
 # This workflow-file change deliberately triggers pull_request_target to validate the pinned Strata PR #12 head.
+# Keep this gate compile-only; GPU runtime and performance evidence are separate acceptance stages.
 
 on:
   push:
