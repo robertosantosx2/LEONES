@@ -78,9 +78,9 @@ Objetivo: kernel Linux 7.3 funcional, estable, reproducible y mantenible para `r
 - [Auditoría Device Tree y bindings](../../../research/mobile-llms-arm/raphael-linux-7.3-dt-bindings-audit-2026-12-16.md)
 - [Auditoría de build y procedencia](../../../research/mobile-llms-arm/raphael-linux-7.3-build-provenance-audit-2026-12-16.md)
 - [Matriz de aceptación](../../../research/mobile-llms-arm/raphael-linux-7.3-acceptance-matrix-2026-12-16.md)
-- [PR de CI DTB en GitHub Actions](https://github.com/robertosantosx2/LEONES/pull/390)
+- [PR de CI DTB en GitHub Actions](https://github.com/robertosantosx2/LEONES/pull/407)
 
-Gates actuales: source lineage y auditorías documentales integradas; CI de Device Tree en curso; reconciliación de configuración y build reproducible pendientes; validación física pendiente y no autorizada. No promover a COMPATIBLE/BOOT_VERIFIED/ACCEPTED sin evidencias correspondientes.
+Gates actuales: source lineage y auditorías documentales integradas; Kconfig reconciliation PASS en GitHub Actions run #5; DTB compila y los schemas seleccionados construyen, pero el primer strict dt-validate reportó ocho errores de dispatch PM8150B que se corrigen en PR #407; cross-build ARM64 en curso en PR #392; validación física pendiente y no autorizada. No promover a COMPATIBLE/BOOT_VERIFIED/ACCEPTED sin evidencias correspondientes.
 
 
 ### Base estable de mantenimiento
@@ -88,7 +88,8 @@ Gates actuales: source lineage y auditorías documentales integradas; CI de Devi
 La rama Raphael localizada parte de Linux v7.3.0, pero la base objetivo es ahora **Linux 7.3.9** (última revisión estable publicada el 2026-12-14). El patch stack de 65 commits debe rebasarse sobre ese tag antes de compilar y validar.
 
 - [Auditoría de actualización a v7.3.9](../../../research/mobile-llms-arm/raphael-linux-7.3-stable-base-2026-12-16.md)
-- [CI DT y rebase estable](https://github.com/robertosantosx2/LEONES/pull/390)
+- [Reconciliación de configuración Kconfig](../../../research/mobile-llms-arm/raphael-linux-7.3-config-reconciliation-2026-12-16.md)
+- [CI DT y rebase estable](https://github.com/robertosantosx2/LEONES/pull/407)
 - [Cross-build ARM64 y rebase estable](https://github.com/robertosantosx2/LEONES/pull/392)
 
 No aceptar v7.3.0 como base de mantenimiento final ni declarar compatibilidad mientras el rebase y los gates de compilación/DT no terminen.
