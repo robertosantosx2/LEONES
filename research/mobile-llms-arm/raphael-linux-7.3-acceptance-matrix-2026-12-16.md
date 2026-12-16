@@ -117,23 +117,10 @@ Hasta entonces el estado permanece `STABLE_REBASE_CI_IN_PROGRESS / SLPI_DEFERRED
 
 ## GitHub CI status — 2026-12-16
 
-- **Kconfig reconciliation:** PASS in GitHub Actions run #5. The Raphael-specific fragment resolves the EA8076 panel, TFA9874 amplifier and Goodix GTX8 symbols as expected.
-- **Device Tree compilation:** PASS on the pinned Linux v7.3.9 rebase.
-- **Binding schema build:** PASS for the selected binding set.
-- **Strict DTB validation:** first run reported eight errors in PM8150B SPMI child-binding dispatch. The standard status-property correction is merged in #405; parent-schema routing is under rerun in #407. This gate is not yet accepted.
-- **ARM64 kernel cross-build:** running in #392; no successful build artifact is claimed until the job and artifact upload complete.
-- **Physical boot and hardware operation:** NOT TESTED. The phone remains untouched; no bootloader, recovery, partition, kernel, ROM or firmware changes are authorized by this research workflow.
-
-
-## GitHub gates completed — 2026-12-16
-
-- Stable base: Linux v7.3.9, commit `d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`.
-- Raphael source: `8611da353242a435dacb39444c8d5912eac1d27b`; 63 commits rebased; ADSP enabled and SLPI deferred.
-- Rebased kernel tree from the strict DT workflow: `25495348177aaf6fe5c21f0a012b937193773f3e`.
-- Raphael DTB compilation: PASS.
-- Selected `dt_binding_check` targets: PASS.
-- Strict `dt-validate -c --json-output`: PASS, zero errors and zero warnings.
-- Kconfig reconciliation: PASS; EA8076=y, TFA9874=m, Goodix GTX8=m.
-- ARM64 kernel/Image.gz, Raphael DTB and modules: first cross-build PASS with artifact published; a final optimized-artifact run using the merged DT integration script is in progress in PR #392.
-
-The remaining gate is device-specific: verify the exact phone identity, boot-image header/ramdisk layout and partition map from the MSI using read-only ADB/Fastboot queries. No bootloader unlock, flashing, partition writes or physical boot is authorized by this workflow.
+- **Stable rebase:** PASS. Raphael source `8611da353242a435dacb39444c8d5912eac1d27b` rebased onto Linux v7.3.9 `d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`; 63 commits retained. ADSP is enabled; SLPI/Sensors PD remains deferred.
+- **Device Tree compilation:** PASS.
+- **Selected binding schemas:** PASS.
+- **Strict DTB validation:** PASS in GitHub Actions run #18, with zero error-level diagnostics and zero warnings. PM8150B charger and haptics dispatch are fixed through the SPMI parent schema.
+- **Kconfig reconciliation:** PASS. `CONFIG_DRM_PANEL_SAMSUNG_EA8076=y`, `CONFIG_SND_SOC_TFA9874=m`, `CONFIG_TOUCHSCREEN_GOODIX_GTX8=m`. Five conflicts with the legacy generic packager fragment remain documented; the Raphael-specific fragment is canonical.
+- **ARM64 kernel cross-build:** first run #18 built `Image.gz`, the Raphael DTB and modules and published an artifact. Final optimized-artifact run #19 is in progress in PR #392, using the merged DT integration script.
+- **Physical boot and hardware operation:** NOT TESTED. The phone remains untouched. Read-only MSI preflight is the next required step; any boot/flash experiment requires separate explicit authorization and a verified recovery route.
