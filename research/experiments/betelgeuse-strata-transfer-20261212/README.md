@@ -356,3 +356,15 @@ Se ha pasado del RFC a una primera implementación diagnóstica en una rama aisl
 4. Repetir una generación determinista con la variable desactivada y activada para comprobar que la captura no cambia tokens/logits. No comparar velocidades entre esas ejecuciones.
 5. Sólo después preparar dataset splits por sesión y comparar ExpertHeat, lookahead determinista Qwen4 y predictor aprendido.
 
+## 17. Execution update — Oracle collector reconciliation (2026-12-16)
+
+The original Hy4-Flash collector in STRATA PR #5 was not the runtime path used by the target `qwen4exp` model. It has been closed as superseded and must not be used as evidence for Qwen4Exp.
+
+Two replacement approaches were retained for distinct reasons:
+
+- **PR #6 — generic Qwen4 native generation collector:** clean `main` base; records the normalized router-input FP32 row and exact top-k IDs from the generic generation/verifier path. It has source-level validation only; CUDA compile, MSI trace, and capture-off/on equivalence remain NOT RUN.
+- **PR #7 — native verifier doorbell collector:** strongest implementation for accepted-prefix/tree publication. MSI build and native-pack smoke passed: 80 records, 40/40 blocks, zero invalid expert IDs and zero non-finite features. It deliberately limits capture to a single-stage/full-layer-range verifier. Accepted speculative draft and selected tree-path runtime tests remain NOT RUN.
+
+PR #7 currently targets the historical trace-collector branch that also served as PR #5's base. Do not merge it into the integration line until a clean-base port/rebase proves that the obsolete Hy4-Flash implementation is not pulled in. Keep PR #6 as a clean-base fallback until that ancestry issue is resolved.
+
+The Oracle remains an observation source for offline analysis/training. It is not a router, predictor, or prefetch scheduler in this milestone. WYN remains a separate mathematical/routing-calibration track.
