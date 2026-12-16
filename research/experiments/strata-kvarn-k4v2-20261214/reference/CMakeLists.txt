@@ -181,6 +181,7 @@ else()
   target_compile_options(kvarn_strata_session_snapshot_adapter_test PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
 endif()
 add_test(NAME kvarn_strata_session_snapshot_adapter COMMAND kvarn_strata_session_snapshot_adapter_test)
+set_tests_properties(kvarn_strata_session_snapshot_adapter PROPERTIES LABELS "kvarn;geometry")
 
 add_executable(kvarn_qsa_pinned_resources_test kvarn_qsa_pinned_resources_test.cpp)
 target_compile_features(kvarn_qsa_pinned_resources_test PRIVATE cxx_std_17)
