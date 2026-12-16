@@ -123,3 +123,17 @@ Hasta entonces el estado permanece `STABLE_REBASE_CI_IN_PROGRESS / SLPI_DEFERRED
 - **Strict DTB validation:** first run reported eight errors in PM8150B SPMI child-binding dispatch. The standard status-property correction is merged in #405; parent-schema routing is under rerun in #407. This gate is not yet accepted.
 - **ARM64 kernel cross-build:** running in #392; no successful build artifact is claimed until the job and artifact upload complete.
 - **Physical boot and hardware operation:** NOT TESTED. The phone remains untouched; no bootloader, recovery, partition, kernel, ROM or firmware changes are authorized by this research workflow.
+
+
+## GitHub gates completed — 2026-12-16
+
+- Stable base: Linux v7.3.9, commit `d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`.
+- Raphael source: `8611da353242a435dacb39444c8d5912eac1d27b`; 63 commits rebased; ADSP enabled and SLPI deferred.
+- Rebased kernel tree from the strict DT workflow: `25495348177aaf6fe5c21f0a012b937193773f3e`.
+- Raphael DTB compilation: PASS.
+- Selected `dt_binding_check` targets: PASS.
+- Strict `dt-validate -c --json-output`: PASS, zero errors and zero warnings.
+- Kconfig reconciliation: PASS; EA8076=y, TFA9874=m, Goodix GTX8=m.
+- ARM64 kernel/Image.gz, Raphael DTB and modules: first cross-build PASS with artifact published; a final optimized-artifact run using the merged DT integration script is in progress in PR #392.
+
+The remaining gate is device-specific: verify the exact phone identity, boot-image header/ramdisk layout and partition map from the MSI using read-only ADB/Fastboot queries. No bootloader unlock, flashing, partition writes or physical boot is authorized by this workflow.
