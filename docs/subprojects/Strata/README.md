@@ -2,9 +2,10 @@
 
 **Propósito:** espacio de desarrollo LEONES para auditorías, integración, optimización y validación del runtime Strata. Los informes distinguen los modelos y formatos realmente probados; no se mezclan checkpoints ni cuantizaciones.
 
-## Plan maestro
+## Plan maestro y protocolo de evidencia
 
-- [STRATA-OPTIMIZATION-MASTER-PLAN-2026-12-16.md](STRATA-OPTIMIZATION-MASTER-PLAN-2026-12-16.md) — plan de ejecución común para KVarN, Adaptive DMA, WYN/Oracle, GGUF ColdStore, KV tiering/CoRE-APP y observabilidad/benchmarks. Coordina seis hilos de ejecución (#412–#417). No confundir las pruebas de referencia con integración productiva.
+- [STRATA-OPTIMIZATION-MASTER-PLAN-2026-12-16.md](STRATA-OPTIMIZATION-MASTER-PLAN-2026-12-16.md) — plan de ejecución común para KVarN, Adaptive DMA, WYN/Oracle, GGUF ColdStore, KV tiering/CoRE-APP y observabilidad/benchmarks. Coordina seis hilos (#412–#417).
+- [STRATA-EVIDENCE-AND-BENCHMARK-PROTOCOL-2026-12-16.md](STRATA-EVIDENCE-AND-BENCHMARK-PROTOCOL-2026-12-16.md) — manifiesto reproducible, estados de evidencia, contabilidad de memoria, protocolo de benchmarks y validación de calidad.
 
 ## Expedientes
 
