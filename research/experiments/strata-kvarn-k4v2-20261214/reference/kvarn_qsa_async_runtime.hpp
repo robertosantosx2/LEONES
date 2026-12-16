@@ -107,6 +107,18 @@ public:
         ++inflight_;
     }
 
+    // Call only after the CUDA owner has synchronized/drained every operation
+    // that could still read or write this canonical generation. The host
+    // coordinator cannot prove device quiescence on its own.
+    void retire_failed_refill_after_drain(const OperationKey& key) {
+        auto& op = require(key, Stage::refill_failed);
+        const auto lease = tile_leases_.find({key.layer, key.tile});
+        if (lease == tile_leases_.end() || lease->second == 0)
+            throw std::logic_error("canonical tile lease underflow");
+        if (--lease->second == 0) tile_leases_.erase(lease);
+        op.stage = Stage::failed;
+    }
+
     // This is the only transition that makes the candidate page-table mapping readable.
     void page_table_visible(const OperationKey& key) {
         auto& op = require(key, Stage::resident_refilled);
