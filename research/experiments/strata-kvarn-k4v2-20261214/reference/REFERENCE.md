@@ -363,3 +363,16 @@ does not synchronize CUDA streams, GPU readers or DMA and must not be used as
 a substitute for the runtime event/fence protocol. The resource owner must
 outlive the store and every lease. CTest target:
 `kvarn_qsa_pinned_reader_quiescence`.
+
+
+## Geometry-sized host lifecycle and model commit contracts — 2026-12-16
+
+The host reference now separates the q4_lite ten-layer fixture from the selected QSA layer count:
+
+- `kvarn_qsa_session_lifecycle.hpp` provides `SessionLifecycleModelT<Layers>` and `SnapshotT<Layers>`; legacy ten-layer aliases remain for q4_lite compatibility.
+- `kvarn_qsa_model_generation.hpp` models a two-phase model-generation barrier. A candidate remains invisible until every QSA layer has been submitted, prepared and completed. Failed candidates remain owned until all submitted operations are explicitly drained.
+- `kvarn_strata_session_snapshot_adapter.hpp` provides geometry-sized `SessionPartsT<Layers>` and `LayerBytesT<Layers>` for aggregate-to-per-layer ConversationKv conversion.
+
+Regression instantiations cover 1, 2, 10 and 12 QSA layers. Snapshot import rejects a per-layer count mismatch. These are compile-time host-reference contracts; they do not discover the loaded model's layer count at runtime. Production must read the actual model metadata and fail closed unless the selected adapter geometry matches it.
+
+The CTest suite labels `kvarn_strata_session_snapshot_adapter` with `kvarn;geometry`. The KVarN reference workflow is now also present on the repository default branch via PR #443, so later reference-tree pull requests can run GCC, Clang, full CTest and the pinned Huawei upstream-golden comparator.

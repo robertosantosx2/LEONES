@@ -321,3 +321,20 @@ Validation:
 Scope boundary: this checkpoint is an integrated LEONES reference/host-contract milestone. It does not claim that Strata production CLOCK resolution, QSA page-table mutation, actual refill/attention call sites, CUDA Graph execution, multi-request concurrency, model quality, or performance are integrated or validated.
 
 Next gate: audit the concrete Strata ordinary main-session QSA (`kv_mode == 1`) call sites and implement an adapter that binds the coordinator transitions to real CUDA events, canonical tile ownership, resident-page generation invalidation/refill, and attention completion. Preserve the 128-token KVarN tile versus 4-token QSA page mapping; keep MTP draft-ring and Radix CoW paths outside this first integration milestone.
+
+
+## 18. Parallel host-contract checkpoint — 2026-12-16
+
+Three independent host-reference changes have been integrated into this branch:
+
+- [PR #439](https://github.com/robertosantosx2/LEONES/pull/439), merge commit [`7016ce6`](https://github.com/robertosantosx2/LEONES/commit/7016ce615d672c0f9538b540be5ad4ee82b2d704): parameterizes `SessionLifecycleModelT<Layers>` and `SnapshotT<Layers>`, retaining ten-layer q4_lite aliases. GCC, Clang and pinned upstream-golden checks passed in workflow run 49914720829; V1 and runtime-v11 regressions passed in 49914720797 and 49914720811.
+- [PR #440](https://github.com/robertosantosx2/LEONES/pull/440), merge commit [`7bd0c72`](https://github.com/robertosantosx2/LEONES/commit/7bd0c72dd58cb972caa50164b501bf7006b427fc): adds a model-generation barrier. Candidate visibility advances only after every QSA layer is submitted, prepared and completed; failed candidates cannot be retired until all submitted operations drain. Its GCC/Clang and upstream-golden CI passed, together with V1 and runtime-v11 regressions.
+- [PR #442](https://github.com/robertosantosx2/LEONES/pull/442), merge commit [`108ca6f`](https://github.com/robertosantosx2/LEONES/commit/108ca6faad4f15cfbe1cd835089a5ae5dee57374): generalizes the per-layer snapshot adapter and round-trip tests across 1, 2, 10 and 12 layers, including fail-closed rejection of a layer-count mismatch. V1 and runtime-v11 regression workflows passed on the PR head. The KVarN C++17/upstream-golden workflow did not run on the adapter-only PR head. PR #443 has since published the workflow on `main`; the integrated reference suite is being re-triggered by the checkpoint PR and must pass before this host-contract checkpoint is declared fully validated.
+- [PR #441](https://github.com/robertosantosx2/LEONES/pull/441) was closed as superseded by #442 after its dependent branch would have duplicated #439's squash diff.
+- [PR #443](https://github.com/robertosantosx2/LEONES/pull/443), merged to `main` as [`03525f8`](https://github.com/robertosantosx2/LEONES/commit/03525f89b8956a5089133255a134751ea9bd6db7), publishes the KVarN reference workflow on the default branch. This makes future reference-tree PRs eligible for the full GCC/Clang C++17, CTest and pinned Huawei golden checks.
+
+Geometry caveat: `Layers` is a compile-time template parameter in these host models. It is not runtime model-metadata discovery. The production adapter must derive the actual QSA layer count from the loaded model and reject any mismatch before allocating or publishing KV state.
+
+Validation boundary: #439 and #440 have complete KVarN reference CI evidence. #442 still needs the newly enabled workflow to run against the integrated branch. The physical CUDA SM86 result remains the separate #398 evidence; these host changes do not add CUDA or Strata production validation.
+
+Next gate: refresh the upstream Strata source map, then implement the opt-in main-session QSA adapter on the dedicated fork branch. Bind the model-generation barrier to real per-layer CUDA completion events, preserve the 128-token KVarN tile / 4-token QSA page mapping, and defer eviction/free until attention completion and final drain. Keep MTP draft-ring, Radix CoW, multi-request and graph replay outside the first integration PR until their own lifecycle contracts are proven.
