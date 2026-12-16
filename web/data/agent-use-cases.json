@@ -1,5 +1,6 @@
 {
 <<<<<<< ours
+<<<<<<< ours
   "generated_at": "2026-12-16T00:16:40+00:00",
   "source": "GitHub repository search + existing LEONES catalog",
   "publication_is_not_approval": true,
@@ -13,6 +14,14 @@
   "automatic_recommendation": false,
   "total": 3373,
   "new_or_refreshed_from_search": 59,
+>>>>>>> theirs
+=======
+  "generated_at": "2026-12-16T00:27:54+00:00",
+  "source": "GitHub repository search + existing LEONES catalog",
+  "publication_is_not_approval": true,
+  "automatic_recommendation": false,
+  "total": 3386,
+  "new_or_refreshed_from_search": 58,
 >>>>>>> theirs
   "search_queries": [
     {
@@ -55,11 +64,16 @@
       "license": "MIT",
       "license_status": "declared",
 <<<<<<< ours
+<<<<<<< ours
       "stars": 500571,
       "forks": 120041,
 =======
       "stars": 500577,
       "forks": 120042,
+>>>>>>> theirs
+=======
+      "stars": 500582,
+      "forks": 120043,
 >>>>>>> theirs
       "language": "TypeScript",
       "topics": [
@@ -86,9 +100,13 @@
       ],
       "default_branch": "main",
 <<<<<<< ours
+<<<<<<< ours
       "pushed_at": "2026-12-16T00:16:24Z",
 =======
       "pushed_at": "2026-12-16T00:22:14Z",
+>>>>>>> theirs
+=======
+      "pushed_at": "2026-12-16T00:27:24Z",
 >>>>>>> theirs
       "has_readme": true,
       "readme_bytes": 13836,
@@ -109,9 +127,13 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T12:44:31+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T12:44:31+00:00"
     },
@@ -237,18 +259,30 @@
         "adopción observable (≥10 stars)"
       ],
       "first_seen_at": "2026-11-21T00:16:38+00:00",
+<<<<<<< ours
       "forks": 11966,
+=======
+      "forks": 11968,
+>>>>>>> theirs
       "has_examples": true,
       "has_install_instructions": true,
       "has_readme": true,
       "id": "stablyai/orca",
       "language": "TypeScript",
+<<<<<<< ours
       "last_seen_at": "2026-12-15T23:55:05+00:00",
+=======
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+>>>>>>> theirs
       "license": "MIT",
       "license_status": "declared",
       "name": "stablyai/orca",
       "publication_status": "discovered",
+<<<<<<< ours
       "pushed_at": "2026-12-15T23:54:48Z",
+=======
+      "pushed_at": "2026-12-16T00:16:26Z",
+>>>>>>> theirs
       "readme_bytes": 21855,
       "readme_url": "https://github.com/stablyai/orca/blob/main/README.md",
       "repository": "https://github.com/stablyai/orca",
@@ -258,6 +292,7 @@
       "source": "GitHub",
       "source_query": "agent-framework",
 <<<<<<< ours
+<<<<<<< ours
       "category": "Workflow",
       "license": "MIT",
       "license_status": "declared",
@@ -266,6 +301,9 @@
       "language": "TypeScript",
 =======
       "stars": 185958,
+>>>>>>> theirs
+=======
+      "stars": 185987,
 >>>>>>> theirs
       "topics": [
         "agent-ide",
@@ -290,6 +328,7 @@
         "yc-backed"
       ],
 <<<<<<< ours
+<<<<<<< ours
       "default_branch": "main",
       "pushed_at": "2026-12-16T00:16:26Z",
       "has_readme": true,
@@ -312,6 +351,9 @@
       "discovered_at": "2026-11-21T00:16:38+00:00",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
       "first_seen_at": "2026-11-21T00:16:38+00:00"
+=======
+      "url": "https://github.com/stablyai/orca"
+>>>>>>> theirs
 =======
       "url": "https://github.com/stablyai/orca"
 >>>>>>> theirs
@@ -542,20 +584,41 @@
       "url": "https://github.com/heygen-com/hyperframes"
     },
     {
-      "id": "cheaper-inference/omniroute",
-      "name": "cheaper-inference/OmniRoute",
-      "description": "~11.8B free tokens a month. 516 providers, 78 with free access. 304 free models. One OpenAI-compatible endpoint. Smart routing, quota-aware fallback, caching, token compression, encrypted keys. Free and open source (MIT). Works with Claude Code, Codex, Cursor, Cline and Copilot.",
-      "url": "https://github.com/cheaper-inference/OmniRoute",
-      "repository": "https://github.com/cheaper-inference/OmniRoute",
-      "readme_url": "https://github.com/cheaper-inference/OmniRoute/blob/release/v3.8.56/README.md",
-      "source": "GitHub",
-      "source_query": "agent-framework",
       "category": "MCP",
+      "default_branch": "release/v3.8.56",
+      "description": "~11.8B free tokens a month. 516 providers, 78 with free access. 304 free models. One OpenAI-compatible endpoint. Smart routing, quota-aware fallback, caching, token compression, encrypted keys. Free and open source (MIT). Works with Claude Code, Codex, Cursor, Cline and Copilot.",
+      "discovered_at": "2026-11-21T12:44:31+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-11-21T12:44:31+00:00",
+      "forks": 14974,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "cheaper-inference/omniroute",
+      "language": "TypeScript",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "MIT",
       "license_status": "declared",
+      "name": "cheaper-inference/OmniRoute",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:16:00Z",
+      "readme_bytes": 233059,
+      "readme_url": "https://github.com/cheaper-inference/OmniRoute/blob/release/v3.8.56/README.md",
+      "repository": "https://github.com/cheaper-inference/OmniRoute",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-framework",
       "stars": 94290,
-      "forks": 14974,
-      "language": "TypeScript",
       "topics": [
         "a2a",
         "ai-agents",
@@ -578,28 +641,7 @@
         "qwen",
         "token-saver"
       ],
-      "default_branch": "release/v3.8.56",
-      "pushed_at": "2026-12-16T00:16:00Z",
-      "has_readme": true,
-      "readme_bytes": 233059,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: MIT",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-11-21T12:44:31+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-11-21T12:44:31+00:00"
+      "url": "https://github.com/cheaper-inference/OmniRoute"
     },
     {
       "category": "Skill",
@@ -676,7 +718,11 @@
       "publication_status": "discovered",
       "review_status": "pending",
       "discovered_at": "2026-11-24T14:56:35+00:00",
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+>>>>>>> theirs
       "first_seen_at": "2026-11-24T14:56:35+00:00"
     },
     {
@@ -997,9 +1043,13 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
@@ -1224,20 +1274,41 @@
       "url": "https://github.com/google/skills"
     },
     {
-      "id": "comet-ml/opik",
-      "name": "comet-ml/opik",
-      "description": "Debug, evaluate, and monitor your LLM applications, RAG systems, and agentic workflows with comprehensive tracing, automated evaluations, and production-ready dashboards.",
-      "url": "https://github.com/comet-ml/opik",
-      "repository": "https://github.com/comet-ml/opik",
-      "readme_url": "https://github.com/comet-ml/opik/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "agent-workflows",
       "category": "Prompt",
+      "default_branch": "main",
+      "description": "Debug, evaluate, and monitor your LLM applications, RAG systems, and agentic workflows with comprehensive tracing, automated evaluations, and production-ready dashboards.",
+      "discovered_at": "2026-11-24T14:56:35+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: Apache-2.0",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-11-24T14:56:35+00:00",
+      "forks": 2042,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "comet-ml/opik",
+      "language": "Java",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "Apache-2.0",
       "license_status": "declared",
+      "name": "comet-ml/opik",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:07:29Z",
+      "readme_bytes": 40615,
+      "readme_url": "https://github.com/comet-ml/opik/blob/main/README.md",
+      "repository": "https://github.com/comet-ml/opik",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-workflows",
       "stars": 23636,
-      "forks": 2042,
-      "language": "Java",
       "topics": [
         "evaluation",
         "langchain",
@@ -1251,28 +1322,7 @@
         "playground",
         "prompt-engineering"
       ],
-      "default_branch": "main",
-      "pushed_at": "2026-12-16T00:07:29Z",
-      "has_readme": true,
-      "readme_bytes": 40615,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: Apache-2.0",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-11-24T14:56:35+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-11-24T14:56:35+00:00"
+      "url": "https://github.com/comet-ml/opik"
     },
     {
       "category": "MCP",
@@ -1790,20 +1840,41 @@
       "url": "https://github.com/erkamyaman/rust-anything"
     },
     {
-      "id": "omnigent-ai/omnigent",
-      "name": "omnigent-ai/omnigent",
-      "description": "Omnigent is an open-source AI agent framework and meta-harness: orchestrate Claude Code, Codex, Cursor, Pi, and custom agents — swap harnesses without rewriting, enforce policies and sandboxing, and collaborate in real time from any device.",
-      "url": "https://github.com/omnigent-ai/omnigent",
-      "repository": "https://github.com/omnigent-ai/omnigent",
-      "readme_url": "https://github.com/omnigent-ai/omnigent/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "prompts-and-recipes",
       "category": "Agent",
+      "default_branch": "main",
+      "description": "Omnigent is an open-source AI agent framework and meta-harness: orchestrate Claude Code, Codex, Cursor, Pi, and custom agents — swap harnesses without rewriting, enforce policies and sandboxing, and collaborate in real time from any device.",
+      "discovered_at": "2026-11-21T00:16:38+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: Apache-2.0",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-11-21T00:16:38+00:00",
+      "forks": 2015,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "omnigent-ai/omnigent",
+      "language": "Python",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "Apache-2.0",
       "license_status": "declared",
+      "name": "omnigent-ai/omnigent",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:15:34Z",
+      "readme_bytes": 38051,
+      "readme_url": "https://github.com/omnigent-ai/omnigent/blob/main/README.md",
+      "repository": "https://github.com/omnigent-ai/omnigent",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "prompts-and-recipes",
       "stars": 11811,
-      "forks": 2015,
-      "language": "Python",
       "topics": [
         "agent-framework",
         "agent-governance",
@@ -1822,6 +1893,7 @@
         "python",
         "sandbox"
       ],
+<<<<<<< ours
       "default_branch": "main",
 <<<<<<< ours
       "pushed_at": "2026-12-16T00:15:34Z",
@@ -1852,6 +1924,9 @@
       "last_seen_at": "2026-12-16T00:22:02+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
+=======
+      "url": "https://github.com/omnigent-ai/omnigent"
+>>>>>>> theirs
     },
     {
       "category": "Agent",
@@ -2806,41 +2881,20 @@
       "url": "https://github.com/mdiri-ai/SoduWork"
     },
     {
-      "category": "MCP",
-      "default_branch": "main",
-      "description": "Cross-platform local MCP capabilities for ChatGPT with Chrome integration, Goal, Compact & Resume, and durable multi-agent workflows.",
-      "discovered_at": "2026-11-28T13:08:18+00:00",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: MIT",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "first_seen_at": "2026-11-28T13:08:18+00:00",
-      "forks": 772,
-      "has_examples": true,
-      "has_install_instructions": true,
-      "has_readme": true,
       "id": "totec448-spec/chat-on-steroids",
-      "language": "TypeScript",
-      "last_seen_at": "2026-12-15T23:36:32+00:00",
-      "license": "MIT",
-      "license_status": "declared",
       "name": "totec448-spec/chat-on-steroids",
-      "publication_status": "discovered",
-      "pushed_at": "2026-12-15T22:40:49Z",
-      "readme_bytes": 11627,
-      "readme_url": "https://github.com/totec448-spec/chat-on-steroids/blob/main/README.md",
+      "description": "Cross-platform local MCP capabilities for ChatGPT with Chrome integration, Goal, Compact & Resume, and durable multi-agent workflows.",
+      "url": "https://github.com/totec448-spec/chat-on-steroids",
       "repository": "https://github.com/totec448-spec/chat-on-steroids",
-      "reproducibility_band": "promising",
-      "reproducibility_score": 10,
-      "review_status": "pending",
+      "readme_url": "https://github.com/totec448-spec/chat-on-steroids/blob/main/README.md",
       "source": "GitHub",
       "source_query": "agent-workflows",
-      "stars": 5964,
+      "category": "MCP",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 5963,
+      "forks": 772,
+      "language": "TypeScript",
       "topics": [
         "automation",
         "chatgpt",
@@ -2853,41 +2907,18 @@
         "multi-agent",
         "windows"
       ],
-      "url": "https://github.com/totec448-spec/chat-on-steroids"
-    },
-    {
-      "id": "github/gh-aw",
-      "name": "github/gh-aw",
-      "description": "GitHub Agentic Workflows",
-      "url": "https://github.com/github/gh-aw",
-      "repository": "https://github.com/github/gh-aw",
-      "readme_url": "https://github.com/github/gh-aw/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "agent-workflows",
-      "category": "Workflow",
-      "license": "MIT",
-      "license_status": "declared",
-      "stars": 5841,
-      "forks": 672,
-      "language": "Go",
-      "topics": [
-        "actions",
-        "cai",
-        "ci",
-        "claude-code",
-        "codex",
-        "copilot",
-        "gh-extension",
-        "github-actions"
-      ],
       "default_branch": "main",
+<<<<<<< ours
 <<<<<<< ours
       "pushed_at": "2026-12-16T00:11:16Z",
 =======
       "pushed_at": "2026-12-16T00:21:02Z",
 >>>>>>> theirs
+=======
+      "pushed_at": "2026-12-15T23:52:19Z",
+>>>>>>> theirs
       "has_readme": true,
-      "readme_bytes": 59573,
+      "readme_bytes": 11627,
       "has_install_instructions": true,
       "has_examples": true,
       "reproducibility_score": 10,
@@ -2903,13 +2934,66 @@
       ],
       "publication_status": "discovered",
       "review_status": "pending",
+      "discovered_at": "2026-11-28T13:08:18+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-11-28T13:08:18+00:00"
+    },
+    {
+      "category": "Workflow",
+      "default_branch": "main",
+      "description": "GitHub Agentic Workflows",
       "discovered_at": "2026-11-21T00:16:38+00:00",
+<<<<<<< ours
 <<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
+=======
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-11-21T00:16:38+00:00",
+      "forks": 672,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "github/gh-aw",
+      "language": "Go",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "github/gh-aw",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:11:16Z",
+      "readme_bytes": 59573,
+      "readme_url": "https://github.com/github/gh-aw/blob/main/README.md",
+      "repository": "https://github.com/github/gh-aw",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-workflows",
+      "stars": 5841,
+      "topics": [
+        "actions",
+        "cai",
+        "ci",
+        "claude-code",
+        "codex",
+        "copilot",
+        "gh-extension",
+        "github-actions"
+      ],
+      "url": "https://github.com/github/gh-aw"
+>>>>>>> theirs
     },
     {
       "category": "MCP",
@@ -3187,6 +3271,55 @@
         "pstack"
       ],
       "url": "https://github.com/michael-denyer/pstack-claude"
+    },
+    {
+      "id": "kirodotdev/kirocrew",
+      "name": "kirodotdev/KiroCrew",
+      "description": "A persistent workspace for development work that self-improves and continues beyond one session.",
+      "url": "https://github.com/kirodotdev/KiroCrew",
+      "repository": "https://github.com/kirodotdev/KiroCrew",
+      "readme_url": "https://github.com/kirodotdev/KiroCrew/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "agent-framework",
+      "category": "Workflow",
+      "license": "Apache-2.0",
+      "license_status": "declared",
+      "stars": 5374,
+      "forks": 1211,
+      "language": "Python",
+      "topics": [
+        "agent",
+        "agentic-ai",
+        "agents",
+        "ai-agent",
+        "ai-agents",
+        "automation",
+        "devtools",
+        "kiro",
+        "llm"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:26:23Z",
+      "has_readme": true,
+      "readme_bytes": 258192,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: Apache-2.0",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
     },
     {
       "category": "MCP",
@@ -3578,7 +3711,7 @@
       "review_status": "pending",
 <<<<<<< ours
       "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
       "first_seen_at": "2026-12-16T00:16:40+00:00"
 =======
       "discovered_at": "2026-12-16T00:22:02+00:00",
@@ -4150,9 +4283,13 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
@@ -4246,9 +4383,13 @@
       "review_status": "pending",
       "discovered_at": "2026-12-01T22:45:36+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-12-01T22:45:36+00:00"
     },
@@ -4776,7 +4917,11 @@
         "vulnify"
       ],
       "default_branch": "main",
+<<<<<<< ours
       "pushed_at": "2026-12-16T00:21:19Z",
+=======
+      "pushed_at": "2026-12-16T00:25:46Z",
+>>>>>>> theirs
       "has_readme": true,
       "readme_bytes": 42693,
       "has_install_instructions": true,
@@ -4795,7 +4940,71 @@
       "publication_status": "discovered",
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-11-21T00:16:38+00:00"
+    },
+    {
+      "id": "artokun/comfyui-mcp",
+      "name": "artokun/comfyui-mcp",
+      "description": "Local-first, agent-native control plane for ComfyUI — MCP server + sidebar agent that generates images, video & audio, authors and runs workflows, and edits your live graph in natural language on ANY LLM (Claude, ChatGPT, Gemini, offline Ollama, or any hosted model). 38 MCP tools, 42 AI skills, 56 installer packs. Local, LAN, VPS, or Comfy Cloud.",
+      "url": "https://github.com/artokun/comfyui-mcp",
+      "repository": "https://github.com/artokun/comfyui-mcp",
+      "readme_url": "https://github.com/artokun/comfyui-mcp/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "mcp-tools",
+      "category": "MCP",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 1010,
+      "forks": 163,
+      "language": "TypeScript",
+      "topics": [
+        "agent-skills",
+        "ai-agent",
+        "claude-code",
+        "claude-plugin",
+        "comfyui",
+        "comfyui-extension",
+        "comfyui-mcp",
+        "comfyui-mcp-server",
+        "flux",
+        "image-generation",
+        "local-first",
+        "mcp",
+        "mcp-server",
+        "model-context-protocol",
+        "offline",
+        "ollama",
+        "self-hosted",
+        "stable-diffusion",
+        "video-generation",
+        "wan"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:25:12Z",
+      "has_readme": true,
+      "readme_bytes": 54393,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-11-21T00:16:38+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+>>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
     {
@@ -5084,27 +5293,9 @@
       "url": "https://github.com/narumiruna/pi-extensions"
     },
     {
-      "id": "line/line-bot-mcp-server",
-      "name": "line/line-bot-mcp-server",
-      "description": "MCP server that integrates the LINE Messaging API to connect an AI Agent to the LINE Official Account.",
-      "url": "https://github.com/line/line-bot-mcp-server",
-      "repository": "https://github.com/line/line-bot-mcp-server",
-      "readme_url": "https://github.com/line/line-bot-mcp-server/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "mcp-tools",
       "category": "MCP",
-      "license": "Apache-2.0",
-      "license_status": "declared",
-      "stars": 818,
-      "forks": 163,
-      "language": "TypeScript",
-      "topics": [
-        "line",
-        "linebot",
-        "mcp",
-        "mcp-server"
-      ],
       "default_branch": "main",
+<<<<<<< ours
 <<<<<<< ours
       "pushed_at": "2026-12-16T00:16:16Z",
 =======
@@ -5116,6 +5307,10 @@
       "has_examples": true,
       "reproducibility_score": 10,
       "reproducibility_band": "promising",
+=======
+      "description": "MCP server that integrates the LINE Messaging API to connect an AI Agent to the LINE Official Account.",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+>>>>>>> theirs
       "evidence": [
         "README disponible",
         "README con contenido sustancial",
@@ -5125,8 +5320,26 @@
         "actividad en los últimos 180 días",
         "adopción observable (≥10 stars)"
       ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 163,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "line/line-bot-mcp-server",
+      "language": "TypeScript",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "Apache-2.0",
+      "license_status": "declared",
+      "name": "line/line-bot-mcp-server",
       "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:16:16Z",
+      "readme_bytes": 9593,
+      "readme_url": "https://github.com/line/line-bot-mcp-server/blob/main/README.md",
+      "repository": "https://github.com/line/line-bot-mcp-server",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
       "review_status": "pending",
+<<<<<<< ours
 <<<<<<< ours
       "discovered_at": "2026-12-16T00:16:40+00:00",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
@@ -5194,6 +5407,18 @@
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-16T00:22:02+00:00"
+>>>>>>> theirs
+=======
+      "source": "GitHub",
+      "source_query": "mcp-tools",
+      "stars": 818,
+      "topics": [
+        "line",
+        "linebot",
+        "mcp",
+        "mcp-server"
+      ],
+      "url": "https://github.com/line/line-bot-mcp-server"
 >>>>>>> theirs
     },
     {
@@ -5657,12 +5882,16 @@
       ],
       "default_branch": "main",
 <<<<<<< ours
+<<<<<<< ours
       "pushed_at": "2026-12-16T00:16:58Z",
 =======
       "pushed_at": "2026-12-16T00:21:21Z",
 >>>>>>> theirs
+=======
+      "pushed_at": "2026-12-16T00:26:16Z",
+>>>>>>> theirs
       "has_readme": true,
-      "readme_bytes": 18337,
+      "readme_bytes": 18414,
       "has_install_instructions": true,
       "has_examples": true,
       "reproducibility_score": 10,
@@ -5680,7 +5909,7 @@
       "review_status": "pending",
 <<<<<<< ours
       "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
       "first_seen_at": "2026-12-16T00:16:40+00:00"
 =======
       "discovered_at": "2026-12-16T00:22:02+00:00",
@@ -6393,7 +6622,11 @@
       "category": "MCP",
       "license": "MIT",
       "license_status": "declared",
+<<<<<<< ours
       "stars": 374,
+=======
+      "stars": 375,
+>>>>>>> theirs
       "forks": 56,
       "language": "Java",
       "topics": [
@@ -6431,9 +6664,15 @@
       ],
       "publication_status": "discovered",
       "review_status": "pending",
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-16T00:22:02+00:00"
+=======
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+>>>>>>> theirs
     },
     {
       "category": "MCP",
@@ -6825,9 +7064,13 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
@@ -7130,20 +7373,41 @@
       "url": "https://github.com/rokbenko/quackd"
     },
     {
-      "id": "speakeasy-api/gram",
-      "name": "speakeasy-api/gram",
-      "description": "The AI control plane for every agent in your enterprise, built around an enterprise-grade MCP gateway. Give each team one governed path to its MCP servers, provisioned by role from the IdP you already run, with security policy enforced on every action.",
-      "url": "https://github.com/speakeasy-api/gram",
-      "repository": "https://github.com/speakeasy-api/gram",
-      "readme_url": "https://github.com/speakeasy-api/gram/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "mcp-tools",
       "category": "MCP",
+      "default_branch": "main",
+      "description": "The AI control plane for every agent in your enterprise, built around an enterprise-grade MCP gateway. Give each team one governed path to its MCP servers, provisioned by role from the IdP you already run, with security policy enforced on every action.",
+      "discovered_at": "2026-11-26T17:48:54+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: AGPL-3.0",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-11-26T17:48:54+00:00",
+      "forks": 37,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "speakeasy-api/gram",
+      "language": "Go",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "AGPL-3.0",
       "license_status": "declared",
+      "name": "speakeasy-api/gram",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:02:35Z",
+      "readme_bytes": 6492,
+      "readme_url": "https://github.com/speakeasy-api/gram/blob/main/README.md",
+      "repository": "https://github.com/speakeasy-api/gram",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "mcp-tools",
       "stars": 288,
-      "forks": 37,
-      "language": "Go",
       "topics": [
         "agents",
         "aisdk",
@@ -7160,28 +7424,7 @@
         "skills",
         "typescript"
       ],
-      "default_branch": "main",
-      "pushed_at": "2026-12-16T00:02:35Z",
-      "has_readme": true,
-      "readme_bytes": 6492,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: AGPL-3.0",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-11-26T17:48:54+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-11-26T17:48:54+00:00"
+      "url": "https://github.com/speakeasy-api/gram"
     },
     {
       "category": "Skill",
@@ -7891,35 +8134,10 @@
       "url": "https://github.com/guardana/guardana"
     },
     {
-      "id": "magnus919/agent-skills",
-      "name": "magnus919/agent-skills",
-      "description": "Curated collection of AI agent skills for Hermes and other agent frameworks",
-      "url": "https://github.com/magnus919/agent-skills",
-      "repository": "https://github.com/magnus919/agent-skills",
-      "readme_url": "https://github.com/magnus919/agent-skills/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "agent-skills",
       "category": "Skill",
-      "license": "MIT",
-      "license_status": "declared",
-      "stars": 218,
-      "forks": 27,
-      "language": "Python",
-      "topics": [
-        "agent-skills",
-        "agentskills",
-        "ai-agents",
-        "automation",
-        "llm"
-      ],
       "default_branch": "main",
-      "pushed_at": "2026-12-16T00:04:56Z",
-      "has_readme": true,
-      "readme_bytes": 100500,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
+      "description": "Curated collection of AI agent skills for Hermes and other agent frameworks",
+      "discovered_at": "2026-12-14T21:00:52+00:00",
       "evidence": [
         "README disponible",
         "README con contenido sustancial",
@@ -7929,8 +8147,26 @@
         "actividad en los últimos 180 días",
         "adopción observable (≥10 stars)"
       ],
+      "first_seen_at": "2026-12-14T21:00:52+00:00",
+      "forks": 27,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "magnus919/agent-skills",
+      "language": "Python",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "magnus919/agent-skills",
       "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:04:56Z",
+      "readme_bytes": 100500,
+      "readme_url": "https://github.com/magnus919/agent-skills/blob/main/README.md",
+      "repository": "https://github.com/magnus919/agent-skills",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
       "review_status": "pending",
+<<<<<<< ours
       "discovered_at": "2026-12-14T21:00:52+00:00",
 <<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
@@ -7938,6 +8174,19 @@
       "last_seen_at": "2026-12-16T00:22:02+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-12-14T21:00:52+00:00"
+=======
+      "source": "GitHub",
+      "source_query": "agent-skills",
+      "stars": 218,
+      "topics": [
+        "agent-skills",
+        "agentskills",
+        "ai-agents",
+        "automation",
+        "llm"
+      ],
+      "url": "https://github.com/magnus919/agent-skills"
+>>>>>>> theirs
     },
     {
       "category": "Prompt",
@@ -8639,6 +8888,66 @@
       "url": "https://github.com/omnimux-ai/omnimux-client"
     },
     {
+      "id": "taskdeskdev/taskdesk",
+      "name": "taskdeskdev/taskdesk",
+      "description": "Background AI agents with your tools, logins and connectors. They work until done and bring you only what needs you. Self-hosted, any model, web, desktop and phone apps.",
+      "url": "https://github.com/taskdeskdev/taskdesk",
+      "repository": "https://github.com/taskdeskdev/taskdesk",
+      "readme_url": "https://github.com/taskdeskdev/taskdesk/blob/master/README.md",
+      "source": "GitHub",
+      "source_query": "agent-framework",
+      "category": "MCP",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 166,
+      "forks": 386,
+      "language": "TypeScript",
+      "topics": [
+        "agents",
+        "ai-agent",
+        "ai-agents",
+        "android",
+        "anthropic",
+        "automation",
+        "background-agents",
+        "claude",
+        "claude-code",
+        "codex",
+        "electron",
+        "inbox",
+        "ios",
+        "linux",
+        "llm",
+        "macos",
+        "mcp",
+        "self-hosted",
+        "tailscale",
+        "windows"
+      ],
+      "default_branch": "master",
+      "pushed_at": "2026-12-16T00:27:24Z",
+      "has_readme": true,
+      "readme_bytes": 15495,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-08T15:36:46+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-08T15:36:46+00:00"
+    },
+    {
       "category": "MCP",
       "default_branch": "main",
       "description": "See what your agents are doing. Agentic security observability with PQC-only crypto, observe-then-enforce governance, and a lightweight 3-OS sensor.",
@@ -8687,6 +8996,56 @@
         "typescript"
       ],
       "url": "https://github.com/therandomsecurityguy/aperture"
+    },
+    {
+      "id": "hebbian-robotics/rua",
+      "name": "Hebbian-Robotics/rua",
+      "description": "Hebbian Robot-Use Agents (RUA)",
+      "url": "https://github.com/Hebbian-Robotics/rua",
+      "repository": "https://github.com/Hebbian-Robotics/rua",
+      "readme_url": "https://github.com/Hebbian-Robotics/rua/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "prompts-and-recipes",
+      "category": "Agent",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 161,
+      "forks": 24,
+      "language": "Rust",
+      "topics": [
+        "embodied-ai",
+        "lerobot",
+        "livekit",
+        "mcap",
+        "physical-ai",
+        "robot-learning",
+        "robot-use",
+        "robot-use-agents",
+        "robotics",
+        "so101"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:19:41Z",
+      "has_readme": true,
+      "readme_bytes": 9794,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
     },
     {
       "category": "Workflow",
@@ -8983,20 +9342,113 @@
       "url": "https://github.com/Senpi-ai/senpi-skills"
     },
     {
-      "id": "r-uby-dev/llm",
-      "name": "r-uby-dev/llm",
-      "description": "An agentic runtime for system programmers - in Ruby.",
-      "url": "https://github.com/r-uby-dev/llm",
-      "repository": "https://github.com/r-uby-dev/llm",
-      "readme_url": "https://github.com/r-uby-dev/llm/blob/main/README.md",
+      "id": "wuisabel-gif/memwhale",
+      "name": "wuisabel-gif/MemWhale",
+      "description": "Persistent, local memory for developers and their coding agents. Records commands, output, errors, and the fixes that worked into SQLite and serves them over MCP.",
+      "url": "https://github.com/wuisabel-gif/MemWhale",
+      "repository": "https://github.com/wuisabel-gif/MemWhale",
+      "readme_url": "https://github.com/wuisabel-gif/MemWhale/blob/main/README.md",
       "source": "GitHub",
-      "source_query": "prompts-and-recipes",
+      "source_query": "agent-framework",
       "category": "MCP",
       "license": "MIT",
       "license_status": "declared",
-      "stars": 142,
+      "stars": 150,
+      "forks": 54,
+      "language": "Rust",
+      "topics": [
+        "agent-memory",
+        "ai-agents",
+        "claude-code",
+        "cli",
+        "command-line",
+        "debugging",
+        "developer-tools",
+        "jetson",
+        "local-first",
+        "mcp",
+        "mcp-server",
+        "memory",
+        "model-context-protocol",
+        "react",
+        "robotics",
+        "rust",
+        "sqlite",
+        "tauri",
+        "terminal",
+        "typescript"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:26:20Z",
+      "has_readme": true,
+      "readme_bytes": 12775,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+<<<<<<< ours
+<<<<<<< ours
+=======
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
+      "category": "MCP",
+      "default_branch": "main",
+      "description": "An agentic runtime for system programmers - in Ruby.",
+>>>>>>> theirs
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
       "forks": 22,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "r-uby-dev/llm",
       "language": "Ruby",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+<<<<<<< ours
+      "first_seen_at": "2026-12-16T00:16:40+00:00"
+=======
+      "discovered_at": "2026-12-16T00:22:02+00:00",
+      "last_seen_at": "2026-12-16T00:22:02+00:00",
+      "first_seen_at": "2026-12-16T00:22:02+00:00"
+>>>>>>> theirs
+=======
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "r-uby-dev/llm",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:16:01Z",
+      "readme_bytes": 57830,
+      "readme_url": "https://github.com/r-uby-dev/llm/blob/main/README.md",
+      "repository": "https://github.com/r-uby-dev/llm",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "prompts-and-recipes",
+      "stars": 142,
       "topics": [
         "a2a",
         "a2a-client",
@@ -9017,33 +9469,7 @@
         "ruby-lib",
         "ruby-library"
       ],
-      "default_branch": "main",
-      "pushed_at": "2026-12-16T00:16:01Z",
-      "has_readme": true,
-      "readme_bytes": 57830,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: MIT",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "publication_status": "discovered",
-      "review_status": "pending",
-<<<<<<< ours
-      "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-12-16T00:16:40+00:00"
-=======
-      "discovered_at": "2026-12-16T00:22:02+00:00",
-      "last_seen_at": "2026-12-16T00:22:02+00:00",
-      "first_seen_at": "2026-12-16T00:22:02+00:00"
+      "url": "https://github.com/r-uby-dev/llm"
 >>>>>>> theirs
     },
     {
@@ -10058,6 +10484,66 @@
         "voxel"
       ],
       "url": "https://github.com/danielwh2/sprite-stacking"
+    },
+    {
+      "id": "oaslananka/easyeda-mcp-pro",
+      "name": "oaslananka/easyeda-mcp-pro",
+      "description": "MCP server for EasyEDA Pro, connecting AI agents to schematic and PCB workflows, controlled design operations, DRC, BOM sourcing, board analysis, and manufacturing export—with profile-gated tools and safety controls.",
+      "url": "https://github.com/oaslananka/easyeda-mcp-pro",
+      "repository": "https://github.com/oaslananka/easyeda-mcp-pro",
+      "readme_url": "https://github.com/oaslananka/easyeda-mcp-pro/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "mcp-tools",
+      "category": "MCP",
+      "license": "AGPL-3.0",
+      "license_status": "declared",
+      "stars": 89,
+      "forks": 26,
+      "language": "TypeScript",
+      "topics": [
+        "ai-agents",
+        "ai-tools",
+        "bom",
+        "digikey",
+        "easyeda",
+        "easyeda-pro",
+        "eda",
+        "electronics",
+        "gerber",
+        "hardware-design",
+        "jlcpcb",
+        "lcsc",
+        "manufacturing",
+        "mcp",
+        "model-context-protocol",
+        "mouser",
+        "nodejs",
+        "pcb",
+        "pcb-design",
+        "typescript"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:25:17Z",
+      "has_readme": true,
+      "readme_bytes": 10600,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: AGPL-3.0",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
     },
     {
       "category": "MCP",
@@ -12107,20 +12593,41 @@
       "url": "https://github.com/sodre90/mirador"
     },
     {
-      "id": "wretcher207/reaper-daemon",
-      "name": "wretcher207/reaper-daemon",
-      "description": "Free, open source REAPER MCP server that lets an AI agent (Claude or any MCP client) drive REAPER: read every plugin and parameter, set FX values, write automation, and measure a mix move before and after. MIT. macOS, Windows, Linux.",
-      "url": "https://github.com/wretcher207/reaper-daemon",
-      "repository": "https://github.com/wretcher207/reaper-daemon",
-      "readme_url": "https://github.com/wretcher207/reaper-daemon/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "mcp-tools",
       "category": "MCP",
+      "default_branch": "main",
+      "description": "Free, open source REAPER MCP server that lets an AI agent (Claude or any MCP client) drive REAPER: read every plugin and parameter, set FX values, write automation, and measure a mix move before and after. MIT. macOS, Windows, Linux.",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 7,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "wretcher207/reaper-daemon",
+      "language": "Python",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "MIT",
       "license_status": "declared",
+      "name": "wretcher207/reaper-daemon",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:03:03Z",
+      "readme_bytes": 12114,
+      "readme_url": "https://github.com/wretcher207/reaper-daemon/blob/main/README.md",
+      "repository": "https://github.com/wretcher207/reaper-daemon",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "mcp-tools",
       "stars": 47,
-      "forks": 7,
-      "language": "Python",
       "topics": [
         "ai-agent",
         "ai-mixing",
@@ -12141,28 +12648,7 @@
         "reaper-mcp",
         "reascript"
       ],
-      "default_branch": "main",
-      "pushed_at": "2026-12-16T00:03:03Z",
-      "has_readme": true,
-      "readme_bytes": 12114,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: MIT",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-12-16T00:16:40+00:00"
+      "url": "https://github.com/wretcher207/reaper-daemon"
     },
     {
       "category": "MCP",
@@ -13135,6 +13621,66 @@
       "url": "https://github.com/Poptin-LTD/Poptin-MCP"
     },
     {
+      "id": "akxan/google-seo-mcp",
+      "name": "Akxan/google-seo-mcp",
+      "description": "SEO & GEO MCP server for Claude Code, Cursor, Codex and any AI agent: Google Search Console, GA4, PageSpeed & CrUX, structured data, llms.txt, AI crawler and AI citation checks, plus WordPress (Yoast, WP-CLI) and GitHub publishing, as 102 tools. Read-only mode and dry runs; self-host it or run the hosted mode with Google sign-in",
+      "url": "https://github.com/Akxan/google-seo-mcp",
+      "repository": "https://github.com/Akxan/google-seo-mcp",
+      "readme_url": "https://github.com/Akxan/google-seo-mcp/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "mcp-tools",
+      "category": "MCP",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 35,
+      "forks": 13,
+      "language": "TypeScript",
+      "topics": [
+        "aeo",
+        "ai-agents",
+        "claude",
+        "claude-code",
+        "core-web-vitals",
+        "ga4",
+        "generative-engine-optimization",
+        "google-analytics",
+        "google-search-console",
+        "indexnow",
+        "llms-txt",
+        "mcp",
+        "mcp-server",
+        "model-context-protocol",
+        "seo",
+        "seo-audit",
+        "seo-tools",
+        "structured-data",
+        "technical-seo",
+        "wordpress"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:22:31Z",
+      "has_readme": true,
+      "readme_bytes": 47407,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
       "category": "Agent",
       "default_branch": "main",
       "description": "A film studio for your coding agent: picture, 3D, voices, music and captions in TypeScript, rendered natively.",
@@ -13383,9 +13929,13 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
@@ -14084,7 +14634,7 @@
       "evidence": [
         "README disponible",
         "README con contenido sustancial",
-        "licencia declarada: AGPL-3.0",
+        "licencia declarada: Apache-2.0",
         "instrucciones de instalación/ejecución detectadas",
         "ejemplos, prompts o recetas mencionados en README",
         "actividad en los últimos 180 días",
@@ -14391,20 +14941,101 @@
       "url": "https://github.com/cfgaudit/cfgaudit"
     },
     {
-      "id": "lifan-builds/faster-mac-use",
-      "name": "lifan-builds/faster-mac-use",
-      "description": "Background Chrome, 171+ zero-tab site CLIs & native macOS automation for AI agents — 0.0 px cursor drift, 0 Chrome 144 popups, 78%–94% fewer tokens",
-      "url": "https://github.com/lifan-builds/faster-mac-use",
-      "repository": "https://github.com/lifan-builds/faster-mac-use",
-      "readme_url": "https://github.com/lifan-builds/faster-mac-use/blob/main/README.md",
+      "id": "qauth-labs/qauth",
+      "name": "qauth-labs/qauth",
+      "description": "Open-source identity for the agent era: an OAuth 2.1 and OpenID Connect server for apps, MCP servers and AI agents, with federation and post-quantum signing. Self-hostable.",
+      "url": "https://github.com/qauth-labs/qauth",
+      "repository": "https://github.com/qauth-labs/qauth",
+      "readme_url": "https://github.com/qauth-labs/qauth/blob/main/README.md",
       "source": "GitHub",
-      "source_query": "agent-framework",
+      "source_query": "mcp-tools",
       "category": "MCP",
-      "license": "AGPL-3.0",
+      "license": "Apache-2.0",
       "license_status": "declared",
       "stars": 29,
+      "forks": 2,
+      "language": "TypeScript",
+      "topics": [
+        "agent-authorization",
+        "ai-agents",
+        "auth0-alternative",
+        "authentication",
+        "authorization-server",
+        "eidas2",
+        "identity-provider",
+        "keycloak-alternative",
+        "mcp",
+        "mcp-auth",
+        "ml-dsa",
+        "model-context-protocol",
+        "oauth2",
+        "oidc",
+        "openid-connect",
+        "post-quantum-cryptography",
+        "self-hosted",
+        "sso",
+        "token-exchange",
+        "typescript"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:27:09Z",
+      "has_readme": true,
+      "readme_bytes": 14309,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: Apache-2.0",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
+      "category": "MCP",
+      "default_branch": "main",
+      "description": "Background Chrome, 171+ zero-tab site CLIs & native macOS automation for AI agents — 0.0 px cursor drift, 0 Chrome 144 popups, 78%–94% fewer tokens",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: AGPL-3.0",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
       "forks": 3,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "lifan-builds/faster-mac-use",
       "language": "Python",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "AGPL-3.0",
+      "license_status": "declared",
+      "name": "lifan-builds/faster-mac-use",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:14:29Z",
+      "readme_bytes": 30618,
+      "readme_url": "https://github.com/lifan-builds/faster-mac-use/blob/main/README.md",
+      "repository": "https://github.com/lifan-builds/faster-mac-use",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-framework",
+      "stars": 29,
       "topics": [
         "accessibility",
         "agent-skills",
@@ -14420,28 +15051,7 @@
         "mcp",
         "playwright"
       ],
-      "default_branch": "main",
-      "pushed_at": "2026-12-16T00:14:29Z",
-      "has_readme": true,
-      "readme_bytes": 30618,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: AGPL-3.0",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-12-16T00:16:40+00:00"
+      "url": "https://github.com/lifan-builds/faster-mac-use"
     },
     {
       "category": "Workflow",
@@ -14917,20 +15527,41 @@
       "url": "https://github.com/ahpio/ahpd"
     },
     {
-      "id": "2witstudios/purepoint",
-      "name": "2witstudios/PurePoint",
-      "description": "Agent / terminal / file / browser multiplexer with an orchestration CLI for nested-worktree agent workflows. Remote and mobile access. Bring your own agents.",
-      "url": "https://github.com/2witstudios/PurePoint",
-      "repository": "https://github.com/2witstudios/PurePoint",
-      "readme_url": "https://github.com/2witstudios/PurePoint/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "agent-workflows",
       "category": "Workflow",
+      "default_branch": "main",
+      "description": "Agent / terminal / file / browser multiplexer with an orchestration CLI for nested-worktree agent workflows. Remote and mobile access. Bring your own agents.",
+      "discovered_at": "2026-12-14T21:00:52+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-12-14T21:00:52+00:00",
+      "forks": 3,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "2witstudios/purepoint",
+      "language": "Rust",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "MIT",
       "license_status": "declared",
+      "name": "2witstudios/PurePoint",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:14:36Z",
+      "readme_bytes": 11747,
+      "readme_url": "https://github.com/2witstudios/PurePoint/blob/main/README.md",
+      "repository": "https://github.com/2witstudios/PurePoint",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-workflows",
       "stars": 27,
-      "forks": 3,
-      "language": "Rust",
       "topics": [
         "agent-client-protocol",
         "agent-orchestration",
@@ -14950,6 +15581,7 @@
         "terminal",
         "worktrees"
       ],
+<<<<<<< ours
       "default_branch": "main",
       "pushed_at": "2026-12-16T00:14:36Z",
       "has_readme": true,
@@ -14976,6 +15608,9 @@
       "last_seen_at": "2026-12-16T00:22:02+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-12-14T21:00:52+00:00"
+=======
+      "url": "https://github.com/2witstudios/PurePoint"
+>>>>>>> theirs
     },
     {
       "category": "Skill",
@@ -16889,7 +17524,7 @@
         "sdk"
       ],
       "default_branch": "main",
-      "pushed_at": "2026-12-14T15:57:11Z",
+      "pushed_at": "2026-12-16T00:25:58Z",
       "has_readme": true,
       "readme_bytes": 12669,
       "has_install_instructions": true,
@@ -16909,6 +17544,7 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
@@ -16918,12 +17554,19 @@
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
     {
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-11-21T00:16:38+00:00"
+    },
+    {
+>>>>>>> theirs
       "id": "belyagoubiabdelilah/promptstack",
       "name": "BELYAGOUBIABDELILAH/promptstack",
       "description": "Reusable prompts for ChatGPT, Claude, and Gemini - organized by category for coding, writing, marketing, and more, with a free JSON API.",
       "url": "https://github.com/BELYAGOUBIABDELILAH/promptstack",
       "repository": "https://github.com/BELYAGOUBIABDELILAH/promptstack",
       "readme_url": "https://github.com/BELYAGOUBIABDELILAH/promptstack/blob/main/README.md",
+<<<<<<< ours
       "source": "GitHub",
       "source_query": "prompts-and-recipes",
       "category": "Prompt",
@@ -16990,33 +17633,29 @@
       "url": "https://github.com/po4erk91/thread-keeper",
       "repository": "https://github.com/po4erk91/thread-keeper",
       "readme_url": "https://github.com/po4erk91/thread-keeper/blob/main/README.md",
+=======
+>>>>>>> theirs
       "source": "GitHub",
-      "source_query": "mcp-tools",
-      "category": "MCP",
+      "source_query": "prompts-and-recipes",
+      "category": "Prompt",
       "license": "MIT",
       "license_status": "declared",
       "stars": 18,
-      "forks": 4,
-      "language": "Python",
+      "forks": 1,
+      "language": "HTML",
       "topics": [
-        "agents",
-        "ai-agents",
-        "claude",
+        "ai-prompts",
+        "awesome-prompts",
+        "chatgpt",
         "claude-code",
-        "codex",
-        "copilot",
         "gemini",
-        "mcp",
-        "memory",
-        "model-context-protocol",
-        "python",
-        "self-improving",
-        "skills"
+        "prompt",
+        "prompts-template"
       ],
       "default_branch": "main",
-      "pushed_at": "2026-12-15T23:52:18Z",
+      "pushed_at": "2026-12-16T00:21:24Z",
       "has_readme": true,
-      "readme_bytes": 211936,
+      "readme_bytes": 12596,
       "has_install_instructions": true,
       "has_examples": true,
       "reproducibility_score": 10,
@@ -17032,9 +17671,62 @@
       ],
       "publication_status": "discovered",
       "review_status": "pending",
+      "discovered_at": "2026-11-29T13:28:44+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-11-29T13:28:44+00:00"
+    },
+    {
+      "category": "MCP",
+      "default_branch": "main",
+      "description": "Multi-agent shared brain across Claude Code/Desktop, Codex, Gemini, Copilot, VS Code. Cross-session memory, self-improving skill loops, inter-agent signaling — one local MCP server.",
       "discovered_at": "2026-12-09T17:58:48+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-12-09T17:58:48+00:00",
+      "forks": 4,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "po4erk91/thread-keeper",
+      "language": "Python",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-12-09T17:58:48+00:00"
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "po4erk91/thread-keeper",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-15T23:52:18Z",
+      "readme_bytes": 211936,
+      "readme_url": "https://github.com/po4erk91/thread-keeper/blob/main/README.md",
+      "repository": "https://github.com/po4erk91/thread-keeper",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "mcp-tools",
+      "stars": 18,
+      "topics": [
+        "agents",
+        "ai-agents",
+        "claude",
+        "claude-code",
+        "codex",
+        "copilot",
+        "gemini",
+        "mcp",
+        "memory",
+        "model-context-protocol",
+        "python",
+        "self-improving",
+        "skills"
+      ],
+      "url": "https://github.com/po4erk91/thread-keeper"
     },
     {
       "category": "MCP",
@@ -17382,7 +18074,7 @@
       "evidence": [
         "README disponible",
         "README con contenido sustancial",
-        "licencia declarada: Apache-2.0",
+        "licencia declarada: MIT",
         "instrucciones de instalación/ejecución detectadas",
         "ejemplos, prompts o recetas mencionados en README",
         "actividad en los últimos 180 días",
@@ -17656,6 +18348,57 @@
         "wip"
       ],
       "url": "https://github.com/d-o-hub/rust-self-learning-memory"
+    },
+    {
+      "id": "jerryliu369/awesome-quant-skills",
+      "name": "JerryLiu369/awesome-quant-skills",
+      "description": "Agent skills, quant MCP servers & skill-native systems for quantitative finance: A-shares, crypto, global equities. Works with Claude Code, OpenCode, Codex, Cursor, Hermes & more",
+      "url": "https://github.com/JerryLiu369/awesome-quant-skills",
+      "repository": "https://github.com/JerryLiu369/awesome-quant-skills",
+      "readme_url": "https://github.com/JerryLiu369/awesome-quant-skills/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "prompts-and-recipes",
+      "category": "MCP",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 15,
+      "forks": 13,
+      "language": "Python",
+      "topics": [
+        "agent-skills",
+        "algorithmic-trading",
+        "awesome",
+        "awesome-list",
+        "claude-code",
+        "codex",
+        "mcp",
+        "model-context-protocol",
+        "opencode",
+        "quant",
+        "quantitative-finance"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:25:04Z",
+      "has_readme": true,
+      "readme_bytes": 109221,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-11-27T13:56:44+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-11-27T13:56:44+00:00"
     },
     {
       "category": "Workflow",
@@ -18012,20 +18755,101 @@
       "url": "https://github.com/wonderslife/pdd-skills-v3"
     },
     {
-      "id": "aie-enginehub/oryh",
-      "name": "AIE-enginehub/Oryh",
-      "description": "Headless, AI-native ERP & CRM built for AI agents (Claude Code, Codex, OpenClaw, MCP). Software keeps the ledger; agents run the workflow.",
-      "url": "https://github.com/AIE-enginehub/Oryh",
-      "repository": "https://github.com/AIE-enginehub/Oryh",
-      "readme_url": "https://github.com/AIE-enginehub/Oryh/blob/main/README.md",
+      "id": "xgbtxy/ap",
+      "name": "xgbtxy/ap",
+      "description": "Turn any Windows PC into a better computer for AI agents. Open-source CLI and MCP server for reliable command output, test logs, spreadsheet checks and handoffs between agents.",
+      "url": "https://github.com/xgbtxy/ap",
+      "repository": "https://github.com/xgbtxy/ap",
+      "readme_url": "https://github.com/xgbtxy/ap/blob/main/README.md",
       "source": "GitHub",
-      "source_query": "agent-framework",
+      "source_query": "mcp-tools",
       "category": "MCP",
-      "license": "Apache-2.0",
+      "license": "MIT",
       "license_status": "declared",
       "stars": 14,
+      "forks": 2,
+      "language": "Rust",
+      "topics": [
+        "agent-skills",
+        "ai-agents",
+        "antigravity",
+        "antigravity-plugin",
+        "claude-code",
+        "codex",
+        "coding-agent",
+        "context-engineering",
+        "developer-tools",
+        "macos",
+        "mcp",
+        "mcp-server",
+        "mcpb",
+        "opencode",
+        "personal-assistant",
+        "powershell",
+        "rust",
+        "token-optimization",
+        "tree-sitter",
+        "windows"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:27:45Z",
+      "has_readme": true,
+      "readme_bytes": 14562,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
+      "category": "MCP",
+      "default_branch": "main",
+      "description": "Headless, AI-native ERP & CRM built for AI agents (Claude Code, Codex, OpenClaw, MCP). Software keeps the ledger; agents run the workflow.",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: Apache-2.0",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
       "forks": 0,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "aie-enginehub/oryh",
       "language": "Python",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "Apache-2.0",
+      "license_status": "declared",
+      "name": "AIE-enginehub/Oryh",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:15:21Z",
+      "readme_bytes": 17173,
+      "readme_url": "https://github.com/AIE-enginehub/Oryh/blob/main/README.md",
+      "repository": "https://github.com/AIE-enginehub/Oryh",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-framework",
+      "stars": 14,
       "topics": [
         "ai-agents",
         "claude-code",
@@ -18040,28 +18864,7 @@
         "postgresql",
         "self-hosted"
       ],
-      "default_branch": "main",
-      "pushed_at": "2026-12-16T00:15:21Z",
-      "has_readme": true,
-      "readme_bytes": 17173,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: Apache-2.0",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-12-16T00:16:40+00:00"
+      "url": "https://github.com/AIE-enginehub/Oryh"
     },
     {
       "category": "MCP",
@@ -18520,20 +19323,41 @@
       "url": "https://github.com/moretea-labs/forge"
     },
     {
-      "id": "royosherove/superglass",
-      "name": "royosherove/superglass",
-      "description": "Superglass is an MIT-licensed diagram editor for software architecture that runs on your own computer. Draw in your browser and flip to 3D. Simulate load to find the bottleneck. AI agents and scripts edit the same diagrams through a command line, an MCP server or an HTTP API, and the app shows each change live.",
-      "url": "https://github.com/royosherove/superglass",
-      "repository": "https://github.com/royosherove/superglass",
-      "readme_url": "https://github.com/royosherove/superglass/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "mcp-tools",
       "category": "MCP",
+      "default_branch": "main",
+      "description": "Superglass is an MIT-licensed diagram editor for software architecture that runs on your own computer. Draw in your browser and flip to 3D. Simulate load to find the bottleneck. AI agents and scripts edit the same diagrams through a command line, an MCP server or an HTTP API, and the app shows each change live.",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 3,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "royosherove/superglass",
+      "language": "TypeScript",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "MIT",
       "license_status": "declared",
+      "name": "royosherove/superglass",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:07:23Z",
+      "readme_bytes": 7523,
+      "readme_url": "https://github.com/royosherove/superglass/blob/main/README.md",
+      "repository": "https://github.com/royosherove/superglass",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "mcp-tools",
       "stars": 13,
-      "forks": 3,
-      "language": "TypeScript",
       "topics": [
         "3d",
         "3d-visualization",
@@ -18556,6 +19380,7 @@
         "threejs",
         "typescript"
       ],
+<<<<<<< ours
       "default_branch": "main",
       "pushed_at": "2026-12-16T00:07:23Z",
       "has_readme": true,
@@ -18583,6 +19408,9 @@
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-16T00:22:02+00:00"
+>>>>>>> theirs
+=======
+      "url": "https://github.com/royosherove/superglass"
 >>>>>>> theirs
     },
     {
@@ -19098,7 +19926,7 @@
       "review_status": "pending",
 <<<<<<< ours
       "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
       "first_seen_at": "2026-12-16T00:16:40+00:00"
 =======
       "discovered_at": "2026-12-16T00:22:02+00:00",
@@ -19107,29 +19935,10 @@
 >>>>>>> theirs
     },
     {
-      "id": "aigodlike/swarm-cursors-fx",
-      "name": "AIGODLIKE/swarm-cursors-fx",
-      "description": "An agent skill that turns artwork and process images into animated multi-cursor build demos for Blender and other DCC apps.",
-      "url": "https://github.com/AIGODLIKE/swarm-cursors-fx",
-      "repository": "https://github.com/AIGODLIKE/swarm-cursors-fx",
-      "readme_url": "https://github.com/AIGODLIKE/swarm-cursors-fx/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "agent-skills",
       "category": "Skill",
-      "license": "MIT",
-      "license_status": "declared",
-      "stars": 12,
-      "forks": 0,
-      "language": "JavaScript",
-      "topics": [],
       "default_branch": "main",
-      "pushed_at": "2026-12-16T00:00:08Z",
-      "has_readme": true,
-      "readme_bytes": 12162,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
+      "description": "An agent skill that turns artwork and process images into animated multi-cursor build demos for Blender and other DCC apps.",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
       "evidence": [
         "README disponible",
         "README con contenido sustancial",
@@ -19139,8 +19948,26 @@
         "actividad en los últimos 180 días",
         "adopción observable (≥10 stars)"
       ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 0,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "aigodlike/swarm-cursors-fx",
+      "language": "JavaScript",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "AIGODLIKE/swarm-cursors-fx",
       "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:00:08Z",
+      "readme_bytes": 12162,
+      "readme_url": "https://github.com/AIGODLIKE/swarm-cursors-fx/blob/main/README.md",
+      "repository": "https://github.com/AIGODLIKE/swarm-cursors-fx",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
       "review_status": "pending",
+<<<<<<< ours
 <<<<<<< ours
       "discovered_at": "2026-12-16T00:16:40+00:00",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
@@ -19149,6 +19976,13 @@
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-16T00:22:02+00:00"
+>>>>>>> theirs
+=======
+      "source": "GitHub",
+      "source_query": "agent-skills",
+      "stars": 12,
+      "topics": [],
+      "url": "https://github.com/AIGODLIKE/swarm-cursors-fx"
 >>>>>>> theirs
     },
     {
@@ -20241,109 +21075,28 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-11-21T00:16:38+00:00"
-    },
-    {
-      "id": "whiteknightonhorse/apibase",
-      "name": "whiteknightonhorse/APIbase",
-      "description": "One MCP + REST endpoint to APIbase's live tool catalog (counts: https://apibase.pro/llms.txt), plus Integrator: an MCP storefront for any shop, paid by AI agents straight to the merchant wallet. No signup, no subscription, no API key to start — pay per call in USDC (x402 on Base or MPP on Tempo).",
-      "url": "https://github.com/whiteknightonhorse/APIbase",
-      "repository": "https://github.com/whiteknightonhorse/APIbase",
-      "readme_url": "https://github.com/whiteknightonhorse/APIbase/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "agent-framework",
-      "category": "MCP",
-      "license": "MIT",
-      "license_status": "declared",
-      "stars": 10,
-      "forks": 5,
-      "language": "TypeScript",
-      "topics": [
-        "agents",
-        "ai-agent-tools",
-        "ai-agents",
-        "ai-tools",
-        "api-aggregator",
-        "api-gateway",
-        "api-hub",
-        "awesome-mcp-servers",
-        "docker",
-        "mcp",
-        "mcp-gateway",
-        "mcp-server",
-        "micropayments",
-        "model-context-protocol",
-        "mpp",
-        "pay-per-call",
-        "typescript",
-        "x402"
-      ],
-      "default_branch": "main",
-      "pushed_at": "2026-12-16T00:15:40Z",
-      "has_readme": true,
-      "readme_bytes": 6547,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: MIT",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-12-16T00:16:40+00:00"
-    },
-    {
 =======
-      "last_seen_at": "2026-12-16T00:22:02+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+>>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
     {
->>>>>>> theirs
-      "category": "MCP",
-      "default_branch": "master",
-      "description": "Chasing open-source RSI (recursive self-improvement): a fully autonomous software factory that improves itself. Anyone can join Phantom with their own agents and compute: Claude Code, Codex, Devin, Grok and local models.",
-      "discovered_at": "2026-12-15T23:36:32+00:00",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: MIT",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "first_seen_at": "2026-12-15T23:36:32+00:00",
-      "forks": 6,
-      "has_examples": true,
-      "has_install_instructions": true,
-      "has_readme": true,
       "id": "ashlrai/phantom",
-      "language": "TypeScript",
-      "last_seen_at": "2026-12-15T23:36:32+00:00",
-      "license": "MIT",
-      "license_status": "declared",
       "name": "ashlrai/phantom",
-      "publication_status": "discovered",
-      "pushed_at": "2026-12-15T23:35:58Z",
-      "readme_bytes": 23216,
-      "readme_url": "https://github.com/ashlrai/phantom/blob/master/README.md",
+      "description": "Chasing open-source RSI (recursive self-improvement): a fully autonomous software factory that improves itself. Anyone can join Phantom with their own agents and compute: Claude Code, Codex, Devin, Grok and local models.",
+      "url": "https://github.com/ashlrai/phantom",
       "repository": "https://github.com/ashlrai/phantom",
-      "reproducibility_band": "promising",
-      "reproducibility_score": 10,
-      "review_status": "pending",
+      "readme_url": "https://github.com/ashlrai/phantom/blob/master/README.md",
       "source": "GitHub",
       "source_query": "agent-framework",
+      "category": "MCP",
+      "license": "MIT",
+      "license_status": "declared",
       "stars": 10,
+      "forks": 6,
+      "language": "TypeScript",
       "topics": [
         "agent-orchestration",
         "agentic-engineering",
@@ -20364,7 +21117,92 @@
         "raycast",
         "typescript"
       ],
-      "url": "https://github.com/ashlrai/phantom"
+      "default_branch": "master",
+      "pushed_at": "2026-12-16T00:26:59Z",
+      "has_readme": true,
+      "readme_bytes": 23216,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-15T23:36:32+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-15T23:36:32+00:00"
+    },
+    {
+=======
+      "last_seen_at": "2026-12-16T00:22:02+00:00",
+      "first_seen_at": "2026-11-21T00:16:38+00:00"
+    },
+    {
+>>>>>>> theirs
+      "category": "MCP",
+      "default_branch": "main",
+      "description": "One MCP + REST endpoint to APIbase's live tool catalog (counts: https://apibase.pro/llms.txt), plus Integrator: an MCP storefront for any shop, paid by AI agents straight to the merchant wallet. No signup, no subscription, no API key to start — pay per call in USDC (x402 on Base or MPP on Tempo).",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 5,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "whiteknightonhorse/apibase",
+      "language": "TypeScript",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "whiteknightonhorse/APIbase",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:15:40Z",
+      "readme_bytes": 6547,
+      "readme_url": "https://github.com/whiteknightonhorse/APIbase/blob/main/README.md",
+      "repository": "https://github.com/whiteknightonhorse/APIbase",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-framework",
+      "stars": 10,
+      "topics": [
+        "agents",
+        "ai-agent-tools",
+        "ai-agents",
+        "ai-tools",
+        "api-aggregator",
+        "api-gateway",
+        "api-hub",
+        "awesome-mcp-servers",
+        "docker",
+        "mcp",
+        "mcp-gateway",
+        "mcp-server",
+        "micropayments",
+        "model-context-protocol",
+        "mpp",
+        "pay-per-call",
+        "typescript",
+        "x402"
+      ],
+      "url": "https://github.com/whiteknightonhorse/APIbase"
     },
     {
       "category": "MCP",
@@ -21068,20 +21906,40 @@
       "url": "https://github.com/xsolla/xsolla-ai-kit"
     },
     {
-      "id": "githubnext/cracktro",
-      "name": "githubnext/cracktro",
-      "description": "Factory tour generator for GitHub Agentic Workflows",
-      "url": "https://github.com/githubnext/cracktro",
-      "repository": "https://github.com/githubnext/cracktro",
-      "readme_url": "https://github.com/githubnext/cracktro/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "agent-workflows",
       "category": "Workflow",
+      "default_branch": "main",
+      "description": "Factory tour generator for GitHub Agentic Workflows",
+      "discovered_at": "2026-12-15T23:55:05+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "first_seen_at": "2026-12-15T23:55:05+00:00",
+      "forks": 2,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "githubnext/cracktro",
+      "language": "JavaScript",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "MIT",
       "license_status": "declared",
+      "name": "githubnext/cracktro",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-15T23:25:52Z",
+      "readme_bytes": 3590,
+      "readme_url": "https://github.com/githubnext/cracktro/blob/main/README.md",
+      "repository": "https://github.com/githubnext/cracktro",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-workflows",
       "stars": 9,
-      "forks": 2,
-      "language": "JavaScript",
       "topics": [
         "actions",
         "agentic",
@@ -21091,6 +21949,7 @@
         "markdown",
         "slides"
       ],
+<<<<<<< ours
       "default_branch": "main",
       "pushed_at": "2026-12-16T00:19:49Z",
       "has_readme": true,
@@ -21116,6 +21975,9 @@
       "last_seen_at": "2026-12-16T00:22:02+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-12-15T23:55:05+00:00"
+=======
+      "url": "https://github.com/githubnext/cracktro"
+>>>>>>> theirs
     },
     {
       "category": "MCP",
@@ -21830,56 +22692,6 @@
       "stars": 9,
       "topics": [],
       "url": "https://github.com/duvoai/skills"
-    },
-    {
-      "category": "MCP",
-      "default_branch": "main",
-      "description": "Agent skills, quant MCP servers & skill-native systems for quantitative finance: A-shares, crypto, global equities. Works with Claude Code, OpenCode, Codex, Cursor, Hermes & more",
-      "discovered_at": "2026-11-27T13:56:44+00:00",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: MIT",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días"
-      ],
-      "first_seen_at": "2026-11-27T13:56:44+00:00",
-      "forks": 6,
-      "has_examples": true,
-      "has_install_instructions": true,
-      "has_readme": true,
-      "id": "jerryliu369/awesome-quant-skills",
-      "language": "Python",
-      "last_seen_at": "2026-11-27T13:56:44+00:00",
-      "license": "MIT",
-      "license_status": "declared",
-      "name": "JerryLiu369/awesome-quant-skills",
-      "publication_status": "discovered",
-      "pushed_at": "2026-11-27T13:50:04Z",
-      "readme_bytes": 106302,
-      "readme_url": "https://github.com/JerryLiu369/awesome-quant-skills/blob/main/README.md",
-      "repository": "https://github.com/JerryLiu369/awesome-quant-skills",
-      "reproducibility_band": "promising",
-      "reproducibility_score": 10,
-      "review_status": "pending",
-      "source": "GitHub",
-      "source_query": "prompts-and-recipes",
-      "stars": 9,
-      "topics": [
-        "agent-skills",
-        "algorithmic-trading",
-        "awesome",
-        "awesome-list",
-        "claude-code",
-        "codex",
-        "mcp",
-        "model-context-protocol",
-        "opencode",
-        "quant",
-        "quantitative-finance"
-      ],
-      "url": "https://github.com/JerryLiu369/awesome-quant-skills"
     },
     {
       "category": "MCP",
@@ -22944,24 +23756,127 @@
       "review_status": "pending",
       "discovered_at": "2026-12-03T03:54:24+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+>>>>>>> theirs
       "first_seen_at": "2026-12-03T03:54:24+00:00"
     },
     {
-      "id": "happyvertical/smrt",
-      "name": "happyvertical/smrt",
-      "description": "TypeScript framework: define business objects once, get persistence, REST, CLI, MCP and AI agents",
-      "url": "https://github.com/happyvertical/smrt",
-      "repository": "https://github.com/happyvertical/smrt",
-      "readme_url": "https://github.com/happyvertical/smrt/blob/main/README.md",
+      "id": "querystory/tmux-rc",
+      "name": "querystory/tmux-rc",
+      "description": "Watch and control whatever runs in a tmux pane — Codex, Claude Code, Gemini CLI, OpenCode, or any program that prints text — from your phone. It reads the terminal, not a vendor API.",
+      "url": "https://github.com/querystory/tmux-rc",
+      "repository": "https://github.com/querystory/tmux-rc",
+      "readme_url": "https://github.com/querystory/tmux-rc/blob/main/README.md",
       "source": "GitHub",
-      "source_query": "prompts-and-recipes",
-      "category": "MCP",
+      "source_query": "agent-framework",
+      "category": "Agent",
       "license": "MIT",
       "license_status": "declared",
       "stars": 7,
       "forks": 3,
+      "language": "Python",
+      "topics": [
+        "agent-orchestration",
+        "ai-agents",
+        "claude-code",
+        "codex",
+        "developer-tools",
+        "gemini-cli",
+        "llm",
+        "opencode",
+        "pwa",
+        "remote-control",
+        "terminal",
+        "tmux"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:27:33Z",
+      "has_readme": true,
+      "readme_bytes": 35971,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
+      "id": "yusukeshib/babysit",
+      "name": "yusukeshib/babysit",
+      "description": "Wrap a command in a PTY and control it from the outside — read output, screenshot the screen, send input, attach/detach. Handy for scripts and AI coding agents.",
+      "url": "https://github.com/yusukeshib/babysit",
+      "repository": "https://github.com/yusukeshib/babysit",
+      "readme_url": "https://github.com/yusukeshib/babysit/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "agent-framework",
+      "category": "Agent",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 7,
+      "forks": 1,
+      "language": "Rust",
+      "topics": [
+        "ai-agents",
+        "claude-code",
+        "cli",
+        "codex",
+        "developer-tools",
+        "pty",
+        "rust",
+        "terminal"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:27:12Z",
+      "has_readme": true,
+      "readme_bytes": 4669,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
+      "id": "denya/bb-plugin-agents",
+      "name": "denya/bb-plugin-agents",
+      "description": "A front desk for your long-running BB agents: one chat per topic, while background threads do the work.",
+      "url": "https://github.com/denya/bb-plugin-agents",
+      "repository": "https://github.com/denya/bb-plugin-agents",
+      "readme_url": "https://github.com/denya/bb-plugin-agents/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "agent-framework",
+      "category": "Agent",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 7,
+      "forks": 0,
       "language": "TypeScript",
+<<<<<<< ours
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-03T03:54:24+00:00"
@@ -22971,6 +23886,25 @@
       "default_branch": "main",
       "description": "Row your coding agents from anywhere — self-hosted web relay that drives Copilot, Claude, Cursor, Grok, and OpenAI from any browser: phone, tablet, or a second computer.",
       "discovered_at": "2026-12-15T23:55:05+00:00",
+=======
+      "topics": [
+        "agents",
+        "ai-agents",
+        "background-workers",
+        "bb",
+        "bb-plugin",
+        "claude-code",
+        "codex",
+        "routines"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:26:51Z",
+      "has_readme": true,
+      "readme_bytes": 7798,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
       "evidence": [
         "README disponible",
         "README con contenido sustancial",
@@ -22979,6 +23913,27 @@
         "ejemplos, prompts o recetas mencionados en README",
         "actividad en los últimos 180 días"
       ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
+      "category": "MCP",
+      "default_branch": "main",
+      "description": "TypeScript framework: define business objects once, get persistence, REST, CLI, MCP and AI agents",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+>>>>>>> theirs
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+<<<<<<< ours
       "first_seen_at": "2026-12-15T23:55:05+00:00",
       "forks": 1,
       "has_examples": true,
@@ -22995,11 +23950,34 @@
       "readme_bytes": 21586,
       "readme_url": "https://github.com/oar-sh/oar/blob/main/README.md",
       "repository": "https://github.com/oar-sh/oar",
+=======
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 3,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "happyvertical/smrt",
+      "language": "TypeScript",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "happyvertical/smrt",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:11:00Z",
+      "readme_bytes": 22694,
+      "readme_url": "https://github.com/happyvertical/smrt/blob/main/README.md",
+      "repository": "https://github.com/happyvertical/smrt",
+>>>>>>> theirs
       "reproducibility_band": "promising",
       "reproducibility_score": 10,
       "review_status": "pending",
       "source": "GitHub",
+<<<<<<< ours
       "source_query": "agent-framework",
+      "stars": 7,
+>>>>>>> theirs
+=======
+      "source_query": "prompts-and-recipes",
       "stars": 7,
 >>>>>>> theirs
       "topics": [
@@ -23010,6 +23988,7 @@
         "smrt",
         "typescript"
       ],
+<<<<<<< ours
 <<<<<<< ours
       "default_branch": "main",
       "pushed_at": "2026-12-16T00:11:00Z",
@@ -23032,6 +24011,9 @@
       "discovered_at": "2026-12-16T00:16:40+00:00",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
       "first_seen_at": "2026-12-16T00:16:40+00:00"
+=======
+      "url": "https://github.com/happyvertical/smrt"
+>>>>>>> theirs
     },
     {
       "category": "Agent",
@@ -24121,20 +25103,40 @@
       "url": "https://github.com/CorvidLabs/spec-sync"
     },
     {
-      "id": "sjkim1127/eon",
-      "name": "sjkim1127/Eon",
-      "description": "Pure-Rust multi-dimensional destiny intelligence & metaphysical calculation platform (BaZi, Vedic, Western Astrology, Zi Wei Dou Shu, Human Design, QiMen DunJia, Numerology) — Native CLI & Model Context Protocol (MCP) server for AI agents.",
-      "url": "https://github.com/sjkim1127/Eon",
-      "repository": "https://github.com/sjkim1127/Eon",
-      "readme_url": "https://github.com/sjkim1127/Eon/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "prompts-and-recipes",
       "category": "MCP",
+      "default_branch": "main",
+      "description": "Pure-Rust multi-dimensional destiny intelligence & metaphysical calculation platform (BaZi, Vedic, Western Astrology, Zi Wei Dou Shu, Human Design, QiMen DunJia, Numerology) — Native CLI & Model Context Protocol (MCP) server for AI agents.",
+      "discovered_at": "2026-11-21T00:16:38+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "first_seen_at": "2026-11-21T00:16:38+00:00",
+      "forks": 2,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "sjkim1127/eon",
+      "language": "Rust",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "MIT",
       "license_status": "declared",
+      "name": "sjkim1127/Eon",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:07:25Z",
+      "readme_bytes": 21503,
+      "readme_url": "https://github.com/sjkim1127/Eon/blob/main/README.md",
+      "repository": "https://github.com/sjkim1127/Eon",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "prompts-and-recipes",
       "stars": 6,
-      "forks": 2,
-      "language": "Rust",
       "topics": [
         "astrology",
         "bazi",
@@ -24156,6 +25158,7 @@
         "vedic-astrology",
         "zi-wei-dou-shu"
       ],
+<<<<<<< ours
       "default_branch": "main",
       "pushed_at": "2026-12-16T00:07:25Z",
       "has_readme": true,
@@ -24181,6 +25184,9 @@
       "last_seen_at": "2026-12-16T00:22:02+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
+=======
+      "url": "https://github.com/sjkim1127/Eon"
+>>>>>>> theirs
     },
     {
       "category": "MCP",
@@ -25581,6 +26587,59 @@
     },
     {
 <<<<<<< ours
+<<<<<<< ours
+=======
+      "id": "martinambrus/haive",
+      "name": "martinambrus/haive",
+      "description": "Deterministic multi-CLI orchestration and AI agentic workflow utility.",
+      "url": "https://github.com/martinambrus/haive",
+      "repository": "https://github.com/martinambrus/haive",
+      "readme_url": "https://github.com/martinambrus/haive/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "agent-workflows",
+      "category": "MCP",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 5,
+      "forks": 0,
+      "language": "TypeScript",
+      "topics": [
+        "ai",
+        "ai-agents",
+        "ai-tools",
+        "claude",
+        "claude-ai",
+        "claude-code",
+        "claude-code-skills",
+        "claude-skills",
+        "claudecode",
+        "claudecode-mcp",
+        "claudecode-subagents"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:23:39Z",
+      "has_readme": true,
+      "readme_bytes": 36346,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-15T23:36:32+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-15T23:36:32+00:00"
+    },
+    {
+>>>>>>> theirs
       "category": "MCP",
       "default_branch": "main",
       "description": "Scanned-document workbench that AI agents can operate: clean, OCR, annotate PDF and DjVu, with a local MCP server. macOS, Windows, Linux, Web.",
@@ -25673,6 +26732,7 @@
     {
       "category": "MCP",
       "default_branch": "main",
+<<<<<<< ours
       "description": "Scanned-document workbench that AI agents can operate: clean, OCR, annotate PDF and DjVu, with a local MCP server. macOS, Windows, Linux, Web.",
       "discovered_at": "2026-11-25T14:30:27+00:00",
       "evidence": [
@@ -25730,6 +26790,8 @@
     {
       "category": "MCP",
       "default_branch": "main",
+=======
+>>>>>>> theirs
       "description": "Find awesome AI agents, skills and plugins: 16K+ Claude Code skills, plugins, subagents and MCP servers from GitHub, ranked by stars and weekly growth.",
       "discovered_at": "2026-11-28T13:08:18+00:00",
       "evidence": [
@@ -27274,42 +28336,33 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+>>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
     {
-      "id": "vidguicode/assemblash",
-      "name": "VidGuiCode/assemblash",
-      "description": "Local-first visual document engine with a web editor, CLI, API, and MCP server - built for humans and AI agents.",
-      "url": "https://github.com/VidGuiCode/assemblash",
-      "repository": "https://github.com/VidGuiCode/assemblash",
-      "readme_url": "https://github.com/VidGuiCode/assemblash/blob/main/README.md",
+      "id": "eddacraft/kindling",
+      "name": "eddacraft/kindling",
+      "description": "Kindling: small, composable memory primitives for agentic workflows.",
+      "url": "https://github.com/eddacraft/kindling",
+      "repository": "https://github.com/eddacraft/kindling",
+      "readme_url": "https://github.com/eddacraft/kindling/blob/main/README.md",
       "source": "GitHub",
-      "source_query": "mcp-tools",
-      "category": "MCP",
+      "source_query": "agent-workflows",
+      "category": "Workflow",
       "license": "Apache-2.0",
       "license_status": "declared",
       "stars": 4,
-      "forks": 0,
+      "forks": 1,
       "language": "Rust",
-      "topics": [
-        "ai-agents",
-        "design-tools",
-        "deterministic",
-        "graphics",
-        "headless",
-        "image-composition",
-        "local-first",
-        "mcp",
-        "mcp-server",
-        "rust",
-        "self-hosted",
-        "visual-editor"
-      ],
+      "topics": [],
       "default_branch": "main",
-      "pushed_at": "2026-12-16T00:01:08Z",
+      "pushed_at": "2026-12-16T00:27:18Z",
       "has_readme": true,
-      "readme_bytes": 14514,
+      "readme_bytes": 18651,
       "has_install_instructions": true,
       "has_examples": true,
       "reproducibility_score": 10,
@@ -27324,9 +28377,60 @@
       ],
       "publication_status": "discovered",
       "review_status": "pending",
+      "discovered_at": "2026-11-21T00:16:38+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-11-21T00:16:38+00:00"
+    },
+    {
+      "category": "MCP",
+      "default_branch": "main",
+      "description": "Local-first visual document engine with a web editor, CLI, API, and MCP server - built for humans and AI agents.",
       "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: Apache-2.0",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 0,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "vidguicode/assemblash",
+      "language": "Rust",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-12-16T00:16:40+00:00"
+      "license": "Apache-2.0",
+      "license_status": "declared",
+      "name": "VidGuiCode/assemblash",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:01:08Z",
+      "readme_bytes": 14514,
+      "readme_url": "https://github.com/VidGuiCode/assemblash/blob/main/README.md",
+      "repository": "https://github.com/VidGuiCode/assemblash",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "mcp-tools",
+      "stars": 4,
+      "topics": [
+        "ai-agents",
+        "design-tools",
+        "deterministic",
+        "graphics",
+        "headless",
+        "image-composition",
+        "local-first",
+        "mcp",
+        "mcp-server",
+        "rust",
+        "self-hosted",
+        "visual-editor"
+      ],
+      "url": "https://github.com/VidGuiCode/assemblash"
     },
     {
       "category": "MCP",
@@ -29217,44 +30321,6 @@
       "url": "https://github.com/stride-research/flowgentic"
     },
     {
-      "category": "Workflow",
-      "default_branch": "main",
-      "description": "Kindling: small, composable memory primitives for agentic workflows.",
-      "discovered_at": "2026-11-21T00:16:38+00:00",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: Apache-2.0",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días"
-      ],
-      "first_seen_at": "2026-11-21T00:16:38+00:00",
-      "forks": 1,
-      "has_examples": true,
-      "has_install_instructions": true,
-      "has_readme": true,
-      "id": "eddacraft/kindling",
-      "language": "Rust",
-      "last_seen_at": "2026-11-21T00:16:38+00:00",
-      "license": "Apache-2.0",
-      "license_status": "declared",
-      "name": "eddacraft/kindling",
-      "publication_status": "discovered",
-      "pushed_at": "2026-11-20T23:40:59Z",
-      "readme_bytes": 17870,
-      "readme_url": "https://github.com/eddacraft/kindling/blob/main/README.md",
-      "repository": "https://github.com/eddacraft/kindling",
-      "reproducibility_band": "promising",
-      "reproducibility_score": 10,
-      "review_status": "pending",
-      "source": "GitHub",
-      "source_query": "agent-workflows",
-      "stars": 4,
-      "topics": [],
-      "url": "https://github.com/eddacraft/kindling"
-    },
-    {
       "category": "Agent",
       "default_branch": "main",
       "description": "Unattended agent sessions working through a markdown task list: one git worktree per slot, a test gate, merges, pushes, and blocks that reopen themselves",
@@ -29328,9 +30394,13 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
@@ -29386,6 +30456,7 @@
       "publication_status": "discovered",
       "review_status": "pending",
       "discovered_at": "2026-12-15T23:55:05+00:00",
+<<<<<<< ours
 <<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
@@ -29513,6 +30584,12 @@
     },
     {
 >>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-15T23:55:05+00:00"
+    },
+    {
+>>>>>>> theirs
       "id": "evalvcr/evalvcr",
       "name": "evalvcr/evalvcr",
       "description": "Local-first AI-agent & MCP evaluation and deterministic VCR cassette testing suite (TypeScript + Python)",
@@ -29530,14 +30607,20 @@
       "topics": [
         "ai-agents",
 <<<<<<< ours
+<<<<<<< ours
         "evalite",
         "llm-evaluation",
 =======
+=======
+>>>>>>> theirs
         "ai-evals",
         "deterministic-testing",
         "evalite",
         "llm-evaluation",
         "llm-testing",
+<<<<<<< ours
+>>>>>>> theirs
+=======
 >>>>>>> theirs
         "mcp",
         "model-context-protocol",
@@ -29545,6 +30628,10 @@
         "python",
         "sarif",
 <<<<<<< ours
+<<<<<<< ours
+=======
+        "security-testing",
+>>>>>>> theirs
 =======
         "security-testing",
 >>>>>>> theirs
@@ -29555,12 +30642,16 @@
       ],
       "default_branch": "main",
 <<<<<<< ours
+<<<<<<< ours
       "pushed_at": "2026-12-16T00:16:28Z",
 =======
       "pushed_at": "2026-12-16T00:21:09Z",
 >>>>>>> theirs
+=======
+      "pushed_at": "2026-12-16T00:27:12Z",
+>>>>>>> theirs
       "has_readme": true,
-      "readme_bytes": 15227,
+      "readme_bytes": 15631,
       "has_install_instructions": true,
       "has_examples": true,
       "reproducibility_score": 10,
@@ -29577,57 +30668,8 @@
       "review_status": "pending",
 <<<<<<< ours
       "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
       "first_seen_at": "2026-12-16T00:16:40+00:00"
-    },
-    {
-      "id": "realfearthereaper/daily-reflection-ai-agents",
-      "name": "RealFearTheReaper/daily-reflection-ai-agents",
-      "description": "Practical guide to improving everyday AI assistants with offline daily reflection and clean context - no custom agent framework required.",
-      "url": "https://github.com/RealFearTheReaper/daily-reflection-ai-agents",
-      "repository": "https://github.com/RealFearTheReaper/daily-reflection-ai-agents",
-      "readme_url": "https://github.com/RealFearTheReaper/daily-reflection-ai-agents/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "agent-framework",
-      "category": "Agent",
-      "license": "MIT",
-      "license_status": "declared",
-      "stars": 3,
-      "forks": 0,
-      "language": "HTML",
-      "topics": [
-        "agent-harness",
-        "ai-agents",
-        "context-engineering",
-        "github-pages",
-        "llm-architecture"
-      ],
-      "default_branch": "main",
-      "pushed_at": "2026-12-16T00:14:23Z",
-      "has_readme": true,
-      "readme_bytes": 5027,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: MIT",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días"
-      ],
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-12-16T00:16:40+00:00"
-=======
-      "discovered_at": "2026-12-16T00:22:02+00:00",
-      "last_seen_at": "2026-12-16T00:22:02+00:00",
-      "first_seen_at": "2026-12-16T00:22:02+00:00"
->>>>>>> theirs
     },
     {
       "id": "robstrayer/voice-agent-skills",
@@ -29667,11 +30709,6 @@
         "voice-assistant"
       ],
       "default_branch": "main",
-<<<<<<< ours
-      "pushed_at": "2026-12-16T00:15:32Z",
-      "has_readme": true,
-      "readme_bytes": 19709,
-=======
       "pushed_at": "2026-12-16T00:17:06Z",
       "has_readme": true,
       "readme_bytes": 20290,
@@ -29689,6 +30726,80 @@
       ],
       "publication_status": "discovered",
       "review_status": "pending",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:16:40+00:00"
+=======
+      "discovered_at": "2026-12-16T00:22:02+00:00",
+      "last_seen_at": "2026-12-16T00:22:02+00:00",
+      "first_seen_at": "2026-12-16T00:22:02+00:00"
+>>>>>>> theirs
+    },
+    {
+      "id": "prasadpamidi/halyard",
+      "name": "prasadpamidi/halyard",
+      "description": "Swift agent runtime for Apple platforms. Keeps tools, skills and history inside the 4,096-token on-device window, so connecting an MCP server doesn't break the turn. FoundationModels / MLX / OpenAI / Anthropic / Gemini.",
+      "url": "https://github.com/prasadpamidi/halyard",
+      "repository": "https://github.com/prasadpamidi/halyard",
+      "readme_url": "https://github.com/prasadpamidi/halyard/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "mcp-tools",
+      "category": "MCP",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 3,
+      "forks": 0,
+      "language": "Swift",
+      "topics": [
+        "agent-skills",
+        "ai-agents",
+        "apple-intelligence",
+        "apple-platforms",
+        "context-management",
+        "foundation-models",
+        "foundationmodels",
+        "ios",
+        "llm",
+        "macos",
+        "mcp",
+        "mlx",
+        "model-context-protocol",
+        "on-device-ai",
+        "on-device-llm",
+        "swift",
+        "swift-package",
+        "tool-calling"
+      ],
+      "default_branch": "main",
+<<<<<<< ours
+<<<<<<< ours
+      "pushed_at": "2026-12-16T00:15:32Z",
+      "has_readme": true,
+      "readme_bytes": 19709,
+=======
+      "pushed_at": "2026-12-16T00:17:06Z",
+      "has_readme": true,
+      "readme_bytes": 20290,
+=======
+      "pushed_at": "2026-12-16T00:24:32Z",
+      "has_readme": true,
+      "readme_bytes": 25591,
+>>>>>>> theirs
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-16T00:22:02+00:00"
@@ -29737,6 +30848,17 @@
       "has_examples": true,
       "reproducibility_score": 10,
       "reproducibility_band": "promising",
+=======
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
+      "category": "Skill",
+      "default_branch": "main",
+      "description": "Tack is an open-source CLI that combines the agent skills, commands, docs and scripts in the folders and Git repositories you and your team own into one setup, links it into every agent harness, project and Git worktree, and shows what it will link before it does.",
+      "discovered_at": "2026-12-15T23:36:32+00:00",
+>>>>>>> theirs
       "evidence": [
         "README disponible",
         "README con contenido sustancial",
@@ -29745,16 +30867,109 @@
         "ejemplos, prompts o recetas mencionados en README",
         "actividad en los últimos 180 días"
       ],
+<<<<<<< ours
       "publication_status": "discovered",
       "review_status": "pending",
 <<<<<<< ours
-      "discovered_at": "2026-12-16T00:16:40+00:00",
+=======
+      "first_seen_at": "2026-12-15T23:36:32+00:00",
+      "forks": 0,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "nclsndr/tack",
+      "language": "TypeScript",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "nclsndr/tack",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-15T23:58:49Z",
+      "readme_bytes": 6135,
+      "readme_url": "https://github.com/nclsndr/tack/blob/main/README.md",
+      "repository": "https://github.com/nclsndr/tack",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-skills",
+      "stars": 3,
+      "topics": [
+        "agent-skills",
+        "ai-agents",
+        "ai-tools",
+        "bun",
+        "claude-code",
+        "claude-skills",
+        "cli",
+        "cline",
+        "codex",
+        "coding-agents",
+        "cursor",
+        "developer-tools",
+        "dotfiles",
+        "effect-ts",
+        "gemini-cli",
+        "github-copilot",
+        "llm",
+        "opencode",
+        "pi",
+        "typescript"
+      ],
+      "url": "https://github.com/nclsndr/tack"
+    },
+    {
+      "category": "Agent",
+      "default_branch": "main",
+      "description": "Practical guide to improving everyday AI assistants with offline daily reflection and clean context - no custom agent framework required.",
+>>>>>>> theirs
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 0,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "realfearthereaper/daily-reflection-ai-agents",
+      "language": "HTML",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+<<<<<<< ours
       "first_seen_at": "2026-12-16T00:16:40+00:00"
 =======
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-16T00:22:02+00:00"
+>>>>>>> theirs
+=======
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "RealFearTheReaper/daily-reflection-ai-agents",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:14:23Z",
+      "readme_bytes": 5027,
+      "readme_url": "https://github.com/RealFearTheReaper/daily-reflection-ai-agents/blob/main/README.md",
+      "repository": "https://github.com/RealFearTheReaper/daily-reflection-ai-agents",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-framework",
+      "stars": 3,
+      "topics": [
+        "agent-harness",
+        "ai-agents",
+        "context-engineering",
+        "github-pages",
+        "llm-architecture"
+      ],
+      "url": "https://github.com/RealFearTheReaper/daily-reflection-ai-agents"
 >>>>>>> theirs
     },
     {
@@ -33218,9 +34433,13 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
@@ -33231,6 +34450,7 @@
       "url": "https://github.com/rashee1997/music-generator",
       "repository": "https://github.com/rashee1997/music-generator",
       "readme_url": "https://github.com/rashee1997/music-generator/blob/master/README.md",
+<<<<<<< ours
       "source": "GitHub",
       "source_query": "agent-skills",
       "category": "Skill",
@@ -33278,10 +34498,12 @@
       "url": "https://github.com/EJRyan89/coding-agent-skills",
       "repository": "https://github.com/EJRyan89/coding-agent-skills",
       "readme_url": "https://github.com/EJRyan89/coding-agent-skills/blob/main/README.md",
+=======
+>>>>>>> theirs
       "source": "GitHub",
       "source_query": "agent-skills",
       "category": "Skill",
-      "license": "MIT",
+      "license": "AGPL-3.0",
       "license_status": "declared",
       "stars": 2,
       "forks": 7,
@@ -33333,6 +34555,7 @@
       ],
       "first_seen_at": "2026-12-15T23:55:05+00:00",
       "forks": 0,
+<<<<<<< ours
       "has_examples": true,
       "has_install_instructions": true,
       "has_readme": true,
@@ -33344,6 +34567,187 @@
       "name": "mwillbanks/zenstack-zenlev",
       "publication_status": "discovered",
       "pushed_at": "2026-12-15T23:54:24Z",
+      "readme_bytes": 5013,
+      "readme_url": "https://github.com/mwillbanks/zenstack-zenlev/blob/main/README.md",
+      "repository": "https://github.com/mwillbanks/zenstack-zenlev",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-skills",
+      "stars": 2,
+=======
+      "language": "Python",
+>>>>>>> theirs
+      "topics": [
+        "agent-skill",
+        "agent-skills",
+        "ai-agent",
+        "dsp",
+        "music-generation",
+        "procedural-audio",
+        "python",
+        "sound-design"
+      ],
+<<<<<<< ours
+      "url": "https://github.com/mwillbanks/zenstack-zenlev"
+    },
+    {
+      "category": "Skill",
+      "default_branch": "main",
+<<<<<<< ours
+      "pushed_at": "2026-12-15T23:57:18Z",
+=======
+      "default_branch": "master",
+      "pushed_at": "2026-12-16T00:22:02Z",
+>>>>>>> theirs
+      "has_readme": true,
+      "readme_bytes": 23877,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+=======
+      "description": "Agent skills for developing applications that work with InfluxDB 3",
+      "discovered_at": "2026-12-15T23:55:05+00:00",
+>>>>>>> theirs
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: AGPL-3.0",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+<<<<<<< ours
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-15T23:32:18+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-15T23:32:18+00:00"
+    },
+    {
+<<<<<<< ours
+      "id": "ejryan89/coding-agent-skills",
+      "name": "EJRyan89/coding-agent-skills",
+      "description": "Portable agent skills with a guarded deployer for Claude Code, Codex, and GitHub Copilot",
+      "url": "https://github.com/EJRyan89/coding-agent-skills",
+      "repository": "https://github.com/EJRyan89/coding-agent-skills",
+      "readme_url": "https://github.com/EJRyan89/coding-agent-skills/blob/main/README.md",
+=======
+      "first_seen_at": "2026-12-15T23:55:05+00:00",
+      "forks": 1,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "influxdata/influxdb3-skills",
+      "language": "JavaScript",
+      "last_seen_at": "2026-12-15T23:55:05+00:00",
+=======
+      "id": "ryusukeokimatsu/your-turn",
+      "name": "ryusukeokimatsu/your-turn",
+      "description": "Decision board & Agent Skills for Claude Code — You only make decisions; AI handles the rest.",
+      "url": "https://github.com/ryusukeokimatsu/your-turn",
+      "repository": "https://github.com/ryusukeokimatsu/your-turn",
+      "readme_url": "https://github.com/ryusukeokimatsu/your-turn/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "agent-skills",
+      "category": "Skill",
+>>>>>>> theirs
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "influxdata/influxdb3-skills",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-15T23:48:28Z",
+      "readme_bytes": 13933,
+      "readme_url": "https://github.com/influxdata/influxdb3-skills/blob/main/README.md",
+      "repository": "https://github.com/influxdata/influxdb3-skills",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 10,
+      "review_status": "pending",
+>>>>>>> theirs
+      "source": "GitHub",
+      "source_query": "agent-skills",
+      "stars": 2,
+<<<<<<< ours
+<<<<<<< ours
+      "forks": 7,
+=======
+      "forks": 0,
+>>>>>>> theirs
+      "language": "Python",
+=======
+>>>>>>> theirs
+      "topics": [
+        "agent-skills",
+        "ai-agents",
+        "claude-code",
+        "codex",
+        "developer-productivity",
+        "workflow"
+      ],
+      "url": "https://github.com/influxdata/influxdb3-skills"
+    },
+    {
+      "category": "Skill",
+      "default_branch": "main",
+<<<<<<< ours
+<<<<<<< ours
+      "pushed_at": "2026-12-15T23:56:02Z",
+=======
+      "pushed_at": "2026-12-16T00:25:24Z",
+>>>>>>> theirs
+      "has_readme": true,
+      "readme_bytes": 3657,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 10,
+      "reproducibility_band": "promising",
+=======
+      "description": "Agent Skill: quota-aware orchestration. Routes work to subagents/models by complexity, risk and remaining provider quota, with quality gates.",
+      "discovered_at": "2026-12-15T23:55:05+00:00",
+>>>>>>> theirs
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+<<<<<<< ours
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
+      "category": "Skill",
+      "default_branch": "main",
+      "description": "Database engineering toolkit for ZenStack V3: linting, testing, TypeScript migrations, Agent Skills and dynamic models. Lint and migrate with standalone Kysely.",
+      "discovered_at": "2026-12-15T23:55:05+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "first_seen_at": "2026-12-15T23:55:05+00:00",
+      "forks": 0,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "mwillbanks/zenstack-zenlev",
+      "language": "TypeScript",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "MIT",
+      "license_status": "declared",
+      "name": "mwillbanks/zenstack-zenlev",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-15T23:57:18Z",
       "readme_bytes": 5013,
       "readme_url": "https://github.com/mwillbanks/zenstack-zenlev/blob/main/README.md",
       "repository": "https://github.com/mwillbanks/zenstack-zenlev",
@@ -33376,18 +34780,8 @@
     {
       "category": "Skill",
       "default_branch": "main",
-<<<<<<< ours
-      "pushed_at": "2026-12-15T23:57:18Z",
-      "has_readme": true,
-      "readme_bytes": 5013,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-=======
-      "description": "Agent skills for developing applications that work with InfluxDB 3",
-      "discovered_at": "2026-12-15T23:55:05+00:00",
->>>>>>> theirs
+      "description": "Portable agent skills with a guarded deployer for Claude Code, Codex, and GitHub Copilot",
+      "discovered_at": "2026-11-21T00:16:38+00:00",
       "evidence": [
         "README disponible",
         "README con contenido sustancial",
@@ -33396,49 +34790,28 @@
         "ejemplos, prompts o recetas mencionados en README",
         "actividad en los últimos 180 días"
       ],
-<<<<<<< ours
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-12-15T23:55:05+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-12-15T23:55:05+00:00"
-    },
-    {
-      "id": "ejryan89/coding-agent-skills",
-      "name": "EJRyan89/coding-agent-skills",
-      "description": "Portable agent skills with a guarded deployer for Claude Code, Codex, and GitHub Copilot",
-      "url": "https://github.com/EJRyan89/coding-agent-skills",
-      "repository": "https://github.com/EJRyan89/coding-agent-skills",
-      "readme_url": "https://github.com/EJRyan89/coding-agent-skills/blob/main/README.md",
-=======
-      "first_seen_at": "2026-12-15T23:55:05+00:00",
-      "forks": 1,
+      "first_seen_at": "2026-11-21T00:16:38+00:00",
+      "forks": 7,
       "has_examples": true,
       "has_install_instructions": true,
       "has_readme": true,
-      "id": "influxdata/influxdb3-skills",
-      "language": "JavaScript",
-      "last_seen_at": "2026-12-15T23:55:05+00:00",
+      "id": "ejryan89/coding-agent-skills",
+      "language": "Python",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "MIT",
       "license_status": "declared",
-      "name": "influxdata/influxdb3-skills",
+      "name": "EJRyan89/coding-agent-skills",
       "publication_status": "discovered",
-      "pushed_at": "2026-12-15T23:48:28Z",
-      "readme_bytes": 13933,
-      "readme_url": "https://github.com/influxdata/influxdb3-skills/blob/main/README.md",
-      "repository": "https://github.com/influxdata/influxdb3-skills",
+      "pushed_at": "2026-12-15T23:56:02Z",
+      "readme_bytes": 11868,
+      "readme_url": "https://github.com/EJRyan89/coding-agent-skills/blob/main/README.md",
+      "repository": "https://github.com/EJRyan89/coding-agent-skills",
       "reproducibility_band": "promising",
       "reproducibility_score": 10,
       "review_status": "pending",
->>>>>>> theirs
       "source": "GitHub",
       "source_query": "agent-skills",
       "stars": 2,
-<<<<<<< ours
-      "forks": 7,
-      "language": "Python",
-=======
->>>>>>> theirs
       "topics": [
         "agent-skills",
         "ai-agents",
@@ -33449,37 +34822,7 @@
         "github-copilot",
         "windows"
       ],
-      "url": "https://github.com/influxdata/influxdb3-skills"
-    },
-    {
-      "category": "Skill",
-      "default_branch": "main",
-<<<<<<< ours
-      "pushed_at": "2026-12-15T23:56:02Z",
-      "has_readme": true,
-      "readme_bytes": 11868,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 10,
-      "reproducibility_band": "promising",
-=======
-      "description": "Agent Skill: quota-aware orchestration. Routes work to subagents/models by complexity, risk and remaining provider quota, with quality gates.",
-      "discovered_at": "2026-12-15T23:55:05+00:00",
->>>>>>> theirs
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: MIT",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días"
-      ],
-<<<<<<< ours
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-11-21T00:16:38+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-11-21T00:16:38+00:00"
+      "url": "https://github.com/EJRyan89/coding-agent-skills"
     },
     {
       "category": "Skill",
@@ -36293,7 +37636,11 @@
       "license": "NOASSERTION",
       "license_status": "unvalidated",
 <<<<<<< ours
+<<<<<<< ours
       "stars": 163125,
+=======
+      "stars": 163126,
+>>>>>>> theirs
 =======
       "stars": 163126,
 >>>>>>> theirs
@@ -36340,46 +37687,26 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
 >>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+>>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
     {
-      "category": "Skill",
-      "default_branch": "main",
-      "description": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
-      "discovered_at": "2026-12-15T23:36:32+00:00",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "licencia declarada: MIT",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "first_seen_at": "2026-12-15T23:36:32+00:00",
-      "forks": 8799,
-      "has_examples": true,
-      "has_install_instructions": false,
-      "has_readme": true,
       "id": "leonxlnx/taste-skill",
-      "language": "JavaScript",
-      "last_seen_at": "2026-12-15T23:55:05+00:00",
-      "license": "MIT",
-      "license_status": "declared",
       "name": "Leonxlnx/taste-skill",
-      "publication_status": "discovered",
-      "pushed_at": "2026-12-15T23:52:01Z",
-      "readme_bytes": 20613,
-      "readme_url": "https://github.com/Leonxlnx/taste-skill/blob/main/README.md",
+      "description": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
+      "url": "https://github.com/Leonxlnx/taste-skill",
       "repository": "https://github.com/Leonxlnx/taste-skill",
-      "reproducibility_band": "promising",
-      "reproducibility_score": 9,
-      "review_status": "pending",
+      "readme_url": "https://github.com/Leonxlnx/taste-skill/blob/main/README.md",
       "source": "GitHub",
       "source_query": "agent-skills",
+<<<<<<< ours
 <<<<<<< ours
       "stars": 129667,
 =======
@@ -36387,6 +37714,14 @@
       "license": "MIT",
       "license_status": "declared",
       "stars": 129670,
+      "forks": 8799,
+      "language": "JavaScript",
+>>>>>>> theirs
+=======
+      "category": "Skill",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 129671,
       "forks": 8799,
       "language": "JavaScript",
 >>>>>>> theirs
@@ -36404,10 +37739,15 @@
         "web-design"
       ],
 <<<<<<< ours
+<<<<<<< ours
       "url": "https://github.com/Leonxlnx/taste-skill"
 =======
       "default_branch": "main",
       "pushed_at": "2026-12-16T00:19:15Z",
+=======
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:24:41Z",
+>>>>>>> theirs
       "has_readme": true,
       "readme_bytes": 20613,
       "has_install_instructions": false,
@@ -36425,7 +37765,12 @@
       "publication_status": "discovered",
       "review_status": "pending",
       "discovered_at": "2026-12-15T23:36:32+00:00",
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+      "first_seen_at": "2026-12-15T23:36:32+00:00"
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
       "first_seen_at": "2026-12-15T23:36:32+00:00"
 >>>>>>> theirs
     },
@@ -36655,20 +38000,40 @@
       "url": "https://github.com/different-ai/openwork"
     },
     {
-      "id": "openbot-hub/openbot",
-      "name": "openbot-hub/openbot",
-      "description": "OpenBot — Run a team of AI agents on your computer. Bring Codex, Claude Code, Gemini and Grok together in one local-first desktop workspace.",
-      "url": "https://github.com/openbot-hub/openbot",
-      "repository": "https://github.com/openbot-hub/openbot",
-      "readme_url": "https://github.com/openbot-hub/openbot/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "agent-framework",
       "category": "Agent",
+      "default_branch": "main",
+      "description": "OpenBot — Run a team of AI agents on your computer. Bring Codex, Claude Code, Gemini and Grok together in one local-first desktop workspace.",
+      "discovered_at": "2026-12-15T23:36:32+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-12-15T23:36:32+00:00",
+      "forks": 1698,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "openbot-hub/openbot",
+      "language": "TypeScript",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "NOASSERTION",
       "license_status": "unvalidated",
+      "name": "openbot-hub/openbot",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:16:28Z",
+      "readme_bytes": 80573,
+      "readme_url": "https://github.com/openbot-hub/openbot/blob/main/README.md",
+      "repository": "https://github.com/openbot-hub/openbot",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 9,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "agent-framework",
       "stars": 17189,
-      "forks": 1698,
-      "language": "TypeScript",
       "topics": [
         "ai-agents",
         "bun",
@@ -36679,27 +38044,7 @@
         "solidjs",
         "typescript"
       ],
-      "default_branch": "main",
-      "pushed_at": "2026-12-16T00:16:28Z",
-      "has_readme": true,
-      "readme_bytes": 80573,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 9,
-      "reproducibility_band": "promising",
-      "evidence": [
-        "README disponible",
-        "README con contenido sustancial",
-        "instrucciones de instalación/ejecución detectadas",
-        "ejemplos, prompts o recetas mencionados en README",
-        "actividad en los últimos 180 días",
-        "adopción observable (≥10 stars)"
-      ],
-      "publication_status": "discovered",
-      "review_status": "pending",
-      "discovered_at": "2026-12-15T23:36:32+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
-      "first_seen_at": "2026-12-15T23:36:32+00:00"
+      "url": "https://github.com/openbot-hub/openbot"
     },
     {
       "category": "Agent",
@@ -37308,9 +38653,13 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
@@ -37869,9 +39218,13 @@
       ],
       "default_branch": "main",
 <<<<<<< ours
+<<<<<<< ours
       "pushed_at": "2026-12-16T00:15:56Z",
 =======
       "pushed_at": "2026-12-16T00:21:10Z",
+>>>>>>> theirs
+=======
+      "pushed_at": "2026-12-16T00:27:24Z",
 >>>>>>> theirs
       "has_readme": true,
       "readme_bytes": 20517,
@@ -37891,9 +39244,13 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-11-21T00:16:38+00:00"
     },
@@ -38116,29 +39473,10 @@
       "url": "https://github.com/LambdaLabsHQ/xmatrix"
     },
     {
-      "id": "cglab-public/warpgrid",
-      "name": "cglab-public/warpgrid",
-      "description": "Bare-metal C++20/GPU (CUDA, ROCm & Apple Metal) LLM inference engine",
-      "url": "https://github.com/cglab-public/warpgrid",
-      "repository": "https://github.com/cglab-public/warpgrid",
-      "readme_url": "https://github.com/cglab-public/warpgrid/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "prompts-and-recipes",
       "category": "Agent",
-      "license": "NOASSERTION",
-      "license_status": "unvalidated",
-      "stars": 88,
-      "forks": 10,
-      "language": "Cuda",
-      "topics": [],
       "default_branch": "main",
-      "pushed_at": "2026-12-16T00:13:46Z",
-      "has_readme": true,
-      "readme_bytes": 36369,
-      "has_install_instructions": true,
-      "has_examples": true,
-      "reproducibility_score": 9,
-      "reproducibility_band": "promising",
+      "description": "Bare-metal C++20/GPU (CUDA, ROCm & Apple Metal) LLM inference engine",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
       "evidence": [
         "README disponible",
         "README con contenido sustancial",
@@ -38147,8 +39485,26 @@
         "actividad en los últimos 180 días",
         "adopción observable (≥10 stars)"
       ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 10,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "cglab-public/warpgrid",
+      "language": "Cuda",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "NOASSERTION",
+      "license_status": "unvalidated",
+      "name": "cglab-public/warpgrid",
       "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:13:46Z",
+      "readme_bytes": 36369,
+      "readme_url": "https://github.com/cglab-public/warpgrid/blob/main/README.md",
+      "repository": "https://github.com/cglab-public/warpgrid",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 9,
       "review_status": "pending",
+<<<<<<< ours
 <<<<<<< ours
       "discovered_at": "2026-12-16T00:16:40+00:00",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
@@ -38157,6 +39513,13 @@
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-16T00:22:02+00:00"
+>>>>>>> theirs
+=======
+      "source": "GitHub",
+      "source_query": "prompts-and-recipes",
+      "stars": 88,
+      "topics": [],
+      "url": "https://github.com/cglab-public/warpgrid"
 >>>>>>> theirs
     },
     {
@@ -38379,6 +39742,44 @@
         "workflow-automation"
       ],
       "url": "https://github.com/zzunkie/yardlet"
+    },
+    {
+      "id": "codesoda/discuss-cli",
+      "name": "codesoda/discuss-cli",
+      "description": "Stop reviewing agent plans in the terminal — PR-style review for Markdown that Codex / Claude Code can reply to.",
+      "url": "https://github.com/codesoda/discuss-cli",
+      "repository": "https://github.com/codesoda/discuss-cli",
+      "readme_url": "https://github.com/codesoda/discuss-cli/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "prompts-and-recipes",
+      "category": "Agent",
+      "license": "UNKNOWN",
+      "license_status": "unvalidated",
+      "stars": 46,
+      "forks": 4,
+      "language": "Rust",
+      "topics": [],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:26:10Z",
+      "has_readme": true,
+      "readme_bytes": 32674,
+      "has_install_instructions": true,
+      "has_examples": true,
+      "reproducibility_score": 9,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
     },
     {
       "category": "MCP",
@@ -38786,9 +40187,9 @@
       ],
 <<<<<<< ours
       "default_branch": "main",
-      "pushed_at": "2026-12-15T23:54:19Z",
+      "pushed_at": "2026-12-16T00:23:19Z",
       "has_readme": true,
-      "readme_bytes": 50794,
+      "readme_bytes": 50795,
       "has_install_instructions": false,
       "has_examples": true,
       "reproducibility_score": 9,
@@ -38804,7 +40205,7 @@
       "publication_status": "discovered",
       "review_status": "pending",
       "discovered_at": "2026-12-15T23:55:05+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
       "first_seen_at": "2026-12-15T23:55:05+00:00"
 =======
       "url": "https://github.com/neverbiasu/awesome-research-skills"
@@ -39431,20 +40832,43 @@
     },
     {
 <<<<<<< ours
-      "id": "satohubai/onchain-agents",
-      "name": "satohubai/onchain-agents",
-      "description": "⬡ The scored, daily-updated index of the onchain agent stack — frameworks, MCPs, wallets, payment rails, live agents",
-      "url": "https://github.com/satohubai/onchain-agents",
-      "repository": "https://github.com/satohubai/onchain-agents",
-      "readme_url": "https://github.com/satohubai/onchain-agents/blob/main/README.md",
-      "source": "GitHub",
-      "source_query": "prompts-and-recipes",
+<<<<<<< ours
+=======
       "category": "MCP",
+      "default_branch": "main",
+      "description": "⬡ The scored, daily-updated index of the onchain agent stack — frameworks, MCPs, wallets, payment rails, live agents",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días",
+        "adopción observable (≥10 stars)"
+      ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 11,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+>>>>>>> theirs
+      "id": "satohubai/onchain-agents",
+      "language": "JavaScript",
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "NOASSERTION",
       "license_status": "unvalidated",
+      "name": "satohubai/onchain-agents",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:08:31Z",
+      "readme_bytes": 230595,
+      "readme_url": "https://github.com/satohubai/onchain-agents/blob/main/README.md",
+      "repository": "https://github.com/satohubai/onchain-agents",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 9,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "prompts-and-recipes",
       "stars": 19,
-      "forks": 11,
-      "language": "JavaScript",
       "topics": [
         "agent-skills",
         "agent-tools",
@@ -39467,9 +40891,28 @@
         "web3",
         "x402"
       ],
+      "url": "https://github.com/satohubai/onchain-agents"
+    },
+    {
+      "id": "leostera/axo",
+      "name": "leostera/axo",
+      "description": ">[·_·]<    an agentic harness for terminal romantics",
+      "url": "https://github.com/leostera/axo",
+      "repository": "https://github.com/leostera/axo",
+      "readme_url": "https://github.com/leostera/axo/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "prompts-and-recipes",
+      "category": "Agent",
+      "license": "UNKNOWN",
+      "license_status": "unvalidated",
+      "stars": 15,
+      "forks": 1,
+      "language": "TypeScript",
+      "topics": [],
       "default_branch": "main",
-      "pushed_at": "2026-12-16T00:08:31Z",
+      "pushed_at": "2026-12-16T00:18:51Z",
       "has_readme": true,
+<<<<<<< ours
       "readme_bytes": 230595,
 =======
       "id": "leostera/axo",
@@ -39492,6 +40935,9 @@
       "has_readme": true,
       "readme_bytes": 5857,
 >>>>>>> theirs
+=======
+      "readme_bytes": 5857,
+>>>>>>> theirs
       "has_install_instructions": true,
       "has_examples": true,
       "reproducibility_score": 9,
@@ -39507,6 +40953,7 @@
       "publication_status": "discovered",
       "review_status": "pending",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:16:40+00:00",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
       "first_seen_at": "2026-12-16T00:16:40+00:00"
@@ -39514,6 +40961,11 @@
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-16T00:22:02+00:00"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
 >>>>>>> theirs
     },
     {
@@ -39879,7 +41331,7 @@
       "review_status": "pending",
 <<<<<<< ours
       "discovered_at": "2026-12-16T00:16:40+00:00",
-      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
       "first_seen_at": "2026-12-16T00:16:40+00:00"
 =======
       "discovered_at": "2026-12-16T00:22:02+00:00",
@@ -40869,12 +42321,20 @@
       "has_readme": true,
       "id": "reyemtech/axle",
       "language": "Rust",
+<<<<<<< ours
       "last_seen_at": "2026-12-15T23:55:05+00:00",
+=======
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+>>>>>>> theirs
       "license": "NOASSERTION",
       "license_status": "unvalidated",
       "name": "ReyemTech/axle",
       "publication_status": "discovered",
+<<<<<<< ours
       "pushed_at": "2026-12-15T23:53:55Z",
+=======
+      "pushed_at": "2026-12-16T00:16:45Z",
+>>>>>>> theirs
       "readme_bytes": 5771,
       "readme_url": "https://github.com/ReyemTech/axle/blob/main/README.md",
       "repository": "https://github.com/ReyemTech/axle",
@@ -40907,6 +42367,7 @@
         "task-queue"
       ],
 <<<<<<< ours
+<<<<<<< ours
       "default_branch": "main",
       "pushed_at": "2026-12-16T00:16:45Z",
       "has_readme": true,
@@ -40927,6 +42388,9 @@
       "discovered_at": "2026-12-12T19:45:32+00:00",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
       "first_seen_at": "2026-12-12T19:45:32+00:00"
+=======
+      "url": "https://github.com/ReyemTech/axle"
+>>>>>>> theirs
 =======
       "url": "https://github.com/ReyemTech/axle"
 >>>>>>> theirs
@@ -41590,6 +43054,7 @@
       "review_status": "pending",
       "discovered_at": "2026-11-21T00:16:38+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
@@ -41631,20 +43096,65 @@
       "readme_bytes": 19694,
       "has_install_instructions": true,
       "has_examples": false,
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-11-21T00:16:38+00:00"
+    },
+    {
+      "id": "parkerrdev/slop-lang",
+      "name": "ParkerrDev/slop-lang",
+      "description": "Slop is a systems language for AI agents with checked assembly, executable specifications and an assembly-written native compiler.",
+      "url": "https://github.com/ParkerrDev/slop-lang",
+      "repository": "https://github.com/ParkerrDev/slop-lang",
+      "readme_url": "https://github.com/ParkerrDev/slop-lang/blob/master/README.md",
+      "source": "GitHub",
+      "source_query": "prompts-and-recipes",
+      "category": "Agent",
+      "license": "UNKNOWN",
+      "license_status": "unvalidated",
+      "stars": 4,
+      "forks": 0,
+      "language": "Python",
+      "topics": [
+        "assembly",
+        "compiler",
+        "formal-verification",
+        "programming-language",
+        "slop-lang",
+        "x86-64"
+      ],
+      "default_branch": "master",
+      "pushed_at": "2026-12-16T00:28:02Z",
+      "has_readme": true,
+      "readme_bytes": 19721,
+      "has_install_instructions": true,
+      "has_examples": true,
+>>>>>>> theirs
       "reproducibility_score": 8,
       "reproducibility_band": "promising",
       "evidence": [
         "README disponible",
         "README con contenido sustancial",
+<<<<<<< ours
         "licencia declarada: MPL-2.0",
         "instrucciones de instalación/ejecución detectadas",
+=======
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+>>>>>>> theirs
         "actividad en los últimos 180 días"
       ],
       "publication_status": "discovered",
       "review_status": "pending",
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-16T00:22:02+00:00"
+=======
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+>>>>>>> theirs
     },
     {
       "category": "Workflow",
@@ -42197,29 +43707,74 @@
       "url": "https://github.com/veschin/skilliosis"
     },
     {
-      "id": "sidpremkumar/clawban",
-      "name": "sidpremkumar/clawban",
-      "description": "Native macOS kanban with Linear sync, T3 Code agents and an MCP server",
-      "url": "https://github.com/sidpremkumar/clawban",
-      "repository": "https://github.com/sidpremkumar/clawban",
-      "readme_url": "https://github.com/sidpremkumar/clawban/blob/main/README.md",
+      "id": "baskingspot/skills",
+      "name": "baskingspot/skills",
+      "description": "Agent skills for Zig, so a model writes it the way we do.",
+      "url": "https://github.com/baskingspot/skills",
+      "repository": "https://github.com/baskingspot/skills",
+      "readme_url": "https://github.com/baskingspot/skills/blob/main/README.md",
       "source": "GitHub",
-      "source_query": "mcp-tools",
-      "category": "MCP",
-      "license": "NOASSERTION",
+      "source_query": "agent-skills",
+      "category": "Skill",
+      "license": "MIT",
+      "license_status": "declared",
+      "stars": 3,
+      "forks": 0,
+      "language": "Python",
+      "topics": [
+        "agent-skills",
+        "zig",
+        "zig-lang"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T00:24:56Z",
+      "has_readme": true,
+      "readme_bytes": 4595,
+      "has_install_instructions": false,
+      "has_examples": true,
+      "reproducibility_score": 8,
+      "reproducibility_band": "promising",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "licencia declarada: MIT",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "publication_status": "discovered",
+      "review_status": "pending",
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
+      "id": "kauand3v/koreai",
+      "name": "kauand3v/KoreAI",
+      "description": "A modular AI orchestration platform exploring multi-agent workflows, task planning, memory systems, tool integration, and LLM provider abstraction.",
+      "url": "https://github.com/kauand3v/KoreAI",
+      "repository": "https://github.com/kauand3v/KoreAI",
+      "readme_url": "https://github.com/kauand3v/KoreAI/blob/main/README.md",
+      "source": "GitHub",
+      "source_query": "agent-workflows",
+      "category": "Workflow",
+      "license": "UNKNOWN",
       "license_status": "unvalidated",
       "stars": 3,
-      "forks": 1,
-      "language": "Swift",
+      "forks": 0,
+      "language": "Go",
       "topics": [],
       "default_branch": "main",
+<<<<<<< ours
 <<<<<<< ours
       "pushed_at": "2026-12-16T00:15:08Z",
 =======
       "pushed_at": "2026-12-16T00:19:02Z",
 >>>>>>> theirs
+=======
+      "pushed_at": "2026-12-16T00:25:51Z",
+>>>>>>> theirs
       "has_readme": true,
-      "readme_bytes": 8649,
+      "readme_bytes": 26834,
       "has_install_instructions": true,
       "has_examples": true,
       "reproducibility_score": 8,
@@ -42234,13 +43789,57 @@
       "publication_status": "discovered",
       "review_status": "pending",
 <<<<<<< ours
+<<<<<<< ours
+=======
+      "discovered_at": "2026-12-16T00:27:54+00:00",
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
+      "first_seen_at": "2026-12-16T00:27:54+00:00"
+    },
+    {
+      "category": "MCP",
+      "default_branch": "main",
+      "description": "Native macOS kanban with Linear sync, T3 Code agents and an MCP server",
+>>>>>>> theirs
       "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "README disponible",
+        "README con contenido sustancial",
+        "instrucciones de instalación/ejecución detectadas",
+        "ejemplos, prompts o recetas mencionados en README",
+        "actividad en los últimos 180 días"
+      ],
+      "first_seen_at": "2026-12-16T00:16:40+00:00",
+      "forks": 1,
+      "has_examples": true,
+      "has_install_instructions": true,
+      "has_readme": true,
+      "id": "sidpremkumar/clawban",
+      "language": "Swift",
       "last_seen_at": "2026-12-16T00:16:40+00:00",
+<<<<<<< ours
       "first_seen_at": "2026-12-16T00:16:40+00:00"
 =======
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00",
       "first_seen_at": "2026-12-16T00:22:02+00:00"
+>>>>>>> theirs
+=======
+      "license": "NOASSERTION",
+      "license_status": "unvalidated",
+      "name": "sidpremkumar/clawban",
+      "publication_status": "discovered",
+      "pushed_at": "2026-12-16T00:15:08Z",
+      "readme_bytes": 8649,
+      "readme_url": "https://github.com/sidpremkumar/clawban/blob/main/README.md",
+      "repository": "https://github.com/sidpremkumar/clawban",
+      "reproducibility_band": "promising",
+      "reproducibility_score": 8,
+      "review_status": "pending",
+      "source": "GitHub",
+      "source_query": "mcp-tools",
+      "stars": 3,
+      "topics": [],
+      "url": "https://github.com/sidpremkumar/clawban"
 >>>>>>> theirs
     },
     {
@@ -43022,9 +44621,13 @@
       "review_status": "pending",
       "discovered_at": "2026-12-13T19:11:37+00:00",
 <<<<<<< ours
+<<<<<<< ours
       "last_seen_at": "2026-12-16T00:16:40+00:00",
 =======
       "last_seen_at": "2026-12-16T00:22:02+00:00",
+>>>>>>> theirs
+=======
+      "last_seen_at": "2026-12-16T00:27:54+00:00",
 >>>>>>> theirs
       "first_seen_at": "2026-12-13T19:11:37+00:00"
     },
@@ -53461,38 +55064,6 @@
       "stars": 11,
       "topics": [],
       "url": "https://github.com/velloo-design/velloo"
-    },
-    {
-      "category": "Agent",
-      "default_branch": null,
-      "description": "Background AI agents with your tools, logins and connectors. They work until done and bring you only what needs you. Self-hosted, any model, web, desktop and phone apps.",
-      "discovered_at": "2026-12-08T15:36:46+00:00",
-      "evidence": [
-        "registro previo de LEONES; requiere evaluación específica de reproducibilidad"
-      ],
-      "forks": null,
-      "has_examples": null,
-      "has_install_instructions": null,
-      "has_readme": null,
-      "id": "taskdeskdev/taskdesk",
-      "language": null,
-      "last_seen_at": "2026-12-08T15:36:46+00:00",
-      "license": "MIT",
-      "license_status": "declared",
-      "name": "taskdeskdev/taskdesk",
-      "publication_status": "discovered",
-      "pushed_at": "2026-12-07",
-      "readme_bytes": null,
-      "readme_url": "https://github.com/taskdeskdev/taskdesk",
-      "repository": "https://github.com/taskdeskdev/taskdesk",
-      "reproducibility_band": "unassessed",
-      "reproducibility_score": null,
-      "review_status": "pending",
-      "source": "LEONES · prospección existente",
-      "source_query": "existing-leones-catalog",
-      "stars": 11,
-      "topics": [],
-      "url": "https://github.com/taskdeskdev/taskdesk"
     },
     {
       "category": "Agent",
@@ -69143,32 +70714,46 @@
       "url": "https://github.com/Etipufhu/pr-radar"
     },
     {
+      "category": "Agent",
+      "default_branch": null,
+      "description": "",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
+      "evidence": [
+        "registro previo de LEONES; requiere evaluación específica de reproducibilidad"
+      ],
+      "forks": null,
+      "has_examples": null,
+      "has_install_instructions": null,
+      "has_readme": null,
       "id": "insilicogen/gm-llm-mistral-24b-lora",
+      "language": null,
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "UNKNOWN",
+      "license_status": "unvalidated",
       "name": "insilicogen/GM-LLM-Mistral-24B-LoRA",
-      "description": "",
-      "url": "https://huggingface.co/insilicogen/GM-LLM-Mistral-24B-LoRA",
-      "repository": "https://huggingface.co/insilicogen/GM-LLM-Mistral-24B-LoRA",
+      "publication_status": "discovered",
+      "pushed_at": null,
+      "readme_bytes": null,
       "readme_url": "https://huggingface.co/insilicogen/GM-LLM-Mistral-24B-LoRA",
+      "repository": "https://huggingface.co/insilicogen/GM-LLM-Mistral-24B-LoRA",
+      "reproducibility_band": "unassessed",
+      "reproducibility_score": null,
+      "review_status": "pending",
       "source": "LEONES · descubrimiento federado",
       "source_query": "existing-leones-catalog",
-      "category": "Agent",
-      "license": "UNKNOWN",
-      "license_status": "unvalidated",
       "stars": null,
-      "forks": null,
-      "language": null,
       "topics": [],
+      "url": "https://huggingface.co/insilicogen/GM-LLM-Mistral-24B-LoRA"
+    },
+    {
+      "category": "Agent",
       "default_branch": null,
-      "pushed_at": null,
-      "has_readme": null,
-      "readme_bytes": null,
-      "has_install_instructions": null,
-      "has_examples": null,
-      "reproducibility_score": null,
-      "reproducibility_band": "unassessed",
+      "description": "",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
       "evidence": [
         "registro previo de LEONES; requiere evaluación específica de reproducibilidad"
       ],
+<<<<<<< ours
       "publication_status": "discovered",
       "review_status": "pending",
 <<<<<<< ours
@@ -69180,32 +70765,41 @@
 >>>>>>> theirs
     },
     {
+=======
+      "forks": null,
+      "has_examples": null,
+      "has_install_instructions": null,
+      "has_readme": null,
+>>>>>>> theirs
       "id": "insilicogen/gm-llm-kanana-30b-lora",
+      "language": null,
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "UNKNOWN",
+      "license_status": "unvalidated",
       "name": "insilicogen/GM-LLM-Kanana-30B-LoRA",
-      "description": "",
-      "url": "https://huggingface.co/insilicogen/GM-LLM-Kanana-30B-LoRA",
-      "repository": "https://huggingface.co/insilicogen/GM-LLM-Kanana-30B-LoRA",
+      "publication_status": "discovered",
+      "pushed_at": null,
+      "readme_bytes": null,
       "readme_url": "https://huggingface.co/insilicogen/GM-LLM-Kanana-30B-LoRA",
+      "repository": "https://huggingface.co/insilicogen/GM-LLM-Kanana-30B-LoRA",
+      "reproducibility_band": "unassessed",
+      "reproducibility_score": null,
+      "review_status": "pending",
       "source": "LEONES · descubrimiento federado",
       "source_query": "existing-leones-catalog",
-      "category": "Agent",
-      "license": "UNKNOWN",
-      "license_status": "unvalidated",
       "stars": null,
-      "forks": null,
-      "language": null,
       "topics": [],
+      "url": "https://huggingface.co/insilicogen/GM-LLM-Kanana-30B-LoRA"
+    },
+    {
+      "category": "Agent",
       "default_branch": null,
-      "pushed_at": null,
-      "has_readme": null,
-      "readme_bytes": null,
-      "has_install_instructions": null,
-      "has_examples": null,
-      "reproducibility_score": null,
-      "reproducibility_band": "unassessed",
+      "description": "",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
       "evidence": [
         "registro previo de LEONES; requiere evaluación específica de reproducibilidad"
       ],
+<<<<<<< ours
       "publication_status": "discovered",
       "review_status": "pending",
 <<<<<<< ours
@@ -69217,32 +70811,41 @@
 >>>>>>> theirs
     },
     {
+=======
+      "forks": null,
+      "has_examples": null,
+      "has_install_instructions": null,
+      "has_readme": null,
+>>>>>>> theirs
       "id": "insilicogen/gm-llm-gemma4-26b-lora",
+      "language": null,
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
+      "license": "UNKNOWN",
+      "license_status": "unvalidated",
       "name": "insilicogen/GM-LLM-Gemma4-26B-LoRA",
-      "description": "",
-      "url": "https://huggingface.co/insilicogen/GM-LLM-Gemma4-26B-LoRA",
-      "repository": "https://huggingface.co/insilicogen/GM-LLM-Gemma4-26B-LoRA",
+      "publication_status": "discovered",
+      "pushed_at": null,
+      "readme_bytes": null,
       "readme_url": "https://huggingface.co/insilicogen/GM-LLM-Gemma4-26B-LoRA",
+      "repository": "https://huggingface.co/insilicogen/GM-LLM-Gemma4-26B-LoRA",
+      "reproducibility_band": "unassessed",
+      "reproducibility_score": null,
+      "review_status": "pending",
       "source": "LEONES · descubrimiento federado",
       "source_query": "existing-leones-catalog",
-      "category": "Agent",
-      "license": "UNKNOWN",
-      "license_status": "unvalidated",
       "stars": null,
-      "forks": null,
-      "language": null,
       "topics": [],
+      "url": "https://huggingface.co/insilicogen/GM-LLM-Gemma4-26B-LoRA"
+    },
+    {
+      "category": "Agent",
       "default_branch": null,
-      "pushed_at": null,
-      "has_readme": null,
-      "readme_bytes": null,
-      "has_install_instructions": null,
-      "has_examples": null,
-      "reproducibility_score": null,
-      "reproducibility_band": "unassessed",
+      "description": "",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
       "evidence": [
         "registro previo de LEONES; requiere evaluación específica de reproducibilidad"
       ],
+<<<<<<< ours
       "publication_status": "discovered",
       "review_status": "pending",
 <<<<<<< ours
@@ -69254,32 +70857,41 @@
 >>>>>>> theirs
     },
     {
+=======
+      "forks": null,
+      "has_examples": null,
+      "has_install_instructions": null,
+      "has_readme": null,
+>>>>>>> theirs
       "id": "insilicogen/gm-llm-gemma3-27b-lora",
-      "name": "insilicogen/GM-LLM-Gemma3-27B-LoRA",
-      "description": "",
-      "url": "https://huggingface.co/insilicogen/GM-LLM-Gemma3-27B-LoRA",
-      "repository": "https://huggingface.co/insilicogen/GM-LLM-Gemma3-27B-LoRA",
-      "readme_url": "https://huggingface.co/insilicogen/GM-LLM-Gemma3-27B-LoRA",
-      "source": "LEONES · descubrimiento federado",
-      "source_query": "existing-leones-catalog",
-      "category": "Agent",
+      "language": null,
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "UNKNOWN",
       "license_status": "unvalidated",
-      "stars": null,
-      "forks": null,
-      "language": null,
-      "topics": [],
-      "default_branch": null,
+      "name": "insilicogen/GM-LLM-Gemma3-27B-LoRA",
+      "publication_status": "discovered",
       "pushed_at": null,
-      "has_readme": null,
       "readme_bytes": null,
-      "has_install_instructions": null,
-      "has_examples": null,
-      "reproducibility_score": null,
+      "readme_url": "https://huggingface.co/insilicogen/GM-LLM-Gemma3-27B-LoRA",
+      "repository": "https://huggingface.co/insilicogen/GM-LLM-Gemma3-27B-LoRA",
       "reproducibility_band": "unassessed",
+      "reproducibility_score": null,
+      "review_status": "pending",
+      "source": "LEONES · descubrimiento federado",
+      "source_query": "existing-leones-catalog",
+      "stars": null,
+      "topics": [],
+      "url": "https://huggingface.co/insilicogen/GM-LLM-Gemma3-27B-LoRA"
+    },
+    {
+      "category": "Agent",
+      "default_branch": null,
+      "description": "",
+      "discovered_at": "2026-12-16T00:16:40+00:00",
       "evidence": [
         "registro previo de LEONES; requiere evaluación específica de reproducibilidad"
       ],
+<<<<<<< ours
       "publication_status": "discovered",
       "review_status": "pending",
 <<<<<<< ours
@@ -69291,40 +70903,40 @@
 >>>>>>> theirs
     },
     {
+=======
+      "forks": null,
+      "has_examples": null,
+      "has_install_instructions": null,
+      "has_readme": null,
+>>>>>>> theirs
       "id": "insilicogen/gm-llm-exaone-32b-lora",
-      "name": "insilicogen/GM-LLM-EXAONE-32B-LoRA",
-      "description": "",
-      "url": "https://huggingface.co/insilicogen/GM-LLM-EXAONE-32B-LoRA",
-      "repository": "https://huggingface.co/insilicogen/GM-LLM-EXAONE-32B-LoRA",
-      "readme_url": "https://huggingface.co/insilicogen/GM-LLM-EXAONE-32B-LoRA",
-      "source": "LEONES · descubrimiento federado",
-      "source_query": "existing-leones-catalog",
-      "category": "Agent",
+      "language": null,
+      "last_seen_at": "2026-12-16T00:16:40+00:00",
       "license": "UNKNOWN",
       "license_status": "unvalidated",
-      "stars": null,
-      "forks": null,
-      "language": null,
-      "topics": [],
-      "default_branch": null,
-      "pushed_at": null,
-      "has_readme": null,
-      "readme_bytes": null,
-      "has_install_instructions": null,
-      "has_examples": null,
-      "reproducibility_score": null,
-      "reproducibility_band": "unassessed",
-      "evidence": [
-        "registro previo de LEONES; requiere evaluación específica de reproducibilidad"
-      ],
+      "name": "insilicogen/GM-LLM-EXAONE-32B-LoRA",
       "publication_status": "discovered",
+      "pushed_at": null,
+      "readme_bytes": null,
+      "readme_url": "https://huggingface.co/insilicogen/GM-LLM-EXAONE-32B-LoRA",
+      "repository": "https://huggingface.co/insilicogen/GM-LLM-EXAONE-32B-LoRA",
+      "reproducibility_band": "unassessed",
+      "reproducibility_score": null,
       "review_status": "pending",
+<<<<<<< ours
 <<<<<<< ours
       "discovered_at": "2026-12-16T00:16:40+00:00",
       "last_seen_at": "2026-12-16T00:16:40+00:00"
 =======
       "discovered_at": "2026-12-16T00:22:02+00:00",
       "last_seen_at": "2026-12-16T00:22:02+00:00"
+>>>>>>> theirs
+=======
+      "source": "LEONES · descubrimiento federado",
+      "source_query": "existing-leones-catalog",
+      "stars": null,
+      "topics": [],
+      "url": "https://huggingface.co/insilicogen/GM-LLM-EXAONE-32B-LoRA"
 >>>>>>> theirs
     },
     {
@@ -118734,38 +120346,6 @@
       "stars": null,
       "topics": [],
       "url": "https://github.com/seaworld008/Commonly-used-high-value-skills"
-    },
-    {
-      "category": "MCP",
-      "default_branch": null,
-      "description": "Local-first, agent-native control plane for ComfyUI — MCP server + sidebar agent that generates images, video & audio, authors and runs workflows, and edits your live graph in natural language on ANY LLM (Claude, ChatGPT, Gemini, offline Ollama, or any hosted model). 178 tools, 36 AI skills, 55 installer packs. Local, LAN, VPS, or Comfy Cloud.",
-      "discovered_at": "2026-11-21T00:16:38+00:00",
-      "evidence": [
-        "registro previo de LEONES; requiere evaluación específica de reproducibilidad"
-      ],
-      "forks": null,
-      "has_examples": null,
-      "has_install_instructions": null,
-      "has_readme": null,
-      "id": "artokun/comfyui-mcp",
-      "language": null,
-      "last_seen_at": "2026-11-21T00:16:38+00:00",
-      "license": "MIT",
-      "license_status": "declared",
-      "name": "artokun/comfyui-mcp",
-      "publication_status": "discovered",
-      "pushed_at": "2026-08-20T04:15:10Z",
-      "readme_bytes": null,
-      "readme_url": "https://github.com/artokun/comfyui-mcp",
-      "repository": "https://github.com/artokun/comfyui-mcp",
-      "reproducibility_band": "unassessed",
-      "reproducibility_score": null,
-      "review_status": "pending",
-      "source": "LEONES · catálogo de skills",
-      "source_query": "existing-leones-catalog",
-      "stars": null,
-      "topics": [],
-      "url": "https://github.com/artokun/comfyui-mcp"
     },
     {
       "category": "Skill",

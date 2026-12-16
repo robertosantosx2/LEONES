@@ -3,8 +3,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
  {
    "schema_version": 1,
    "project": "Mobile-LLMs-ARM",
--  "generated_at": "2026-12-15T23:55:27Z",
-+  "generated_at": "2026-12-16T00:22:35Z",
+-  "generated_at": "2026-12-16T00:17:12Z",
++  "generated_at": "2026-12-16T00:28:14Z",
    "publication_is_not_approval": true,
    "automatic_recommendation": false,
    "items": [
@@ -12,8 +12,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "C",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "hastyheat-com/x1e-yoga-slim7x-npu-linux",
@@ -21,8 +21,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Shell",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "J-ratio/edge-ai-recon",
@@ -30,8 +30,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "C++",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Lone-Warrrior14/astrobot-mobile",
@@ -39,8 +39,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "JavaScript",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "qhy991/Awesome-On-Device-Inference",
@@ -48,8 +48,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": null,
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "qidiso/llama-hexagon.cpp",
@@ -57,8 +57,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": null,
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Stephen062811/AegisCode",
@@ -66,8 +66,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Viswanath129/unlocking-the-power-of-npu",
@@ -75,8 +75,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "VitalikDen0/Bonsai2-NPU",
@@ -84,8 +84,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "C",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "xiziphus/np2-llm-bench",
@@ -93,8 +93,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Shell",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "YawLabs/snapdragon-genie-server",
@@ -102,8 +102,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Zrald1/Snap-llm-phone",
@@ -111,8 +111,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "On-device LLM serving for Snapdragon mobile phones - CPU + Adreno GPU + Hexagon NPU. Privacy-first AI inference with speculative decoding, prompt caching, thread pinning, and vision model support.",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z",
-+      "discovered_at": "2026-12-16T00:22:35Z",
+-      "discovered_at": "2026-12-16T00:17:12Z",
++      "discovered_at": "2026-12-16T00:28:14Z",
        "stars": 1,
        "pushed_at": "2026-08-24T00:27:26Z",
        "license": null,
@@ -120,8 +120,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "alexeyw/knotwork",
@@ -129,8 +129,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Desert-Ant-Labs/desert-ant-core",
@@ -138,8 +138,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Swift",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "fasternfaster/bindx-open",
@@ -147,8 +147,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "gthgomez/PrismLocal",
@@ -156,8 +156,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "hyzd2016/Astrlocal",
@@ -165,8 +165,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "jiannan614/Jnna-Chat",
@@ -174,8 +174,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "leehack/llamadart",
@@ -183,8 +183,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Dart",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "llamatik/Llamatik",
@@ -192,8 +192,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "local-llm-net/llamafu",
@@ -201,8 +201,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Dart",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "NickMonrad/kernel-ai-assistant",
@@ -210,14 +210,14 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "platforms": [],
        "description": "Jandal AI — Local-first Android AI assistant with on-device LLM inference, semantic memory, and extensible skill framework",
        "stars": 39,
--      "pushed_at": "2026-12-15T23:52:56Z",
+-      "pushed_at": "2026-12-16T00:08:20Z",
 +      "pushed_at": "2026-12-16T00:21:58Z",
        "license": "Apache-2.0",
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "vandoanh1999/on-device-butterfly-llm",
@@ -225,8 +225,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "C++",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "AiPaca (candidate)",
@@ -234,8 +234,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de aplicación local, pendiente de verificación.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "PocketLLM (candidate)",
@@ -243,8 +243,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de runtime, pendiente de verificación.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "MobileCore / TuiMa (candidate)",
@@ -252,8 +252,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de runtime Android y API local; verificar proyecto, alcance, licencia y soporte real.",
        "source": "curated research lead",
        "status": "pending_review",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "AbuZar-Ansarii/PocketStrike",
@@ -261,8 +261,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Dart",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Parasaran-Python/pocket-llm-server",
@@ -270,8 +270,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Kotlin",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "punnppz321v2/PocketStrike",
@@ -279,8 +279,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Dart",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "KleidiAI",
@@ -288,8 +288,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Kernels optimizados para CPUs Arm.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "PocketTune (candidate)",
@@ -297,8 +297,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de autotuning, pendiente de verificación.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Mobile AI Node (candidate)",
@@ -306,8 +306,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de teléfono Android como nodo de inferencia/API; verificar actividad y seguridad.",
        "source": "curated research lead",
        "status": "pending_review",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "PhoneBorg (candidate)",
@@ -315,8 +315,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de clúster móvil, pendiente de verificación.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Adams-404/clearport-cli",
@@ -324,8 +324,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Shell",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Carmonacu/realme-gt2-second-life",
@@ -333,8 +333,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Shell",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "clixgvvv/AndroidLLMServerScript",
@@ -342,8 +342,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "hangyolkim-droid/ondev",
@@ -351,8 +351,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Huangqia123/termux-ai-harness",
@@ -360,8 +360,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "JavaScript",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "postmarketOS",
@@ -369,8 +369,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Distribución Linux móvil.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "POuria25/phone-llm-server",
@@ -378,8 +378,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "RobiiAragon/offline-it-helpdesk",
@@ -387,8 +387,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "sanatani-hackers/Llama.cpp-termux",
@@ -396,8 +396,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Shell",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "sidx1-scratch/prefrontal",
@@ -405,8 +405,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "JavaScript",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Termux",
@@ -414,8 +414,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Entorno terminal Android.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "tifagg/android-ai-server",
@@ -423,8 +423,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "tigrohvost/pi-deck",
@@ -432,8 +432,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Java",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Ubuntu Touch",
@@ -441,8 +441,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Sistema Linux móvil.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "user01234-sl/Termux-AI",
@@ -450,8 +450,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "language": "Python",
        "source": "GitHub Search API",
        "status": "discovered",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Droid Harness (candidate)",
@@ -459,8 +459,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Candidato de agentes de programación en Android; verificar repositorio y reproducibilidad.",
        "source": "curated research lead",
        "status": "pending_review",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "Awesome Mobile LLMs",
@@ -468,8 +468,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Recopilación de investigación móvil.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "ExecuTorch",
@@ -477,8 +477,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Runtime edge de PyTorch.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "LiteRT",
@@ -486,8 +486,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Runtime de Google AI Edge.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "llama.cpp",
@@ -495,8 +495,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Motor GGUF con backends CPU/GPU.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      },
      {
        "name": "MLC LLM",
@@ -504,8 +504,8 @@ diff a/web/data/mobile-llms-arm.json b/web/data/mobile-llms-arm.json	(rejected h
        "description": "Compilación y despliegue de modelos.",
        "status": "pending_review",
        "source": "curated research lead",
--      "discovered_at": "2026-12-15T23:55:27Z"
-+      "discovered_at": "2026-12-16T00:22:35Z"
+-      "discovered_at": "2026-12-16T00:17:12Z"
++      "discovered_at": "2026-12-16T00:28:14Z"
      }
    ],
    "sources": {

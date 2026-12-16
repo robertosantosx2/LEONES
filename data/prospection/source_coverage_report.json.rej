@@ -1,21 +1,21 @@
 diff a/data/prospection/source_coverage_report.json b/data/prospection/source_coverage_report.json	(rejected hunks)
 @@ -1,5 +1,5 @@
  {
--  "generated_at": "2026-12-15T23:54:36.174165+00:00",
-+  "generated_at": "2026-12-16T00:21:00.151926+00:00",
+-  "generated_at": "2026-12-16T00:15:48.936980+00:00",
++  "generated_at": "2026-12-16T00:27:00.251187+00:00",
    "registered_sources": 24,
    "sources": [
      {
-@@ -206,9 +206,9 @@
-       "url": "https://git.zx2c4.com/cgit/",
-       "kind": "git-web",
+@@ -129,9 +129,9 @@
+       "url": "https://onedev.io/",
+       "kind": "forge-software",
        "priority": "medium",
 -      "status": "error",
 -      "error_type": "TimeoutError",
 -      "message": "The read operation timed out",
 +      "status": "reachable",
 +      "http_status": 200,
-+      "final_url": "https://git.zx2c4.com/cgit/",
++      "final_url": "https://onedev.io/",
        "authentication_configured": false
      },
      {

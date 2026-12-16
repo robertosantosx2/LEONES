@@ -2,9 +2,13 @@
   "schema_version": 1,
   "project": "Mobile-LLMs-ARM",
 <<<<<<< ours
+<<<<<<< ours
   "generated_at": "2026-12-16T00:17:12Z",
 =======
   "generated_at": "2026-12-16T00:22:35Z",
+>>>>>>> theirs
+=======
+  "generated_at": "2026-12-16T00:28:14Z",
 >>>>>>> theirs
   "publication_is_not_approval": true,
   "automatic_recommendation": false,
@@ -22,9 +26,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -40,9 +48,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -58,9 +70,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -76,9 +92,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -94,9 +114,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -112,9 +136,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -130,9 +158,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -148,9 +180,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -166,9 +202,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -184,9 +224,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -202,9 +246,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -216,9 +264,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z",
 =======
       "discovered_at": "2026-12-16T00:22:35Z",
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z",
 >>>>>>> theirs
       "stars": 1,
       "pushed_at": "2026-08-24T00:27:26Z",
@@ -238,9 +290,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -256,9 +312,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -274,9 +334,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -292,9 +356,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -310,9 +378,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -328,9 +400,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -346,9 +422,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -364,9 +444,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -382,9 +466,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -400,9 +488,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -413,7 +505,11 @@
       "description": "Jandal AI — Local-first Android AI assistant with on-device LLM inference, semantic memory, and extensible skill framework",
       "stars": 39,
 <<<<<<< ours
+<<<<<<< ours
       "pushed_at": "2026-12-16T00:08:20Z",
+=======
+      "pushed_at": "2026-12-16T00:21:58Z",
+>>>>>>> theirs
 =======
       "pushed_at": "2026-12-16T00:21:58Z",
 >>>>>>> theirs
@@ -422,9 +518,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -440,9 +540,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -456,9 +560,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -473,9 +581,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -489,9 +601,13 @@
       "source": "curated research lead",
       "status": "pending_review",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -507,9 +623,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -525,9 +645,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -543,9 +667,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -559,9 +687,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -575,9 +707,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -592,9 +728,13 @@
       "source": "curated research lead",
       "status": "pending_review",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -608,9 +748,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -626,9 +770,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -644,9 +792,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -662,9 +814,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -680,9 +836,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -698,9 +858,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -714,9 +878,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -732,9 +900,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -750,9 +922,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -768,9 +944,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -786,9 +966,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -802,9 +986,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -820,9 +1008,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -838,9 +1030,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -854,9 +1050,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -872,9 +1072,13 @@
       "source": "GitHub Search API",
       "status": "discovered",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -889,9 +1093,13 @@
       "source": "curated research lead",
       "status": "pending_review",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -907,9 +1115,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -924,9 +1136,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -941,9 +1157,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -958,9 +1178,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     },
     {
@@ -975,9 +1199,13 @@
       "status": "pending_review",
       "source": "curated research lead",
 <<<<<<< ours
+<<<<<<< ours
       "discovered_at": "2026-12-16T00:17:12Z"
 =======
       "discovered_at": "2026-12-16T00:22:35Z"
+>>>>>>> theirs
+=======
+      "discovered_at": "2026-12-16T00:28:14Z"
 >>>>>>> theirs
     }
   ],

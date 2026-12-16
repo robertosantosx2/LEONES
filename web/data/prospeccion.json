@@ -1,8 +1,12 @@
 {
 <<<<<<< ours
+<<<<<<< ours
   "generated_at": "2026-12-16T00:20:18.391832+00:00",
 =======
   "generated_at": "2026-12-16T00:25:41.101946+00:00",
+>>>>>>> theirs
+=======
+  "generated_at": "2026-12-16T00:30:42.751424+00:00",
 >>>>>>> theirs
   "source": "data/prospection/classified_discoveries.ndjson",
   "publication_is_not_approval": true,
@@ -4787,6 +4791,27 @@
     },
     {
       "discovery_id": null,
+      "name": "opendoccn3/love-llm-wiki",
+      "repository": "opendoccn3/love-llm-wiki",
+      "url": "https://gitlab.com/opendoccn3/love-llm-wiki",
+      "description": "",
+      "category": "software",
+      "type": "software",
+      "license": null,
+      "open_weight": false,
+      "source": "gitlab",
+      "updated": null,
+      "stars": null,
+      "status": "pending",
+      "publication_status": "review",
+      "license_gate": null,
+      "provenance": {
+        "adapter": "gitlab",
+        "source_id": "gitlab"
+      }
+    },
+    {
+      "discovery_id": null,
       "name": "neodevox82/eenllmm",
       "repository": "neodevox82/eenllmm",
       "url": "https://gitlab.com/neodevox82/eenllmm",
@@ -4835,7 +4860,7 @@
       "description": "Personal ledger of what family members owe for purchases, paid at once or in installments",
       "category": "software",
       "type": "software",
-      "license": null,
+      "license": "AGPL-3.0",
       "open_weight": false,
       "source": "gitlab",
       "updated": null,
@@ -5318,7 +5343,7 @@
       "description": "CPU-first LLM inference engine for weak hardware: Qwen4Exp architecture, custom GGUF loader, AVX2 quantized kernels, exact BPE tokenizer.",
       "category": "software",
       "type": "software",
-      "license": "MIT",
+      "license": null,
       "open_weight": false,
       "source": "gitlab",
       "updated": null,
@@ -5339,7 +5364,7 @@
       "description": "Halfveil: ask a cloud AI about a private document without sending it. Firebase AI Logic hybrid inference. License: Apache-2.0.",
       "category": "software",
       "type": "software",
-      "license": "Apache-2.0",
+      "license": null,
       "open_weight": false,
       "source": "gitlab",
       "updated": null,
@@ -6295,27 +6320,6 @@
       "provenance": {
         "adapter": "fossil",
         "source_id": "fossil-instance:fossil-scm.org"
-      }
-    },
-    {
-      "discovery_id": null,
-      "name": "cgit",
-      "repository": "cgit",
-      "url": "https://git.zx2c4.com/cgit/",
-      "description": "",
-      "category": "software",
-      "type": "software",
-      "license": null,
-      "open_weight": false,
-      "source": "cgit-instance:git.zx2c4.com",
-      "updated": null,
-      "stars": null,
-      "status": "pending",
-      "publication_status": "review",
-      "license_gate": null,
-      "provenance": {
-        "adapter": "cgit",
-        "source_id": "cgit-instance:git.zx2c4.com"
       }
     }
   ]

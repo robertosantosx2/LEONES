@@ -1,13 +1,29 @@
 diff a/data/prospection/daily_report.md b/data/prospection/daily_report.md	(rejected hunks)
-@@ -1,9 +1,9 @@
+@@ -1,17 +1,16 @@
  # Daily Atlas Prospection
  
--Generated: 2026-12-15T23:57:57.616143+00:00
-+Generated: 2026-12-16T00:25:41.197801+00:00
+-Generated: 2026-12-16T00:20:18.510748+00:00
++Generated: 2026-12-16T00:30:42.844797+00:00
  Input: `data/prospection/classified_discoveries.ndjson`
- Discoveries: **257**
--Without declared license: **154**
+-Discoveries: **257**
+-Without declared license: **152**
++Discoveries: **256**
 +Without declared license: **153**
  
  ## By type
  - model: 40
+ - paper: 36
+-- software: 181
++- software: 180
+ 
+ ## By source
+-- cgit-instance:git.zx2c4.com: 1
+ - forgejo-instance:gitea.com: 28
+ - fossil-instance:fossil-scm.org: 6
+ - framagit: 20
+@@ -21,4 +20,4 @@ Without declared license: **152**
+ - huggingface-papers: 36
+ 
+ ## Publication status
+-- review: 257
++- review: 256
