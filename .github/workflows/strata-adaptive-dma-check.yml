@@ -1,6 +1,7 @@
 name: Strata fork Adaptive DMA compile check
 
 # Use pull_request (not pull_request_target): this compile-only job needs no elevated token permissions.
+# The pinned Strata PR #12 head includes a guarded single registration for dma_batch_parity.
 # Keep this gate compile-only; GPU runtime and performance evidence are separate acceptance stages.
 
 on:
