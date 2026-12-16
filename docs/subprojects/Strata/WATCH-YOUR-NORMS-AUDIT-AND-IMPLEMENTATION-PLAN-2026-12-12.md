@@ -572,3 +572,16 @@ Estas cinco pruebas cubren el contrato matemático, paridad de router y componen
 | A/B controlado de calidad/rendimiento | NOT RUN |
 
 **Conclusión:** existe evidencia de inferencia funcional con K=4 calibrado y control K=8 identidad, además de aceptación MTP observada en K=8. No hay evidencia suficiente para afirmar mejora de calidad, rendimiento o aceptación MTP en K=4. El resultado global CTest refleja un build parcial y debe quedar explícitamente separado de las cinco pruebas focalizadas aprobadas.
+
+## 17. Execution update — upstream WYN implementation evidence (2026-12-16)
+
+The canonical implementation is now [Niko1221/Strata PR #9680](https://github.com/Niko1221/Strata/pull/9680), based on upstream `main`. Its current PR record reports:
+
+- CUDA SM86 build of the engine and relevant test targets completed.
+- Focused CTest suite: 6/6 passed.
+- Runtime K=4 with token-alpha on the matched Qwen4-35B-A3B GSQ-RCO IQ3_XXS model and MTP artifacts: 23/40 proposed drafts accepted (57.5%).
+- K=8 identity control: 22/41 proposed drafts accepted (53.7%).
+
+These are functional/runtime observations, not a controlled quality or performance comparison. ADAPT_FETCH was active in both runs and memory pressure affected output-head placement. CUDA Graph-specific validation, sanitizers, broader backend testing, and controlled performance/quality evaluation remain outstanding.
+
+The fork implementation branch and the earlier LEONES evidence remain useful provenance, but upstream PR #9680 is the contribution to review. Do not infer a general top-K guarantee: the implementation remains scoped to 256-expert models trained with K=8, with calibration default-off.
