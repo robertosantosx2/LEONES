@@ -126,6 +126,21 @@ edit(
     "properties:\n  status: true\n\n  compatible:",
 )
 
+# Route PM8150B-specific children to their actual bindings. The generic
+# PMIC schema otherwise validates the charger against unrelated legacy
+# charger schemas and the PMIH0108 haptics schema.
+spmi_schema = "Documentation/devicetree/bindings/mfd/qcom,spmi-pmic.yaml"
+edit(
+    spmi_schema,
+    '  "^charger@[0-9a-f]+$":\n    type: object\n    oneOf:\n      - $ref: /schemas/power/supply/qcom,pm8916-lbc.yaml#',
+    '  "^charger@[0-9a-f]+$":\n    type: object\n    oneOf:\n      - $ref: /schemas/power/supply/qcom,pm8150b-charger.yaml#\n      - $ref: /schemas/power/supply/qcom,pm8916-lbc.yaml#',
+)
+edit(
+    spmi_schema,
+    '  "^haptics@[0-9a-f]+$":\n    type: object\n    $ref: /schemas/input/qcom,spmi-haptics.yaml#',
+    '  "^haptics@[0-9a-f]+$":\n    type: object\n    oneOf:\n      - $ref: /schemas/input/qcom,pm8150b-haptics.yaml#\n      - $ref: /schemas/input/qcom,spmi-haptics.yaml#',
+)
+
 edit(
     charger_schema,
     "  interrupts:\n    maxItems: 2\n",
