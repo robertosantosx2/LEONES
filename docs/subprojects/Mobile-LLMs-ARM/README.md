@@ -74,6 +74,16 @@ La primera prueba física demostró carga y generación CPU con LFM2-700M-Q4_K_M
 La campaña no presupone que AIPerf, NVML, Nsight/CUPTI o QNN sean ejecutables en el teléfono. Se preservará la separación entre runner móvil, fuentes de telemetría Android y normalización posterior en NEPENTHES.
 
 
+## Campaña de dispositivo — Samsung Galaxy A30s
+
+Se ha archivado un expediente para evaluar el Galaxy A30s como plataforma ARM64 secundaria de inferencia compacta y Linux de usuario. No sustituye al Xiaomi Mi 9T Pro de referencia.
+
+- [Expediente Samsung Galaxy A30s (2026-12-16)](devices/SAMSUNG-GALAXY-A30S-RESEARCH-2026-12-16.md)
+- [Inventario físico CPU, memoria y Vulkan (2026-12-16)](devices/SAMSUNG-A30S-VULKAN-HARDWARE-INVENTORY-2026-12-16.md)
+- [Microbenchmark Vulkan compute Android ARM64](../../../projects/mobile-vulkan-smoke/a30s/README.md) · [workflow de compilación](../../../.github/workflows/a30s-vulkan-compute-smoke.yml)
+
+**Estado:** G0 físico completado y primer gate de ejecución Vulkan compute superado en `SM-A307FN`. Además del inventario, el ejecutable Android ARM64 creó un pipeline en la Mali-G71, despachó 4 workgroups × 64 invocaciones, leyó 256 resultados y verificó `checksum=99712` con `A30S_VULKAN_COMPUTE_SMOKE: PASS`. Evidencia reproducible: [ejecución física Vulkan (2026-12-16)](devices/SAMSUNG-A30S-VULKAN-COMPUTE-PHYSICAL-2026-12-16.md). Esto demuestra compute funcional para el smoke test, no inferencia LLM ni rendimiento útil. Pendientes: microbenchmark de latencia/throughput, medición térmica/energética e inferencia CPU/Vulkan. No se han modificado bootloader, recovery, particiones, kernel, ROM ni firmware.
+
 ## Linux nativo para Raphael — kernel 7.3
 
 Se ha abierto una línea de trabajo específica para conseguir un kernel Linux 7.3 funcional y mantenible para el Xiaomi Mi 9T Pro (raphael / Snapdragon 855 / SM8150). La referencia de desarrollo es el port downstream basado en Linux v7.3; su presencia en GitHub no equivale a compatibilidad demostrada.

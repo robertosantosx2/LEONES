@@ -1,6 +1,6 @@
 {
   "title": "LEONES · Observatorio de Investigación",
-  "generated_at": "2026-11-21T00:21:00+00:00",
+  "generated_at": "2026-12-16T00:30:00+01:00",
   "source": "docs/research/RESEARCH-PROJECTS-INDEX.md",
   "scan": "Recorrido recursivo del árbol Git (git ls-files).",
   "repository": {
@@ -295,6 +295,15 @@
       "description": "ODS como despliegue/stack y Magnitude como agente/runtime; LEONES conserva identidad, selección, benchmark y evidencia.",
       "potential": "Alto: combinar capacidades sin mezclar responsabilidades.",
       "status": "Diseño y auditoría documentados; comprobar estado operativo en checkpoints."
+    },
+    {
+      "name": "Mobile-LLMs-ARM",
+      "category": "Plataforma, arquitectura e integración",
+      "path": "docs/subprojects/Mobile-LLMs-ARM/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/Mobile-LLMs-ARM/README.md",
+      "description": "Investigación de LLMs e IA local en Android, Linux móvil y sistemas ARM; runtimes, CPU/GPU/NPU, eficiencia y campañas reproducibles por dispositivo.",
+      "potential": "Muy alto: edge móvil y nodos ARM heterogéneos; conecta Atlas, NEPENTHES, Router y REDIL.",
+      "status": "Investigación incorporada. Xiaomi Mi 9T Pro conserva el rol de referencia; Samsung Galaxy A30s añadido como candidato secundario con inventario G0 pendiente y sin validación física."
     }
   ],
   "unclassified_readmes": [

@@ -28,7 +28,9 @@ Este catálogo identifica proyectos, subproyectos y líneas de investigación co
 | **Buddy — memoria file-first** | [subproyecto](../subprojects/buddy/README.md) · [aplicación](../../buddy/README.md) | Asistente/harness con memoria Git/Markdown, permisos por zonas y herramientas file-first. | Alto: memoria auditable y continuidad independiente del proveedor LLM. | Integración diseñada; persistencia LEONES explícita pendiente. |
 
 
-| **Mobile-LLMs-ARM** | [subproyecto](../subprojects/Mobile-LLMs-ARM/README.md) · [roadmap](../subprojects/Mobile-LLMs-ARM/ROADMAP.md) · [catálogo HTML](../../web/mobile-llms-arm.html) | Investigación de LLMs e IA local en Android, Linux móvil y sistemas embebidos ARM; runtimes, CPU/GPU/NPU, modelos, eficiencia, benchmarks y clústeres móviles. | Muy alto: amplía LEONES a edge móvil y nodos ARM heterogéneos; conecta Atlas, NEPENTHES, Router y REDIL. | Investigación incorporada; catálogo y prospección automatizada en implementación. Sin validación física declarada. |
+
+| **Mobile-LLMs-ARM** | [subproyecto](../subprojects/Mobile-LLMs-ARM/README.md) · [roadmap](../subprojects/Mobile-LLMs-ARM/ROADMAP.md) · [catálogo HTML](../../web/mobile-llms-arm.html) · [expediente Samsung Galaxy A30s](../subprojects/Mobile-LLMs-ARM/devices/SAMSUNG-GALAXY-A30S-RESEARCH-2026-12-16.md) | Investigación de LLMs e IA local en Android, Linux móvil y sistemas ARM; incluye campañas por dispositivo, runtimes, CPU/GPU/NPU, eficiencia y benchmarks. | Muy alto: edge móvil y nodos ARM heterogéneos; conecta Atlas, NEPENTHES, Router y REDIL. | Investigación incorporada. Xiaomi Mi 9T Pro conserva el rol de referencia; Samsung A30s añadido como candidato secundario con G0 pendiente y sin validación física. |
+
 
 ## 2. Investigación de modelos, motores y técnicas
 

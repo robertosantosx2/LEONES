@@ -1,0 +1,56 @@
+name: A30s Vulkan compute microbenchmark build
+
+on:
+  pull_request:
+    paths:
+      - "projects/mobile-vulkan-smoke/a30s/**"
+      - ".github/workflows/a30s-vulkan-compute-microbench.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-arm64-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Android SDK and NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "ndk;27.2.12479018"
+      - name: Install shader compiler and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build glslang-tools
+      - name: Compile SPIR-V compute shader
+        run: |
+          mkdir -p build/a30s-vulkan-bench
+          glslangValidator -V --target-env vulkan1.1 \
+            -o build/a30s-vulkan-bench/a30s-bench.spv \
+            projects/mobile-vulkan-smoke/a30s/benchmark.comp
+      - name: Cross-compile Android ARM64 executable
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+        run: |
+          cmake -S projects/mobile-vulkan-smoke/a30s \
+            -B build/a30s-vulkan-bench/android-arm64 -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/a30s-vulkan-bench/android-arm64 --parallel 2
+          file build/a30s-vulkan-bench/android-arm64/a30s-vulkan-compute-bench
+      - name: Stage benchmark artifact
+        run: |
+          mkdir -p build/a30s-vulkan-bench/artifact
+          cp build/a30s-vulkan-bench/android-arm64/a30s-vulkan-compute-bench build/a30s-vulkan-bench/artifact/
+          cp build/a30s-vulkan-bench/a30s-bench.spv build/a30s-vulkan-bench/artifact/
+          cp projects/mobile-vulkan-smoke/a30s/benchmark-README.md build/a30s-vulkan-bench/artifact/README.md
+      - name: Upload Android ARM64 benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: a30s-vulkan-compute-bench-arm64
+          path: build/a30s-vulkan-bench/artifact/
+          if-no-files-found: error
+          retention-days: 14
