@@ -76,7 +76,7 @@ Objetivo: caracterizar el A30s como nodo ARM64 secundario y evaluar inferencia c
 
 - [Expediente y estado de evidencia](devices/SAMSUNG-GALAXY-A30S-RESEARCH-2026-12-16.md)
 
-G0 físico completado en `SM-A307FN`: Exynos 7904, Android 11, ARM64, kernel 4.4.177, 3,64 GiB RAM, CPU 6×A53 + 2×A73, Mali-G71 y Vulkan 1.1.131 enumerado mediante `vkjson`; ZRAM configurada a 2 GiB. Siguiente gate: microbenchmark Vulkan compute con dispatch y checksum verificable. No se declara aún ejecución de shader ni inferencia GPU. Mantener Android sin root y no modificar bootloader, recovery, particiones, kernel, ROM ni firmware. El Xiaomi Mi 9T Pro conserva su condición de referencia móvil.
+G0 físico y smoke test Vulkan compute completados en `SM-A307FN`: Exynos 7904, Android 11, ARM64, kernel 4.4.177, 3,64 GiB RAM, CPU 6×A53 + 2×A73, Mali-G71, Vulkan 1.1.131 y ZRAM 2 GiB. El binario ARM64 ejecutado físicamente creó pipeline compute, despachó 256 elementos, verificó checksum `99712` y terminó en `A30S_VULKAN_COMPUTE_SMOKE: PASS`. Evidencia: [informe de ejecución física](devices/SAMSUNG-A30S-VULKAN-COMPUTE-PHYSICAL-2026-12-16.md). Siguiente gate: microbenchmark de latencia/throughput y caracterización térmica/energética. Inferencia LLM GPU y Linux nativo siguen sin demostrar. Mantener Android sin root y no modificar bootloader, recovery, particiones, kernel, ROM ni firmware. El Xiaomi Mi 9T Pro conserva su condición de referencia móvil.
 
 ## Subcampaña — Xiaomi Mi 9T Pro / Linux 7.3
 
