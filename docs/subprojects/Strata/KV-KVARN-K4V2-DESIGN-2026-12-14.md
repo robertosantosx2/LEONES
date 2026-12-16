@@ -315,7 +315,7 @@ The consolidated host contract now enforces:
 
 Validation:
 - PR-head CI for #399 passed GCC, Clang, the upstream Huawei K4V2 golden comparator, V1 regression, and runtime-v11 regression (workflow runs 49740369025, 49740369148, 49740371114).
-- Post-merge KVarN CPU-reference CI is running on merge commit `6a2aa7f` (workflow run 49740548842); its final result must be recorded after completion.
+- Post-merge KVarN CPU-reference CI passed on merge commit `6a2aa7f` (workflow run [49740548842](https://github.com/robertosantosx2/LEONES/actions/runs/49740548842)): GCC build/test, Clang build/test, and the pinned Huawei upstream-golden generation/comparison all completed successfully.
 - The physical SM86 result is the separately recorded #398 evidence. The coordinator changes are host-contract changes and did not trigger another CUDA hardware run.
 
 Scope boundary: this checkpoint is an integrated LEONES reference/host-contract milestone. It does not claim that Strata production CLOCK resolution, QSA page-table mutation, actual refill/attention call sites, CUDA Graph execution, multi-request concurrency, model quality, or performance are integrated or validated.
