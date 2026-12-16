@@ -84,7 +84,7 @@ Do not merge this stack in arbitrary order. Reconcile diffs and base relationshi
 | [#399](https://github.com/robertosantosx2/LEONES/pull/399) | Canonical tile lease lifetime/generation fencing | Merged into KVarN integration branch | Lane A lifecycle contract |
 | [#411](https://github.com/robertosantosx2/LEONES/pull/411) | Integrated coordinator checkpoint | Merged into KVarN integration branch | Lane A checkpoint |
 
-The KVarN work lives on LEONES branch research/strata-kvarn-k4v2-design-2026-12-14. The current-upstream source audit is [KV-KVARN-UPSTREAM-SOURCE-AUDIT-2026-12-16.md](KV-KVARN-UPSTREAM-SOURCE-AUDIT-2026-12-16.md) on that branch. A dedicated fork implementation branch has been created from upstream SHA 51c71e19b53e8628e2c54809a497d2d75525a7c5: research/kvarn-runtime-integration-20261216. PR #411's base is that branch, not LEONES main. Treat it as the integrated research checkpoint, not as production Strata integration or as a main-branch merge.
+The KVarN work lives on LEONES branch research/strata-kvarn-k4v2-design-2026-12-14. The current-upstream source audit is [KV-KVARN-UPSTREAM-SOURCE-AUDIT-2026-12-16.md](https://github.com/robertosantosx2/LEONES/blob/research/strata-kvarn-k4v2-design-2026-12-14/docs/subprojects/Strata/KV-KVARN-UPSTREAM-SOURCE-AUDIT-2026-12-16.md) on that branch. A dedicated fork implementation branch has been created from upstream SHA 51c71e19b53e8628e2c54809a497d2d75525a7c5: research/kvarn-runtime-integration-20261216. PR #411's base is that branch, not LEONES main. Treat it as the integrated research checkpoint, not as production Strata integration or as a main-branch merge.
 
 ## 5. KVarN technical decision and blocking constraints
 
@@ -198,4 +198,6 @@ A blocked or externally pending gate must remain visibly BLOCKED/PENDING; never 
 - 2026-12-16: Created six execution issue threads (#412–#417), recorded current repository main SHAs and established this master plan (PR #418 merged).
 - 2026-12-16: Completed KVarN current-upstream source audit; created fork branch research/kvarn-runtime-integration-20261216 from upstream SHA 51c71e19b53e8628e2c54809a497d2d75525a7c5.
 - 2026-12-16: Corrected PR #9675 classification: it contains adaptive file pin/DMA and mapped-host MoE combine implementation, not just validation. Upstream metadata write attempts are blocked by repository permissions.
-- 2026-12-16: Opened shared evidence protocol PR #419; LEONES CI checks were queued at last inspection.
+- 2026-12-16: Shared evidence/benchmark protocol PR #419 merged after all four LEONES checks passed.
+
+- 2026-12-16: Master-plan progress update PR #420 merged after all four LEONES checks passed; fixed the KVarN source-audit link to its research branch.
