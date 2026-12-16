@@ -252,13 +252,51 @@ static void test_snapshot_blocked_by_any_layer_reader() {
     m.end_maintenance();
 }
 
+template <std::size_t Layers>
+static void test_parameterized_layer_geometry() {
+    SessionLifecycleModelFor<Layers> model;
+    model.append_draft(sequence(0, 256));
+    const auto committed = model.accept_pending(
+        [](std::size_t layer, std::size_t tile, const Tokens& tokens, Record& out) {
+            if (tokens.size() != kGroupTokens) return false;
+            out.assign(kLayerTileBytes,
+                       static_cast<std::uint8_t>((layer * 13 + tile) & 0xff));
+            return true;
+        });
+    CHECK(committed == 2);
+    CHECK(model.complete_tiles() == 2);
+    for (std::size_t layer = 0; layer < Layers; ++layer) {
+        CHECK(model.generation(layer, 0) == 1);
+        CHECK(model.generation(layer, 1) == 1);
+    }
+    CHECK(model.begin_maintenance());
+    const SnapshotT<Layers> snapshot = model.capture();
+    CHECK(snapshot.fp16_tail_by_layer.size() == Layers);
+    CHECK(snapshot.aggregate_records.size() ==
+          2 * kAggregateTileBytesFor<Layers>);
+    model.end_maintenance();
+
+    SessionLifecycleModelFor<Layers> restored;
+    CHECK(restored.begin_maintenance());
+    CHECK(restored.restore(snapshot));
+    CHECK(restored.accepted_tokens() == 256);
+    CHECK(restored.complete_tiles() == 2);
+    for (std::size_t layer = 0; layer < Layers; ++layer)
+        CHECK(restored.generation(layer, 1) == 1);
+    restored.end_maintenance();
+}
+
 int main() {
+    test_parameterized_layer_geometry<1>();
+    test_parameterized_layer_geometry<2>();
+    test_parameterized_layer_geometry<10>();
+    test_parameterized_layer_geometry<12>();
     test_rejected_draft_and_chunk_partitions();
     test_late_layer_failure_is_atomic_and_retryable();
     test_aggregate_layout_and_layer_residency();
     test_snapshot_restore_and_prefix_boundaries();
     test_fp16_incomplete_tail_snapshot();
     test_snapshot_blocked_by_any_layer_reader();
-    std::cout << "KVarN ten-layer session lifecycle: PASS\n";
+    std::cout << "KVarN geometry-parameterized session lifecycle: PASS\n";
     return 0;
 }

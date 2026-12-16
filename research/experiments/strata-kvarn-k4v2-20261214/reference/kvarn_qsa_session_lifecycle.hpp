@@ -15,23 +15,27 @@
 
 namespace leones::kvarn::qsa::session {
 
-inline constexpr std::size_t kLayers = 10;
+inline constexpr std::size_t kDefaultLayers = 10;
+inline constexpr std::size_t kLayers = kDefaultLayers; // compatibility alias for the q4_lite fixture
 inline constexpr std::size_t kGroupTokens = 128;
 inline constexpr std::size_t kPagesPerTile = 32;
 inline constexpr std::size_t kRecordBytesPerHead = 32768;
 inline constexpr std::size_t kKvHeads = 2;
 inline constexpr std::size_t kLayerTileBytes = kRecordBytesPerHead * kKvHeads;
-inline constexpr std::size_t kAggregateTileBytes = kLayers * kLayerTileBytes;
+template <std::size_t Layers>
+inline constexpr std::size_t kAggregateTileBytesFor = Layers * kLayerTileBytes;
+inline constexpr std::size_t kAggregateTileBytes = kAggregateTileBytesFor<kDefaultLayers>;
 inline constexpr std::size_t kFp16BytesPerTokenPerLayer = kKvHeads * 2 * 256 * 2;
 
 using Tokens = std::vector<std::uint64_t>;
 using Record = std::vector<std::uint8_t>;
 
-struct Snapshot {
+template <std::size_t Layers>
+struct SnapshotT {
     std::size_t accepted_tokens = 0;
     std::size_t complete_tiles = 0;
     Tokens tail;
-    std::array<Record, kLayers> fp16_tail_by_layer;
+    std::array<Record, Layers> fp16_tail_by_layer;
     // [tile][layer ascending][KV heads][32 KiB/head record]
     Record aggregate_records;
 };
@@ -43,7 +47,9 @@ using LaneDecoder = std::function<bool(std::size_t layer, const Record&,
 using PrefixDecoder = std::function<bool(std::size_t layer, const Record&,
                                         std::size_t leading_tokens, Record&)>;
 
-class SessionLifecycleModel {
+template <std::size_t Layers>
+class SessionLifecycleModelT {
+    static_assert(Layers > 0, "KVarN QSA geometry must contain at least one layer");
     struct Canonical {
         std::uint64_t generation = 0;
         Record bytes;
@@ -84,11 +90,11 @@ public:
         std::size_t tile() const noexcept { return tile_; }
         std::uint64_t generation() const noexcept { return generation_; }
     private:
-        friend class SessionLifecycleModel;
-        ReadLease(SessionLifecycleModel* owner, std::size_t layer,
+        friend class SessionLifecycleModelT<Layers>;
+        ReadLease(SessionLifecycleModelT<Layers>* owner, std::size_t layer,
                   std::size_t tile, std::uint64_t generation) noexcept
             : owner_(owner), layer_(layer), tile_(tile), generation_(generation) {}
-        SessionLifecycleModel* owner_ = nullptr;
+        SessionLifecycleModelT<Layers>* owner_ = nullptr;
         std::size_t layer_ = 0;
         std::size_t tile_ = 0;
         std::uint64_t generation_ = 0;
@@ -121,15 +127,15 @@ public:
             throw std::overflow_error("tile count overflow");
 
         struct Prepared { std::size_t layer; std::size_t tile; Record bytes; };
-        if (completed > std::numeric_limits<std::size_t>::max() / kLayers)
+        if (completed > std::numeric_limits<std::size_t>::max() / Layers)
             throw std::overflow_error("prepared layer/tile count overflow");
         std::vector<Prepared> prepared;
-        prepared.reserve(completed * kLayers);
+        prepared.reserve(completed * Layers);
         std::size_t offset = 0;
         for (std::size_t t = 0; t < completed; ++t) {
             Tokens tile(candidate.begin() + static_cast<std::ptrdiff_t>(offset),
                          candidate.begin() + static_cast<std::ptrdiff_t>(offset + kGroupTokens));
-            for (std::size_t layer = 0; layer < kLayers; ++layer) {
+            for (std::size_t layer = 0; layer < Layers; ++layer) {
                 Record bytes;
                 if (!encode(layer, complete_tiles_ + t, tile, bytes))
                     throw std::runtime_error("layer encoder failed; session append aborted");
@@ -142,8 +148,8 @@ public:
 
         // Prepare copies of all layer maps before swapping any live state.
         auto next_layers = layers_;
-        std::array<std::uint64_t, kLayers> next_generation{};
-        for (std::size_t layer = 0; layer < kLayers; ++layer) {
+        std::array<std::uint64_t, Layers> next_generation{};
+        for (std::size_t layer = 0; layer < Layers; ++layer) {
             next_generation[layer] = generations_[layer];
         }
         for (const auto& item : prepared) {
@@ -238,20 +244,20 @@ public:
     }
     void end_maintenance() noexcept { maintenance_ = false; }
 
-    Snapshot capture() const {
+    SnapshotT<Layers> capture() const {
         if (!maintenance_) throw std::logic_error("snapshot requires maintenance lease");
         validate_layer_extents();
-        Snapshot out;
+        SnapshotT<Layers> out;
         out.accepted_tokens = accepted_tokens_;
         out.complete_tiles = complete_tiles_;
         out.tail = tail_;
         out.fp16_tail_by_layer = fp16_tail_by_layer_;
         validate_tail_payloads(out.tail, out.fp16_tail_by_layer);
-        if (complete_tiles_ > std::numeric_limits<std::size_t>::max() / kAggregateTileBytes)
+        if (complete_tiles_ > std::numeric_limits<std::size_t>::max() / kAggregateTileBytesFor<Layers>)
             throw std::overflow_error("aggregate snapshot size overflow");
-        out.aggregate_records.reserve(complete_tiles_ * kAggregateTileBytes);
+        out.aggregate_records.reserve(complete_tiles_ * kAggregateTileBytesFor<Layers>);
         for (std::size_t tile = 0; tile < complete_tiles_; ++tile) {
-            for (std::size_t layer = 0; layer < kLayers; ++layer) {
+            for (std::size_t layer = 0; layer < Layers; ++layer) {
                 const auto& record = require_tile(layer, tile).bytes;
                 out.aggregate_records.insert(out.aggregate_records.end(),
                                              record.begin(), record.end());
@@ -260,7 +266,7 @@ public:
         return out;
     }
 
-    bool restore(const Snapshot& snapshot) {
+    bool restore(const SnapshotT<Layers>& snapshot) {
         if (!maintenance_) throw std::logic_error("restore requires maintenance lease");
         if (snapshot.tail.size() >= kGroupTokens ||
             snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kGroupTokens ||
@@ -268,14 +274,14 @@ public:
                 std::numeric_limits<std::size_t>::max() - snapshot.tail.size() ||
             snapshot.accepted_tokens != snapshot.complete_tiles * kGroupTokens + snapshot.tail.size() ||
             !valid_tail_payloads(snapshot.tail, snapshot.fp16_tail_by_layer) ||
-            snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kAggregateTileBytes ||
-            snapshot.aggregate_records.size() != snapshot.complete_tiles * kAggregateTileBytes)
+            snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kAggregateTileBytesFor<Layers> ||
+            snapshot.aggregate_records.size() != snapshot.complete_tiles * kAggregateTileBytesFor<Layers>)
             return false;
 
-        std::array<std::map<std::size_t, Canonical>, kLayers> candidate;
+        std::array<std::map<std::size_t, Canonical>, Layers> candidate;
         std::size_t offset = 0;
         for (std::size_t tile = 0; tile < snapshot.complete_tiles; ++tile) {
-            for (std::size_t layer = 0; layer < kLayers; ++layer) {
+            for (std::size_t layer = 0; layer < Layers; ++layer) {
                 Record record(snapshot.aggregate_records.begin() + static_cast<std::ptrdiff_t>(offset),
                               snapshot.aggregate_records.begin() +
                                   static_cast<std::ptrdiff_t>(offset + kLayerTileBytes));
@@ -294,34 +300,34 @@ public:
         return true;
     }
 
-    bool restore_prefix(const Snapshot& snapshot, std::size_t requested_tokens,
+    bool restore_prefix(const SnapshotT<Layers>& snapshot, std::size_t requested_tokens,
                         const PrefixDecoder& decode) {
         if (!maintenance_) throw std::logic_error("prefix restore requires maintenance lease");
         if (requested_tokens > snapshot.accepted_tokens) return false;
         if (snapshot.tail.size() >= kGroupTokens ||
             snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kGroupTokens ||
-            snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kAggregateTileBytes ||
+            snapshot.complete_tiles > std::numeric_limits<std::size_t>::max() / kAggregateTileBytesFor<Layers> ||
             snapshot.complete_tiles * kGroupTokens >
                 std::numeric_limits<std::size_t>::max() - snapshot.tail.size() ||
             snapshot.accepted_tokens != snapshot.complete_tiles * kGroupTokens + snapshot.tail.size() ||
             !valid_tail_payloads(snapshot.tail, snapshot.fp16_tail_by_layer) ||
-            snapshot.aggregate_records.size() != snapshot.complete_tiles * kAggregateTileBytes)
+            snapshot.aggregate_records.size() != snapshot.complete_tiles * kAggregateTileBytesFor<Layers>)
             return false;
 
-        Snapshot prefix;
+        SnapshotT<Layers> prefix;
         prefix.accepted_tokens = requested_tokens;
         prefix.complete_tiles = requested_tokens / kGroupTokens;
         const std::size_t tail_count = requested_tokens % kGroupTokens;
         prefix.aggregate_records.assign(
             snapshot.aggregate_records.begin(),
             snapshot.aggregate_records.begin() +
-                static_cast<std::ptrdiff_t>(prefix.complete_tiles * kAggregateTileBytes));
+                static_cast<std::ptrdiff_t>(prefix.complete_tiles * kAggregateTileBytesFor<Layers>));
         if (tail_count != 0) {
             if (prefix.complete_tiles == snapshot.complete_tiles) {
                 if (tail_count > snapshot.tail.size()) return false;
                 prefix.tail.assign(snapshot.tail.begin(),
                                    snapshot.tail.begin() + static_cast<std::ptrdiff_t>(tail_count));
-                for (std::size_t layer = 0; layer < kLayers; ++layer) {
+                for (std::size_t layer = 0; layer < Layers; ++layer) {
                     const std::size_t bytes = tail_count * kFp16BytesPerTokenPerLayer;
                     prefix.fp16_tail_by_layer[layer].assign(
                         snapshot.fp16_tail_by_layer[layer].begin(),
@@ -331,8 +337,8 @@ public:
             } else {
                 if (!decode) return false;
                 const std::size_t boundary = prefix.complete_tiles;
-                for (std::size_t layer = 0; layer < kLayers; ++layer) {
-                    const std::size_t offset = boundary * kAggregateTileBytes +
+                for (std::size_t layer = 0; layer < Layers; ++layer) {
+                    const std::size_t offset = boundary * kAggregateTileBytesFor<Layers> +
                                                layer * kLayerTileBytes;
                     Record record(snapshot.aggregate_records.begin() + static_cast<std::ptrdiff_t>(offset),
                                   snapshot.aggregate_records.begin() +
@@ -370,7 +376,7 @@ public:
 
 private:
     static bool valid_tail_payloads(
-        const Tokens& tail, const std::array<Record, kLayers>& payloads) {
+        const Tokens& tail, const std::array<Record, Layers>& payloads) {
         if (tail.empty()) {
             for (const auto& payload : payloads) if (!payload.empty()) return false;
             return true;
@@ -382,13 +388,13 @@ private:
         return true;
     }
     static void validate_tail_payloads(
-        const Tokens& tail, const std::array<Record, kLayers>& payloads) {
+        const Tokens& tail, const std::array<Record, Layers>& payloads) {
         if (!valid_tail_payloads(tail, payloads))
             throw std::logic_error("snapshot rejected: per-layer FP16 tail payload mismatch");
     }
 
     static void check_layer(std::size_t layer) {
-        if (layer >= kLayers) throw std::out_of_range("QSA layer outside target geometry");
+        if (layer >= Layers) throw std::out_of_range("QSA layer outside target geometry");
     }
     static void check_page(std::size_t page) {
         if (page >= kPagesPerTile) throw std::out_of_range("QSA page outside KVarN tile");
@@ -401,7 +407,7 @@ private:
         return it->second;
     }
     void validate_layer_extents() const {
-        for (std::size_t layer = 0; layer < kLayers; ++layer) {
+        for (std::size_t layer = 0; layer < Layers; ++layer) {
             if (layers_[layer].size() != complete_tiles_)
                 throw std::logic_error("snapshot rejected: layer tile count mismatch");
             for (std::size_t tile = 0; tile < complete_tiles_; ++tile)
@@ -412,16 +418,23 @@ private:
         if (active_readers_ != 0) --active_readers_;
     }
 
-    std::array<std::map<std::size_t, Canonical>, kLayers> layers_;
-    std::array<std::map<std::pair<std::size_t, std::size_t>, Resident>, kLayers> resident_;
-    std::array<std::uint64_t, kLayers> generations_{};
+    std::array<std::map<std::size_t, Canonical>, Layers> layers_;
+    std::array<std::map<std::pair<std::size_t, std::size_t>, Resident>, Layers> resident_;
+    std::array<std::uint64_t, Layers> generations_{};
     Tokens pending_;
     Tokens tail_;
-    std::array<Record, kLayers> fp16_tail_by_layer_;
+    std::array<Record, Layers> fp16_tail_by_layer_;
     std::size_t accepted_tokens_ = 0;
     std::size_t complete_tiles_ = 0;
     std::size_t active_readers_ = 0;
     bool maintenance_ = false;
 };
+
+
+template <std::size_t Layers>
+using SessionLifecycleModelFor = SessionLifecycleModelT<Layers>;
+
+using Snapshot = SnapshotT<kDefaultLayers>;
+using SessionLifecycleModel = SessionLifecycleModelT<kDefaultLayers>;
 
 } // namespace leones::kvarn::qsa::session
