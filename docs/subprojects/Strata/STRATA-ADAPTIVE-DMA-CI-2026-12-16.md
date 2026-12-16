@@ -18,3 +18,6 @@ Related:
 
 
 The hosted gate uses an ubuntu-24.04 runner with Docker and runs the CUDA toolkit container explicitly. It is compile/configuration-only and must not be reported as a GPU runtime pass.
+
+
+PR #431 triggers the post-merge CUDA 13.0 / SM86 compile gate against the pinned Strata fork PR #12 head.
