@@ -93,7 +93,7 @@ La rama Raphael localizada parte de Linux v7.3.0, pero la base objetivo es ahora
 - [Preflight MSI de solo lectura](../../../research/mobile-llms-arm/raphael-linux-7.3-msi-handoff-2026-12-16.md)
 - [Cross-build ARM64 y rebase estable](https://github.com/robertosantosx2/LEONES/pull/392)
 
-No aceptar v7.3.0 como base de mantenimiento final ni declarar compatibilidad mientras el rebase y los gates de compilación/DT no terminen.
+La base de mantenimiento v7.3.9 ya supera los gates de rebase, configuración y Device Tree en GitHub. No declarar COMPATIBLE/BOOT_VERIFIED/ACCEPTED hasta completar la inspección de boot chain, arranque controlado autorizado y pruebas físicas por subsistema.
 
 
 ### FastRPC / SLPI — alcance de la primera base estable
