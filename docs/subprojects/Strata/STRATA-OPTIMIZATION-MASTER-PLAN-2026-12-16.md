@@ -84,7 +84,7 @@ Do not merge this stack in arbitrary order. Reconcile diffs and base relationshi
 | [#399](https://github.com/robertosantosx2/LEONES/pull/399) | Canonical tile lease lifetime/generation fencing | Merged into KVarN integration branch | Lane A lifecycle contract |
 | [#411](https://github.com/robertosantosx2/LEONES/pull/411) | Integrated coordinator checkpoint | Merged into KVarN integration branch | Lane A checkpoint |
 
-The KVarN work lives on LEONES branch research/strata-kvarn-k4v2-design-2026-12-14. PR #411's base is that branch, not LEONES main. Treat it as the integrated research checkpoint, not as production Strata integration or as a main-branch merge.
+The KVarN work lives on LEONES branch research/strata-kvarn-k4v2-design-2026-12-14. The current-upstream source audit is [KV-KVARN-UPSTREAM-SOURCE-AUDIT-2026-12-16.md](KV-KVARN-UPSTREAM-SOURCE-AUDIT-2026-12-16.md) on that branch. A dedicated fork implementation branch has been created from upstream SHA 51c71e19b53e8628e2c54809a497d2d75525a7c5: research/kvarn-runtime-integration-20261216. PR #411's base is that branch, not LEONES main. Treat it as the integrated research checkpoint, not as production Strata integration or as a main-branch merge.
 
 ## 5. KVarN technical decision and blocking constraints
 
@@ -94,7 +94,7 @@ The first production correctness path is: encode canonical KVarN tiles, reconstr
 
 Critical granularity mismatch: KVarN owns 128-token tiles; QSA residency pages are 4 tokens. One tile therefore maps to 32 QSA pages. A QSA page is not an independently quantized KVarN record. Canonical packed tile lifetime, lane mapping, sink/tail, append/update, eviction/refill, snapshots, MTP/DFlash, graph capture and cancellation must all be proven.
 
-The design currently records exact CPU golden parity, CUDA SM86 end-to-end byte parity for fixed D=256/G=128, and a native pinned runtime smoke PASS. It explicitly does not record Strata runtime integration, model quality or performance improvement.
+The design currently records exact CPU golden parity, CUDA SM86 end-to-end byte parity for fixed D=256/G=128, and a native pinned runtime smoke PASS. The 2026-12-16 source audit confirms that upstream QSA page_size is 4, kv_stream_resolve only handles FP16/INT8/Q4_0/K8V4 byte runs, ConversationKv stores identity-layout K/V buffers, and speculative verification commits accepted prefixes after appending the full window. It explicitly does not record Strata runtime integration, model quality or performance improvement.
 
 Reference: huawei-csl/KVarN commit 9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428 (recorded in the design dated 2026-12-14). Re-pin and verify the source revision before implementation.
 
@@ -142,10 +142,12 @@ A blocked or externally pending gate must remain visibly BLOCKED/PENDING; never 
 
 ## 9. Execution sequence
 
-### Phase 0 — Control plane (started)
-- Create this master plan and six linked issue threads.
-- Record repository SHAs and existing PR graph.
-- Establish issue/PR update discipline.
+### Phase 0 — Control plane (completed)
+- Master plan PR #418 merged into LEONES main.
+- Six linked issue threads #412–#417 created and populated with current findings.
+- Repository SHAs and existing PR graph recorded.
+- Shared evidence/benchmark protocol drafted in PR #419 (checks pending).
+- KVarN current-upstream source audit committed to the KVarN integration branch; dedicated fork implementation branch created from current upstream SHA.
 
 ### Phase 1 — Parallel source and contract refresh
 - A: refresh KVarN/QSA integration audit against current Strata main.
@@ -184,13 +186,16 @@ A blocked or externally pending gate must remain visibly BLOCKED/PENDING; never 
 
 ## 10. Immediate next actions
 
-1. Re-audit current Strata main before touching code; the upstream main SHA is newer than the bases in earlier research.
-2. Start Lane A with a source map of QSA allocator/page-table/eviction/refill/graph-capture/snapshot entry points.
-3. In parallel, inspect all fork PR #9–#12 patches and test workflows; do not rebase or merge until the dependency graph is explicit.
-4. Fetch CI/review threads for upstream #9675/#9680/#9677 and #7448/#7449/#7552/#9415/#9035.
-5. Reconcile #316/#317/#402 with the workstream issues; retain research-only status until their claims are current.
-6. Publish the shared evidence schema in Lane F.
+1. Resolve the KVarN transactional tile staging/accepted-prefix design before changing runtime code; the source audit is complete but implementation is not.
+2. Reconcile Adaptive DMA #9–#12 against upstream PR #9675, including the #9675 scope overlap with mapped-host MoE combine; no Actions runs are recorded for the fork stack.
+3. Use the existing WYN and Oracle evidence to update their PR bodies/review states when upstream write access is available; no review submissions/threads or CI check-runs were found in this audit.
+4. Keep #7448/#7552/#7449 Draft until current-head CI and runtime gates are satisfied.
+5. Compare #9035/#402 policy boundaries against KVarN and produce deterministic policy tests before any scheduler implementation.
+6. Merge the shared evidence protocol PR #419 only after its LEONES checks pass, then apply its manifest to all six lanes.
 
 ## 11. Change log
 
-- 2026-12-16: Created six execution issue threads (#412–#417), recorded current repository main SHAs, corrected PR #9675 classification as the PR9539 validation line, and established this master plan.
+- 2026-12-16: Created six execution issue threads (#412–#417), recorded current repository main SHAs and established this master plan (PR #418 merged).
+- 2026-12-16: Completed KVarN current-upstream source audit; created fork branch research/kvarn-runtime-integration-20261216 from upstream SHA 51c71e19b53e8628e2c54809a497d2d75525a7c5.
+- 2026-12-16: Corrected PR #9675 classification: it contains adaptive file pin/DMA and mapped-host MoE combine implementation, not just validation. Upstream metadata write attempts are blocked by repository permissions.
+- 2026-12-16: Opened shared evidence protocol PR #419; LEONES CI checks were queued at last inspection.
