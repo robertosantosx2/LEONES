@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
+#include <tuple>
 #include <vector>
 
 using namespace leones::kvarn::qsa::session;
