@@ -1,0 +1,77 @@
+name: Strata fork Adaptive DMA compile check
+
+on:
+  push:
+    branches:
+      - research/strata-kvarn-k4v2-design-2026-12-14
+    paths:
+      - .github/workflows/strata-adaptive-dma-check.yml
+      - docs/subprojects/Strata/KV-KVARN-UPSTREAM-SOURCE-AUDIT-2026-12-16.md
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/**
+  pull_request:
+    paths:
+      - .github/workflows/strata-adaptive-dma-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cuda-compile:
+    name: Adaptive DMA CUDA 13.0 sm_86 compile gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container: nvidia/cuda:13.0.2-devel-ubuntu24.04
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build
+          nvcc --version | tail -2
+      - name: Checkout LEONES control plane
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout Strata Adaptive DMA branch (PR #12 head)
+        uses: actions/checkout@v4
+        with:
+          repository: robertosantosx2/Strata
+          ref: research/adaptive-gguf-mmap-impl-20261214
+          path: Strata
+          persist-credentials: false
+      - name: Reject unsupported CPU-only configuration
+        shell: bash
+        run: |
+          if cmake -S Strata/engine -B build-invalid-cpu -DSTRATA_PR9539_CUDA_FILE_PIN=ON >cpu-config.log 2>&1; then
+            cat cpu-config.log
+            echo "CPU-only configuration unexpectedly accepted adaptive CUDA file pinning"
+            exit 1
+          fi
+          grep -F "requires the NVIDIA CUDA backend" cpu-config.log
+      - name: Reject separate SYCL backend
+        shell: bash
+        run: |
+          if cmake -S Strata/engine -B build-invalid-sycl -DSTRATA_ENABLE_SYCL=ON -DSTRATA_PR9539_CUDA_FILE_PIN=ON >sycl-config.log 2>&1; then
+            cat sycl-config.log
+            echo "SYCL configuration unexpectedly accepted adaptive CUDA file pinning"
+            exit 1
+          fi
+          grep -F "not supported by the separate SYCL backend" sycl-config.log
+      - name: Reject HIP backend combination
+        shell: bash
+        run: |
+          if cmake -S Strata/engine -B build-invalid-hip -DSTRATA_ENABLE_CUDA=ON -DSTRATA_ENABLE_HIP=ON -DSTRATA_PR9539_CUDA_FILE_PIN=ON >hip-config.log 2>&1; then
+            cat hip-config.log
+            echo "HIP configuration unexpectedly accepted adaptive CUDA file pinning"
+            exit 1
+          fi
+          grep -F "requires the NVIDIA CUDA backend" hip-config.log
+      - name: Configure adaptive DMA (CUDA 13.0, sm_86)
+        run: |
+          cmake -S Strata/engine --preset cuda-compile -B build             -DCMAKE_CUDA_ARCHITECTURES=86-real             -DSTRATA_BUILD_TESTS=ON             -DSTRATA_PR9539_CUDA_FILE_PIN=ON             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON 2>&1 | tee configure.log
+          grep -F "Strata: PR9539 adaptive CUDA file pinning enabled" configure.log
+          grep -F "STRATA_PR9539_CUDA_FILE_PIN=1" build/compile_commands.json
+      - name: Compile engine and segmented DMA parity test
+        run: cmake --build build --target strata dma_batch_parity --parallel 2
+      - name: Validation boundary
+        run: echo "PASS: configuration rejection gates and CUDA sm_86 compile; no GPU runtime result is claimed."
