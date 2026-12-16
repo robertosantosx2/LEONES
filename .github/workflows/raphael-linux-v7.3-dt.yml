@@ -1,0 +1,263 @@
+name: Raphael Linux v7.3.9 Device Tree validation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/raphael-linux-v7.3-dt.yml"
+      - "scripts/apply-raphael-stable-dt-fixes.py"
+      - "scripts/apply-raphael-stable-dt-fixes.py"
+      - "research/mobile-llms-arm/raphael-linux-7.3-*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raphael-linux-v7.3-dt-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dt-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout pinned Raphael kernel source
+        uses: actions/checkout@v4
+        with:
+          repository: GengWei1997/linux
+          ref: 8611da353242a435dacb39444c8d5912eac1d27b
+          path: kernel
+          fetch-depth: 100
+
+      - name: Verify original source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git -C kernel rev-parse HEAD)"
+          expected="8611da353242a435dacb39444c8d5912eac1d27b"
+          test "$actual" = "$expected"
+          printf 'RAPHAEL_SOURCE_SHA=%s\n' "$actual" | tee kernel-source.txt
+
+      - name: Rebase Raphael patch stack onto stable v7.3.9
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="c03c1a14507dfaf8b856c2608f9ac216021fc222"
+          source_head="8611da353242a435dacb39444c8d5912eac1d27b"
+          stable="d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5"
+          git -C kernel config user.name "LEONES CI"
+          git -C kernel config user.email "leones-ci@users.noreply.github.com"
+          git -C kernel checkout -B raphael-v7.3.0 "$source_head"
+          git -C kernel cat-file -e "$base^{commit}"
+          git -C kernel fetch --depth=1 "https://github.com/gregkh/linux.git" refs/tags/v7.3.9:refs/tags/v7.3.9
+          resolved_stable="$(git -C kernel rev-parse 'v7.3.9^{commit}')"
+          test "$resolved_stable" = "$stable"
+          cat > "$RUNNER_TEMP/raphael-sequence-editor.sh" <<'EOF'
+          #!/bin/sh
+          set -eu
+          sed -i \
+            -e 's/^pick 31ca223/drop 31ca223/' \
+            -e 's/^pick 440c036/drop 440c036/' "$1"
+          grep -q '^drop 31ca223' "$1"
+          grep -q '^drop 440c036' "$1"
+          EOF
+          chmod +x "$RUNNER_TEMP/raphael-sequence-editor.sh"
+          set +e
+          GIT_SEQUENCE_EDITOR="$RUNNER_TEMP/raphael-sequence-editor.sh" \
+            git -C kernel rebase -i --onto "$stable" "$base" raphael-v7.3.0
+          rebase_rc=$?
+          set -e
+          if [ "$rebase_rc" -ne 0 ]; then
+            current="$(git -C kernel rev-parse REBASE_HEAD)"
+            conflicts="$(git -C kernel diff --name-only --diff-filter=U)"
+            if [ "$current" != "40c9b32b9cce96b8e0fe609c5ccfe17d3435aed1" ] || \
+               [ "$conflicts" != "arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts" ]; then
+              echo "Unexpected stable rebase conflict at $current"
+              git -C kernel status --short
+              printf '%s\n' "$conflicts"
+              exit 1
+            fi
+            git -C kernel checkout --ours -- arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path("kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts")
+          s = p.read_text()
+          marker = "Bring-up scope: the modem / ADSP / CDSP / SLPI firmware loaders are not"
+          idx = s.index(marker)
+          start = s.rfind("/*", 0, idx)
+          adsp = s.index("&remoteproc_adsp {", idx)
+          end = s.index("};", adsp) + 2
+          replacement = """/*
+           * The ADSP runs the audio DSP firmware and is the master of the SLIMbus
+           * instance the WCD9340 codec hangs off, so it has to be up for anything on
+           * the sound card to work.
+           *
+           * The image is the split PIL firmware from the phone's modem partition
+           * (adsp.mdt + adsp.bXX) squashed into a single .mbn with pil-squasher;
+           * adspr.jsn and adspua.jsn are the audio calibration files the ADSP asks
+           * for at runtime.
+           */
+          &remoteproc_adsp {
+          \tfirmware-name = "qcom/sm8150/Xiaomi/raphael/adsp.mbn";
+          \tstatus = "okay";
+          };"""
+          s = s[:start] + replacement + s[end:]
+          slpi = s.index("&remoteproc_slpi {")
+          slpi_end = s.index("};", slpi) + 2
+          slpi_block = s[slpi:slpi_end]
+          assert 'status = "disabled";' in slpi_block
+          assert 'status = "okay";' not in slpi_block
+          deferred = """/*
+           * Deferred on the stable v7.3.9 baseline until the Sensors PD FastRPC
+           * remote-heap ownership path is ported without changing ADSP Audio PD.
+           */
+          """
+          s = s[:slpi] + deferred + s[slpi:]
+          p.write_text(s)
+          dtsi = Path("kernel/arch/arm64/boot/dts/qcom/sm8150.dtsi").read_text()
+          assert "fastrpc_mem:" not in dtsi
+          assert "memory-region = <&fastrpc_mem>" not in dtsi
+          PY
+            git -C kernel add arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
+            set +e
+            GIT_EDITOR=true git -C kernel rebase --continue
+            continue_rc=$?
+            set -e
+            if [ "$continue_rc" -ne 0 ]; then
+              echo "Unexpected conflict after the reviewed ADSP/SLPI DTS resolution"
+              git -C kernel status --short
+              exit 1
+            fi
+          fi
+          {
+            echo "UPSTREAM_STABLE_TAG=v7.3.9"
+            echo "UPSTREAM_STABLE_SHA=$resolved_stable"
+            echo "RAPHAEL_PATCH_BASE=$base"
+            echo "RAPHAEL_SOURCE_SHA=$source_head"
+            echo "DROPPED_COMMITS=31ca22377e36a2924f3582d265434c18bb6ac734,440c0363cb92e1f3b443f2cd629fab06078836e8"
+            echo "DROPPED_REASON=SLPI Sensors PD FastRPC conflicts with stable ADSP Audio PD heap ownership; SLPI remains disabled"
+            echo "MANUAL_DTS_RESOLUTION=40c9 ADSP enabled; SLPI disabled; fastrpc_mem omitted"
+            echo "RAPHAEL_REBASED_SHA=$(git -C kernel rev-parse HEAD)"
+            echo "REBASED_COMMITS=$(git -C kernel rev-list --count "$stable"..HEAD)"
+          } | tee kernel-integrated.txt
+          test -z "$(git -C kernel status --porcelain)"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts").read_text()
+          def node(name):
+              start = p.index(f"&{name} {{")
+              end = p.index("};", start)
+              return p[start:end]
+          assert 'status = "okay";' in node("remoteproc_adsp")
+          assert 'status = "disabled";' in node("remoteproc_slpi")
+          dtsi = Path("kernel/arch/arm64/boot/dts/qcom/sm8150.dtsi").read_text()
+          assert "fastrpc_mem:" not in dtsi
+          PY
+
+      - name: Checkout LEONES integration patches
+        uses: actions/checkout@v4
+        with:
+          repository: robertosantosx2/LEONES
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: leones
+          fetch-depth: 1
+
+      - name: Apply reviewed Raphael DT and binding corrections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 leones/scripts/apply-raphael-stable-dt-fixes.py kernel
+          git -C kernel diff --check
+          git -C kernel diff --binary > kernel-dtb-fixes.patch
+          echo "LEONES_PATCHES_SHA=$(git -C leones rev-parse HEAD)" >> kernel-integrated.txt
+          patch_sha="$(sha256sum kernel-dtb-fixes.patch | awk '{print $1}')"
+          echo "RAPHAEL_DTB_FIXES_PATCH_SHA=$patch_sha" >> kernel-integrated.txt
+
+      - name: Install Device Tree build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison flex libssl-dev libelf-dev libncurses-dev \
+            device-tree-compiler python3-dev python3-venv python3-yaml
+
+      - name: Install dtschema validation environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/dtschema-venv"
+          "$RUNNER_TEMP/dtschema-venv/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/dtschema-venv/bin/python" -m pip install dtschema
+          echo "$RUNNER_TEMP/dtschema-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/dtschema-venv/bin/python" -m pip freeze | tee dtschema-packages.txt
+          "$RUNNER_TEMP/dtschema-venv/bin/dt-validate" --version || true
+
+      - name: Generate ARM64 defconfig
+        run: make -C kernel ARCH=arm64 defconfig
+
+      - name: Compile the Raphael DTB
+        run: |
+          make -C kernel ARCH=arm64 -j2 \
+            qcom/sm8150-xiaomi-raphael.dtb
+
+      - name: Validate relevant binding schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C kernel ARCH=arm64 dt_binding_check \
+            DT_SCHEMA_FILES="Documentation/devicetree/bindings/arm/qcom.yaml:Documentation/devicetree/bindings/soc/qcom/qcom,smp2p.yaml:Documentation/devicetree/bindings/pinctrl/qcom,sm8150-pinctrl.yaml:Documentation/devicetree/bindings/input/touchscreen/goodix,gt9886.yaml:Documentation/devicetree/bindings/input/qcom,pm8150b-haptics.yaml:Documentation/devicetree/bindings/display/panel/samsung,ea8076.yaml:Documentation/devicetree/bindings/power/supply/battery.yaml:Documentation/devicetree/bindings/power/supply/qcom,pm8150b-charger.yaml:Documentation/devicetree/bindings/power/supply/qcom,smb1390.yaml:Documentation/devicetree/bindings/regulator/fixed-regulator.yaml:Documentation/devicetree/bindings/regulator/qcom,rpmh-regulator.yaml:Documentation/devicetree/bindings/ufs/qcom,ufs-common.yaml:Documentation/devicetree/bindings/sound/qcom,wcd934x.yaml:Documentation/devicetree/bindings/sound/nxp,tfa9874.yaml"
+
+      - name: Run dt-validate and collect diagnostics
+        shell: bash
+        continue-on-error: true
+        run: |
+          dt-validate -c \
+            -s kernel/Documentation/devicetree/bindings/processed-schema.json \
+            --json-output dt-validation.json \
+            kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb
+
+      - name: Enforce DTB schema diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          diagnostics = json.loads(Path("dt-validation.json").read_text())
+          errors = [d for d in diagnostics if d.get("level") == "error"]
+          warnings = [d for d in diagnostics if d.get("level") == "warning"]
+          print(f"DTB_SCHEMA_ERRORS={len(errors)}")
+          print(f"DTB_SCHEMA_WARNINGS={len(warnings)}")
+          for d in errors:
+              print(f"DTB_ERROR {d.get('file')} {d.get('node')} {d.get('property_path')}: {d.get('message')}")
+          if errors:
+              raise SystemExit(1)
+          PY
+
+      - name: Upload validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3.9-dt-validation
+          if-no-files-found: warn
+          path: |
+            kernel-source.txt
+            kernel-integrated.txt
+            kernel-dtb-fixes.patch
+            dtschema-packages.txt
+            dt-validation.json
+            kernel/.config
+            kernel/Documentation/devicetree/bindings/processed-schema.json
+            kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb
+            kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
+            kernel/arch/arm64/boot/dts/qcom/sm8150.dtsi
+            kernel/arch/arm64/boot/dts/qcom/pm8150b.dtsi
+            kernel/Documentation/devicetree/bindings/input/qcom,pm8150b-haptics.yaml
+            kernel/Documentation/devicetree/bindings/mfd/qcom,spmi-pmic.yaml
+            kernel/Documentation/devicetree/bindings/mfd/qcom,spmi-pmic.yaml
+            kernel/Documentation/devicetree/bindings/input/touchscreen/goodix,gt9886.yaml
+            kernel/Documentation/devicetree/bindings/power/supply/battery.yaml
+            kernel/Documentation/devicetree/bindings/power/supply/qcom,pm8150b-charger.yaml
+            kernel/Documentation/devicetree/bindings/pinctrl/qcom,sm8150-pinctrl.yaml
+            kernel/Documentation/devicetree/bindings/soc/qcom/qcom,smp2p.yaml
+            kernel/Documentation/devicetree/bindings/sound/qcom,wcd934x.yaml
+            kernel/Documentation/devicetree/bindings/regulator/fixed-regulator.yaml
