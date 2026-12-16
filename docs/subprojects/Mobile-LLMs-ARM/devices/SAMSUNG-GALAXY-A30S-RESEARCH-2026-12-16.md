@@ -1,8 +1,8 @@
 # Samsung Galaxy A30s — expediente de investigación móvil (2026-12-16)
 
 **Proyecto padre:** [Mobile-LLMs-ARM](../README.md)  
-**Estado:** G0 de identificación física completado mediante ADB; G1-G6 pendientes.  
-**Clasificación de evidencia:** identidad y propiedades básicas `device_observed`; inferencia, rendimiento, aceleración y Linux nativo aún no demostrados.
+**Estado:** G0 de identificación física y smoke test Vulkan compute completados; G1-G6 continúan parcialmente pendientes.  
+**Clasificación de evidencia:** inventario `device_observed`; ejecución Vulkan compute básica `compute_execution_reproduced`; inferencia LLM, rendimiento y Linux nativo aún no demostrados.
 
 ## 1. Objetivo y alcance
 
@@ -12,7 +12,7 @@ Evaluar el Samsung Galaxy A30s como plataforma secundaria de experimentación pa
 - Debian ARM64 en espacio de usuario mediante PRoot, sin sustituir el kernel Android.
 - Inferencia CPU con llama.cpp y modelos GGUF pequeños/cuanti­zados.
 - Caracterización de memoria, almacenamiento, temperatura, consumo y throttling.
-- Investigación posterior de GPU Mali/Vulkan y, separadamente, viabilidad de Linux nativo.
+- GPU Mali/Vulkan: smoke test compute físico completado; microbenchmark e inferencia backend Vulkan pendientes. Viabilidad de Linux nativo se evalúa por separado.
 - Posible nodo edge de REDIL, únicamente si las pruebas de red, estabilidad y seguridad lo justifican.
 
 El A30s se considera un candidato adicional; **no sustituye** al Xiaomi Mi 9T Pro, que sigue siendo la plataforma móvil de referencia de LEONES.
@@ -86,12 +86,12 @@ No se publican estimaciones de tokens/s ni garantías de que un modelo quepa. La
 
 ## 5. Protocolo de validación LEONES
 
-1. **G0 — Identidad:** completado para modelo, SoC, ABI, Android/API, parche, kernel, RAM reportada, GPU/OpenGL ES y almacenamiento visible. Pendiente completar topología CPU y características de memoria/energía.
+1. **G0 — Identidad:** completado para modelo, SoC, ABI, Android/API, parche, kernel, RAM, topología CPU, ZRAM, GPU/Vulkan y almacenamiento visible.
 2. **G1 — Entorno:** Termux y Debian PRoot; registrar versiones, arquitectura y límites de permisos.
 3. **G2 — Runtime:** compilar/instalar llama.cpp ARM64; registrar commit, flags y backend.
 4. **G3 — Smoke test:** modelo pequeño, contexto limitado, prompt fijo y generación reproducible.
 5. **G4 — Medición:** TTFT, prefill, decode, RAM pico, temperatura, duración, throttling, consumo si existe fuente fiable y estabilidad.
-6. **G5 — Aceleración:** investigar Vulkan/Mali sólo tras identificar driver, API y soporte real; separar compilación de ejecución.
+6. **G5 — Aceleración:** smoke test Vulkan compute físico PASS; siguiente paso microbenchmark de latencia/throughput. Después, evaluar un backend LLM Vulkan y compararlo con CPU.
 7. **G6 — Linux nativo:** estudio de portabilidad separado; no flashear como parte de esta campaña inicial.
 
 Cada ejecución debe registrar dispositivo/código de modelo, sistema, runtime y commit, modelo/hash/cuanti­zación, contexto, hilos, comando, duración, logs y condiciones térmicas. Una ejecución exploratoria no se etiquetará como benchmark sostenido NEPENTHES.
@@ -125,8 +125,8 @@ Cada ejecución debe registrar dispositivo/código de modelo, sistema, runtime y
 
 ## 9. Estado y siguiente gate
 
-**Estado actual:** G0 completado mediante ADB en `SM-A307FN`; evidencia observada incorporada en este expediente.  
-**Siguiente gate:** completar la caracterización de CPU (topología), zRAM/swap, Vulkan y thermal zones antes de instalar runtimes.  
-**No demostrado:** Debian/PRoot instalado, inferencia LLM, rendimiento, eficiencia energética, backend Vulkan/Mali funcional y Linux nativo.
+**Estado actual:** G0 completado mediante ADB en `SM-A307FN`; topología CPU, zRAM/swap y Vulkan inventariados. El smoke test físico de compute Vulkan también ha terminado en PASS: pipeline creado, dispatch de 256 elementos, readback correcto y checksum `99712`. Evidencia: [SAMSUNG-A30S-VULKAN-COMPUTE-PHYSICAL-2026-12-16.md](SAMSUNG-A30S-VULKAN-COMPUTE-PHYSICAL-2026-12-16.md).  
+**Siguiente gate:** microbenchmark Vulkan de latencia/throughput y caracterización térmica/energética; después, runtime LLM CPU y evaluación separada de backend Vulkan.  
+**No demostrado:** Debian/PRoot instalado, inferencia LLM, rendimiento sostenido, eficiencia energética, utilidad de Vulkan para inferencia y Linux nativo.
 
 La campaña sólo avanzará de `pending_review` a `reproduced` o `measured` con evidencias identificables del dispositivo y artefactos reproducibles.
