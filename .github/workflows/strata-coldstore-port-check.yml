@@ -1,0 +1,47 @@
+name: Strata fork current-main ColdStore port check
+
+on:
+  push:
+    branches:
+      - research/strata-kvarn-k4v2-design-2026-12-14
+    paths:
+      - .github/workflows/strata-coldstore-port-check.yml
+      - docs/subprojects/Strata/KV-KVARN-UPSTREAM-SOURCE-AUDIT-2026-12-16.md
+      - research/experiments/strata-kvarn-k4v2-20261214/reference/**
+  pull_request:
+    paths:
+      - .github/workflows/strata-coldstore-port-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-coldstore:
+    name: CPU build and native ColdStore regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout LEONES control plane
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout Strata fork implementation branch
+        uses: actions/checkout@v4
+        with:
+          repository: robertosantosx2/Strata
+          ref: research/coldstore-native-offset-safety-20261216
+          path: Strata
+          persist-credentials: false
+      - name: Install CPU build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build zstd libzstd-dev
+      - name: Configure Strata CPU check preset
+        run: cmake -S Strata/engine --preset cpu-check
+      - name: Build Strata and focused regressions
+        run: |
+          cmake --build Strata/engine/build/cpu-check --target strata ink_cold_store_native_file_test strata_native_artifact_coldstore_test --parallel 2
+      - name: Run native ColdStore regressions
+        run: |
+          ctest --test-dir Strata/engine/build/cpu-check -R '^(ink_cold_store_native_file_test|strata_native_artifact_coldstore_test)$' --output-on-failure
