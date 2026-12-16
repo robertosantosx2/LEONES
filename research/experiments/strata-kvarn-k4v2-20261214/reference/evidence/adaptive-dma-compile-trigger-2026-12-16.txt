@@ -1,0 +1,1 @@
+Trigger the Adaptive DMA CUDA 13.0 / SM86 compile gate from the KVarN control branch. The workflow checks out Strata fork PR #12 head research/adaptive-gguf-mmap-impl-20261214. This is a compile/configuration gate only; no GPU runtime or performance result is claimed.
