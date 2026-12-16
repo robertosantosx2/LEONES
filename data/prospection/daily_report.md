@@ -1,9 +1,9 @@
 # Daily Atlas Prospection
 
-Generated: 2026-12-15T23:57:57.616143+00:00
+Generated: 2026-12-16T00:20:18.510748+00:00
 Input: `data/prospection/classified_discoveries.ndjson`
 Discoveries: **257**
-Without declared license: **154**
+Without declared license: **152**
 
 ## By type
 - model: 40

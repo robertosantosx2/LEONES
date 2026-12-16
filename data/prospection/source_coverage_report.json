@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T23:54:36.174165+00:00",
+  "generated_at": "2026-12-16T00:15:48.936980+00:00",
   "registered_sources": 24,
   "sources": [
     {
@@ -129,9 +129,9 @@
       "url": "https://onedev.io/",
       "kind": "forge-software",
       "priority": "medium",
-      "status": "reachable",
-      "http_status": 200,
-      "final_url": "https://onedev.io/",
+      "status": "error",
+      "error_type": "TimeoutError",
+      "message": "The read operation timed out",
       "authentication_configured": false
     },
     {
@@ -206,9 +206,9 @@
       "url": "https://git.zx2c4.com/cgit/",
       "kind": "git-web",
       "priority": "medium",
-      "status": "error",
-      "error_type": "TimeoutError",
-      "message": "The read operation timed out",
+      "status": "reachable",
+      "http_status": 200,
+      "final_url": "https://git.zx2c4.com/cgit/",
       "authentication_configured": false
     },
     {

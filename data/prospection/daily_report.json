@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T23:57:57.616143+00:00",
+  "generated_at": "2026-12-16T00:20:18.510748+00:00",
   "input": "data/prospection/classified_discoveries.ndjson",
   "total_discoveries": 257,
   "by_type": {
@@ -10,8 +10,8 @@
   "by_source": {
     "github": 87,
     "huggingface": 40,
-    "huggingface-papers": 36,
     "framagit": 20,
+    "huggingface-papers": 36,
     "gitlab": 39,
     "forgejo-instance:gitea.com": 28,
     "fossil-instance:fossil-scm.org": 6,
@@ -20,5 +20,5 @@
   "by_publication_status": {
     "review": 257
   },
-  "license_unknown": 154
+  "license_unknown": 152
 }
