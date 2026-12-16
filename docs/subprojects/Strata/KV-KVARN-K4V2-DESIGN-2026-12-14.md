@@ -295,3 +295,29 @@ The PR-head CI matrix passed GCC, Clang, NVCC compile/link, fixture syntax, runt
 **Scope limits:** this proves the fixed D=256/G=128 numerical and serialization pipeline against one deterministic pinned-upstream fixture on SM86. It does not prove arbitrary shapes, Strata FWHT call-site ordering, production tile staging/publication, host/VRAM generation coherence, snapshot ABI compatibility, CUDA Graph capture, concurrent QSA reader safety, model quality, or throughput.
 
 **Next engineering gate:** keep the initial runtime target limited to ordinary main-session QSA (`kv_mode == 1`). Before runtime CUDA integration, finish the snapshot/save/restore/prefix/swap ABI bridge and define the concrete per-sequence sink/tail allocator, accepted-token publication boundary, resident-page invalidation/refill ordering, and graph-capture-safe preallocated scratch. Keep MTP draft-ring and Radix CoW paths out of the first runtime milestone.
+
+
+## 17. Integrated coordinator checkpoint — 2026-12-16
+
+The host-side asynchronous QSA coordinator now has a consolidated lifecycle contract in the design branch.
+
+Merged changes:
+- [PR #398](https://github.com/robertosantosx2/LEONES/pull/398), merged as [`e75322e`](https://github.com/robertosantosx2/LEONES/commit/e75322e3cc023477b168add84fdf3774129f8579), records the native MSI RTX 3050 Laptop SM86 mapped-pinned CUDA runtime result: `PASS; bytes=65536; checksum=8355840`. This is evidence for the eager-path CUDA adapter only.
+- [PR #399](https://github.com/robertosantosx2/LEONES/pull/399), merged as [`6a2aa7f`](https://github.com/robertosantosx2/LEONES/commit/6a2aa7f89c69e2fa4ae363c315c035a816efee2a), consolidates canonical tile leases, monotonic generation fencing, retry-safe failed-refill handling, and explicit terminal retirement after CUDA-owner-confirmed drain.
+- [PR #375](https://github.com/robertosantosx2/LEONES/pull/375) was closed as superseded by #399. Its monotonic generation checks and regression intent were incorporated into #399. Its host-only `retire_superseded()` transition was deliberately not carried forward because it could retire a published generation without the explicit device-drain guarantee required by the lease contract.
+
+The consolidated host contract now enforces:
+1. A canonical lease is acquired before refill and blocks same-tile replacement until successful reader release or explicit terminal retirement after device drain.
+2. Generation IDs increase monotonically for each (layer, tile); stale and duplicate operation generations cannot become canonical.
+3. Refill retries retain the original lease. A failed status alone cannot release it.
+4. Maintenance is blocked while any operation, reader, or canonical lease remains.
+5. The host model does not itself prove CUDA quiescence; the CUDA owner remains responsible for synchronizing/draining every operation that may touch the generation before terminal retirement.
+
+Validation:
+- PR-head CI for #399 passed GCC, Clang, the upstream Huawei K4V2 golden comparator, V1 regression, and runtime-v11 regression (workflow runs 49740369025, 49740369148, 49740371114).
+- Post-merge KVarN CPU-reference CI is running on merge commit `6a2aa7f` (workflow run 49740548842); its final result must be recorded after completion.
+- The physical SM86 result is the separately recorded #398 evidence. The coordinator changes are host-contract changes and did not trigger another CUDA hardware run.
+
+Scope boundary: this checkpoint is an integrated LEONES reference/host-contract milestone. It does not claim that Strata production CLOCK resolution, QSA page-table mutation, actual refill/attention call sites, CUDA Graph execution, multi-request concurrency, model quality, or performance are integrated or validated.
+
+Next gate: audit the concrete Strata ordinary main-session QSA (`kv_mode == 1`) call sites and implement an adapter that binds the coordinator transitions to real CUDA events, canonical tile ownership, resident-page generation invalidation/refill, and attention completion. Preserve the 128-token KVarN tile versus 4-token QSA page mapping; keep MTP draft-ring and Radix CoW paths outside this first integration milestone.
