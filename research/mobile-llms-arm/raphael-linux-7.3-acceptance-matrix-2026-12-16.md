@@ -117,9 +117,10 @@ Hasta entonces el estado permanece `STABLE_REBASE_CI_IN_PROGRESS / SLPI_DEFERRED
 
 ## GitHub CI status — 2026-12-16
 
-- **Kconfig reconciliation:** PASS in GitHub Actions run #5. The Raphael-specific fragment resolves the EA8076 panel, TFA9874 amplifier and Goodix GTX8 symbols as expected.
-- **Device Tree compilation:** PASS on the pinned Linux v7.3.9 rebase.
-- **Binding schema build:** PASS for the selected binding set.
-- **Strict DTB validation:** first run reported eight errors in PM8150B SPMI child-binding dispatch. The standard status-property correction is merged in #405; parent-schema routing is under rerun in #407. This gate is not yet accepted.
-- **ARM64 kernel cross-build:** running in #392; no successful build artifact is claimed until the job and artifact upload complete.
-- **Physical boot and hardware operation:** NOT TESTED. The phone remains untouched; no bootloader, recovery, partition, kernel, ROM or firmware changes are authorized by this research workflow.
+- **Stable rebase:** PASS. Raphael source `8611da353242a435dacb39444c8d5912eac1d27b` rebased onto Linux v7.3.9 `d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`; 63 commits retained. ADSP is enabled; SLPI/Sensors PD remains deferred.
+- **Device Tree compilation:** PASS.
+- **Selected binding schemas:** PASS.
+- **Strict DTB validation:** PASS in GitHub Actions run #18, with zero error-level diagnostics and zero warnings. PM8150B charger and haptics dispatch are fixed through the SPMI parent schema.
+- **Kconfig reconciliation:** PASS. `CONFIG_DRM_PANEL_SAMSUNG_EA8076=y`, `CONFIG_SND_SOC_TFA9874=m`, `CONFIG_TOUCHSCREEN_GOODIX_GTX8=m`. Five conflicts with the legacy generic packager fragment remain documented; the Raphael-specific fragment is canonical.
+- **ARM64 kernel cross-build:** PASS in run #18. `Image.gz`, Raphael DTB and modules were built and published. Artifact #16946828638 (866,196,299 bytes; SHA-256 `39b83f3b0537457b66ea53a77f2f0cdc6f8f50c2c5c664f0550c9d41bb070723`). Optimized artifact-manifest run #19 is in progress after merge of PR #392; it is a packaging refinement, not a blocker for MSI read-only preflight.
+- **Physical boot and hardware operation:** NOT TESTED. The phone remains untouched. Read-only MSI preflight is the next required step; any boot/flash experiment requires separate explicit authorization and a verified recovery route.

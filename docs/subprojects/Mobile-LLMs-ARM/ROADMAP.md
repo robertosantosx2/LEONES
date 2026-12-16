@@ -80,7 +80,7 @@ Objetivo: kernel Linux 7.3 funcional, estable, reproducible y mantenible para `r
 - [Matriz de aceptación](../../../research/mobile-llms-arm/raphael-linux-7.3-acceptance-matrix-2026-12-16.md)
 - [PR de CI DTB en GitHub Actions](https://github.com/robertosantosx2/LEONES/pull/407)
 
-Gates actuales: source lineage y auditorías documentales integradas; Kconfig reconciliation PASS en GitHub Actions run #5; DTB compila y los schemas seleccionados construyen, pero el primer strict dt-validate reportó ocho errores de dispatch PM8150B que se corrigen en PR #407; cross-build ARM64 en curso en PR #392; validación física pendiente y no autorizada. No promover a COMPATIBLE/BOOT_VERIFIED/ACCEPTED sin evidencias correspondientes.
+Gates actuales: source lineage verificada; Kconfig PASS; rebase estable de 63 commits; DTB y bindings PASS; strict dt-validate PASS con cero errores y cero advertencias; cross-build ARM64 PASS en PR #392; artefacto publicado (run #18), con una repetición de empaquetado optimizado #19 no bloqueante; validación física pendiente y no autorizada. No promover a COMPATIBLE/BOOT_VERIFIED/ACCEPTED sin evidencias correspondientes.
 
 
 ### Base estable de mantenimiento
@@ -89,10 +89,11 @@ La rama Raphael localizada parte de Linux v7.3.0, pero la base objetivo es ahora
 
 - [Auditoría de actualización a v7.3.9](../../../research/mobile-llms-arm/raphael-linux-7.3-stable-base-2026-12-16.md)
 - [Reconciliación de configuración Kconfig](../../../research/mobile-llms-arm/raphael-linux-7.3-config-reconciliation-2026-12-16.md)
-- [CI DT y rebase estable](https://github.com/robertosantosx2/LEONES/pull/407)
+- [CI DT y rebase estable — integrado](https://github.com/robertosantosx2/LEONES/pull/407)
+- [Preflight MSI de solo lectura](../../../research/mobile-llms-arm/raphael-linux-7.3-msi-handoff-2026-12-16.md)
 - [Cross-build ARM64 y rebase estable](https://github.com/robertosantosx2/LEONES/pull/392)
 
-No aceptar v7.3.0 como base de mantenimiento final ni declarar compatibilidad mientras el rebase y los gates de compilación/DT no terminen.
+La base de mantenimiento v7.3.9 ya supera los gates de rebase, configuración y Device Tree en GitHub. No declarar COMPATIBLE/BOOT_VERIFIED/ACCEPTED hasta completar la inspección de boot chain, arranque controlado autorizado y pruebas físicas por subsistema.
 
 
 ### FastRPC / SLPI — alcance de la primera base estable
