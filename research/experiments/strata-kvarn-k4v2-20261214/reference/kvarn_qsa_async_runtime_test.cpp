@@ -100,6 +100,26 @@ static void test_dependencies_and_failure_recovery() {
     maintenance.release();
 }
 
+static void test_terminal_refill_failure_requires_explicit_drain() {
+    RuntimeCoordinator c;
+    const auto failed = c.begin_encode(4, 9, 1);
+    c.encode_done(failed);
+    c.canonical_publish(failed);
+    c.begin_refill(failed);
+    c.refill_done(failed, false);
+    CHECK(c.stage(failed) == Stage::refill_failed);
+    CHECK(c.inflight_operations() == 0);
+    CHECK(!c.try_begin_maintenance().active());
+
+    // Terminal retirement is explicit and represents a caller-confirmed
+    // CUDA synchronization/drain; a failed status alone cannot release a lease.
+    c.retire_failed_refill_after_drain(failed);
+    CHECK(c.stage(failed) == Stage::failed);
+    auto maintenance = c.try_begin_maintenance();
+    CHECK(maintenance.active());
+    maintenance.release();
+}
+
 static void test_canonical_lease_covers_refill_and_attention() {
     RuntimeCoordinator c;
     const auto first = c.begin_encode(2, 5, 1);
@@ -174,6 +194,7 @@ int main() {
     test_per_layer_streams_are_independent();
     test_dependencies_and_failure_recovery();
     test_canonical_lease_covers_refill_and_attention();
+    test_terminal_refill_failure_requires_explicit_drain();
     test_visibility_and_reader_lifetime();
     test_abort_and_global_drain();
     std::cout << "KVarN per-layer async runtime coordinator: PASS" << std::endl;
