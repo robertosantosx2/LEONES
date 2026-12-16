@@ -15,3 +15,6 @@ Related:
 - LEONES execution issue #413.
 - Strata fork PRs #9–#12.
 - Upstream PR #9675 (PR9539 implementation line).
+
+
+The hosted gate uses an ubuntu-24.04 runner with Docker and runs the CUDA toolkit container explicitly. It is compile/configuration-only and must not be reported as a GPU runtime pass.
