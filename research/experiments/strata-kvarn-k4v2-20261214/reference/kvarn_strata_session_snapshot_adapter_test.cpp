@@ -216,6 +216,9 @@ static void test_variable_layer_snapshot_adapter() {
     CHECK(export_parts(image, source, total_tokens, sink, pooled, geometry, true));
     CHECK(image.qsa_layers.size() == Layers);
     CHECK(validate(image, total_tokens, geometry, true));
+    SessionPartsT<Layers> wrong_layer_count = image;
+    wrong_layer_count.qsa_layers.pop_back();
+    CHECK(!validate(wrong_layer_count, total_tokens, geometry, true));
     for (std::size_t layer = 0; layer < Layers; ++layer) {
         CHECK(image.qsa_layers[layer].k.size() == qsa::kLayerTileBytes);
         CHECK(image.qsa_layers[layer].k.front() == static_cast<std::uint8_t>(layer + 17));
