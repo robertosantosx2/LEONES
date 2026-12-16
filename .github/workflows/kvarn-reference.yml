@@ -10,7 +10,6 @@ on:
   pull_request:
     paths:
       - research/experiments/strata-kvarn-k4v2-20261214/reference/**
-      - .github/workflows/kvarn-reference.yml
   workflow_dispatch:
 
 permissions:
