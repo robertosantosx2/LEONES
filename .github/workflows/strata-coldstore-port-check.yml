@@ -41,6 +41,6 @@ jobs:
         run: cmake -S Strata/engine --preset cpu-check
       - name: Build all CPU-check targets
         run: cmake --build Strata/engine/build/cpu-check --parallel 2
-      - name: Run native ColdStore regressions
-        run: |
-          ctest --test-dir Strata/engine/build/cpu-check -R '^(ink_cold_store_native_file_test|strata_native_artifact_coldstore_test)$' --output-on-failure
+      - name: Run full CPU CTest suite
+        working-directory: Strata/engine
+        run: ctest --preset cpu-check
