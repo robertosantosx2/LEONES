@@ -525,3 +525,14 @@ Wave 0 is not complete until:
 5. No hardware-dependent claim is marked complete without target-device evidence.
 
 No upstream or fork PR was modified, rebased, retargeted, closed or merged during this audit.
+
+
+### #268 source/base discrepancy — definitive file-level verification
+
+The discrepancy is now confirmed by fetching the actual loader file at all three relevant refs:
+
+- #268 declared base commit `910ebef7cd2355b09780663d5f295f63bc9479fb` resolves to blob `e63002768ba70d919937c10976ec18c9b889c06a`, 49,142 bytes, and contains **no** `cleanup_allocations` routine.
+- #268 head `bb49ffde71d85bc608357ba9685d2b66b47d3759` resolves to the exact same blob `e63002768ba70d919937c10976ec18c9b889c06a`. Its only actual codebase change is the CI workflow assembly step.
+- The older #181 head `fbeec17f3ef8143b1400f96bb3fd57d362b95b8e` contains a `cleanup_allocations` routine, but the reviewed version still has `sub rsp, 0x20` (the maintainer requested `0x28`) and `read_model` closes a chunk handle without clearing its ownership slot. It therefore does not satisfy the maintainer's requested fixes.
+
+**Definitive disposition:** #268 is currently a CI-only UEFI assembly guard, not a retry-cleanup source extraction. Its title/body are inaccurate relative to the actual diff. Do not merge it under the cleanup claim. The actual retry-cleanup work must be implemented as a fresh, narrowly scoped source change on current main, with the 0x28 stack fix, handle ownership clearing, and OVMF retry/error-path tests; alternatively, if the maintainer prefers, reframe #268 as a CI-only guard and create a separate source PR. No such code change has been made yet.
