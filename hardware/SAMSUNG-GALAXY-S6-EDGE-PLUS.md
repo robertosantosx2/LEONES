@@ -2,10 +2,10 @@
 
 **Identidad comunicada:** Samsung Galaxy S6 Edge+, variante `SM-G928F`.  
 **Estado físico comunicado:** el dispositivo funciona correctamente.  
-**Android instalado:** UNKNOWN; pendiente de inventario.  
+**Android instalado:** LineageOS 21 (Android 14), build `lineage-21.0-20261124-UNOFFICIAL-zenlte`; instalación y uso de Termux/SSH confirmados.  
 **Línea LEONES:** [Mobile-LLMs-ARM](../docs/subprojects/Mobile-LLMs-ARM/README.md).  
 **Campaña:** [plan Android/Linux/LLM](../docs/subprojects/Mobile-LLMs-ARM/devices/SAMSUNG-GALAXY-S6-EDGE-PLUS-PLAN.md).  
-**Estado de evidencia:** `SOURCE_VERIFIED` para especificaciones de plataforma documentadas; `DEVICE_UNVERIFIED` para inventario físico y capacidades operativas; `NOT_TESTED` para inferencia local.
+**Estado de evidencia:** `DISCOVERED` para inventario real; `REPRODUCED` para pruebas mínimas de compilación C++/OpenBLAS, Rust y Go; `NOT_TESTED` para inferencia LLM.
 
 ## Identidad y especificaciones
 
@@ -24,7 +24,8 @@
 | microSD | No | Especificación de variante |
 | Batería de diseño | 3000 mAh | Especificación comercial; salud actual desconocida |
 | Android anterior | Android 7.0, build `NRD90M.G928FXXU5CVG1` | Leído por ADB antes de instalar LineageOS |
-| Android actual | LineageOS 21 (Android 14), build `lineage-21.0-20261124-UNOFFICIAL-zenlte` | Instalación TWRP completada; primer arranque operativo confirmado por uso posterior de Termux/SSH |\n| ABI / kernel actual | `arm64-v8a`; kernel Android `3.10.108-gace2d408f5a8` | Termux, lectura directa |
+| Android actual | LineageOS 21 (Android 14), build `lineage-21.0-20261124-UNOFFICIAL-zenlte` | Instalación TWRP completada; primer arranque operativo confirmado por uso posterior de Termux/SSH |
+| ABI / kernel actual | `arm64-v8a`; kernel Android `3.10.108-gace2d408f5a8` | Termux, lectura directa |
 | Bootloader antes de instalar ROM | OEM Unlock ON; `ro.boot.flash.locked=0`; FRP OFF; Samsung Official; Knox 0x0 | Download Mode / ADB antes del flasheo |\n| Root | KernelSU integrado en la ROM; estado de root efectivo no verificado | Notas de la build; no se ha documentado concesión de root |
 | Batería en validación Termux | 100 %, GOOD, 4233 mV, 27,6 °C, USB, FULL | `termux-battery-status`; lectura puntual |
 
