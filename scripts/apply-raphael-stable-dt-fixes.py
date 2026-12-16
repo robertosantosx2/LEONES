@@ -129,6 +129,71 @@ edit(
     "  dpdm-supply:\n    description: Regulator used to float the USB D+/D- pair during BC1.2 and QC source detection.\n\n  charge-pump-supply:\n",
 )
 
+
+# Register the Raphael-specific PM8150B charger and haptics bindings with
+# the SPMI PMIC schema. A schema file that is not reachable from this parent
+# binding is never selected by dt-validate, even when it is built separately.
+spmi_schema = "Documentation/devicetree/bindings/mfd/qcom,spmi-pmic.yaml"
+edit(
+    spmi_schema,
+    '  "^charger@[0-9a-f]+$":\n    type: object\n    oneOf:\n      - $ref: /schemas/power/supply/qcom,pm8916-lbc.yaml#',
+    '  "^charger@[0-9a-f]+$":\n    type: object\n    oneOf:\n      - $ref: /schemas/power/supply/qcom,pm8150b-charger.yaml#\n      - $ref: /schemas/power/supply/qcom,pm8916-lbc.yaml#',
+)
+edit(
+    spmi_schema,
+    '  "^haptics@[0-9a-f]+$":\n    type: object\n    $ref: /schemas/input/qcom,spmi-haptics.yaml#',
+    '  "^haptics@[0-9a-f]+$":\n    type: object\n    oneOf:\n      - $ref: /schemas/input/qcom,pm8150b-haptics.yaml#\n      - $ref: /schemas/input/qcom,spmi-haptics.yaml#',
+)
+
+# The Raphael PM8150B H-bridge driver is not the PMIH0108 LRA device covered
+# by qcom,spmi-haptics.yaml. Describe only the properties actually consumed
+# by qcom-pm8150b-haptics.c; do not falsify its compatible to reuse another
+# device's binding.
+haptics_schema = root / "Documentation/devicetree/bindings/input/qcom,pm8150b-haptics.yaml"
+haptics_schema.write_text("""# SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/input/qcom,pm8150b-haptics.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Qualcomm PM8150B haptics controller
+
+maintainers:
+  - GengWei1997 <gw19970326@gmail.com>
+
+description: |
+  The PM8150B H-bridge drives an ERM vibration actuator. The Linux driver
+  accesses the block through the parent SPMI PMIC regmap and exposes force
+  feedback rumble. Only the register base and optional drive parameters
+  consumed by the driver are described here.
+
+properties:
+  compatible:
+    const: qcom,pm8150b-haptics
+
+  reg:
+    maxItems: 1
+    description: Base address of the PM8150B haptics register block.
+
+  qcom,vmax-microvolt:
+    description: Maximum actuator drive voltage in microvolts.
+    minimum: 1000
+    maximum: 3596000
+
+  qcom,play-rate-us:
+    description: Waveform play period in microseconds.
+    minimum: 5
+    maximum: 20475
+    multipleOf: 5
+
+required:
+  - compatible
+  - reg
+
+additionalProperties: false
+""")
+print("CREATED PM8150B haptics binding; wired charger and haptics schemas into SPMI parent")
+
 # Ensure the intended integration state is still present after the edits.
 dtsi = (root / "arch/arm64/boot/dts/qcom/sm8150.dtsi").read_text()
 assert "ipa_smp2p_out: ipa-ap-to-modem {" in dtsi
