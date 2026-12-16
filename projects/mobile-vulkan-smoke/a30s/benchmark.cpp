@@ -54,7 +54,7 @@ int main(int argc,char**argv) {
   VkComputePipelineCreateInfo pci{VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO};pci.stage=stage;pci.layout=pl;VkPipeline pipe{};ck(vkCreateComputePipelines(dev,VK_NULL_HANDLE,1,&pci,nullptr,&pipe),"pipeline");
   VkDescriptorPoolSize psize{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,1};VkDescriptorPoolCreateInfo dpi{VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO};dpi.maxSets=1;dpi.poolSizeCount=1;dpi.pPoolSizes=&psize;VkDescriptorPool dp{};ck(vkCreateDescriptorPool(dev,&dpi,nullptr,&dp),"descriptor pool");
   VkDescriptorSetAllocateInfo sai{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};sai.descriptorPool=dp;sai.descriptorSetCount=1;sai.pSetLayouts=&sl;VkDescriptorSet ds{};ck(vkAllocateDescriptorSets(dev,&sai,&ds),"descriptor set");
-  VkCommandPoolCreateInfo cpi{VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};cpi.queueFamilyIndex=family;VkCommandPool cp{};ck(vkCreateCommandPool(dev,&cpi,nullptr,&cp),"command pool");
+  VkCommandPoolCreateInfo cpi{VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};cpi.queueFamilyIndex=family;cpi.flags=VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;VkCommandPool cp{};ck(vkCreateCommandPool(dev,&cpi,nullptr,&cp),"command pool");
   VkCommandBufferAllocateInfo cai{VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};cai.commandPool=cp;cai.level=VK_COMMAND_BUFFER_LEVEL_PRIMARY;cai.commandBufferCount=1;VkCommandBuffer cmd{};ck(vkAllocateCommandBuffers(dev,&cai,&cmd),"command buffer");
   VkFenceCreateInfo fci{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};VkFence fence{};ck(vkCreateFence(dev,&fci,nullptr,&fence),"fence");
   const uint32_t sizes[]={1024,16384,262144,1048576};
@@ -75,7 +75,7 @@ int main(int argc,char**argv) {
     };
     dispatch(); // warm-up
     std::vector<double> times;times.reserve(31);
-    for(int it=0;it<31;it++){auto t0=std::chrono::steady_clock::now();dispatch();auto t1=std::chrono::steady_clock::now();times.push_back(std::chrono::duration<double,std::milli>(t1-t0).count());}
+    for(int it=0;it<31;it++){for(uint32_t i=0;i<count;i++)data[i]=i;auto t0=std::chrono::steady_clock::now();dispatch();auto t1=std::chrono::steady_clock::now();times.push_back(std::chrono::duration<double,std::milli>(t1-t0).count());}
     uint64_t sum=0;for(uint32_t i=0;i<count;i++){uint32_t want=i*3u+7u;if(data[i]!=want)fail("output mismatch at "+std::to_string(i));sum+=data[i];}
     if(sum!=expected)fail("checksum mismatch");
     double med=percentile(times,0.50),p95=percentile(times,0.95);double mbps=(static_cast<double>(count)*8.0)/(med/1000.0)/1e6;
