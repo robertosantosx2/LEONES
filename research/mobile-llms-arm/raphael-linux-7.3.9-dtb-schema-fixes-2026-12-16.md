@@ -37,3 +37,10 @@ These properties therefore remain in the DT; the schema is corrected to describe
 - No claim of hardware functionality follows from schema validation alone.
 
 The integration script is idempotence-guarded: it requires each expected source anchor exactly once and fails if the rebased tree differs unexpectedly.
+
+
+## Follow-up — preserve DTB cell decoding and compatible specificity
+
+The first strict DTB pass showed that generic JSON Schema `type: string/integer/array` declarations do not decode raw DTB property cells. The follow-up uses the kernel `types.yaml` references inside `allOf` for string, uint32 and uint32-array properties. The charger `dpdm-supply` follows the same phandle convention as `charge-pump-supply` and therefore has no array constraint.
+
+The validator also uses `dt-validate -c` (`--compatible-match`) so a node with a Raphael-specific compatible is checked against its most-specific binding rather than also being rejected by a broader PMIC fallback schema.
