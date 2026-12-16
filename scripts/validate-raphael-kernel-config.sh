@@ -2,10 +2,11 @@
 set -Eeuo pipefail
 
 ROOT_DIR="$(pwd)"
-KERNEL_DIR="${KERNEL_DIR:-kernel}"
+KERNEL_DIR="$(cd "${KERNEL_DIR:-kernel}" && pwd)"
 RAPHAEL_FRAGMENT="${RAPHAEL_FRAGMENT:-$KERNEL_DIR/arch/arm64/configs/sm8150-xiaomi-raphael.config}"
 PACKAGER_FRAGMENT="${PACKAGER_FRAGMENT:-/tmp/kernel-deb-raphael.config}"
-OUT="${OUT:-artifacts/raphael-config-audit}"
+OUT="${OUT:-$ROOT_DIR/artifacts/raphael-config-audit}"
+case "$OUT" in /*) ;; *) OUT="$ROOT_DIR/$OUT" ;; esac
 mkdir -p "$OUT"
 
 test -f "$RAPHAEL_FRAGMENT"
@@ -13,8 +14,11 @@ test -f "$PACKAGER_FRAGMENT"
 
 make -C "$KERNEL_DIR" ARCH=arm64 defconfig
 cp "$KERNEL_DIR/.config" "$OUT/defconfig.config"
-"$KERNEL_DIR/scripts/kconfig/merge_config.sh" -m "$KERNEL_DIR/.config" "$RAPHAEL_FRAGMENT"
-make -C "$KERNEL_DIR" ARCH=arm64 olddefconfig
+(
+    cd "$KERNEL_DIR"
+    scripts/kconfig/merge_config.sh -m .config "$RAPHAEL_FRAGMENT"
+    make ARCH=arm64 olddefconfig
+)
 cp "$KERNEL_DIR/.config" "$OUT/raphael-final.config"
 "$KERNEL_DIR/scripts/diffconfig" "$OUT/defconfig.config" "$OUT/raphael-final.config" > "$OUT/raphael.diffconfig"
 
