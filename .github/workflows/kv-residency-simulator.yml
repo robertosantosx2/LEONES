@@ -1,0 +1,24 @@
+name: KV residency simulator
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/kv-residency-simulator.yml
+      - research/experiments/kv-residency-simulator-20261216/**
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic-policy-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run deterministic simulator tests
+        run: python -m unittest discover -s research/experiments/kv-residency-simulator-20261216 -p 'test_*.py' -v
