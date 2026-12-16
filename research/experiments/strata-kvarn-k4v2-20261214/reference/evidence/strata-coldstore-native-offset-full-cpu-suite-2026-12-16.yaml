@@ -1,0 +1,98 @@
+schema: strata-evidence-v1
+run_id: strata-coldstore-native-offset-full-cpu-suite-2026-12-16
+date_utc: "2026-12-16T08:12:46Z"
+lane: ColdStore
+purpose: "Run the complete Strata CPU-check CTest preset against the current-upstream native ColdStore offset safety port."
+
+source:
+  repository: robertosantosx2/Strata
+  branch: research/coldstore-native-offset-safety-20261216
+  commit: fefbac659680d51fc74461964f56bfef53f45e01
+  base_repository: Niko1221/Strata
+  base_commit: 51c71e19b53e8628e2c54809a497d2d75525a7c5
+  pull_request: "https://github.com/robertosantosx2/Strata/pull/13"
+  dirty_tree: false
+  workflow: "https://github.com/robertosantosx2/LEONES/actions/runs/49750469925"
+  control_plane_pr: "https://github.com/robertosantosx2/LEONES/pull/429"
+
+feature:
+  flags: []
+  kv_format: none
+  kv_mode: none
+  expert_source: "native .strata physical Section 4 vs adapter-backed GGUF/Safetensors boundary"
+  routing_mode: none
+  speculative_mode: none
+
+model:
+  name: "Synthetic native .strata v1.0 and physical extent fixtures; no inference model weights"
+  quantization: none
+  files: []
+  tokenizer_or_adapter_sha256: null
+
+workload:
+  prompt_id: null
+  prompt_sha256: null
+  prompt_tokens: null
+  context_tokens: null
+  generated_tokens: null
+  batch_size: null
+  concurrency: 1
+  seed: null
+  sampling: null
+  max_context: null
+
+hardware:
+  cpu: "GitHub-hosted ubuntu-24.04 runner; exact CPU model not captured"
+  ram_bytes: null
+  gpu: none
+  gpu_arch: null
+  vram_bytes: 0
+  driver: null
+  cuda_or_rocm_or_oneapi: null
+  os_kernel: "GitHub-hosted ubuntu-24.04; exact kernel build not captured"
+
+execution:
+  command: |
+    cmake -S Strata/engine --preset cpu-check
+    cmake --build Strata/engine/build/cpu-check --parallel 2
+    ctest --preset cpu-check
+  exit_code: 0
+  elapsed_seconds: 96.68
+  logs:
+    - "https://github.com/robertosantosx2/LEONES/actions/runs/49750469925"
+    - "https://github.com/robertosantosx2/LEONES/pull/429"
+  workflow_runs:
+    - "https://github.com/robertosantosx2/LEONES/actions/runs/49750469925"
+
+result:
+  evidence_state:
+    - BUILT
+    - UNIT-TESTED
+    - CI-PASS
+  passed:
+    - "All 529 CPU-check build targets completed successfully."
+    - "Full CPU CTest preset: 224/224 tests completed, 0 failures."
+    - "221 tests passed; 3 were explicitly skipped by the preset: io_priority_test, expert_parity, pool_test."
+    - "ink_cold_store_native_file_test passed."
+    - "strata_native_artifact_coldstore_test passed."
+    - "The build included src/inkling2/strata-inkling and ink_host_sk_test."
+  failed: []
+  not_run:
+    - "CUDA/HIP/SYCL builds or runtime."
+    - "Original GGUF/Safetensors inference after the change."
+    - "Bounded adapter-backed GGUF ColdStore streaming."
+    - "Performance, memory or model-quality benchmark."
+  limitations:
+    - "This validates the native .strata source-offset safety boundary, not GGUF adapter-backed cold streaming."
+    - "The adapter-backed path remains model.read_expert_body(); bounded GGUF streaming is a separate proposal."
+    - "The hosted runner has no GPU and no model inference was performed."
+    - "Three tests were skipped by the CPU-check preset and are not counted as passed."
+  metrics:
+    cpu_targets_built: 529
+    ctest_total: 224
+    ctest_passed: 221
+    ctest_failed: 0
+    ctest_skipped: 3
+    ctest_duration_seconds: 96.68
+    coldstore_tests_passed: 2
+    gpu_runtime_tests: 0
