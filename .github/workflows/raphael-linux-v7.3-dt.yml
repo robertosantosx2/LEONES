@@ -152,6 +152,25 @@ jobs:
           assert "fastrpc_mem:" not in dtsi
           PY
 
+      - name: Checkout LEONES integration patches
+        uses: actions/checkout@v4
+        with:
+          repository: robertosantosx2/LEONES
+          ref: main
+          path: leones
+          fetch-depth: 1
+
+      - name: Apply reviewed Raphael DT and binding corrections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 leones/scripts/apply-raphael-stable-dt-fixes.py kernel
+          git -C kernel diff --check
+          git -C kernel diff --binary > kernel-dtb-fixes.patch
+          echo "LEONES_PATCHES_SHA=$(git -C leones rev-parse HEAD)" >> kernel-integrated.txt
+          patch_sha="$(sha256sum kernel-dtb-fixes.patch | awk '{print $1}')"
+          echo "RAPHAEL_DTB_FIXES_PATCH_SHA=$patch_sha" >> kernel-integrated.txt
+
       - name: Install Device Tree build dependencies
         run: |
           sudo apt-get update
@@ -183,7 +202,7 @@ jobs:
         run: |
           set -euo pipefail
           make -C kernel ARCH=arm64 dt_binding_check \
-            DT_SCHEMA_FILES="Documentation/devicetree/bindings/arm/qcom.yaml:Documentation/devicetree/bindings/input/touchscreen/goodix,gt9886.yaml:Documentation/devicetree/bindings/display/panel/samsung,ea8076.yaml:Documentation/devicetree/bindings/power/supply/qcom,pm8150b-charger.yaml:Documentation/devicetree/bindings/power/supply/qcom,smb1390.yaml:Documentation/devicetree/bindings/regulator/qcom,rpmh-regulator.yaml:Documentation/devicetree/bindings/ufs/qcom,ufs-common.yaml:Documentation/devicetree/bindings/sound/nxp,tfa9874.yaml"
+            DT_SCHEMA_FILES="Documentation/devicetree/bindings/arm/qcom.yaml:Documentation/devicetree/bindings/soc/qcom/qcom,smp2p.yaml:Documentation/devicetree/bindings/pinctrl/qcom,sm8150-pinctrl.yaml:Documentation/devicetree/bindings/input/touchscreen/goodix,gt9886.yaml:Documentation/devicetree/bindings/input/qcom,pm8150b-haptics.yaml:Documentation/devicetree/bindings/display/panel/samsung,ea8076.yaml:Documentation/devicetree/bindings/power/supply/battery.yaml:Documentation/devicetree/bindings/power/supply/qcom,pm8150b-charger.yaml:Documentation/devicetree/bindings/power/supply/qcom,smb1390.yaml:Documentation/devicetree/bindings/regulator/fixed-regulator.yaml:Documentation/devicetree/bindings/regulator/qcom,rpmh-regulator.yaml:Documentation/devicetree/bindings/ufs/qcom,ufs-common.yaml:Documentation/devicetree/bindings/sound/qcom,wcd934x.yaml:Documentation/devicetree/bindings/sound/nxp,tfa9874.yaml"
 
       - name: Run dt-validate and collect diagnostics
         shell: bash
@@ -221,6 +240,7 @@ jobs:
           path: |
             kernel-source.txt
             kernel-integrated.txt
+            kernel-dtb-fixes.patch
             dtschema-packages.txt
             dt-validation.json
             kernel/.config
