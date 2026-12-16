@@ -413,3 +413,50 @@ Exit condition:
 ---
 
 **Non-goal:** this plan does not authorize implementation of every candidate. It authorizes portfolio discovery, simplification and evidence gathering. Each feature's implementation scope is opened only after its routing gate is passed and remains subject to human acceptance and upstream maintainer direction.
+
+
+## 11. Live portfolio checkpoint — 2026-12-16 (Wave 0)
+
+This section supersedes earlier assumed mergeability or branch-cleanliness statements. It records a live GitHub metadata/check-run audit; it does not change any llm.asm PR.
+
+### Upstream PRs
+
+| PR | Live state | Head | Mergeability / evidence | Portfolio disposition |
+|---|---|---|---|---|
+| #413 generic `tp_run` | Open, Draft | `4e6927e6456a72d4a5ab064f0ff86b7e0704ab9b` | GitHub reports mergeable; 22/22 check-runs succeeded, including CodeQL and UEFI/OVMF simulation. No human review submitted. | **UPSTREAM_NOW candidate** after maintainer review; strongest current low-risk candidate. |
+| #411 UEFI activation preflight | Open, Draft | `258c24f54f45d42b1984d0dfaebcd4deeb728a36` | Mergeable; one focused commit; no human review submitted. | Keep independent and narrow. |
+| #313 batched prefill | Open, Draft | `90b72e68cced610d7d057941ae696cef57e93aa3` | Dirty/non-mergeable. 19/20 checks succeeded; Linux x86-64 failed before compilation on external package-feed HTTP 403. Exact-head MSI build/tests and OVMF/KVM functional inference were recorded in the PR. | Canonical implementation/evidence candidate, but reconcile conflicts and obtain a clean CI run. |
+| #298 | Open, non-Draft | `207033f2365c681ffcdc9cf2278add06f3ce6080` | Dirty/non-mergeable; older reconciliation. | Historical predecessor; do not run as a parallel delivery track. |
+| #270 | Open, Draft | Earlier generation | Older re-port of #181; superseded in reconciliation lineage. | Historical/superseded candidate; preserve evidence until maintainer accepts successor. |
+| #289 GA107 | Open, Draft | `23b47ac2b99c4a6a5152cc45b3ca399e69a66535` | Dirty/non-mergeable; no submitted human review found. | Reconcile against #187; one canonical PCI-ID change only. |
+| #271 expert offload | Open, Draft | `26b5da604d9e4be330b8ddc0c150a44b31f56a7c` | Dirty/non-mergeable; no submitted human review found. | Rebase/review before any readiness claim. |
+| #268 UEFI retry cleanup | Open, Draft | `bb49ffde71d85bc608357ba9685d2b66b47d3759` | Mergeable; three commits, one file; blocked pending review. | Keep as an independent narrow change. |
+| #146 AVX-VNNI | Open, non-Draft | `2be6675df6a480b4129509b54fe3d727f7fa9f7f` | Dirty/non-mergeable after later upstream merges. The available 10/10 check-runs and MSI/AVX1 validation are for this exact head. Maintainer explicitly requested rebase onto current main. | Preserve exact-head evidence, rebase, rerun checks and required physical differential tests. |
+
+Automated Capy review comments are not maintainer approval. #146 has positive maintainer feedback on an earlier review cycle, but current main conflicts must be resolved before merge.
+
+### Fork dependency and scope findings
+
+- Fork #14 is open, clean/mergeable at `a4f3a0edd66be6c8e1e818536c8a30ab4b51802a`, with 17 commits and 10 changed files. Fork #13 is closed/unmerged and is the earlier scheduler import.
+- Upstream #107 is closed and implements a core-runtime KV layout/prefetch/batched-attention optimization (Linux head-major mapping, block-table prefetch and paired-head batching). Fork #14 is a separate isolated NASM subsystem: page arena, COW, radix prefix cache, continuous batching and speculative verification, with native and Python reference tests. **#14 is not a duplicate of #107**, but is a larger architectural proposal with no established upstream integration boundary. RFC/design alignment must precede upstream code.
+- Fork #8–#12 form a linear persistence chain: #8 → #9 → #10 → #11 → #12. Downstream PRs target preceding feature branches; keep the stack grouped and do not promote out of order. RFC first.
+- Fork #4/#5 are MoE M1/M2 research proposals on an older integration base; require a real runtime consumer and explicit reconciliation with #271.
+- Fork #3 is a Q8_0 batched-prefill contract audit and can feed documentation/tests for the canonical batching path.
+- Fork #1 is an AVX2/VNNI microbenchmark evidence track, not an upstream feature by itself.
+- Fork #2 is research notes; extract generic invariants only, not Strata-specific code or policy.
+
+### Revised Wave 0 order
+
+1. Complete reviews/comments/checks audit for remaining PRs and capture exact head/base SHAs.
+2. Build the exact fork dependency DAG, including the #8–#12 stack and #14/#13 ancestry.
+3. Reconcile only the narrow, high-confidence upstream PRs first: #413, #411 and #268; preserve #313 as canonical batching work but resolve its dirty state and external CI failure.
+4. Rebase #146, #289 and #271 only after their conflicts are inspected; do not reuse evidence across SHAs.
+5. Produce a maintainer-facing RFC for #14 before splitting it into any smaller upstream implementation.
+6. Keep FlashKV and MoE research gated until upstream acceptance and concrete consumers are established.
+
+### Evidence and tracking
+
+- Live execution log: [LEONES issue #426](https://github.com/robertosantosx2/LEONES/issues/426).
+- Master-plan review: [LEONES PR #425](https://github.com/robertosantosx2/LEONES/pull/425).
+- This checkpoint is a GitHub metadata/source review. It does not claim that every fork PR's tests have been run in this session.
+
