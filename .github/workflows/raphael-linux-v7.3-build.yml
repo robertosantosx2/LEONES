@@ -1,0 +1,260 @@
+name: Raphael Linux v7.3.9 stable cross-build
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/raphael-linux-v7.3-build.yml"
+      - "scripts/apply-raphael-stable-dt-fixes.py"
+      - "research/mobile-llms-arm/raphael-linux-7.3-*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raphael-linux-v7.3-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arm64-kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout pinned Raphael kernel source
+        uses: actions/checkout@v4
+        with:
+          repository: GengWei1997/linux
+          ref: 8611da353242a435dacb39444c8d5912eac1d27b
+          path: kernel
+          fetch-depth: 100
+
+      - name: Rebase Raphael patch stack onto stable v7.3.9
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="c03c1a14507dfaf8b856c2608f9ac216021fc222"
+          source_head="8611da353242a435dacb39444c8d5912eac1d27b"
+          stable="d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5"
+          git -C kernel config user.name "LEONES CI"
+          git -C kernel config user.email "leones-ci@users.noreply.github.com"
+          git -C kernel checkout -B raphael-v7.3.0 "$source_head"
+          git -C kernel cat-file -e "$base^{commit}"
+          git -C kernel fetch --depth=1 "https://github.com/gregkh/linux.git" refs/tags/v7.3.9:refs/tags/v7.3.9
+          resolved_stable="$(git -C kernel rev-parse 'v7.3.9^{commit}')"
+          test "$resolved_stable" = "$stable"
+          cat > "$RUNNER_TEMP/raphael-sequence-editor.sh" <<'EOF'
+          #!/bin/sh
+          set -eu
+          sed -i \
+            -e 's/^pick 31ca223/drop 31ca223/' \
+            -e 's/^pick 440c036/drop 440c036/' "$1"
+          grep -q '^drop 31ca223' "$1"
+          grep -q '^drop 440c036' "$1"
+          EOF
+          chmod +x "$RUNNER_TEMP/raphael-sequence-editor.sh"
+          set +e
+          GIT_SEQUENCE_EDITOR="$RUNNER_TEMP/raphael-sequence-editor.sh" \
+            git -C kernel rebase -i --onto "$stable" "$base" raphael-v7.3.0
+          rebase_rc=$?
+          set -e
+          if [ "$rebase_rc" -ne 0 ]; then
+            current="$(git -C kernel rev-parse REBASE_HEAD)"
+            conflicts="$(git -C kernel diff --name-only --diff-filter=U)"
+            if [ "$current" != "40c9b32b9cce96b8e0fe609c5ccfe17d3435aed1" ] || \
+               [ "$conflicts" != "arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts" ]; then
+              echo "Unexpected stable rebase conflict at $current"
+              git -C kernel status --short
+              printf '%s\n' "$conflicts"
+              exit 1
+            fi
+            git -C kernel checkout --ours -- arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path("kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts")
+          s = p.read_text()
+          marker = "Bring-up scope: the modem / ADSP / CDSP / SLPI firmware loaders are not"
+          idx = s.index(marker)
+          start = s.rfind("/*", 0, idx)
+          adsp = s.index("&remoteproc_adsp {", idx)
+          end = s.index("};", adsp) + 2
+          replacement = """/*
+           * The ADSP runs the audio DSP firmware and is the master of the SLIMbus
+           * instance the WCD9340 codec hangs off, so it has to be up for anything on
+           * the sound card to work.
+           *
+           * The image is the split PIL firmware from the phone's modem partition
+           * (adsp.mdt + adsp.bXX) squashed into a single .mbn with pil-squasher;
+           * adspr.jsn and adspua.jsn are the audio calibration files the ADSP asks
+           * for at runtime.
+           */
+          &remoteproc_adsp {
+          \tfirmware-name = "qcom/sm8150/Xiaomi/raphael/adsp.mbn";
+          \tstatus = "okay";
+          };"""
+          s = s[:start] + replacement + s[end:]
+          slpi = s.index("&remoteproc_slpi {")
+          slpi_end = s.index("};", slpi) + 2
+          slpi_block = s[slpi:slpi_end]
+          assert 'status = "disabled";' in slpi_block
+          assert 'status = "okay";' not in slpi_block
+          deferred = """/*
+           * Deferred on the stable v7.3.9 baseline until the Sensors PD FastRPC
+           * remote-heap ownership path is ported without changing ADSP Audio PD.
+           */
+          """
+          s = s[:slpi] + deferred + s[slpi:]
+          p.write_text(s)
+          dtsi = Path("kernel/arch/arm64/boot/dts/qcom/sm8150.dtsi").read_text()
+          assert "fastrpc_mem:" not in dtsi
+          assert "memory-region = <&fastrpc_mem>" not in dtsi
+          PY
+            git -C kernel add arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts
+            set +e
+            GIT_EDITOR=true git -C kernel rebase --continue
+            continue_rc=$?
+            set -e
+            if [ "$continue_rc" -ne 0 ]; then
+              echo "Unexpected conflict after the reviewed ADSP/SLPI DTS resolution"
+              git -C kernel status --short
+              exit 1
+            fi
+          fi
+          {
+            echo "UPSTREAM_STABLE_TAG=v7.3.9"
+            echo "UPSTREAM_STABLE_SHA=$resolved_stable"
+            echo "RAPHAEL_PATCH_BASE=$base"
+            echo "RAPHAEL_SOURCE_SHA=$source_head"
+            echo "DROPPED_COMMITS=31ca22377e36a2924f3582d265434c18bb6ac734,440c0363cb92e1f3b443f2cd629fab06078836e8"
+            echo "DROPPED_REASON=SLPI Sensors PD FastRPC conflicts with stable ADSP Audio PD heap ownership; SLPI remains disabled"
+            echo "MANUAL_DTS_RESOLUTION=40c9 ADSP enabled; SLPI disabled; fastrpc_mem omitted"
+            echo "RAPHAEL_REBASED_SHA=$(git -C kernel rev-parse HEAD)"
+            echo "REBASED_COMMITS=$(git -C kernel rev-list --count "$stable"..HEAD)"
+          } | tee kernel-integrated.txt
+          test -z "$(git -C kernel status --porcelain)"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dts").read_text()
+          def node(name):
+              start = p.index(f"&{name} {{")
+              end = p.index("};", start)
+              return p[start:end]
+          assert 'status = "okay";' in node("remoteproc_adsp")
+          assert 'status = "disabled";' in node("remoteproc_slpi")
+          dtsi = Path("kernel/arch/arm64/boot/dts/qcom/sm8150.dtsi").read_text()
+          assert "fastrpc_mem:" not in dtsi
+          PY
+
+      - name: Checkout LEONES integration patches
+        uses: actions/checkout@v4
+        with:
+          repository: robertosantosx2/LEONES
+          ref: main
+          path: leones
+          fetch-depth: 1
+
+      - name: Apply reviewed Raphael DT and binding corrections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 leones/scripts/apply-raphael-stable-dt-fixes.py kernel
+          git -C kernel diff --check
+          git -C kernel diff --binary > kernel-dtb-fixes.patch
+          echo "LEONES_PATCHES_SHA=$(git -C leones rev-parse HEAD)" >> kernel-integrated.txt
+          patch_sha="$(sha256sum kernel-dtb-fixes.patch | awk '{print $1}')"
+          echo "RAPHAEL_DTB_FIXES_PATCH_SHA=$patch_sha" >> kernel-integrated.txt
+
+      - name: Install ARM64 cross-build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison flex gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+            libssl-dev libelf-dev libncurses-dev dwarves rsync cpio kmod
+
+      - name: Verify source and toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          actual="$(git rev-parse HEAD)"
+          expected="$(sed -n 's/^RAPHAEL_REBASED_SHA=//p' ../kernel-integrated.txt)"
+          test -n "$expected"
+          test "$actual" = "$expected"
+          {
+            echo "KERNEL_SHA=$actual"
+            sed -n 's/^RAPHAEL_SOURCE_SHA=/&/p' ../kernel-integrated.txt
+            sed -n 's/^UPSTREAM_STABLE_SHA=/&/p' ../kernel-integrated.txt
+            aarch64-linux-gnu-gcc --version | head -n1
+            make --version | head -n1
+          } | tee ../build-provenance.txt
+
+      - name: Generate and merge Raphael-specific configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig
+          scripts/kconfig/merge_config.sh -m .config \
+            arch/arm64/configs/sm8150-xiaomi-raphael.config
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          printf 'KERNEL_RELEASE=%s\n' "$(make -s ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- kernelrelease)" >> ../build-provenance.txt
+          {
+            grep -E '^(CONFIG_(DRM_MSM|DRM_PANEL_SAMSUNG_EA8076|SND_SOC_SM8150|SND_SOC_WCD934X|SND_SOC_TFA9874|TOUCHSCREEN_GOODIX_GTX8|REMOTEPROC|QCOM_Q6V5_ADSP|QCOM_Q6V5_MSS|QCOM_Q6V5_PAS|QCOM_FASTRPC|SCSI_UFS_QCOM|ATH10K_SNOC|USB_DWC3))=' .config
+          } | tee ../raphael-config-check.txt
+          grep -q '^CONFIG_DRM_MSM=y$' .config
+          grep -q '^CONFIG_DRM_PANEL_SAMSUNG_EA8076=y$' .config
+          grep -q '^CONFIG_SND_SOC_SM8150=m$' .config
+          grep -q '^CONFIG_SND_SOC_WCD934X=m$' .config
+          grep -q '^CONFIG_SND_SOC_TFA9874=m$' .config
+          grep -q '^CONFIG_TOUCHSCREEN_GOODIX_GTX8=m$' .config
+          grep -q '^CONFIG_REMOTEPROC=y$' .config
+          grep -q '^CONFIG_QCOM_Q6V5_ADSP=m$' .config
+          grep -q '^CONFIG_QCOM_Q6V5_MSS=m$' .config
+          grep -q '^CONFIG_QCOM_Q6V5_PAS=m$' .config
+          grep -q '^CONFIG_QCOM_FASTRPC=m$' .config
+          grep -q '^CONFIG_SCSI_UFS_QCOM=m$' .config
+          grep -q '^CONFIG_ATH10K_SNOC=m$' .config
+          grep -q '^CONFIG_USB_DWC3=y$' .config
+
+      - name: Build ARM64 kernel, Raphael DTB and modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd kernel
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            Image.gz \
+            qcom/sm8150-xiaomi-raphael.dtb \
+            modules
+
+      - name: Stage build outputs and module tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/modules
+          cp kernel/arch/arm64/boot/Image.gz out/
+          cp kernel/arch/arm64/boot/dts/qcom/sm8150-xiaomi-raphael.dtb out/
+          cp kernel/.config kernel/System.map out/
+          cd kernel
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            modules_install INSTALL_MOD_PATH="$GITHUB_WORKSPACE/out/modules"
+          cd "$GITHUB_WORKSPACE"
+          tar -czf out/modules.tar.gz -C out/modules .
+          sha256sum out/Image.gz out/sm8150-xiaomi-raphael.dtb \
+            out/.config out/System.map out/modules.tar.gz | tee out/SHA256SUMS
+
+      - name: Upload kernel build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-linux-v7.3.9-arm64-cross-build
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            build-provenance.txt
+            kernel-integrated.txt
+            kernel-dtb-fixes.patch
+            raphael-config-check.txt
+            out/Image.gz
+            out/sm8150-xiaomi-raphael.dtb
+            out/.config
+            out/System.map
+            out/modules.tar.gz
+            out/SHA256SUMS
