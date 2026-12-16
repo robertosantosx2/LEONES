@@ -11,3 +11,8 @@ The LEONES workflow .github/workflows/strata-coldstore-port-check.yml checks out
 The first workflow iteration attempted to build a non-existent cpu-check target named strata and failed before compiling code. The workflow now builds the preset's default target set. That initial failure is a CI-script error, not a source regression; the corrected run is the acceptance evidence.
 
 No CUDA, GGUF runtime, model-quality or performance claim is made by this CPU check.
+
+
+## Full CPU suite follow-up
+
+PR #429 expands the hosted check from the two focused ColdStore regressions to the complete CPU CTest preset. The initial focused result remains 2/2 PASS; the full-suite result is pending. The workflow also builds all 529 CPU-check targets, including the standalone Inkling CPU backend.
