@@ -10,7 +10,7 @@ Source: [qsa.hpp at audited commit](https://github.com/Niko1221/Strata/blob/51c7
 
 - `QsaShapes::page_size` is measured in cells.
 - `qsa_real_shapes()` sets `page_size = 4`, explicitly one indexer block.
-- The compiled QSA geometry comment records 24 query heads, 2 KV heads, head dimension 256, 64 rotated dimensions, indexer 4 x 128, indexer block 4, top-k 2048 for Flash-Next.
+- `qsa_real_shapes()` copies query/KV heads, head dimension, rotary dimensions and indexer geometry from `kCompiledGeometry`; only `page_size=4` is fixed in this function. Its nearby 24/2/256/64 comment describes the default Flash-Next geometry, not every selected geometry. The q4_lite synthetic variant has 16 query heads, 2 KV heads, D=256, and 10 QSA layers. Never use the default comment as a substitute for the selected geometry.
 - The indexer pools one key per four cells.
 - The QSA append/read API addresses logical cells through a page table; pages are not independent KVarN records.
 
