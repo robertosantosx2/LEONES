@@ -62,6 +62,8 @@ Snapshot from the upstream PR search on 2026-12-16. These are the known active/h
 | [#97](https://github.com/alesha-pro/llm.asm/pull/97) | Qwen3-8B geometry and projection definitions | Merged; preserve as accepted precedent. |
 | [#54](https://github.com/alesha-pro/llm.asm/pull/54) | Earlier AVX-VNNI Q8 kernel | Closed unmerged; superseded by later mainline port. |
 
+**Review snapshot (2026-12-16):** queried review submissions and inline review threads for #313, #411, #413, #268, #271 and #289; the connector returned no submitted review records or inline threads for those six PRs. #146 has automated Capy review comments (one earlier potential medium finding, followed by a later "no issues" result); this is not equivalent to maintainer approval. CI/check state and maintainer discussion must still be checked live before each action.
+
 **Important:** this list is a search snapshot, not a substitute for checking each PR's live review threads, checks, base SHA and mergeability immediately before execution.
 
 ### 3.2 Working-fork PRs not yet delivered upstream
@@ -401,9 +403,12 @@ Exit condition:
 
 1. Reconcile live metadata/reviews for #313, #411, #413, #268, #271, #289 and #146.
 2. Build the fork/upstream dependency graph for #8–#14 and #1–#5.
-3. Compare scheduler #14 with upstream #107 before deciding its shape.
+3. Compare scheduler #14 with upstream #107.
 4. Produce a one-page maintainer-facing proposal for any architectural candidate; do not send a broad roadmap as a code PR.
 5. Update this plan with exact current states and open one LEONES tracking issue for the program.
+
+**Tracking issue:** [LEONES #426](https://github.com/robertosantosx2/LEONES/issues/426).  
+**Plan review PR:** [LEONES #425](https://github.com/robertosantosx2/LEONES/pull/425).
 
 ---
 
