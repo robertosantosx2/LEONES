@@ -1,0 +1,34 @@
+name: Raphael stable DT fixes dry run
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/raphael-dt-fixes-selftest.yml"
+      - "scripts/apply-raphael-stable-dt-fixes.py"
+      - "research/mobile-llms-arm/raphael-linux-7.3.9-dtb-schema-fixes-2026-12-16.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  patch-dry-run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout LEONES integration patch
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Raphael kernel source
+        uses: actions/checkout@v4
+        with:
+          repository: GengWei1997/linux
+          ref: 8611da353242a435dacb39444c8d5912eac1d27b
+          path: kernel
+          fetch-depth: 1
+
+      - name: Apply integration corrections
+        run: |
+          python3 -m py_compile scripts/apply-raphael-stable-dt-fixes.py
+          python3 scripts/apply-raphael-stable-dt-fixes.py kernel
+          git -C kernel diff --check
