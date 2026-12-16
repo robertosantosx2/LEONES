@@ -141,7 +141,7 @@ inline bool export_parts(SessionPartsT<Layers>& destination,
 
 // Reverse export. Token IDs in the incomplete post-sink tail are supplied by
 // the caller's session metadata; the ConversationKv K/V parts contain only
-// FP16 values, not token IDs. All ten layer parts validate before outputs move.
+// FP16 values, not token IDs. All selected-geometry layer parts validate before outputs move.
 template <std::size_t Layers>
 inline bool import_parts(const SessionPartsT<Layers>& source,
                          std::uint64_t committed_tokens,
