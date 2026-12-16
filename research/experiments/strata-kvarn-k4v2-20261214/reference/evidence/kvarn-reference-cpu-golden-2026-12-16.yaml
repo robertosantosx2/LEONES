@@ -54,10 +54,15 @@ hardware:
 
 execution:
   command: |
-    cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-reference -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=<g++|clang++>
+    python3 -m py_compile research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py research/experiments/strata-kvarn-k4v2-20261214/reference/compare_upstream_golden.py
+    cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-reference -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
     cmake --build build-kvarn-reference --parallel 2
     ctest --test-dir build-kvarn-reference --output-on-failure
+    python -m pip install --upgrade pip
+    python -m pip install numpy
+    python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
     python research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py --kvarn-root KVarN --device cpu --output artifacts/kvarn_k4v2_golden.npz
+    cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-golden -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
     cmake --build build-kvarn-golden --target kvarn_k4v2_golden_compare --parallel 2
     python research/experiments/strata-kvarn-k4v2-20261214/reference/compare_upstream_golden.py --npz artifacts/kvarn_k4v2_golden.npz --comparator build-kvarn-golden/kvarn_k4v2_golden_compare
   exit_code: 0
