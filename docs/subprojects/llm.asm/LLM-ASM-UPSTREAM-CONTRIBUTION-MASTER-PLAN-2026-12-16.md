@@ -546,3 +546,17 @@ After the exact-head CI/review audit, upstream PR #413 was marked **Ready for re
 ### Second controlled promotion — #268 reframed as CI-only
 
 The #268 PR has been corrected to match its actual diff: title `ci: assemble UEFI loader in GitHub Actions`, with a body explicitly limiting the scope to the CI assembly guard and disclaiming retry-cleanup implementation/runtime coverage. It was marked Ready for review; head SHA `bb49ffde71d85bc608357ba9685d2b66b47d3759` is unchanged, and GitHub reports it mergeable with 16/16 checks successful. The actual retry-cleanup source work remains a separate future PR and is not represented as delivered.
+
+
+### Wave 0 implementation update — independent UEFI retry-cleanup (#479)
+
+The missing retry-cleanup implementation is now represented by a separate upstream Draft PR: https://github.com/alesha-pro/llm.asm/pull/479.
+
+- Current base: upstream `main` at `69edd02c3b603ea38623cf04d47398880518fc30`.
+- Current head: `f1777a7692b89b05b87c1cb0513fb124abd2963d`.
+- Scope: ownership flags for successful handoff/trampoline/kernel/model allocations and kernel pool allocation; tracked kernel file handle; cleanup of outstanding kernel/chunk/root handles and acquired allocations on fatal return; clear chunk ownership slot before normal `FILE_CLOSE`; cleanup frame reserves `0x28` after two saved registers for UEFI x64 call alignment.
+- The first attempt, #478, was closed as superseded because it targeted a moving base snapshot. #479 is based on the then-current upstream main and is mergeable.
+- Exact-head CI has been queued: CI run [#1076](https://github.com/alesha-pro/llm.asm/actions/runs/49756539754) and CodeQL run [#853](https://github.com/alesha-pro/llm.asm/actions/runs/49756539927). At this update, CI is pending/in progress; no result is claimed.
+- Targeted OVMF forced-failure/retry validation is still outstanding. Keep #479 Draft until it demonstrates that a failed load can be retried without stale handles, duplicate close/free operations, or retained allocations.
+
+The implementation is source-reviewed but not yet runtime-validated. #268 remains the separate CI-only UEFI image assembly guard; it must not be described as retry-cleanup.
