@@ -111,10 +111,38 @@ static void test_terminal_refill_failure_requires_explicit_drain() {
     CHECK(c.inflight_operations() == 0);
     CHECK(!c.try_begin_maintenance().active());
 
+    // Repeated failed retries retain the same canonical lease.
+    c.retry_refill(failed);
+    c.refill_done(failed, false);
+    CHECK(c.stage(failed) == Stage::refill_failed);
+    CHECK(c.inflight_operations() == 0);
+    c.retry_refill(failed);
+    c.refill_done(failed, false);
+    CHECK(c.stage(failed) == Stage::refill_failed);
+    CHECK(c.inflight_operations() == 0);
+
+    // A replacement cannot publish while the failed generation is not drained.
+    const auto replacement = c.begin_encode(4, 9, 2);
+    c.encode_done(replacement);
+    throws([&] { c.canonical_publish(replacement); });
+    CHECK(!c.try_begin_maintenance().active());
+
     // Terminal retirement is explicit and represents a caller-confirmed
     // CUDA synchronization/drain; a failed status alone cannot release a lease.
     c.retire_failed_refill_after_drain(failed);
     CHECK(c.stage(failed) == Stage::failed);
+    throws([&] { c.retire_failed_refill_after_drain(failed); });
+
+    // The replacement can publish only after retirement of the drained generation.
+    c.canonical_publish(replacement);
+    c.begin_refill(replacement);
+    c.refill_done(replacement);
+    c.page_table_visible(replacement);
+    c.attention_begin(replacement);
+    c.attention_done(replacement);
+    c.release_reader(replacement);
+    CHECK(c.inflight_operations() == 0);
+
     auto maintenance = c.try_begin_maintenance();
     CHECK(maintenance.active());
     maintenance.release();
