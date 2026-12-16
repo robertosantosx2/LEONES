@@ -1,0 +1,106 @@
+schema: strata-evidence-v1
+run_id: kvarn-reference-cpu-golden-2026-12-16-49751879273
+date_utc: "2026-12-16T08:18:11Z"
+lane: KVarN
+purpose: "Repeat GCC/Clang C++17 contract tests and pinned Huawei KVarN CPU golden parity after the current-upstream source audit and runtime contract updates."
+
+source:
+  repository: robertosantosx2/LEONES
+  branch: research/strata-kvarn-k4v2-design-2026-12-14
+  commit: 2bbc19fb17fccdf37d87e2c2b37e8737fec10130
+  base_repository: huawei-csl/KVarN
+  base_commit: 9ae9c427b5e44bd1fc78161cf2a0ef4794ddb428
+  pull_request: null
+  dirty_tree: false
+  workflow: "https://github.com/robertosantosx2/LEONES/actions/runs/49751879273"
+
+feature:
+  flags: []
+  kv_format: kvarn-k4v2
+  kv_mode: host-reference-only
+  expert_source: none
+  routing_mode: none
+  speculative_mode: none
+
+model:
+  name: "Deterministic KVarN K4V2 golden fixture; no inference model weights"
+  quantization: "K4/V2, D=256, G=128, sinkhorn_iters=8"
+  files:
+    - path_or_artifact_id: "kvarn-k4v2-upstream-golden; GitHub artifact ID 16977590785"
+      sha256: "9c0b699b17e1923d15059f55dfab014a5af7f4a4f29d56271e40099c23859cab"
+  tokenizer_or_adapter_sha256: null
+
+workload:
+  prompt_id: null
+  prompt_sha256: null
+  prompt_tokens: null
+  context_tokens: null
+  generated_tokens: null
+  batch_size: null
+  concurrency: null
+  seed: null
+  sampling: null
+  max_context: null
+
+hardware:
+  cpu: "GitHub-hosted ubuntu-24.04 runner; exact CPU model not captured"
+  ram_bytes: null
+  gpu: none
+  gpu_arch: null
+  vram_bytes: 0
+  driver: null
+  cuda_or_rocm_or_oneapi: null
+  os_kernel: "GitHub-hosted ubuntu-24.04; exact kernel build not captured"
+
+execution:
+  command: |
+    cmake -S research/experiments/strata-kvarn-k4v2-20261214/reference -B build-kvarn-reference -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=<g++|clang++>
+    cmake --build build-kvarn-reference --parallel 2
+    ctest --test-dir build-kvarn-reference --output-on-failure
+    python research/experiments/strata-kvarn-k4v2-20261214/reference/generate_upstream_golden.py --kvarn-root KVarN --device cpu --output artifacts/kvarn_k4v2_golden.npz
+    cmake --build build-kvarn-golden --target kvarn_k4v2_golden_compare --parallel 2
+    python research/experiments/strata-kvarn-k4v2-20261214/reference/compare_upstream_golden.py --npz artifacts/kvarn_k4v2_golden.npz --comparator build-kvarn-golden/kvarn_k4v2_golden_compare
+  exit_code: 0
+  elapsed_seconds: 48
+  logs:
+    - "https://github.com/robertosantosx2/LEONES/actions/runs/49751879273"
+  workflow_runs:
+    - "https://github.com/robertosantosx2/LEONES/actions/runs/49751879273"
+
+result:
+  evidence_state:
+    - BUILT
+    - UNIT-TESTED
+    - CI-PASS
+  passed:
+    - "C++17 reference built and all 21/21 CTest targets passed under GCC."
+    - "C++17 reference built and all 21/21 CTest targets passed under Clang."
+    - "Pinned Huawei KVarN CPU source generated the deterministic K4V2 fixture."
+    - "Quantized code mismatches=0."
+    - "K s_col FP16 metadata mismatches=0/256."
+    - "K zp FP16 metadata mismatches=0/256."
+    - "K s_row FP16 metadata mismatches=0/128."
+    - "V s_col FP16 metadata mismatches=0/256."
+    - "V s_row FP16 metadata mismatches=0/128."
+    - "V zp FP16 metadata mismatches=0/128."
+    - "Serialized record byte mismatches=0/32768."
+    - "UPSTREAM GOLDEN PARITY: PASS."
+  failed: []
+  not_run:
+    - "No CUDA or Strata runtime integration."
+    - "No QSA CLOCK/page-table/graph validation."
+    - "No model-quality or performance benchmark."
+    - "No actual Qwen4 model weights or prompt inference."
+  limitations:
+    - "Evidence applies only to the pinned D=256/G=128 K4V2 CPU reference fixture."
+    - "The exact GitHub runner CPU model and RAM size were not recorded."
+    - "This run does not validate production Strata runtime integration."
+  metrics:
+    ctest_targets_per_compiler: 21
+    ctest_failures: 0
+    quantized_code_mismatches: 0
+    fp16_metadata_mismatches: 0
+    serialized_record_byte_mismatches: 0
+    serialized_record_bytes_compared: 32768
+    golden_artifact_id: 16977590785
+    golden_artifact_zip_sha256: "9c0b699b17e1923d15059f55dfab014a5af7f4a4f29d56271e40099c23859cab"
