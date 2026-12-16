@@ -79,8 +79,9 @@ La campaña no presupone que AIPerf, NVML, Nsight/CUPTI o QNN sean ejecutables e
 Se ha archivado un expediente para evaluar el Galaxy A30s como plataforma ARM64 secundaria de inferencia compacta y Linux de usuario. No sustituye al Xiaomi Mi 9T Pro de referencia.
 
 - [Expediente Samsung Galaxy A30s (2026-12-16)](devices/SAMSUNG-GALAXY-A30S-RESEARCH-2026-12-16.md)
+- [Inventario físico CPU, memoria y Vulkan (2026-12-16)](devices/SAMSUNG-A30S-VULKAN-HARDWARE-INVENTORY-2026-12-16.md)
 
-**Estado:** investigación documental archivada; G0 pendiente. ADB se instaló en el MSI, pero la primera consulta devolvió `no devices/emulators found`. Código de modelo, SoC efectivo, RAM, Android/API, ABI, kernel y GPU de la unidad permanecen UNKNOWN. No se declara ejecución de Termux/Debian, inferencia LLM, benchmark ni soporte Linux nativo. La campaña inicial conserva Android y prohíbe modificar bootloader, recovery, particiones, kernel, ROM o firmware.
+**Estado:** G0 físico completado en `SM-A307FN`: Exynos 7904, ARM64, Android 11, kernel 4.4.177, 3,64 GiB RAM, 6×Cortex-A53 + 2×Cortex-A73, Mali-G71 y Vulkan 1.1.131 enumerado mediante `vkjson`; ZRAM configurada a 2 GiB. La ejecución de shaders compute, inferencia LLM CPU/Vulkan, rendimiento y soporte Linux nativo siguen pendientes. No se han modificado bootloader, recovery, particiones, kernel, ROM ni firmware.
 
 ## Linux nativo para Raphael — kernel 7.3
 
