@@ -65,17 +65,17 @@ goodix = "Documentation/devicetree/bindings/input/touchscreen/goodix,gt9886.yaml
 edit(
     goodix,
     "  goodix,avdd-name:\n    description: |",
-    "  goodix,avdd-name:\n    type: string\n    description: |",
+    "  goodix,avdd-name:\n    allOf:\n      - $ref: /schemas/types.yaml#/definitions/string\n    description: |",
 )
 edit(
     goodix,
     "  goodix,power-on-delay-us:\n    $ref: /schemas/types.yaml#/definitions/uint32\n    description: Delay after enabling the rails, in microseconds.",
-    "  goodix,power-on-delay-us:\n    type: integer\n    minimum: 0\n    maximum: 4294967295\n    description: Delay after enabling the rails, in microseconds.",
+    "  goodix,power-on-delay-us:\n    allOf:\n      - $ref: /schemas/types.yaml#/definitions/uint32\n    description: Delay after enabling the rails, in microseconds.",
 )
 edit(
     goodix,
     "  goodix,power-off-delay-us:\n    $ref: /schemas/types.yaml#/definitions/uint32\n    description: Delay after disabling the rails, in microseconds.",
-    "  goodix,power-off-delay-us:\n    type: integer\n    minimum: 0\n    maximum: 4294967295\n    description: Delay after disabling the rails, in microseconds.",
+    "  goodix,power-off-delay-us:\n    allOf:\n      - $ref: /schemas/types.yaml#/definitions/uint32\n    description: Delay after disabling the rails, in microseconds.",
 )
 
 # Qualcomm charging-profile extensions are consumed from monitored-battery.
@@ -84,39 +84,29 @@ battery = "Documentation/devicetree/bindings/power/supply/battery.yaml"
 battery_anchor = "  constant-charge-voltage-max-microvolt:\n"
 battery_props = """  qcom,charge-pump-fcc-ua:
     description: Maximum charge current while the SMB1390 charge pump carries the battery charge, in microamps.
-    type: integer
-    minimum: 0
-    maximum: 4294967295
+    allOf:
+      - $ref: /schemas/types.yaml#/definitions/uint32
 
   qcom,jeita-fcc-ranges:
     description: Triplets of low/high battery temperature in decidegrees Celsius and charge current in microamps.
-    type: array
+    allOf:
+      - $ref: /schemas/types.yaml#/definitions/uint32-array
     minItems: 3
     maxItems: 30
-    items:
-      type: integer
-      minimum: 0
-      maximum: 4294967295
 
   qcom,jeita-fv-ranges:
     description: Triplets of low/high battery temperature in decidegrees Celsius and float voltage in microvolts.
-    type: array
+    allOf:
+      - $ref: /schemas/types.yaml#/definitions/uint32-array
     minItems: 3
     maxItems: 30
-    items:
-      type: integer
-      minimum: 0
-      maximum: 4294967295
 
   qcom,step-chg-ranges:
     description: Triplets of low/high battery voltage in microvolts and charge current in microamps.
-    type: array
+    allOf:
+      - $ref: /schemas/types.yaml#/definitions/uint32-array
     minItems: 3
     maxItems: 30
-    items:
-      type: integer
-      minimum: 0
-      maximum: 4294967295
 
 """
 edit(battery, battery_anchor, battery_props + battery_anchor)
@@ -136,7 +126,7 @@ edit(
 edit(
     charger_schema,
     "  charge-pump-supply:\n",
-    "  dpdm-supply:\n    maxItems: 1\n    description: Regulator used to float the USB D+/D- pair during BC1.2 and QC source detection.\n\n  charge-pump-supply:\n",
+    "  dpdm-supply:\n    description: Regulator used to float the USB D+/D- pair during BC1.2 and QC source detection.\n\n  charge-pump-supply:\n",
 )
 
 # Ensure the intended integration state is still present after the edits.
