@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Host-only ten-layer KVarN/QSA session lifecycle composition contract.
+// Host-only geometry-parameterized KVarN/QSA session lifecycle composition contract.
 #pragma once
 
 #include <array>
