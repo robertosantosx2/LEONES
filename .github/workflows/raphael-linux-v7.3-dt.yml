@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/raphael-linux-v7.3-dt.yml"
+      - "scripts/apply-raphael-stable-dt-fixes.py"
       - "research/mobile-llms-arm/raphael-linux-7.3-*.md"
   workflow_dispatch:
 
@@ -156,7 +157,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: robertosantosx2/LEONES
-          ref: main
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: leones
           fetch-depth: 1
 
@@ -250,6 +251,7 @@ jobs:
             kernel/arch/arm64/boot/dts/qcom/sm8150.dtsi
             kernel/arch/arm64/boot/dts/qcom/pm8150b.dtsi
             kernel/Documentation/devicetree/bindings/input/qcom,pm8150b-haptics.yaml
+            kernel/Documentation/devicetree/bindings/mfd/qcom,spmi-pmic.yaml
             kernel/Documentation/devicetree/bindings/input/touchscreen/goodix,gt9886.yaml
             kernel/Documentation/devicetree/bindings/power/supply/battery.yaml
             kernel/Documentation/devicetree/bindings/power/supply/qcom,pm8150b-charger.yaml
