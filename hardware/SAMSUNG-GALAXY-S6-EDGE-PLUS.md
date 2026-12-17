@@ -104,7 +104,7 @@ No declarar modelos, runtimes, aceleradores ni distribuciones como compatibles h
 ### Identidad confirmada
 
 - Modelo: `SM-G928F`; producto `zenltexx`; dispositivo/codename `zenlte`.
-- ID ADB observado durante inventario: `0215313346374139` (identificador operativo; no reproducir en informes públicos ni usar como clave de identificación externa).
+- ID ADB observado durante inventario: `[REDACTED_DEVICE_ID]` (identificador operativo; no reproducir en informes públicos ni usar como clave de identificación externa).
 - SoC: Samsung Exynos 7420 (`samsungexynos7420`).
 - Arquitectura Android: `arm64-v8a`.
 - CPU: 8 núcleos online (`0-7`), clústeres Cortex-A53 y Cortex-A57; NEON/ASIMD, AES, PMULL, SHA1, SHA2 y CRC32 visibles.
@@ -137,7 +137,7 @@ No declarar modelos, runtimes, aceleradores ni distribuciones como compatibles h
 ### Termux: entorno ARM64 de desarrollo
 
 - F-Droid instalado; Termux `0.118.3`, Termux:API app `0.54.1`; paquete CLI `termux-api` `0.60.1`.
-- Acceso SSH desde la LAN al servicio Termux en puerto `8022`; dirección observada del teléfono `192.168.1.65` (puede cambiar por DHCP; no tratar como identidad persistente).
+- Acceso SSH desde la LAN al servicio Termux en puerto `8022`; dirección observada del teléfono `[REDACTED_LOCAL_IP]` (puede cambiar por DHCP; no tratar como identidad persistente).
 - Herramientas instaladas desde repositorio oficial Termux main: Git 2.56.1, Git LFS 3.8.1, Clang/LLVM 21.1.8, CMake 4.5.1, Ninja 1.13.2, Make 4.4.1, Python 3.14.10, Rust 1.100.1, Go 1.27.5, Node.js 24.24.0/npm 12.2.3, Perl 5.44, Ruby 4.0.10, OpenSSH 10.6p2, rsync 3.5.2, aria2, curl, wget, jq, tmux, htop, binutils, patchelf y utilidades de archivo.
 - Bibliotecas numéricas: `blas-openblas` / `libopenblas` 0.3.34, FFTW 3.3.11, libjpeg-turbo 3.2.1, libwebp 1.6.0 y libpng 1.6.59.
 - Herramientas Android en Termux: `android-tools` 37.0.1 (ADB y fastboot); además dnsutils 9.20.32, iproute2 7.3.0 y traceroute 2.1.6.
