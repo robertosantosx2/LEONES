@@ -90,4 +90,4 @@ Objetivo: evaluar inferencia compacta Android ARM64, runtime CPU, posible APK na
 - [Perfil de hardware](../../../hardware/SAMSUNG-GALAXY-S6-EDGE-PLUS.md)
 - [Plan de campaña y gates](devices/SAMSUNG-GALAXY-S6-EDGE-PLUS-PLAN.md)
 
-Checkpoint inicial: dispositivo funcional según el usuario; variante SM-G928F comunicada; Android/API/ABI/kernel y estado físico de batería desconocidos. Especificaciones esperadas: Exynos 7420, Cortex-A57/A53, Mali-T760 MP8 y 4 GB RAM. Termux/llama.cpp no probados. El port Linux 6.6 hallado corresponde a SM-G9280, no al SM-G928F. G0 (inventario de solo lectura) es la siguiente gate. No root, bootloader unlock, recovery, particiones, kernel, ROM ni firmware.
+Checkpoint G0 completado: SM-G928F/zenlte con LineageOS 21 (Android 14), ABI `arm64-v8a`, kernel 3.10.108, 8 CPU online, ~3,6 GiB RAM física, Termux/SSH y smoke tests C++/OpenBLAS, Rust y Go. No se ha probado llama.cpp ni inferencia LLM. El port Linux 6.6 hallado corresponde a SM-G9280, no al SM-G928F. G1 (runtime CPU e inferencia compacta) pendiente. No se autoriza ninguna nueva modificación destructiva.
