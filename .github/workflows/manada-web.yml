@@ -4,6 +4,7 @@ on:
     paths:
       - 'results/manada/**'
       - 'scripts/deprecated/leones-manada-stats.py'
+      - '.github/workflows/manada-web.yml'
       - 'web/**'
   workflow_dispatch:
 permissions:
