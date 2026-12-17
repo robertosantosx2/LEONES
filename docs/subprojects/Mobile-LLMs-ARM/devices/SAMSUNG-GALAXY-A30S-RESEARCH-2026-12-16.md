@@ -31,7 +31,7 @@ La unidad conectada por ADB se identifica como Samsung Galaxy A30s `SM-A307FN`, 
 | Parche de seguridad | 2023-08-01 | Captura de `getprop` |
 | Kernel | Linux `4.4.177-22825772` | `aarch64`; build observado |
 | Memoria | `MemTotal=3813616 kB` (≈3,64 GiB) | MemAvailable ≈1,53 GiB en esa captura; variable |
-| CPU | ARMv8-A; procesadores 0–3 muestran `part 0xd03` (Cortex-A53) | Salida compartida sólo mostró los primeros 4 bloques; falta topología completa |
+| CPU | 6× Cortex-A53 (`part 0xd03`, CPU 0–5) + 2× Cortex-A73 (`part 0xd09`, CPU 6–7) | `/proc/cpuinfo`; 8/8 CPU presentes y en línea |
 | GPU | ARM Mali-G71 | `dumpsys SurfaceFlinger` |
 | API gráfica | OpenGL ES 3.2; driver string `v1.r26p0-01eac0` | No demuestra Vulkan ni backend LLM GPU |
 | Almacenamiento | `/data`: filesystem 109G, 68G disponibles (39% usado) | `df -h /data`; no equivale necesariamente a capacidad comercial total |
@@ -44,10 +44,14 @@ La unidad conectada por ADB se identifica como Samsung Galaxy A30s `SM-A307FN`, 
 - Android 11, API 30, parche `2023-08-01`.
 - Kernel `4.4.177-22825772`, compilado para `aarch64`.
 - `/proc/meminfo` informó `MemTotal: 3813616 kB` y `MemAvailable: 1602972 kB` en el instante de captura. La memoria disponible cambia con la carga Android.
-- Los primeros cuatro bloques visibles de `/proc/cpuinfo` reportaron `CPU part: 0xd03` (Cortex-A53). La captura se limitó a `head -35`, por lo que **no permite certificar el mapa completo de ocho núcleos ni identificar los Cortex-A73 directamente**.
-- SurfaceFlinger reportó `ARM, Mali-G71` y OpenGL ES 3.2. La enumeración Vulkan y la ejecución física de compute se validaron posteriormente; véase el informe enlazado en la sección 9.
+- La captura completa de `/proc/cpuinfo` identificó CPU 0–5 como `CPU part: 0xd03` (Cortex-A53) y CPU 6–7 como `CPU part: 0xd09` (Cortex-A73). `/sys/devices/system/cpu/present` y `online` reportaron `0-7`. El atributo `cluster_id` no estuvo disponible en sysfs, pero los identificadores ARM de CPU permiten distinguir los dos grupos.
+- SurfaceFlinger reportó `ARM, Mali-G71` y OpenGL ES 3.2. `pm list features` anuncia `android.hardware.vulkan.compute`, `android.hardware.vulkan.level=1` y `android.hardware.vulkan.version=4198400` (Vulkan 1.1). La ejecución física de compute se validó posteriormente; véase el informe enlazado en la sección 9.
 - `df -h /data` reportó un filesystem de 109G con 68G disponibles.
 
+- Topología observada: ocho CPU online; seis Cortex-A53 y dos Cortex-A73. No se debe deducir el orden de rendimiento sólo del número de CPU sin pruebas de afinidad/benchmark.
+- zRAM: dispositivo `/sys/block/zram0`, tamaño configurado 2,147,483,648 bytes (2 GiB); algoritmo activo `lz4` (también disponibles `lzo` y `deflate`). La captura de `mm_stat` informó 994,717,696 bytes originales, 281,216,567 bytes comprimidos y 329,388,032 bytes de memoria ocupada por zRAM. Son contadores instantáneos, no RAM adicional ni benchmark.
+- `/proc/swaps` devolvió `Permission denied`; no se infiere ausencia de swap. Los cinco directorios `thermal_zone0..4` existen, pero lectura de `type` y `temp` fue denegada; no se publican temperaturas.
+- Android anuncia Vulkan compute, nivel 1 y versión 4198400 (Vulkan 1.1). Esta declaración de plataforma no sustituye la evidencia de ejecución física compute ni demuestra inferencia LLM por GPU.
 No se incorporó el número de serie ADB ni otros identificadores únicos en este expediente público. El inventario completo permanece local en `~/a30s-hardware-inventory.txt`.
 
 ## 3. Rutas de software evaluadas
