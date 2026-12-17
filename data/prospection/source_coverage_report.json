@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T15:27:08.399893+00:00",
+  "generated_at": "2026-12-17T11:00:34.968476+00:00",
   "registered_sources": 24,
   "sources": [
     {
@@ -206,9 +206,9 @@
       "url": "https://git.zx2c4.com/cgit/",
       "kind": "git-web",
       "priority": "medium",
-      "status": "error",
-      "error_type": "URLError",
-      "message": "<urlopen error [Errno 104] Connection reset by peer>",
+      "status": "reachable",
+      "http_status": 200,
+      "final_url": "https://git.zx2c4.com/cgit/",
       "authentication_configured": false
     },
     {
