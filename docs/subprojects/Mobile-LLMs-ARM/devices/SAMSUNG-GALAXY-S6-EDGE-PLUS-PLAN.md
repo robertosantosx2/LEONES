@@ -3,7 +3,7 @@
 **Fecha de apertura:** 2026-12-16  
 **Dispositivo:** Samsung Galaxy S6 Edge+ `SM-G928F` (`zenlte`, identidad de codename pendiente de lectura local).  
 **Plataforma esperada:** Exynos 7420 · 4× Cortex-A57 + 4× Cortex-A53 · Mali-T760 MP8 · 4 GB RAM · ARM64.  
-**Estado:** investigación documental archivada; inventario físico y pruebas de inferencia pendientes.  
+**Estado:** G0 de inventario y toolchain ARM64 completado; pruebas de inferencia LLM pendientes.  
 **Perfil:** [hardware/SAMSUNG-GALAXY-S6-EDGE-PLUS.md](../../../../hardware/SAMSUNG-GALAXY-S6-EDGE-PLUS.md).  
 **Subproyecto:** [Mobile-LLMs-ARM](../README.md) · [roadmap](../ROADMAP.md).
 
@@ -15,13 +15,13 @@ Determinar qué puede ejecutar realmente el SM-G928F en materia de LLMs locales 
 
 | Afirmación | Estado | Nota |
 |---|---|---|
-| El teléfono es SM-G928F | `DECLARED` | Identidad comunicada por el usuario |
+| El teléfono es SM-G928F / `zenlte` | `DISCOVERED` | Leído por ADB/Termux; identificadores únicos excluidos |
 | El dispositivo funciona correctamente | `DECLARED` | No equivale a inventario técnico |
-| Android actual | `UNKNOWN` | No volver a asumir Android 7 |
+| Android actual | `DISCOVERED` | LineageOS 21 / Android 14, build `lineage-21.0-20261124-UNOFFICIAL-zenlte` |
 | Exynos 7420 / Cortex-A57+A53 | `SOURCE_VERIFIED` | Especificación de la variante |
 | Mali-T760 MP8 / 4 GB RAM | `SOURCE_VERIFIED` | Especificación de la variante |
-| ARM64 NEON disponible en el entorno | `EXPECTED` | Capturar CPU/ABI antes de compilar |
-| Termux instalable y funcional | `PENDING` | Depende de Android/API y versión compatible |
+| ABI / CPU | `DISCOVERED` | `arm64-v8a`; 8 cores online; NEON/ASIMD y extensiones ARM visibles |
+| Termux / SSH | `REPRODUCED` | Termux 0.118.3 y SSH operativo; toolchain C++/OpenBLAS, Rust y Go probada |
 | llama.cpp funcional | `NOT_TESTED` | No hay ejecución en este teléfono |
 | GPU compute | `NOT_TESTED` | No inferir OpenCL/Vulkan compute de Mali-T760 |
 | Debian/Linux arrancable en SM-G928F | `NOT_PROVEN` | El port localizado es SM-G9280, no SM-G928F |
@@ -105,7 +105,7 @@ Separar resultado exploratorio de benchmark sostenido. No comparar cifras de est
 
 ## 6. Gates y criterios de aceptación
 
-### G0 — Inventario físico (siguiente gate)
+### G0 — Inventario físico (completado)
 
 - [ ] Leer modelo, codename, build fingerprint y Android release/API.
 - [ ] Leer ABI, kernel y características CPU.
@@ -164,8 +164,8 @@ Separar resultado exploratorio de benchmark sostenido. No comparar cifras de est
 
 ## 9. Checkpoint
 
-**Último estado:** dossier documental creado el 2026-12-16.  
+**Último estado:** G0 completado el 2026-12-17; Termux/SSH y toolchain ARM64 operativos. LLM inference y benchmark siguen sin ejecutar.  
 **Branch:** `research/samsung-galaxy-s6-edge-plus-llm-20261216`.  
 **Commit inicial del perfil:** `bd17de9b10b537a622aa70fbe0c4e78c55ad0de6`.  
-**Siguiente acción autorizada:** completar G0 mediante inventario de solo lectura cuando el teléfono esté conectado.  
+**Siguiente gate:** G1, runtime Android CPU e inferencia compacta, solo cuando se reanude expresamente esa campaña.  
 **Condición de parada:** tras G0; no instalar ni modificar el dispositivo sin revisar evidencia y acordar la gate siguiente.
