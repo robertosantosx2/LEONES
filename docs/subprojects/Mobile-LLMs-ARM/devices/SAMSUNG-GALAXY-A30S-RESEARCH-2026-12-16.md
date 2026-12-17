@@ -134,3 +134,68 @@ Cada ejecución debe registrar dispositivo/código de modelo, sistema, runtime y
 **No demostrado:** Debian/PRoot instalado, inferencia LLM, rendimiento sostenido, eficiencia energética, utilidad de Vulkan para inferencia y Linux nativo.
 
 La campaña sólo avanzará de `pending_review` a `reproduced` o `measured` con evidencias identificables del dispositivo y artefactos reproducibles.
+
+## 10. Investigación de Debian nativo y cadena de arranque (2026-12-17)
+
+### 10.1 Estado observado del bootloader y Verified Boot
+
+Nueva captura ADB del dispositivo conectado:
+
+| Propiedad | Valor observado | Interpretación |
+|---|---|---|
+| `ro.boot.flash.locked` | `1` | El estado de flasheo reportado por Android es bloqueado |
+| `ro.boot.vbmeta.device_state` | `locked` | VBMeta informa estado bloqueado |
+| `ro.boot.verifiedbootstate` | `green` | Verified Boot informa estado green en esta sesión |
+| `ro.oem_unlock_supported` | `1` | El firmware declara soporte para la capacidad de desbloqueo OEM; no demuestra que el desbloqueo esté habilitado ni que se haya realizado |
+| `ro.boot.bootloader` | `A307FNXXS4CWH1` | Identificador de bootloader observado |
+| `ro.treble.enabled` | `true` | Treble habilitado |
+| `ro.build.ab_update` | vacío | No se obtuvo valor; no inferir slots A/B |
+| `ro.boot.slot_suffix` | vacío | No se obtuvo sufijo de slot |
+| `ro.product.first_api_level` | `28` | Nivel API inicial reportado |
+
+La salida `fastboot reboot` sólo reinició el dispositivo desde el modo Fastboot observado; no demuestra que el bootloader esté desbloqueado ni que Fastboot sea el mecanismo de flasheo soportado por Samsung para este modelo.
+
+### 10.2 Mapa de particiones observado
+
+La ruta `/dev/block/by-name` y la ruta de plataforma equivalente expusieron el mismo mapa. Particiones relevantes:
+
+| Nombre | Nodo observado |
+|---|---|
+| `boot` | `/dev/block/mmcblk0p15` |
+| `recovery` | `/dev/block/mmcblk0p16` |
+| `dtb` | `/dev/block/mmcblk0p17` |
+| `dtbo` | `/dev/block/mmcblk0p18` |
+| `vbmeta` | `/dev/block/mmcblk0p22` |
+| `system` | `/dev/block/mmcblk0p25` |
+| `vendor` | `/dev/block/mmcblk0p26` |
+| `userdata` | `/dev/block/mmcblk0p32` |
+
+También aparecen particiones sensibles como `efs`, `sec_efs`, `radio`, `cpefs` y `persistent`. Sus contenidos no se han leído ni modificado. El mapa por sí solo no constituye una guía de escritura ni confirma el formato de imagen aceptado por el bootloader.
+
+### 10.3 Evaluación de flasheo Debian
+
+- No se ha identificado una imagen Debian/postmarketOS arrancable, mantenida y verificada para el modelo exacto `SM-A307FN / a30s`.
+- Treble habilitado no implica compatibilidad con GSI Linux ni proporciona un kernel Linux mainline.
+- Una ROM Android, un recovery TWRP o un kernel Android de terceros no equivalen a un port Linux nativo.
+- Un port nativo requiere, como mínimo, estudiar la cadena de arranque Samsung, desbloqueo efectivo, kernel y configuración, Device Tree/DTBO, firmware y drivers para almacenamiento, pantalla/táctil, USB, conectividad, audio y gestión térmica/energética.
+- No se ha demostrado que el modo Fastboot permita escribir particiones en esta unidad. No se debe trasladar un procedimiento Fastboot genérico de otros fabricantes a Samsung.
+- El desbloqueo del bootloader puede borrar datos y alterar de forma irreversible indicadores de seguridad/garantía como Knox; las consecuencias exactas deben verificarse para la variante y firmware antes de cualquier acción.
+
+### 10.4 Decisión de seguridad y rutas
+
+**No flashear en el estado actual.** No ejecutar `fastboot flash`, Odin, Heimdall, `dd` sobre bloques, ni escribir `boot`, `recovery`, `dtb`, `dtbo`, `vbmeta`, `system` o `vendor` sin una imagen específica validada, procedimiento de recuperación probado y respaldo verificable.
+
+Rutas diferenciadas:
+
+1. **Debian userspace conservando Android:** Termux + PRoot-Distro ARM64. No requiere desbloqueo ni sustituye el kernel Android; es la ruta práctica de experimentación inmediata.
+2. **Debian nativo:** proyecto de port específico `a30s/SM-A307FN`. Mantenerlo en fase de investigación hasta demostrar boot chain, soporte de hardware y recuperación segura.
+3. **Arranque separado manteniendo Android:** posibilidad no demostrada; no asumir que exista particionado, arranque alternativo o mecanismo de chainload compatible.
+
+### 10.5 Evidencia y límites de esta actualización
+
+- Captura ADB completa aportada en la sesión del 2026-12-17; se archivaron los valores de propiedades y el mapa de particiones, sin incorporar el número de serie ADB.
+- Archivo de transcripción original: `Texto pegado.txt` (material de sesión; no contiene una imagen de firmware ni una prueba de desbloqueo).
+- No se ha desbloqueado el bootloader, obtenido root, instalado recovery, modificado particiones, ni flasheado kernel/ROM/firmware.
+- No se ha instalado Debian PRoot ni ejecutado una distribución Linux en el dispositivo durante esta fase.
+
+**Estado actualizado:** G0 de hardware y Vulkan compute permanece completado según la evidencia previa; G1-G6 siguen pendientes según sus criterios. El estudio de Linux nativo queda clasificado como `research_only / not_flashable_yet`, no como soporte disponible.
