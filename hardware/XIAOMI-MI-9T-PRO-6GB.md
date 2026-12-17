@@ -156,3 +156,12 @@ Las temperaturas son una instantánea y no caracterizan carga sostenida, throttl
 - No se ha verificado acceso a Vulkan Qualcomm, OpenCL, Hexagon/HTP, QNN o NPU desde Termux.
 - La instalación de Vulkan Tools añadió el loader genérico y el ICD software Mesa; no sustituye ni demuestra el uso del driver Adreno del sistema.
 - Mantener la campaña inicial sin root y sin modificar bootloader, ROM, kernel, firmware o particiones.
+
+
+## Expediente consolidado — estado Android, bootloader y Debian (2026-12-17)
+
+Se incorpora el expediente de estado completo, que corrige los campos históricos que han cambiado (en particular, Termux ya no está instalado) y conserva la separación entre datos observados, hipótesis y pruebas no realizadas:
+
+- [Expediente Raphael: identidad física, variante EEA, bootloader, firmware, respaldo, limpieza Android, Debian PRoot/nativo y Linux 7.3](../research/mobile-llms-arm/raphael-device-status-2026-12-17.md).
+
+**Checkpoint actual:** Xiaomi Mi 9T Pro `M1903F11G` / `raphael`, EEA, MIUI `V12.0.5.0.QFKEUXM`; bootloader bloqueado (`unlocked:no`), seguro y sin modificaciones. `get_unlock_ability=1` no equivale a desbloqueo ni a autorización Xiaomi. El firmware EEA `V12.5.1.0.RFKEUXM` está descargado, MD5 e integridad ZIP verificados en MSI, extraído pero **no flasheado**. Respaldo compartido de 252 MiB verificado por SHA-256; no es backup completo de aplicaciones. Termux, WhatsApp, Telegram y Maps fueron eliminados para el usuario según petición; navegador Xiaomi deshabilitado; Authenticator se conserva tras transferir las cuentas. Debian PRoot es una ruta posible sin desbloqueo, pero no está instalado; Debian nativo sigue condicionado al desbloqueo y a desarrollo de arranque. Linux 7.3 sigue sin validación de arranque físico.
