@@ -109,3 +109,13 @@ La base de mantenimiento v7.3.9 ya supera los gates de rebase, configuración y 
 El rebase detectó que los cambios Sensors PD de Raphael interfieren con el heap Audio PD ya mantenido por Linux 7.3.9. El primer baseline conserva ADSP/audio y deja SLPI/Sensors PD deshabilitado hasta una adaptación FastRPC separada.
 
 - [Análisis del conflicto y resolución](../../../research/mobile-llms-arm/raphael-linux-7.3.9-fastrpc-conflict-2026-12-16.md)
+
+
+## Campaña secundaria — Samsung Galaxy S6 Edge+ (SM-G928F)
+
+Objetivo: evaluar inferencia compacta Android ARM64, runtime CPU, posible APK nativa y viabilidad documental de Linux/Debian sin alterar el teléfono.
+
+- [Perfil de hardware](../../../hardware/SAMSUNG-GALAXY-S6-EDGE-PLUS.md)
+- [Plan de campaña y gates](devices/SAMSUNG-GALAXY-S6-EDGE-PLUS-PLAN.md)
+
+Checkpoint G0 completado: SM-G928F/zenlte con LineageOS 21 (Android 14), ABI `arm64-v8a`, kernel 3.10.108, 8 CPU online, ~3,6 GiB RAM física, Termux/SSH y smoke tests C++/OpenBLAS, Rust y Go. No se ha probado llama.cpp ni inferencia LLM. El port Linux 6.6 hallado corresponde a SM-G9280, no al SM-G928F. G1 (runtime CPU e inferencia compacta) pendiente. No se autoriza ninguna nueva modificación destructiva.
