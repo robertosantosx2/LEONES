@@ -76,6 +76,13 @@ La directiva es transversal a la raíz de LEONES y sus subproyectos. Su adopció
 - Prospección diaria de GitHub y Reddit integrada en [Daily Atlas Prospection](.github/workflows/daily-prospection.yml); X mantiene búsquedas directas hasta disponer de API autorizada.
 - Descubierto no significa aprobado ni medido. Las pruebas físicas requieren protocolo y evidencia.
 
+## Mobile-Home-Servers — teléfonos como servidores domésticos
+
+> **[EXPLORAR MOBILE-HOME-SERVERS](web/mobile-home-servers.html)** Observatorio de Android/Linux, Termux, PRoot, Linux nativo y sistemas móviles para self-hosting.
+
+- [Documentación](docs/subprojects/Mobile-Home-Servers/README.md) · [Roadmap](docs/subprojects/Mobile-Home-Servers/ROADMAP.md) · [Feed JSON](web/data/mobile-home-servers.json).
+- Prospección GitHub/Reddit; X mediante búsquedas directas. Complementa Mobile-LLMs-ARM y no implica aprobación ni validación física.
+
 ## Proyectos de investigación y arquitectura
 
 - **[Strata — desarrollo e integración de motores](docs/subprojects/Strata/README.md)**: expediente [Qwen4-35B-A3B GSQ-RCO IQ3_XXS en MSI (2026-12-08)](docs/subprojects/Strata/QWEN4-35B-A3B-GSQ-RCO-IQ3-XXS-MSI-2026-12-08.md) — 15,47 tok/s prefill / 6,34 tok/s decode; [Inkling 2 Mini GSQ-RCO CUDA / MSI RTX 3050 (2026-11-28)](docs/subprojects/Strata/INKLING-2-MINI-GSQ-RCO-CUDA-PR1-PR2-2026-11-28.md), con PR #1 CPU GGUF ColdStore, PR #2 CUDA Managed Trunk, A/B de expertos fríos, heurística pageable y generación semántica verificada.

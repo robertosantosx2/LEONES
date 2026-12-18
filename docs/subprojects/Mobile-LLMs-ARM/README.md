@@ -41,6 +41,10 @@ El HTML es autocontenido y offline. La prospección se integra en Daily Atlas Pr
 
 No convertir estrellas, README, cifras sociales o benchmarks de terceros en mediciones LEONES. Registrar SoC, RAM, sistema operativo, runtime/commit, backend, modelo/hash/cuanti­zación, contexto, hilos, duración, TTFT, prefill, decode, energía y temperatura.
 
+## Línea relacionada: Mobile-Home-Servers
+
+- [Mobile-Home-Servers](../Mobile-Home-Servers/README.md): hosting doméstico, Termux/PRoot, Linux móvil, servicios, seguridad y pruebas.
+
 ## Integraciones potenciales
 
 - Atlas: identidad, procedencia y licencias.
