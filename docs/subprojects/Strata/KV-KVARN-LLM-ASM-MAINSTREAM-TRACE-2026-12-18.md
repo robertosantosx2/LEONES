@@ -22,8 +22,11 @@ Repository: [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm), default
 - [Issue #101](https://github.com/alesha-pro/llm.asm/issues/101) recorded long-context CPU locality/performance costs associated with that layout.
 - [PR #107](https://github.com/alesha-pro/llm.asm/pull/107) fixed the reported locality/performance regression with head-major Linux mapping and explicit prefetching. It is not a KVarN contribution.
 - [PR #419](https://github.com/alesha-pro/llm.asm/pull/419) added demand-backed K/V virtual memory in 1 MiB increments for the Qwen4 route. It does not implement per-sequence page eviction.
+- [PR #421](https://github.com/alesha-pro/llm.asm/pull/421) is the open Qwen4 two-slot consumer of the scheduler; it is not merged at this check and must be treated as a dependency proposal, not current mainline runtime behavior.
 - The current [scheduler README](https://github.com/alesha-pro/llm.asm/blob/main/00-engine/runtime/scheduler/README.md) describes a fixed physical page pool, reference counts, COW, radix prefix sharing, slot admission, round-robin prefill/decode planning, cancellation and stale-completion rejection.
 - The scheduler maps **16 logical tokens per physical page**. This differs from Strata QSA's 4-token pages and must not be silently conflated.
+
+The scheduler is present as a reusable subsystem in `main`, but its Qwen4 continuous-batching consumer is not yet merged. [PR #421](https://github.com/alesha-pro/llm.asm/pull/421) is currently open, not merged, and reports `mergeable=false`; it wires the scheduler into a two-slot Qwen4 route and depends on demand-backed KV from #419. Its tests and GPU evidence are claims in that PR description, not independently reproduced in this trace. Therefore distinguish **scheduler implementation in main** from **Qwen4 serving integration proposed in #421**.
 
 ### Scheduler payload boundary
 
@@ -64,6 +67,7 @@ Keep representation, residency/scheduling and persistence separate. Share lifecy
 ## Open work and non-actions
 
 - [llm.asm PR #313](https://github.com/alesha-pro/llm.asm/pull/313) remains an open draft with a stale base and `mergeable=false` at this check. It concerns batched prefill, not KVarN; leave it untouched in this KVarN pass.
+- [llm.asm PR #421](https://github.com/alesha-pro/llm.asm/pull/421) remains open with `mergeable=false` at this check. It is the relevant scheduler-to-Qwen4 consumer proposal; do not assume its integration is already part of `main`.
 - [llm.asm PR #411](https://github.com/alesha-pro/llm.asm/pull/411) is closed and is not a KVarN dependency. Do not infer its merge state from a non-null merge SHA alone.
 - No upstream issue, comment, PR, review request or maintainer notification was created by this trace.
 - No local worktree, build, benchmark or MSI validation was performed.
