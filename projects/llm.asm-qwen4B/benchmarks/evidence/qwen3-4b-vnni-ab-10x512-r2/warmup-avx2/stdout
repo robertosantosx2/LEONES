@@ -1,0 +1,68 @@
+Optimizar la ejecución de un LLM de 4.000 millones de parámetros utilizando **únicamente CPU** es un desafío significativo, ya que los LLMs modernos están diseñados para aprovechar la paralelización y la memoria de alto ancho de banda de los GPUs. Sin embargo, con una combinación de técnicas de **cuantización**, **paralelización**, **optimización de memoria**, y **configuración del runtime**, es posible lograr una ejecución eficiente en un CPU de alto rendimiento, como el **Intel Core i7-12650H** con 16 GB de RAM.
+
+A continuación, te presento una **análisis detallado** de las técnicas clave, su impacto en el rendimiento, y una **configuración práctica** para el hardware mencionado.
+
+---
+
+## 🔍 **Análisis de Técnicas de Optimización**
+
+### 1. **Cuantización (Quantization)**
+
+**Definición:** Reducir la precisión de los parámetros del modelo (por ejemplo, de 32 bits a 16 bits, 8 bits, o incluso 4 bits).
+
+**Impacto:**
+- **Reducción del tamaño del modelo:** Permite que el modelo se cargue en memoria y se procese más rápido.
+- **Reducción del ancho de banda de memoria:** Menos datos se transfieren entre CPU y memoria.
+- **Rendimiento:** Aumenta la velocidad de ejecución, pero puede afectar la calidad de la generación.
+
+**Mejoras de Prefill vs. Generación:**
+- **Prefill:** La cuantización tiene un impacto más significativo, ya que se procesan más tokens en paralelo.
+- **Generación:** La cuantización reduce la latencia por token, pero puede afectar la calidad de la salida.
+
+**Configuración recomendada:**
+- **Cuantización de 8 bits (FP8):** Equilibrio entre precisión y rendimiento.
+- **Cuantización de 4 bits (FP4):** Más rápido, pero con mayor pérdida de precisión.
+
+---
+
+### 2. **SIMD (Single Instruction, Multiple Data)**
+
+**Definición:** Instrucciones que procesan múltiples datos simultáneamente, aprovechando la arquitectura
+### ✅ **Plan de Optimización Experimental para Qwen3-4B en CPU**
+
+**Objetivo:**  
+Optimizar la ejecución del modelo Qwen3-4B en un entorno de CPU (sin GPU), con el objetivo de maximizar el **rendimiento de prefill** y **calidad de generación**, utilizando técnicas como cuantización, SIMD, AVX2/AVX-VNNI, paralelización, caché, ancho de banda, KV-cache y runtime.
+
+---
+
+## 🧪 **Plan de Pruebas y Optimización**
+
+### 🔹 **1. Configuración del Entorno**
+
+- **Hardware:** Intel Core i7-12650H (16 GB RAM, 12 núcleos, 24 hilos)
+- **Sistema operativo:** Linux (Ubuntu 22.04 o similar)
+- **Lenguaje de programación:** C++ (con librerías como OpenMP, AVX2, MKL, cuantización con TensorRT/ONNX Runtime)
+- **Modelo:** Qwen3-4B (en formato de cuantización, como FP8 o FP4)
+- **Runtime:** ONNX Runtime (con soporte para CPU y cuantización)
+- **Memoria:** 16 GB RAM (usar memoria de alto ancho de banda, como DDR4-3200)
+
+---
+
+## 🧪 **2. Órden de Pruebas y Optimización**
+
+### **Fase 1: Baseline (Sin Optimización)**
+- **Configuración:** Qwen3-4B en FP32, sin cuantización, sin paralelización, sin optimización de KV-cache.
+- **Métricas:**
+  - Tiempo de prefill (tokens por segundo)
+  - Tiempo de generación (tokens por segundo)
+  - Uso de CPU (porcentajes de núcleos)
+  - Uso de memoria (MB por segundo)
+  - Tasa de uso de caché (L1/L2/L3)
+  - Latencia por token (prefill y generación)
+
+---
+
+### **Fase 2: Cuantización (FP8 / FP4)**
+- **Objetivo:** Reducir el tamaño del modelo y mejorar el ancho de banda.
+- **Pruebas:**
+  - Qwen3-4B en
