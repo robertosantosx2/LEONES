@@ -1,6 +1,6 @@
 # Mobile-Home-Servers — smartphones como servidores domésticos
 
-Estado: investigación y prospección diaria; arquitectura y gates documentados; validación física de servicios pendiente.
+Estado: arquitectura y protocolos documentados; perfiles de prueba por dispositivo definidos; aceptación física de servicios aún pendiente.
 
 - [Observatorio](../../../web/mobile-home-servers.html) · [Feed](../../../web/data/mobile-home-servers.json) · [Roadmap](ROADMAP.md)
 - Complemento de [Mobile-LLMs-ARM](../Mobile-LLMs-ARM/README.md).
@@ -11,6 +11,19 @@ Estado: investigación y prospección diaria; arquitectura y gates documentados;
 - [Matriz de dispositivos](DEVICE-MATRIX.md): A30s, S6 Edge+ y Mi 9T Pro, con separación de evidencias de hardware y de servidor.
 - [Protocolo de validación](VALIDATION-PROTOCOL.md): gates G0-G5, métricas, artefactos y criterios de aceptación.
 - [Revisión de fuentes externas (2026-12-18)](SOURCE-REVIEW-2026-12-18.md): candidatos, licencias visibles, límites y prioridades de auditoría.
+- [Prueba de servicio A30s](DEVICE-TRIAL-A30S.md): reutiliza el Debian 13.8 PRoot ya instalado; no repite bootstrap.
+- [Prueba de servicio S6 Edge+](DEVICE-TRIAL-S6-EDGE-PLUS.md): perfil rootless Termux para el SM-G928F exacto.
+- [Herramientas ADB de solo lectura](../../../scripts/mobile-home-servers/README.md): inventario y muestreo acotado de métricas desde el host.
+
+## Estado de campañas — 2026-12-18
+
+| Dispositivo | Estado observado | Próximo paso |
+|---|---|---|
+| Samsung Galaxy A30s SM-A307FN | Termux + SSH y Debian 13.8 ARM64 PRoot observados; sin prueba de servicio LAN o persistencia | Ejecutar G0-G2 del perfil A30s |
+| Samsung Galaxy S6 Edge+ SM-G928F | LineageOS 21, Termux + SSH observados; sin prueba de servicio LAN o persistencia | Ejecutar G0-G2 del perfil S6 |
+| Xiaomi Mi 9T Pro raphael | Termux fue desinstalado en la limpieza documentada del 2026-12-17 | Diferido; no reinstalar sin autorización explícita |
+
+Las herramientas ADB solo inventarían y muestrean; no instalan ni cambian el dispositivo. No se ha certificado ningún móvil como servidor 24/7.
 
 ## Arquitecturas
 
@@ -24,12 +37,13 @@ La ruta por defecto es Android + Termux sin root. PRoot es opcional y no equival
 
 ## Stack Termux de laboratorio
 
+Los comandos de instalación siguientes son referencias de bootstrap, no una instrucción para ejecutarlos sobre dispositivos ya preparados:
+
 ```bash
 pkg update && pkg upgrade -y
 pkg install openssh tmux git curl wget rsync python nodejs cronie termux-services proot-distro -y
 passwd
 sshd # puerto habitual 8022
-ip addr show wlan0
 ```
 
 Debian PRoot:
