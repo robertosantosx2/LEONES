@@ -130,3 +130,8 @@ Cada ejecución debe registrar dispositivo/código de modelo, sistema, runtime y
 **No demostrado:** Debian/PRoot instalado, inferencia LLM, rendimiento sostenido, eficiencia energética, utilidad de Vulkan para inferencia y Linux nativo.
 
 La campaña sólo avanzará de `pending_review` a `reproduced` o `measured` con evidencias identificables del dispositivo y artefactos reproducibles.
+
+
+## 10. Debian PRoot userspace checkpoint (2026-12-18)
+
+Debian GNU/Linux 13.8 (Trixie) ARM64 is now operational inside Termux through `proot-distro` 5.11.0 and is administered remotely over the Termux SSH service. The PRoot-visible kernel string is `6.17.0-PRoot-Distro`; it is not the physical Android kernel. Git 2.47.3, curl 8.14.1, wget, procps, iproute2 and nano are installed. This establishes the Debian userspace only: no llama.cpp build, LLM inference, performance, thermal or energy result is claimed at this checkpoint. See [the Debian PRoot and A30S-LLM-01 baseline report](SAMSUNG-A30S-DEBIAN-PROOT-LLM-BASELINE-2026-12-18.md).
