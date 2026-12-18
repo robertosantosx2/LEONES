@@ -9,6 +9,8 @@
 
 ## Expedientes
 
+- [KVarN → llm.asm mainstream trace (2026-12-18)](KV-KVARN-LLM-ASM-MAINSTREAM-TRACE-2026-12-18.md) — auditoría de paged-KV, scheduler ABI y límites de representación/persistencia; no propone duplicar el scheduler ni afirma integración KVarN en llm.asm.
+
 - [Watch Your Norms — auditoría, diseño de integración y plan de validación (2026-12-12)](WATCH-YOUR-NORMS-AUDIT-AND-IMPLEMENTATION-PLAN-2026-12-12.md) — investigación y matriz de aceptación para calibración MoE Top-K `token_alpha`. La implementación canónica está en [upstream PR #9680](https://github.com/Niko1221/Strata/pull/9680): CUDA SM86, 6/6 tests focalizados y smokes MTP K=4/K=8 validados; faltan calidad, rendimiento controlado, CUDA Graph sostenido y sanitizers.
 - [Betelgeuse → STRATA: auditoría de transferencia de innovaciones (2026-12-12)](../../research/experiments/betelgeuse-strata-transfer-20261212/README.md) — investigación de arquitectura Qwen4 y evaluación de Routing Oracle; los colectores fork #5/#6/#7 quedaron cerrados y la contribución canónica es [upstream PR #9677](https://github.com/Niko1221/Strata/pull/9677), con captura Qwen4Exp, aceptación DFlash2 y publicación UBTree validadas.
 - [CoRE / APP — residencia coordinada KV y desalojo adaptativo de prefijos (2026-12-16)](../../research/experiments/coordinated-kv-residency-adaptive-prefix-eviction-20261216/README.md) — expediente documental `RESEARCH_ONLY / REVIEWED`; recoge invariantes y plan de simulación, sin implementación ni benchmark propio.
