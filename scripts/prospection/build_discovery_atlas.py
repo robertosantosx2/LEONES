@@ -132,7 +132,7 @@ def main() -> None:
                .replace("\u2029", r"\u2029"))
     html = (TEMPLATE.replace("__LOGO__", LOGO_SVG)
             .replace("__DATA__", payload)
-            .replace("__NAVIGATION__", NAVIGATION_JS.read_text(encoding="utf-8")))
+            .replace("__NAVIGATION__", NAVIGATION_JS.read_text(encoding="utf-8").rstrip()))
     OUTPUT.write_text(html, encoding="utf-8")
     print(f"Generated {OUTPUT.relative_to(ROOT)} with {len(items)} discoveries")
 
