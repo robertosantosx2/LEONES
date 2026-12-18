@@ -1,13 +1,17 @@
-# Read-only Android audit helper
+# Read-only Android audit and metrics helpers
 
-Run on the MSI/Linux host with one authorized Android device connected:
+Inventory on the MSI/Linux host:
 
     bash scripts/mobile-home-servers/adb-readonly-audit.sh
 
-To select a device without including its serial in the report, set ADB_SERIAL in the environment and pass an output directory.
+Bounded time-series sampling (default: 60 seconds for one hour):
 
-The report contains non-unique model/build properties, memory/storage summaries, Android-reported battery/thermal summaries, Termux package presence and boot count when exposed. It omits serials, IMEI, phone numbers, IP/MAC addresses and SSIDs.
+    DURATION_SECONDS=28800 INTERVAL_SECONDS=60 bash scripts/mobile-home-servers/adb-sample-metrics.sh ./a30s-8h.csv
 
-The helper does not install/uninstall packages, push files, change settings, start services, reboot, invoke root/fastboot, or alter partitions. It creates a private report directory on the host (umask 077). Review the output before publishing; vendor dumps may still contain implementation-specific details.
+Use ADB_SERIAL to select one authorized device without writing its serial into the report. The scripts omit IMEI, serial numbers, phone numbers, IP/MAC addresses and SSIDs.
 
-An inventory is not proof of service availability, persistence, thermal suitability or 24/7 operation.
+Both helpers are read-only on the handset. The sampler records host UTC timestamps, Android uptime, MemAvailable, battery level/temperature/voltage and a bounded thermal-service summary. Battery temperature is in tenths of a degree Celsius when exposed by Android; it is not calibrated power measurement.
+
+Neither script installs packages, pushes files, changes settings, starts services, reboots, invokes root/fastboot, or alters partitions. Reports are written on the host with restrictive permissions. Review all output before publishing; vendor dumps may still contain implementation-specific details.
+
+An inventory or sampled sensor stream is not proof of service availability, persistence, thermal suitability or 24/7 operation.
