@@ -1,0 +1,10 @@
+round	threads	prompt_bytes	prompt_tokens	prefill_ms	prefill_tok_s	generated_tokens	decode_ms	decode_tok_s	qemu_exit	status
+1	2	729	181	10561.37	17.14	128	17155.57	7.40	0	LLM_STATUS {"version":1,"ready":true,"cores":2,"context_used":309,"context_capacity":1024}
+1	4	729	181	9302.20	19.46	128	13478.14	9.42	0	LLM_STATUS {"version":1,"ready":true,"cores":4,"context_used":309,"context_capacity":1024}
+1	8	729	181	7719.09	23.45	128	13696.13	9.27	0	LLM_STATUS {"version":1,"ready":true,"cores":8,"context_used":309,"context_capacity":1024}
+2	2	729	181	11597.64	15.61	128	17226.70	7.37	0	LLM_STATUS {"version":1,"ready":true,"cores":2,"context_used":309,"context_capacity":1024}
+2	4	729	181	7940.12	22.80	128	13111.65	9.69	0	LLM_STATUS {"version":1,"ready":true,"cores":4,"context_used":309,"context_capacity":1024}
+2	8	729	181	7710.50	23.47	128	13194.43	9.63	0	LLM_STATUS {"version":1,"ready":true,"cores":8,"context_used":309,"context_capacity":1024}
+3	2	729	181	11662.35	15.52	128	17320.11	7.33	0	LLM_STATUS {"version":1,"ready":true,"cores":2,"context_used":309,"context_capacity":1024}
+3	4	729	181	8134.06	22.25	128	13169.72	9.64	0	LLM_STATUS {"version":1,"ready":true,"cores":4,"context_used":309,"context_capacity":1024}
+3	8	729	181	8497.16	21.30	128	14643.27	8.67	0	LLM_STATUS {"version":1,"ready":true,"cores":8,"context_used":309,"context_capacity":1024}

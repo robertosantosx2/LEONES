@@ -1,0 +1,2 @@
+/home/ssantos/qwen3-4b-vnni-ab-20261129/avx2/build/asm-llm: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, stripped
+/home/ssantos/qwen3-4b-vnni-ab-20261129/vnni/build/asm-llm: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, stripped

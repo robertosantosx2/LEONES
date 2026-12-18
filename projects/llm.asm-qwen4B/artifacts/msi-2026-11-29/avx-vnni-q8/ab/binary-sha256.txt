@@ -1,0 +1,2 @@
+c344d83f526849f4fee5cc399449ce381c554f2e707d2bd1780d6bfc4bff8398  /home/ssantos/qwen3-4b-vnni-ab-20261129/avx2/build/asm-llm
+bc271f3a79331009242c7e68b84a0b75b8182a3378da9f82cd5fc14f419f3ab1  /home/ssantos/qwen3-4b-vnni-ab-20261129/vnni/build/asm-llm

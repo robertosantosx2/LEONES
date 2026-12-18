@@ -1,0 +1,207 @@
+--- /home/ssantos/qwen3-4b-fastq8-binary-audit-20261129/upstream/shared/matmul.asm	2026-11-25 16:40:22.000000000 +0100
++++ /home/ssantos/qwen3-4b-vnni-integration-20261129/upstream/shared/matmul.asm	2026-11-29 19:46:20.537139804 +0100
+@@ -47,6 +47,7 @@
+ 
+ global matmul_set_fp16
+ %if FAST_Q8
++global matmul_init_cpu_features
+ global quantize_x_q8_0
+ %endif
+ global dequant_row_q8_0
+@@ -55,6 +56,60 @@
+ global saxpy_f32_avx2
+ 
+ ; ----------------------------------------------------------------------------
++; uint64 matmul_init_cpu_features(void) [FAST_Q8=1]
++; Detect AVX-VNNI safely:
++;   CPUID max basic leaf >= 7
++;   CPUID.1:OSXSAVE + AVX
++;   XCR0: XMM and YMM state enabled
++;   CPUID.7.1:EAX[4] = AVX-VNNI
++; Returns 1 if available, otherwise 0.
++; ----------------------------------------------------------------------------
++%if FAST_Q8
++matmul_init_cpu_features:
++    push    rbx
++
++    mov     dword [rel g_has_avx_vnni], 0
++
++    xor     eax, eax
++    cpuid
++    cmp     eax, 7
++    jb      .cpu_features_done
++
++    mov     eax, 1
++    xor     ecx, ecx
++    cpuid
++    bt      ecx, 27                    ; OSXSAVE
++    jnc     .cpu_features_done
++    bt      ecx, 28                    ; AVX
++    jnc     .cpu_features_done
++
++    xor     ecx, ecx
++    xgetbv
++    and     eax, 6                      ; XMM bit 1 + YMM bit 2
++    cmp     eax, 6
++    jne     .cpu_features_done
++
++    mov     eax, 7
++    xor     ecx, ecx
++    cpuid
++    cmp     eax, 1                      ; maximum supported subleaf
++    jb      .cpu_features_done
++
++    mov     eax, 7
++    mov     ecx, 1
++    cpuid
++    bt      eax, 4                      ; AVX-VNNI
++    jnc     .cpu_features_done
++
++    mov     dword [rel g_has_avx_vnni], 1
++
++.cpu_features_done:
++    mov     eax, [rel g_has_avx_vnni]
++    pop     rbx
++    ret
++%endif
++
++; ----------------------------------------------------------------------------
+ ; void matmul_set_fp16(uint64 is_fp16)
+ ; rdi = 0 for v1 FP32 scales, non-zero for v2 FP16 scales
+ ; ----------------------------------------------------------------------------
+@@ -252,6 +307,59 @@
+     vpermilps  ymm9,  ymm12, 0xFF
+     vfmadd231ps ymm2, ymm6, ymm8
+     vfmadd231ps ymm3, ymm7, ymm9
++
++%endmacro
++
++; Macro VNNI: misma distribución de escalas y acumuladores FP32 que AVX2.
++; Los acumuladores enteros temporales son ymm7, ymm13, ymm14 y ymm15.
++; ymm15 queda sobrescrito: debe restaurarse antes de las colas AVX2.
++%macro INT8_1ROW_4BLK_VNNI 0
++    Q8_PREFETCH [r8 + rbx]
++    Q8_PREFETCH [r8 + rbx + 64]
++
++    ; Block 0 (+0) -> ymm7 -> ymm0
++    vmovdqa    ymm4, [r11 + rbx]
++    vpabsb     ymm5, ymm4
++    vmovdqu    ymm6, [rax + rbx]
++    vpsignb    ymm6, ymm6, ymm4
++    vpxor      ymm7, ymm7, ymm7
++    db 0xc4, 0xe2, 0x55, 0x50, 0xfe
++    vcvtdq2ps  ymm7, ymm7
++    vpermilps  ymm8, ymm12, 0x00
++    vfmadd231ps ymm0, ymm7, ymm8
++
++    ; Block 1 (+32) -> ymm13 -> ymm1
++    vmovdqa    ymm4, [r11 + rbx + 32]
++    vpabsb     ymm5, ymm4
++    vmovdqu    ymm6, [rax + rbx + 32]
++    vpsignb    ymm6, ymm6, ymm4
++    vpxor      ymm13, ymm13, ymm13
++    db 0xc4, 0x62, 0x55, 0x50, 0xee
++    vcvtdq2ps  ymm13, ymm13
++    vpermilps  ymm8, ymm12, 0x55
++    vfmadd231ps ymm1, ymm13, ymm8
++
++    ; Block 2 (+64) -> ymm14 -> ymm2
++    vmovdqa    ymm4, [r11 + rbx + 64]
++    vpabsb     ymm5, ymm4
++    vmovdqu    ymm6, [rax + rbx + 64]
++    vpsignb    ymm6, ymm6, ymm4
++    vpxor      ymm14, ymm14, ymm14
++    db 0xc4, 0x62, 0x55, 0x50, 0xf6
++    vcvtdq2ps  ymm14, ymm14
++    vpermilps  ymm8, ymm12, 0xAA
++    vfmadd231ps ymm2, ymm14, ymm8
++
++    ; Block 3 (+96) -> ymm15 -> ymm3
++    vmovdqa    ymm4, [r11 + rbx + 96]
++    vpabsb     ymm5, ymm4
++    vmovdqu    ymm6, [rax + rbx + 96]
++    vpsignb    ymm6, ymm6, ymm4
++    vpxor      ymm15, ymm15, ymm15
++    db 0xc4, 0x62, 0x55, 0x50, 0xfe
++    vcvtdq2ps  ymm15, ymm15
++    vpermilps  ymm8, ymm12, 0xFF
++    vfmadd231ps ymm3, ymm15, ymm8
+ %endmacro
+ 
+ ; ----------------------------------------------------------------------------
+@@ -310,6 +418,8 @@
+     xor     r9d, r9d                    ; b_s: 0, 16, ... (fp32 scale & xs offset)
+     test    r13, r13
+     jz      .tail_f32
++    cmp     dword [rel g_has_avx_vnni], 0
++    jne     .blk4_f32_vnni
+ 
+ align 16
+ .blk4_f32:
+@@ -323,8 +433,23 @@
+     add     r9, 16
+     cmp     rbx, r13
+     jb      .blk4_f32
++    jmp     .tail_f32
++
++align 16
++.blk4_f32_vnni:
++    vmovups    xmm12, [r8 + r9]
++    vmulps     xmm12, xmm12, [rbp + r9]
++    vinsertf128 ymm12, ymm12, xmm12, 1
++
++    INT8_1ROW_4BLK_VNNI
++
++    add     rbx, 128
++    add     r9, 16
++    cmp     rbx, r13
++    jb      .blk4_f32_vnni
+ 
+ .tail_f32:
++    vpbroadcastw ymm15, [rel q8_one16]
+     cmp     rbx, r15
+     jae     .red_f32
+     vmovdqa    ymm4, [r11 + rbx]
+@@ -381,6 +506,8 @@
+     xor     r9d, r9d                    ; b_s: 0, 8, ... (fp16 scale offset; xs = r9*2)
+     test    r13, r13
+     jz      .tail_f16
++    cmp     dword [rel g_has_avx_vnni], 0
++    jne     .blk4_f16_vnni
+ 
+ align 16
+ .blk4_f16:
+@@ -395,8 +522,24 @@
+     add     r9, 8
+     cmp     rbx, r13
+     jb      .blk4_f16
++    jmp     .tail_f16
++
++align 16
++.blk4_f16_vnni:
++    vmovq      xmm12, qword [r8 + r9]
++    vcvtph2ps  xmm12, xmm12
++    vmulps     xmm12, xmm12, [rbp + r9*2]
++    vinsertf128 ymm12, ymm12, xmm12, 1
++
++    INT8_1ROW_4BLK_VNNI
++
++    add     rbx, 128
++    add     r9, 8
++    cmp     rbx, r13
++    jb      .blk4_f16_vnni
+ 
+ .tail_f16:
++    vpbroadcastw ymm15, [rel q8_one16]
+     cmp     rbx, r15
+     jae     .red_f16
+     vmovdqa    ymm4, [r11 + rbx]
+@@ -786,6 +929,8 @@
+ alignb 64
+ g_fp16_scales: resd 1
+ %if FAST_Q8
++alignb 4
++g_has_avx_vnni: resd 1
+ alignb 64
+ q8_xq:        resb Q8_MAX_K
+ alignb 64

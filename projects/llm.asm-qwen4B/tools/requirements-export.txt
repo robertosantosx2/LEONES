@@ -1,0 +1,3 @@
+# Runtime dependencies for the Qwen3 ASMBIN streaming exporter.
+# NumPy 2.2.6 supports the Python 3.12 environment used for MSI validation.
+numpy==2.2.6

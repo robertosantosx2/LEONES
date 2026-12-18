@@ -1,0 +1,51 @@
+{
+  "chunk_rows": 64,
+  "dimensions": {
+    "dim": 2560,
+    "head_dim": 128,
+    "hidden_dim": 9728,
+    "kv_dim": 1024,
+    "n_heads": 32,
+    "n_kv_heads": 8,
+    "n_layers": 36,
+    "q_dim": 4096,
+    "rms_norm_eps": 1e-06,
+    "rope_theta": 1000000.0,
+    "vocab_size": 151936
+  },
+  "elapsed_seconds": 46.153,
+  "format": "ASMBIN v2",
+  "inputs": {
+    "config.json": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1",
+    "model.safetensors.index.json": "6dc0981b8829fead746441f68f38f24c5ca4a3a66351f652c26c6df0efc43ab2",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+  },
+  "max_rss_limit_gib": 4.0,
+  "native_validator": "/home/ssantos/.cache/llm-asm-qwen3-4b-native/asmbin_validate_cli",
+  "output": {
+    "bytes": 4284422336,
+    "file": "qwen3-4b-q8_0.asmbin",
+    "sha256": "8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc"
+  },
+  "peak_rss_bytes": 856731648,
+  "scale_dtype": "fp16",
+  "schema_version": 1,
+  "tokenizer": {
+    "max_displaced_probes": 12,
+    "merge_entries": 151387,
+    "section_bytes": 9973824,
+    "token_bytes": 976309
+  },
+  "tokenizer_check": {
+    "asmbin_sha256": "8d93d50192f834d592b3ac97ad333472d054b38aee9d609356eb57dd050bf7bc",
+    "max_displaced_probes": 12,
+    "merge_entries": 151387,
+    "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "valid": true,
+    "vocab_size": 151936
+  },
+  "upstream_commit": "48feccbfd57cb669440f31ff64958d95bb8b848e"
+}
