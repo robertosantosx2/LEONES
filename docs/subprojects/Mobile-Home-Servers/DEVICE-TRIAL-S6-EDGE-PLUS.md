@@ -59,5 +59,5 @@ Retain environment metadata, audit report, metrics CSV, service log, healthcheck
 ## Evidence references
 
 - [S6 Edge+ device plan](../Mobile-LLMs-ARM/devices/SAMSUNG-GALAXY-S6-EDGE-PLUS-PLAN.md)
-- [S6 Edge+ hardware dossier](../../hardware/SAMSUNG-GALAXY-S6-EDGE-PLUS.md)
+- [S6 Edge+ hardware dossier](../../../hardware/SAMSUNG-GALAXY-S6-EDGE-PLUS.md)
 - [Mobile-Home-Servers validation protocol](VALIDATION-PROTOCOL.md)
