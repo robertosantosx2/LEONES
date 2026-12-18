@@ -99,3 +99,11 @@ Se ha abierto una línea de trabajo específica para conseguir un kernel Linux 7
 - [Preparación de validación MSI](../../../research/mobile-llms-arm/raphael-linux-7.3-msi-handoff-2026-12-16.md): preflight de solo lectura y límites de seguridad antes de cualquier prueba en el teléfono.
 
 **Estado:** fuente localizada; Linux 7.3.9 es la base estable objetivo. El rebase estable, Kconfig y la validación estricta DT ya pasan en GitHub Actions. El cross-build ARM64 ya pasó en GitHub Actions y publicó `Image.gz`, DTB y módulos; la ejecución #19 está optimizando el manifiesto del artefacto. No se declara kernel arrancado ni funcional en el teléfono. La campaña Android sin root sigue siendo la autoridad y no se autoriza modificar bootloader, recovery, particiones, kernel, ROM ni firmware.
+
+
+## Expediente consolidado — Xiaomi Mi 9T Pro / raphael (2026-12-17)
+
+- [Ficha de hardware canónica](../../../hardware/XIAOMI-MI-9T-PRO-6GB.md)
+- [Expediente de estado Android, bootloader, firmware, respaldo, limpieza y rutas Debian](../../../research/mobile-llms-arm/raphael-device-status-2026-12-17.md)
+
+El expediente actualiza el estado operativo del teléfono sin reemplazar las auditorías históricas ni presentar la preparación del kernel como prueba de arranque físico.
