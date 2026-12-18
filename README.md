@@ -86,6 +86,7 @@ La directiva es transversal a la raíz de LEONES y sus subproyectos. Su adopció
 - **[llm.asm — campaña Qwen3-0.6B](docs/benchmarks/llm-asm-qwen3-0.6b-context-2026-11-25.md) · [investigación llm.asm móvil](research/mobile-llms-arm/llm-asm-mobile-intelligence-platform-2026-11.md)**: desarrollo experimental del motor y validaciones Qwen; consultar el inventario y los informes para distinguir builds, inferencias medidas y gates pendientes.
 - **[REDIL — IA distribuida](docs/subprojects/REDIL-IA-distribuida/README.md)**: arquitectura de nodos, malla de inferencia y planificación de despliegue.
   - [Arquitectura visual](docs/subprojects/REDIL-IA-distribuida/ARQUITECTURA-VISUAL.md) · [Evaluación Distributed Llama](docs/subprojects/REDIL-IA-distribuida/DISTRIBUTED-LLAMA-EXPERIMENTAL.md) · [Comparativa de modelos locales](docs/subprojects/REDIL-IA-distribuida/COMPARATIVA-MODELOS-LOCALES-2026-11.md).
+- **[Microcontroller-LLMs — dossier y prospección semanal](research/microcontroller-llms-2026-11.md)**: investigación documental de LLMs ejecutables en ESP32/MCU, Flash/PLE, MoE, cuantización, kernels, clusters y tool calling; sin validación física LEONES declarada.
 - **[Índice de informes de benchmarks e inferencia](docs/reports/indice-informes-inferencia-LEONES-2026-11-11.md)**: inventario navegable de campañas, comparativas, ejecuciones y evidencias.
 - **[Inventario maestro de modelos y motores](docs/benchmarks/INVENTARIO_MODELOS_Y_MOTORES.md)**: estado MEASURED/ESTIMATED, compatibilidad y referencias a resultados.
 
