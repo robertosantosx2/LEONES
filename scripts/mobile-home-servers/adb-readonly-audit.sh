@@ -12,6 +12,7 @@ command -v "$ADB_BIN" >/dev/null 2>&1 || { echo "adb not found" >&2; exit 127; }
 [[ "$(adb_cmd get-state 2>/dev/null || true)" == "device" ]] || { echo "No single authorized device; set ADB_SERIAL if needed." >&2; exit 2; }
 section() { printf "\n===== %s =====\n" "$1" >> "$REPORT"; }
 getprop_value() { local key="$1" value; value="$(adb_cmd shell getprop "$key" 2>/dev/null | tr -d "\r" | head -n 1)"; printf "%s=%s\n" "$key" "$value" >> "$REPORT"; }
+[[ ! -e "$REPORT" ]] || { echo "Refusing to overwrite: $REPORT" >&2; exit 2; }
 : > "$REPORT"
 { printf "LEONES Mobile-Home-Servers read-only Android audit\n"; printf "captured_utc=%s\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"; printf "privacy=unique identifiers and network addresses omitted\n"; } >> "$REPORT"
 section "Non-unique device/build identity"
