@@ -23,7 +23,7 @@ Estado: arquitectura y protocolos documentados; perfiles de prueba por dispositi
 | Samsung Galaxy S6 Edge+ SM-G928F | LineageOS 21, Termux + SSH observados; sin prueba de servicio LAN o persistencia | Ejecutar G0-G2 del perfil S6 |
 | Xiaomi Mi 9T Pro raphael | Termux fue desinstalado en la limpieza documentada del 2026-12-17 | Diferido; no reinstalar sin autorización explícita |
 
-Las herramientas ADB solo inventarían y muestrean; no instalan ni cambian el dispositivo. No se ha certificado ningún móvil como servidor 24/7.
+Las herramientas ADB solo realizan inventario y muestreo desde el host; no instalan ni cambian el dispositivo. No se ha certificado ningún móvil como servidor 24/7.
 
 ## Arquitecturas
 
