@@ -51,6 +51,8 @@ Documento de inventario canónico de todos los informes generados a partir de ej
 - `docs/reports/artifacts/inferencia-rtx3050-4gb-oct26-collection-*.tar.gz` — colección de inferencias RTX 3050 4 GB octubre.
 - `docs/reports/evidence/picchio-dual-channel-2026-11-08/` — evidencia empaquetada.
 
+18. **[Qwen3-8B AVX-VNNI 256-bit — informe, transcripción MSI y manifiesto (03-12-2026)](../../research/experiments/qwen3-8b-avx-vnni-20261203/README.md)** — PR upstream #99; dispatch runtime CPUID, equivalencia AVX2/VNNI en Q8 v1/v2 con K=256/288/320/352, A/B de seis ejecuciones por variante y CI #152 completamente verde. La transcripción de MSI es consolidada; logs crudos del 03-12 no disponibles para carga.
+
 ## 3. Tabla consolidada: motor · modelos · prefill · velocidad de inferencia
 
 Valores tomados de los informes anteriores. Prefill = tok/s de procesamiento de prompt cuando se midió de forma separada. Velocidad de inferencia = tok/s de generación/decode (o mediana de salida API). «N/D» = no documentado de forma comparable. «~» = estimado a partir de tokens / tiempo total (no velocidad interna de decode).
