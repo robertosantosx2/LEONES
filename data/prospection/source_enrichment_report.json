@@ -1,10 +1,10 @@
 {
   "input": "data/prospection/enriched_discoveries.ndjson",
   "output": "data/prospection/enriched_discoveries_sources.ndjson",
-  "repositories_processed": 257,
+  "repositories_processed": 258,
   "gitlab": 48,
   "forgejo": 29,
-  "unchanged": 168,
+  "unchanged": 169,
   "errors": 0,
   "licenses_found": 42,
   "error": 12,
