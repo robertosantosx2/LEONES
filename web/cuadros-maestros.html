@@ -196,7 +196,7 @@
                     potencia. Celda = mejor <strong>open-weight</strong> viable según Artificial
                     Analysis (Intelligence Index), acotado por VRAM/RAM. El CSV se revisa
                     <strong>cada día a las 05:00</strong> (Europe/Madrid) con el ranking open-weight
-                    publicado por AA. Última revisión AA: 2026-12-16 (Index v5).
+                    publicado por AA. Última revisión AA: 2026-12-18 (Index v5).
                 </p>
             </div>
         </header>
@@ -274,8 +274,7 @@
                     <li>
                         MiMo-V2.6-Pro / Kimi K3.1 / Amazon Ergo / Hy4 / GLM-5.x / DS V4.1 Flash completos no caben en PC
                         de consumo; solo MoE parcial/offload en 24–32 GB + mucha RAM. Index v5: top
-                        open-weight Kimi K3.1 Pro (AA~47, 2.8T/104B active), luego DeepSeek V4.1 Flash 1214 Max (AA~41, 552B/16B active), Amazon Ergo (AA~38, 1.1T/55B active), Tencent Hy4 (AA~35, 774B/50.2B active), Ling 3.2 Flash (AA~33), DS V4.1 Flash 1017 / GLM-5.3 (AA~32),
-                        Inkling 2 Small (AA~31), MiMo-V2.6-Pro (AA~30).
+                        open-weight Kimi K3.1 Pro (AA~47, 2.8T/104B active), luego DeepSeek V4.1 Flash 1214 Max (AA~41, 552B/16B active), Mistral 5 Flash (AA~40, 422B/24B active), Amazon Ergo (AA~38, 1.1T/55B active), Mistral 5 Nano (AA~36, 95B/7B active), Tencent Hy4 (AA~35, 774B/50.2B active), Ling 3.2 Flash (AA~33).
                     </li>
                     <li>
                         Fuente de ranking:
@@ -343,7 +342,7 @@
                             return `<tr class="vendor-${r.vendor}"><td class="gpu">${r.gpu}${vram}</td><td>${cell(r.ram_2)}</td><td>${cell(r.ram_4)}</td><td>${cell(r.ram_8)}</td><td>${cell(r.ram_16)}</td><td>${cell(r.ram_32)}</td><td>${cell(r.ram_64)}</td></tr>`;
                         })
                         .join("");
-                    status.textContent = `Tier ${tier} · filtro ${vendor}: ${filtered.length} GPUs · Última revisión AA: 2026-12-16 (Index v5) · ESTIMATED ≠ MEASURED.`;
+                    status.textContent = `Tier ${tier} · filtro ${vendor}: ${filtered.length} GPUs · Última revisión AA: 2026-12-18 (Index v5) · ESTIMATED ≠ MEASURED.`;
                 };
                 document.querySelectorAll(".tabs button").forEach((btn) =>
                     btn.addEventListener("click", () => {
