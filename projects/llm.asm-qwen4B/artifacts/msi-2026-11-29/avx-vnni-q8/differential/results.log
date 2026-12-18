@@ -1,0 +1,25 @@
+AVX_VNNI_DETECTED=1
+K=32    scales=FP32 exact=YES max_abs_diff=0
+K=64    scales=FP32 exact=YES max_abs_diff=0
+K=96    scales=FP32 exact=YES max_abs_diff=0
+K=128   scales=FP32 exact=YES max_abs_diff=0
+K=160   scales=FP32 exact=YES max_abs_diff=0
+K=192   scales=FP32 exact=YES max_abs_diff=0
+K=224   scales=FP32 exact=YES max_abs_diff=0
+K=256   scales=FP32 exact=YES max_abs_diff=0
+K=288   scales=FP32 exact=YES max_abs_diff=0
+K=512   scales=FP32 exact=YES max_abs_diff=0
+K=1024  scales=FP32 exact=YES max_abs_diff=0
+K=32    scales=FP16 exact=YES max_abs_diff=0
+K=64    scales=FP16 exact=YES max_abs_diff=0
+K=96    scales=FP16 exact=YES max_abs_diff=0
+K=128   scales=FP16 exact=YES max_abs_diff=0
+K=160   scales=FP16 exact=YES max_abs_diff=0
+K=192   scales=FP16 exact=YES max_abs_diff=0
+K=224   scales=FP16 exact=YES max_abs_diff=0
+K=256   scales=FP16 exact=YES max_abs_diff=0
+K=288   scales=FP16 exact=YES max_abs_diff=0
+K=512   scales=FP16 exact=YES max_abs_diff=0
+K=1024  scales=FP16 exact=YES max_abs_diff=0
+DIFFERENTIAL_TESTS=22/22
+RESULT=PASS

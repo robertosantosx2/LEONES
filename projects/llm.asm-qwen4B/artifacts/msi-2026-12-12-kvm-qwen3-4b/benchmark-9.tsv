@@ -1,0 +1,10 @@
+round	threads	prefill_tok_s	decode_tok_s	qemu_exit	status
+1	2	19.36	7.94	0	LLM_STATUS {"version":1,"ready":true,"cores":2,"context_used":28,"context_capacity":1024}
+1	4	29.71	9.54	0	LLM_STATUS {"version":1,"ready":true,"cores":4,"context_used":28,"context_capacity":1024}
+1	8	24.29	9.38	0	LLM_STATUS {"version":1,"ready":true,"cores":8,"context_used":28,"context_capacity":1024}
+2	2	17.98	7.74	0	LLM_STATUS {"version":1,"ready":true,"cores":2,"context_used":28,"context_capacity":1024}
+2	4	21.69	8.67	0	LLM_STATUS {"version":1,"ready":true,"cores":4,"context_used":28,"context_capacity":1024}
+2	8	24.51	9.48	0	LLM_STATUS {"version":1,"ready":true,"cores":8,"context_used":28,"context_capacity":1024}
+3	2	16.19	7.73	0	LLM_STATUS {"version":1,"ready":true,"cores":2,"context_used":28,"context_capacity":1024}
+3	4	22.59	8.84	0	LLM_STATUS {"version":1,"ready":true,"cores":4,"context_used":28,"context_capacity":1024}
+3	8	20.88	7.86	0	LLM_STATUS {"version":1,"ready":true,"cores":8,"context_used":28,"context_capacity":1024}
