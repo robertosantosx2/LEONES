@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Mobile-Home-Servers",
-  "generated_at": "2026-12-18T19:20:02+00:00",
+  "generated_at": "2026-12-19T10:09:08+00:00",
   "publication_is_not_approval": true,
   "automatic_recommendation": false,
   "items": [
@@ -10,8 +10,8 @@
       "url": "https://github.com/MedRAM-RAM/Aurel",
       "category": "github",
       "description": "Your Android phone as a complete home media server: Jellyfin, Radarr, Sonarr, Prowlarr, Transmission and a Stremio/Nuvio addon, set up and synced from one app.",
-      "stars": 6,
-      "updated_at": "2026-12-16T23:14:00Z",
+      "stars": 7,
+      "updated_at": "2026-12-19T00:10:59Z",
       "status": "discovered",
       "query": "android home server termux"
     },
@@ -80,8 +80,8 @@
       "url": "https://github.com/mayukh4/linux-android",
       "category": "github",
       "description": "Turn an old Android phone into a GPU-accelerated Linux desktop (XFCE4 / KDE Plasma / LXQt / MATE) or a Home Assistant smart home server — using Termux. No root, no PC, no cloud.",
-      "stars": 4134,
-      "updated_at": "2026-12-18T14:56:30Z",
+      "stars": 4135,
+      "updated_at": "2026-12-18T20:55:53Z",
       "status": "discovered",
       "query": "android home server termux"
     },
