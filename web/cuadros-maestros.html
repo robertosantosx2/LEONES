@@ -196,7 +196,7 @@
                     potencia. Celda = mejor <strong>open-weight</strong> viable según Artificial
                     Analysis (Intelligence Index), acotado por VRAM/RAM. El CSV se revisa
                     <strong>cada día a las 05:00</strong> (Europe/Madrid) con el ranking open-weight
-                    publicado por AA. Última revisión AA: 2026-12-18 (Index v5).
+                    publicado por AA. Última revisión AA: 2026-12-19 (Index v5.1).
                 </p>
             </div>
         </header>
@@ -208,7 +208,7 @@
                     <a href="https://artificialanalysis.ai/leaderboards/models"
                         >Artificial Analysis</a
                     >
-                    (open weights, Index v5).
+                    (open weights, Index v5.1).
                 </div>
                 <div class="warn">
                     <strong>Reglas:</strong> VRAM limita primero · 2–4 GB RAM no viable · solo
@@ -273,15 +273,15 @@
                     </li>
                     <li>
                         MiMo-V2.6-Pro / Kimi K3.1 / Amazon Ergo / Hy4 / GLM-5.x / DS V4.1 Flash completos no caben en PC
-                        de consumo; solo MoE parcial/offload en 24–32 GB + mucha RAM. Index v5: top
-                        open-weight Kimi K3.1 Pro (AA~47, 2.8T/104B active), luego DeepSeek V4.1 Flash 1214 Max (AA~41, 552B/16B active), Mistral 5 Flash (AA~40, 422B/24B active), Amazon Ergo (AA~38, 1.1T/55B active), Mistral 5 Nano (AA~36, 95B/7B active), Tencent Hy4 (AA~35, 774B/50.2B active), Ling 3.2 Flash (AA~33).
+                        de consumo; solo MoE parcial/offload en 24–32 GB + mucha RAM. Index v5.1: top
+                        open-weight Kimi K3.1 Pro (AA~43, 2.8T/104B active), luego DeepSeek V4.1 Flash 1214 Max (AA~38, 552B/16B active), Mistral 5 Flash (AA~37, 422B/24B active), Amazon Ergo (AA~35, 1.1T/55B active), Mistral 5 Nano (AA~33, 95B/7B active), Tencent Hy4 (AA~32, 770B/49B active), Muse Glimmer 1.5 (AA~31, 30B dense).
                     </li>
                     <li>
                         Fuente de ranking:
                         <a href="https://artificialanalysis.ai/leaderboards/models"
                             >Artificial Analysis</a
                         >
-                        (Intelligence Index v5). Política:
+                        (Intelligence Index v5.1). Política:
                         <a href="data/CUADROS-MAESTROS-UPDATE.md">CUADROS-MAESTROS-UPDATE.md</a>.
                     </li>
                     <li>LEONES: candidatos → benchmark → <code>measured</code>.</li>
@@ -342,7 +342,7 @@
                             return `<tr class="vendor-${r.vendor}"><td class="gpu">${r.gpu}${vram}</td><td>${cell(r.ram_2)}</td><td>${cell(r.ram_4)}</td><td>${cell(r.ram_8)}</td><td>${cell(r.ram_16)}</td><td>${cell(r.ram_32)}</td><td>${cell(r.ram_64)}</td></tr>`;
                         })
                         .join("");
-                    status.textContent = `Tier ${tier} · filtro ${vendor}: ${filtered.length} GPUs · Última revisión AA: 2026-12-18 (Index v5) · ESTIMATED ≠ MEASURED.`;
+                    status.textContent = `Tier ${tier} · filtro ${vendor}: ${filtered.length} GPUs · Última revisión AA: 2026-12-19 (Index v5.1) · ESTIMATED ≠ MEASURED.`;
                 };
                 document.querySelectorAll(".tabs button").forEach((btn) =>
                     btn.addEventListener("click", () => {
@@ -358,7 +358,7 @@
                     vendor = e.target.value;
                     render();
                 });
-                fetch("data/cuadros-maestros.csv?v=2026-12-16-1")
+                fetch("data/cuadros-maestros.csv?v=2026-12-19-1")
                     .then((r) => r.text())
                     .then((t) => {
                         rows = parse(t);

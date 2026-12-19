@@ -1,36 +1,36 @@
 cpu_tier,gpu,vendor,vram_gb,ram_2,ram_4,ram_8,ram_16,ram_32,ram_64,notes
-i5≈R5,RTX 5090,nvidia,32,—,—,Qwen3.8-27B Q4 (AA~20),Qwen3-Coder 30B-A3B Q4,Qwen3.8-27B Q5/Q6,27B Q6 + offload / MoE parcial,ESTIMATED
-i5≈R5,RTX 4090,nvidia,24,—,—,Qwen3.8-27B Q3-Q4,Qwen3-Coder 30B-A3B Q4,27B Q5,30B-A3B Q5 + offload,ESTIMATED
-i5≈R5,RX 7900 XTX,amd,24,—,—,Qwen3.8-27B Q3-Q4,Qwen3-Coder 30B-A3B Q4,27B Q5,30B-A3B Q5 + offload,ESTIMATED
-i5≈R5,RTX 5080/5070 Ti/4080 S,nvidia,16,—,—,Qwen3.8-27B Q3,Qwen3.8-27B Q3-Q4,27B Q4,27B Q4 + offload,ESTIMATED
-i5≈R5,RX 9070 XT/9070/7800 XT,amd,16,—,—,Qwen3.8-27B Q3,Qwen3.8-27B Q3-Q4,27B Q4,27B Q4 + offload,ESTIMATED
-i5≈R5,RX 7900 XT,amd,20,—,—,Qwen3.8-27B Q3-Q4,Qwen3-Coder 30B-A3B Q4,30B-A3B Q4,30B-A3B Q5,ESTIMATED
+i5≈R5,RTX 5090,nvidia,32,—,—,Muse Glimmer 1.5 Q4 (AA~31),Qwen3-Coder 30B-A3B Q4,Muse Glimmer 1.5 Q5 / 30B Q5,27B Q6 + offload / MoE parcial,ESTIMATED
+i5≈R5,RTX 4090,nvidia,24,—,—,Muse Glimmer 1.5 Q4 (AA~31),Qwen3-Coder 30B-A3B Q4,Muse Glimmer 1.5 Q5,30B-A3B Q5 + offload,ESTIMATED
+i5≈R5,RX 7900 XTX,amd,24,—,—,Muse Glimmer 1.5 Q4 (AA~31),Qwen3-Coder 30B-A3B Q4,Muse Glimmer 1.5 Q5,30B-A3B Q5 + offload,ESTIMATED
+i5≈R5,RTX 5080/5070 Ti/4080 S,nvidia,16,—,—,Muse Glimmer 1.5 Q3-Q4 (AA~31),Muse Glimmer 1.5 Q4,27B Q4 / Glimmer Q4,Glimmer Q4 + offload,ESTIMATED
+i5≈R5,RX 9070 XT/9070/7800 XT,amd,16,—,—,Muse Glimmer 1.5 Q3-Q4 (AA~31),Muse Glimmer 1.5 Q4,27B Q4 / Glimmer Q4,Glimmer Q4 + offload,ESTIMATED
+i5≈R5,RX 7900 XT,amd,20,—,—,Muse Glimmer 1.5 Q4 (AA~31),Qwen3-Coder 30B-A3B Q4,Muse Glimmer 1.5 Q5,30B-A3B Q5,ESTIMATED
 i5≈R5,RTX 5070/4070 Ti,nvidia,12,—,—,gpt-oss-20b Q4,gpt-oss-20b Q4,20B Q5,20B Q5 + offload,ESTIMATED
-i5≈R5,RTX 4070/5060 Ti 16GB,nvidia,12-16,—,—,Mellum 12B Q4,Qwen3.8-27B Q3 (16GB),27B Q3-Q4,27B Q4 + offload,ESTIMATED
+i5≈R5,RTX 4070/5060 Ti 16GB,nvidia,12-16,—,—,Mellum 12B Q4,Muse Glimmer 1.5 Q3 (16GB),Glimmer Q3-Q4,Glimmer Q4 + offload,ESTIMATED
 i5≈R5,Arc B580,intel,12,—,—,Mellum 12B Q4,gpt-oss-20b Q4,20B Q4,20B Q4 + offload,ESTIMATED
 i5≈R5,RTX 3060 12GB,nvidia,12,—,—,Mellum 12B Q4,gpt-oss-20b Q4,20B Q4,20B Q4 + offload,ESTIMATED
 i5≈R5,RTX 4060/5060,nvidia,8,—,—,Ornith-9B Q4,Ornith-9B Q5,14B Q4 offload,14B Q4 offload,ESTIMATED
 i5≈R5,RX 7600,amd,8,—,—,Ornith-9B Q4,Ornith-9B Q5,14B Q4 offload,14B Q4 offload,ESTIMATED
-i5≈R5,iGPU/CPU,cpu,0,—,—,LFM2.5-2.6B / Qwen3-4B,Qwen3-8B Q4,Qwen3-14B Q3,Qwen3.8-27B Q2-Q3,ESTIMATED
-i7≈R7,RTX 5090,nvidia,32,—,—,Qwen3.8-27B Q4,Qwen3-Coder 30B-A3B Q4,30B-A3B Q5 + DS Flash 1214 parcial,Kimi K3.1 Pro parcial (AA~47) / DS V4.1 Flash 1214 parcial (AA~41) / Mistral 5 Flash parcial (AA~40) / Ergo parcial (AA~38) / Hy4 parcial (AA~35) / GLM-5.3,ESTIMATED
-i7≈R7,RTX 4090,nvidia,24,—,—,Qwen3.8-27B Q4,Qwen3-Coder 30B-A3B Q4,30B-A3B Q5,Kimi K3.1 Pro / DS V4.1 Flash 1214 / Mistral 5 Flash / Ergo / Hy4 parcial (AA~47/41/40/38/35),ESTIMATED
-i7≈R7,RX 7900 XTX,amd,24,—,—,Qwen3.8-27B Q4,Qwen3-Coder 30B-A3B Q4,30B-A3B Q5,Kimi K3.1 Pro / DS V4.1 Flash 1214 / Mistral 5 Flash / Ergo / Hy4 parcial híbrido,ESTIMATED
-i7≈R7,RTX 5080/5070 Ti/4080 S,nvidia,16,—,—,Qwen3.8-27B Q3,Qwen3.8-27B Q4,27B Q4 + offload 30B,30B-A3B Q4 híbrido,ESTIMATED
-i7≈R7,RX 9070 XT/7800 XT,amd,16,—,—,Qwen3.8-27B Q3,Qwen3.8-27B Q4,27B Q4 + offload,30B-A3B híbrido,ESTIMATED
-i7≈R7,RX 7900 XT,amd,20,—,—,Qwen3.8-27B Q4,Qwen3-Coder 30B-A3B Q4,30B-A3B Q5,30B-A3B + MoE parcial,ESTIMATED
-i7≈R7,RTX 5070/4070 Ti,nvidia,12,—,—,gpt-oss-20b Q4,gpt-oss-20b Q4,20B Q5 / 27B Q2 offload,Qwen3.8-27B Q3 híbrido,ESTIMATED
-i7≈R7,Arc B580,intel,12,—,—,Mellum 12B Q4,gpt-oss-20b Q4,20B Q4 + offload,27B Q3 híbrido,ESTIMATED
+i5≈R5,iGPU/CPU,cpu,0,—,—,LFM2.5-2.6B / Qwen3-4B,Qwen3-8B Q4,Qwen3-14B Q3,Muse Glimmer 1.5 Q2-Q3,ESTIMATED
+i7≈R7,RTX 5090,nvidia,32,—,—,Muse Glimmer 1.5 Q4 (AA~31),Qwen3-Coder 30B-A3B Q4,30B-A3B Q5 + DS Flash 1214 parcial,Kimi K3.1 Pro parcial (AA~43) / DS V4.1 Flash 1214 parcial (AA~38) / Mistral 5 Flash parcial (AA~37) / Ergo parcial (AA~35) / Hy4 parcial (AA~32),ESTIMATED
+i7≈R7,RTX 4090,nvidia,24,—,—,Muse Glimmer 1.5 Q4 (AA~31),Qwen3-Coder 30B-A3B Q4,30B-A3B Q5,Kimi K3.1 Pro / DS V4.1 Flash 1214 / Mistral 5 Flash / Ergo / Hy4 parcial (AA~43/38/37/35/32),ESTIMATED
+i7≈R7,RX 7900 XTX,amd,24,—,—,Muse Glimmer 1.5 Q4 (AA~31),Qwen3-Coder 30B-A3B Q4,30B-A3B Q5,Kimi K3.1 Pro / DS V4.1 Flash 1214 / Mistral 5 Flash / Ergo / Hy4 parcial híbrido,ESTIMATED
+i7≈R7,RTX 5080/5070 Ti/4080 S,nvidia,16,—,—,Muse Glimmer 1.5 Q3-Q4,Muse Glimmer 1.5 Q4,Glimmer Q4 + offload 30B,30B-A3B Q4 híbrido / Mistral 5 Nano parcial,ESTIMATED
+i7≈R7,RX 9070 XT/7800 XT,amd,16,—,—,Muse Glimmer 1.5 Q3-Q4,Muse Glimmer 1.5 Q4,Glimmer Q4 + offload,30B-A3B híbrido,ESTIMATED
+i7≈R7,RX 7900 XT,amd,20,—,—,Muse Glimmer 1.5 Q4,Qwen3-Coder 30B-A3B Q4,Muse Glimmer 1.5 Q5,30B-A3B + MoE parcial,ESTIMATED
+i7≈R7,RTX 5070/4070 Ti,nvidia,12,—,—,gpt-oss-20b Q4,gpt-oss-20b Q4,20B Q5 / Glimmer Q2 offload,Muse Glimmer 1.5 Q3 híbrido,ESTIMATED
+i7≈R7,Arc B580,intel,12,—,—,Mellum 12B Q4,gpt-oss-20b Q4,20B Q4 + offload,Glimmer Q3 híbrido,ESTIMATED
 i7≈R7,RTX 4060/5060,nvidia,8,—,—,Ornith-9B Q4,Ornith-9B Q5,14B Q4 híbrido,gpt-oss-20b Q3 híbrido,ESTIMATED
 i7≈R7,RX 7600,amd,8,—,—,Ornith-9B Q4,Ornith-9B Q5,14B Q4 híbrido,gpt-oss-20b Q3 híbrido,ESTIMATED
-i7≈R7,iGPU/CPU,cpu,0,—,—,Qwen3-4B / LFM2.5,Qwen3-8B Q4,Qwen3-14B Q4,Qwen3.8-27B Q3,ESTIMATED
-i9≈R9,RTX 5090,nvidia,32,—,—,Qwen3.8-27B Q4,Qwen3-Coder 30B-A3B Q4-Q5,Kimi K3.1 Pro / DS V4.1 Flash 1214 / Mistral 5 Flash / Ergo / Hy4 / GLM-5.3 parcial,Kimi K3.1 Pro parcial (AA~47) / DS V4.1 Flash 1214 parcial (AA~41) / Mistral 5 Flash parcial (AA~40) / Ergo parcial (AA~38) / Hy4 (AA~35) / DS V4.1 Flash 1017 / GLM-5.3 / MiMo-V2.6-Pro,ESTIMATED
-i9≈R9,RTX 4090,nvidia,24,—,—,Qwen3.8-27B Q4,Qwen3-Coder 30B-A3B Q4,30B-A3B Q5 + MoE offload,Kimi K3.1 Pro / DS V4.1 Flash 1214 / Mistral 5 Flash / Ergo / Hy4 (AA~47/41/40/38/35) / GLM-5.3 híbrido,ESTIMATED
-i9≈R9,RX 7900 XTX,amd,24,—,—,Qwen3.8-27B Q4,Qwen3-Coder 30B-A3B Q4,30B-A3B Q5 + offload,Kimi K3.1 Pro / DS V4.1 Flash 1214 / Mistral 5 Flash / Ergo / Hy4 / MoE parcial híbrido,ESTIMATED
-i9≈R9,RTX 5080/5070 Ti/4080 S,nvidia,16,—,—,Qwen3.8-27B Q3,Qwen3.8-27B Q4,30B-A3B híbrido,30B-A3B Q4 + MoE parcial,ESTIMATED
-i9≈R9,RX 9070 XT/7800 XT,amd,16,—,—,Qwen3.8-27B Q3,Qwen3.8-27B Q4,30B-A3B híbrido,30B-A3B + offload MoE,ESTIMATED
-i9≈R9,RX 7900 XT,amd,20,—,—,Qwen3.8-27B Q4,Qwen3-Coder 30B-A3B Q4,30B-A3B Q5,30B-A3B + MoE parcial,ESTIMATED
-i9≈R9,RTX 5070/4070 Ti,nvidia,12,—,—,gpt-oss-20b Q4,gpt-oss-20b Q5,Qwen3.8-27B Q3 híbrido,Qwen3.8-27B Q4 híbrido,ESTIMATED
-i9≈R9,Arc B580,intel,12,—,—,Mellum 12B Q4,gpt-oss-20b Q4,27B Q3 híbrido,27B Q4 híbrido,ESTIMATED
-i9≈R9,RTX 4060/5060,nvidia,8,—,—,Ornith-9B Q4,14B Q4 híbrido,gpt-oss-20b Q3 híbrido,Qwen3.8-27B Q2-Q3 híbrido,ESTIMATED
-i9≈R9,RX 7600,amd,8,—,—,Ornith-9B Q4,14B Q4 híbrido,gpt-oss-20b Q3 híbrido,Qwen3.8-27B Q2-Q3 híbrido,ESTIMATED
-i9≈R9,iGPU/CPU,cpu,0,—,—,Qwen3-4B / 8B,Qwen3-14B Q4,Qwen3.8-27B Q3,Qwen3.8-27B Q4,ESTIMATED
+i7≈R7,iGPU/CPU,cpu,0,—,—,Qwen3-4B / LFM2.5,Qwen3-8B Q4,Qwen3-14B Q4,Muse Glimmer 1.5 Q3,ESTIMATED
+i9≈R9,RTX 5090,nvidia,32,—,—,Muse Glimmer 1.5 Q4 (AA~31),Qwen3-Coder 30B-A3B Q4-Q5,Kimi K3.1 Pro / DS V4.1 Flash 1214 / Mistral 5 Flash / Ergo / Hy4 / GLM-5.4 parcial,Kimi K3.1 Pro parcial (AA~43) / DS V4.1 Flash 1214 parcial (AA~38) / Mistral 5 Flash parcial (AA~37) / Ergo parcial (AA~35) / Hy4 (AA~32) / Mistral 5 Nano / DS V4.1 Flash 1017 / GLM-5.3 / MiMo-V2.6-Pro,ESTIMATED
+i9≈R9,RTX 4090,nvidia,24,—,—,Muse Glimmer 1.5 Q4 (AA~31),Qwen3-Coder 30B-A3B Q4,30B-A3B Q5 + MoE offload,Kimi K3.1 Pro / DS V4.1 Flash 1214 / Mistral 5 Flash / Ergo / Hy4 (AA~43/38/37/35/32) / GLM-5.4 híbrido,ESTIMATED
+i9≈R9,RX 7900 XTX,amd,24,—,—,Muse Glimmer 1.5 Q4 (AA~31),Qwen3-Coder 30B-A3B Q4,30B-A3B Q5 + offload,Kimi K3.1 Pro / DS V4.1 Flash 1214 / Mistral 5 Flash / Ergo / Hy4 / MoE parcial híbrido,ESTIMATED
+i9≈R9,RTX 5080/5070 Ti/4080 S,nvidia,16,—,—,Muse Glimmer 1.5 Q3-Q4,Muse Glimmer 1.5 Q4,30B-A3B híbrido,30B-A3B Q4 + MoE parcial / Mistral 5 Nano,ESTIMATED
+i9≈R9,RX 9070 XT/7800 XT,amd,16,—,—,Muse Glimmer 1.5 Q3-Q4,Muse Glimmer 1.5 Q4,30B-A3B híbrido,30B-A3B + offload MoE,ESTIMATED
+i9≈R9,RX 7900 XT,amd,20,—,—,Muse Glimmer 1.5 Q4,Qwen3-Coder 30B-A3B Q4,Muse Glimmer 1.5 Q5,30B-A3B + MoE parcial,ESTIMATED
+i9≈R9,RTX 5070/4070 Ti,nvidia,12,—,—,gpt-oss-20b Q4,gpt-oss-20b Q5,Muse Glimmer 1.5 Q3 híbrido,Muse Glimmer 1.5 Q4 híbrido,ESTIMATED
+i9≈R9,Arc B580,intel,12,—,—,Mellum 12B Q4,gpt-oss-20b Q4,Glimmer Q3 híbrido,Glimmer Q4 híbrido,ESTIMATED
+i9≈R9,RTX 4060/5060,nvidia,8,—,—,Ornith-9B Q4,14B Q4 híbrido,gpt-oss-20b Q3 híbrido,Muse Glimmer 1.5 Q2-Q3 híbrido,ESTIMATED
+i9≈R9,RX 7600,amd,8,—,—,Ornith-9B Q4,14B Q4 híbrido,gpt-oss-20b Q3 híbrido,Muse Glimmer 1.5 Q2-Q3 híbrido,ESTIMATED
+i9≈R9,iGPU/CPU,cpu,0,—,—,Qwen3-4B / 8B,Qwen3-14B Q4,Muse Glimmer 1.5 Q3,Muse Glimmer 1.5 Q4,ESTIMATED
