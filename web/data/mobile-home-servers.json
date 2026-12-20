@@ -1,10 +1,40 @@
 {
   "schema_version": 1,
   "project": "Mobile-Home-Servers",
-  "generated_at": "2026-12-19T10:09:08+00:00",
+  "generated_at": "2026-12-20T10:12:54+00:00",
   "publication_is_not_approval": true,
   "automatic_recommendation": false,
   "items": [
+    {
+      "name": "ash-kernel/tvbox-homelab",
+      "url": "https://github.com/ash-kernel/tvbox-homelab",
+      "category": "github",
+      "description": "Case study & setup for converting commodity Android TV boxes into a private home server with NAS cloud, WebDAV, and hardware-accelerated streaming.",
+      "stars": 0,
+      "updated_at": "2026-12-20T09:24:53Z",
+      "status": "discovered",
+      "query": "android home server termux"
+    },
+    {
+      "name": "OddGentleman/tab-hub",
+      "url": "https://github.com/OddGentleman/tab-hub",
+      "category": "github",
+      "description": "Turns a retired Android Tab into a home wall panel and server: an always-on dashboard (clock, weather, calendars, NBU rates, BLUETTI power and outage schedule, air-raid alerts), a Telegram bot, Navidrome music, and Syncthing backups over Tailscale. Python standard library only, running in Termux.",
+      "stars": 0,
+      "updated_at": "2026-12-20T08:41:49Z",
+      "status": "discovered",
+      "query": "android home server termux"
+    },
+    {
+      "name": "rodvieirasilva/setup-motog8power",
+      "url": "https://github.com/rodvieirasilva/setup-motog8power",
+      "category": "github",
+      "description": "Rooted Moto G8 Power as a home lab server: fixed adb port, Termux/SSH status, scripts and docs",
+      "stars": 0,
+      "updated_at": "2026-12-14T20:32:19Z",
+      "status": "discovered",
+      "query": "android home server termux"
+    },
     {
       "name": "MedRAM-RAM/Aurel",
       "url": "https://github.com/MedRAM-RAM/Aurel",
@@ -22,16 +52,6 @@
       "description": "Servidor doméstico 24/7 en cualquier móvil Android con Hermes AI Agent, DLNA streaming y automatización con crons",
       "stars": 4,
       "updated_at": "2026-12-03T14:05:26Z",
-      "status": "discovered",
-      "query": "android home server termux"
-    },
-    {
-      "name": "rodvieirasilva/setup-motog8power",
-      "url": "https://github.com/rodvieirasilva/setup-motog8power",
-      "category": "github",
-      "description": "Rooted Moto G8 Power as a home lab server: fixed adb port, Termux/SSH status, scripts and docs",
-      "stars": 0,
-      "updated_at": "2026-12-14T20:32:19Z",
       "status": "discovered",
       "query": "android home server termux"
     },
@@ -80,40 +100,10 @@
       "url": "https://github.com/mayukh4/linux-android",
       "category": "github",
       "description": "Turn an old Android phone into a GPU-accelerated Linux desktop (XFCE4 / KDE Plasma / LXQt / MATE) or a Home Assistant smart home server — using Termux. No root, no PC, no cloud.",
-      "stars": 4135,
-      "updated_at": "2026-12-18T20:55:53Z",
+      "stars": 4136,
+      "updated_at": "2026-12-20T01:43:38Z",
       "status": "discovered",
       "query": "android home server termux"
-    },
-    {
-      "name": "andreujimenezdev/lazarus",
-      "url": "https://github.com/andreujimenezdev/lazarus",
-      "category": "github",
-      "description": "Revive an old Android phone as a self-hosted home server: live metrics, battery-safe 24/7, NAS + photo gallery, torrents→DLNA to your TV, ad-blocking and remote access. Runs on Termux, controlled from a web panel. Don't buy hardware — resurrect what you already have.",
-      "stars": 0,
-      "updated_at": "2026-12-09T10:31:50Z",
-      "status": "discovered",
-      "query": "android home server termux"
-    },
-    {
-      "name": "LironShteinfer/smart-home-server-showcase",
-      "url": "https://github.com/LironShteinfer/smart-home-server-showcase",
-      "category": "github",
-      "description": "Home automation on an old Android phone: ESP32-S3 sensors and IR remote, two Samsung TVs and TV boxes, and an AI assistant in the app and on Telegram",
-      "stars": 0,
-      "updated_at": "2026-11-25T14:38:05Z",
-      "status": "discovered",
-      "query": "android home server termux"
-    },
-    {
-      "name": "ravibh5522/easyIDE",
-      "url": "https://github.com/ravibh5522/easyIDE",
-      "category": "github",
-      "description": "easyIDE: a free, open-source IDE and code editor for Android tablets and phones, with a real Ubuntu Linux terminal, git and language servers. On-device, offline, no root.",
-      "stars": 13,
-      "updated_at": "2026-12-18T08:39:19Z",
-      "status": "discovered",
-      "query": "android linux server proot"
     },
     {
       "name": "Vyzorix/vyzorix-server",
@@ -122,6 +112,16 @@
       "description": "Server, API and web console for an estate of Android phones you own. Turn an old phone into a personal Linux server you can reach from anywhere. Built for one to 100 or even more when you self host on your machine and this gives you a termina, FL-s on console where you can access from remote or even when your device and you are on the same LAN",
       "stars": 2,
       "updated_at": "2026-12-13T12:06:55Z",
+      "status": "discovered",
+      "query": "android linux server proot"
+    },
+    {
+      "name": "ravibh5522/easyIDE",
+      "url": "https://github.com/ravibh5522/easyIDE",
+      "category": "github",
+      "description": "easyIDE: a free, open-source IDE and code editor for Android tablets and phones, with a real Ubuntu Linux terminal, git and language servers. On-device, offline, no root.",
+      "stars": 13,
+      "updated_at": "2026-12-18T08:39:19Z",
       "status": "discovered",
       "query": "android linux server proot"
     },
