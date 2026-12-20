@@ -50,3 +50,8 @@ LEONES tracks the exact Strata implementation commit as a Git submodule at `subp
 - [Pinned implementation commit](https://github.com/robertosantosx2/Strata/commit/5b30e13204984e3efa25adfa6d1919cc401dc7bc)
 
 The gitlink is updated to the implementation branch HEAD recorded above. Q4Lite remains a separate integration target; this first code pass targets the GGUF/native route used by the MSI baseline.
+
+
+## Current upstream checkpoint (2026-12-20)
+
+- [STRATA-MAINLINE-RECONCILIATION-2026-12-20.md](STRATA-MAINLINE-RECONCILIATION-2026-12-20.md) — current upstream `main` SHA, PR divergence, lane decisions and execution order. This supersedes the 2026-12-16 status snapshots; historical evidence remains unchanged.

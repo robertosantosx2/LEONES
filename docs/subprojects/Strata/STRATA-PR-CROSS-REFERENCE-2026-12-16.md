@@ -153,3 +153,8 @@ TensorFold/LoopCD/Cortheon, PHOTON, DSpine, Picchio, Betelgeuse and llm.asm are 
 ## 8. Operational rule
 
 The master execution plan and issues #412–#417 are authoritative for current work. This cross-reference records provenance and relevance. Update it when a PR is merged, superseded, rebased, split or gains new evidence. Never convert open, merged in LEONES, built, runtime-smoke, benchmarked or upstream accepted into interchangeable labels.
+
+
+## 9. Current-main refresh — 2026-12-20
+
+The 2026-12-16 table above is a historical inventory. Current upstream `main` is now `498e83443241ed51e7054ce5c89dcd90406aa10f`. All owned upstream PR heads listed in the 2026-12-20 reconciliation are divergent from this main; see [STRATA-MAINLINE-RECONCILIATION-2026-12-20.md](STRATA-MAINLINE-RECONCILIATION-2026-12-20.md) for exact ahead/behind counts, changed-file counts, and decisions. Do not treat the historical PR state or evidence as current-main validation.
