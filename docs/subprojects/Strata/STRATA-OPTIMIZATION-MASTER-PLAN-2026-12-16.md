@@ -203,3 +203,10 @@ A blocked or externally pending gate must remain visibly BLOCKED/PENDING; never 
 - 2026-12-16: Master-plan progress update PR #420 merged after all four LEONES checks passed; fixed the KVarN source-audit link to its research branch.
 
 - 2026-12-16: KVarN audit expanded with geometry and lifecycle blockers: q4_lite is synthetic; default Flash-Next is 12 QSA layers; current CLOCK is same-stream only; prefill uses kv_released/kv_ready; snapshots are per-layer; MTP ring is separate; session_release does not sync; ten-layer CUDA publication atomicity is unproven.
+
+
+## 12. Current upstream reconciliation — 2026-12-20
+
+The current upstream main is `498e83443241ed51e7054ce5c89dcd90406aa10f` (2026-12-20 18:25:35Z), 71 commits and 139 files ahead of the previous v0.2.35 comparison anchor. The owned upstream PRs are now 666–3,694 commits behind/diverged, depending on branch. Their historical evidence remains useful but does not establish current-main compatibility. See [STRATA-MAINLINE-RECONCILIATION-2026-12-20.md](STRATA-MAINLINE-RECONCILIATION-2026-12-20.md) for exact heads, comparisons, lane-specific decisions and execution sequence.
+
+Operational decision: do not create new overlapping upstream PRs from stale branches. Port/reconcile each lane from the exact current-main SHA; keep #9539 canonical for Adaptive DMA and compare #9675 only for unique functionality; keep WYN and Oracle separate; refresh ColdStore and KVarN/QSA source audits. No current-main build or hardware validation is claimed by this status update.
