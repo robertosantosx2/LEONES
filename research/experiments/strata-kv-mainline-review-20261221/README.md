@@ -146,6 +146,33 @@ The PR remains open and non-mergeable. Its own description records:
 
 The PR base is `4f07a6b`, not current upstream `7c98495a`. It must be reconciled with current main before any integration decision.
 
+### 3.6 Format divergence from Huawei and upstream review response
+
+The PR author replied to our three review comments on 2026-12-20:
+
+- Strata stores two independent 128×128 tiles per plane for each 256-dimensional head.
+- The pinned Huawei K4V2 reference uses rectangular K/V transform domains and pads a combined record.
+- Therefore, the Huawei record and Strata record are not byte-compatible by design. A byte-equality test between them would fail and would not establish a codec defect.
+- The appropriate cross-implementation comparison is reconstructed K/V values and attention outputs on identical input tensors. Our existing byte-exact Huawei comparator validates our own Huawei-compatible reference path only; it is not a parity test for upstream PR #10071.
+- The author added tests for a failed layer commit followed by reset/replay, and for draining an abandoned prefetch before reusing its buffers. The author explicitly says these tests were statically reviewed but not run, and they do not prove session-wide atomicity or inject a CUDA event failure.
+- For partial restores, the implementation retains original FP16 rows while available. Lossy reconstruction cannot recover those originals and resealing could compound error, so the current fallback rereads the prompt when originals have been recycled.
+
+A community report on an earlier PR head (`52e5bbef`) observed a repeated-prompt restore miss on Windows: two chats repeated a 19,954-token prompt, but the branch reported `0 reused + 19954 read in 12.7 s`, with 10.5–15.1 s first-token latency across three runs. The PR author added a two-slot `--repeat-prompt` probe to report reused and freshly read tokens. This is an external report on an earlier head, not a result from LEONES or the current head.
+
+A separate community contributor reported successful focused builds/tests on SM75 (two RTX 2080 Ti) and SM89 (RTX 4090 Laptop), and KLD 0.0063 for 6/5 on Qwen4-35B-A3B versus 0.0065 in their own port. They did not run the full `kv_parity.py` campaign. Treat this as independent cross-SM evidence on the earlier `52e5bbef` head, not as current-head validation.
+
+### 3.7 Requested SM86 validation and buildability gap
+
+The PR author asked for `kv_ext_cuda_parity`, `kv_ext_attn_parity` and `conversation_snapshot_test` on our RTX 3050 Laptop, with commit, CUDA version and build options, especially a forced-eviction run.
+
+Source review confirms:
+
+- `kv_ext_cuda_parity` and `kv_ext_attn_parity` are registered by `engine/cmake/strata_kv_ext.cmake` when CUDA is enabled. `STRATA_KVARN_ALL_PAIRS=ON` selects all 49 ordered pairs; the default and `STRATA_KVARN_K_GE_V` build smaller pair sets.
+- `kv_ext_attn_parity::streamed_rows` has a synthetic forced-eviction/staging path (65-page cache cap, eight slots, overflow staging, release and replay). This is suitable for a focused GPU check without loading the 35B model.
+- The source file `engine/src/core/conversation_snapshot_test.cpp` exists at the reviewed head, but no CMakeLists in the PR tree registers a `conversation_snapshot_test` target or CTest. The intended invocation must be clarified or the test wired into the build before reporting it as run.
+
+The RTX 3050 can validate these focused synthetic CUDA paths, but cannot reproduce the PR's two-RTX-3090 full-context performance campaign. No MSI execution has been performed yet. The attempted request for a test invocation on upstream PR #10071 could not be posted through the connected GitHub integration (403); no comment is claimed.
+
 ## 4. Related KV and memory PRs — current snapshot
 
 | PR | Topic | Snapshot state | Interpretation |
