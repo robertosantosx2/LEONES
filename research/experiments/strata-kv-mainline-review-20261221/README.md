@@ -219,5 +219,5 @@ No MSI action is required for this source/PR review. MSI becomes necessary only 
 - [Live KV tiering distinction #9035](https://github.com/Niko1221/Strata/pull/9035)
 - [Read-only observer RFC #10592](https://github.com/Niko1221/Strata/issues/10592)
 - [LEONES KVarN K4V2 design record](https://github.com/robertosantosx2/LEONES/blob/research/strata-kvarn-k4v2-design-2026-12-14/docs/subprojects/Strata/KV-KVARN-K4V2-DESIGN-2026-12-14.md)
-- [Strata optimization master plan](../../docs/subprojects/Strata/STRATA-OPTIMIZATION-MASTER-PLAN-2026-12-16.md)
-- [Strata evidence and benchmark protocol](../../docs/subprojects/Strata/STRATA-EVIDENCE-AND-BENCHMARK-PROTOCOL-2026-12-16.md)
+- [Strata optimization master plan](../../../docs/subprojects/Strata/STRATA-OPTIMIZATION-MASTER-PLAN-2026-12-16.md)
+- [Strata evidence and benchmark protocol](../../../docs/subprojects/Strata/STRATA-EVIDENCE-AND-BENCHMARK-PROTOCOL-2026-12-16.md)
