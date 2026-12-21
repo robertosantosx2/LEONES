@@ -169,9 +169,11 @@ Source review confirms:
 
 - `kv_ext_cuda_parity` and `kv_ext_attn_parity` are registered by `engine/cmake/strata_kv_ext.cmake` when CUDA is enabled. `STRATA_KVARN_ALL_PAIRS=ON` selects all 49 ordered pairs; the default and `STRATA_KVARN_K_GE_V` build smaller pair sets.
 - `kv_ext_attn_parity::streamed_rows` has a synthetic forced-eviction/staging path (65-page cache cap, eight slots, overflow staging, release and replay). This is suitable for a focused GPU check without loading the 35B model.
-- The source file `engine/src/core/conversation_snapshot_test.cpp` exists at the reviewed head, but no CMakeLists in the PR tree registers a `conversation_snapshot_test` target or CTest. The intended invocation must be clarified or the test wired into the build before reporting it as run.
+- `conversation_snapshot_test` **is registered** in `engine/cmake/strata_gpu_engine.cmake` under `STRATA_BUILD_CONVERSATION_TESTS`, links against `strata_engine`, and has three CTest entries: `conversation_snapshot_test`, `conversation_snapshot_test_ckpt_async` and `conversation_snapshot_test_ckpt_vram_slots`. The latter two enable asynchronous checkpoint copy and VRAM slots, respectively. The earlier conclusion that the target was missing was incorrect; the registration lives in a `.cmake` include, not a `CMakeLists.txt`.
 
-The RTX 3050 can validate these focused synthetic CUDA paths, but cannot reproduce the PR's two-RTX-3090 full-context performance campaign. No MSI execution has been performed yet. The attempted request for a test invocation on upstream PR #10071 could not be posted through the connected GitHub integration (403); no comment is claimed.
+A focused SM86 configuration can use `STRATA_ENABLE_CUDA=ON`, `STRATA_BUILD_TESTS=ON`, `STRATA_BUILD_CONVERSATION_TESTS=ON`, `STRATA_GEOMETRY=q4_lite`, `STRATA_KVARN_ALL_PAIRS=ON` and `CMAKE_CUDA_ARCHITECTURES=86`. Build only `kv_ext_cuda_parity`, `kv_ext_attn_parity` and `conversation_snapshot_test`, then run the two KV parity tests plus all three snapshot CTest entries. `kv_ext_attn_parity::streamed_rows` supplies the synthetic forced-eviction path.
+
+The RTX 3050 can validate these focused synthetic CUDA paths, but cannot reproduce the PR's two-RTX-3090 full-context performance campaign. No MSI execution has been performed yet.
 
 ## 4. Related KV and memory PRs — current snapshot
 
