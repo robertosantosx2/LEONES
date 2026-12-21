@@ -29,4 +29,4 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh issue comment 482 --repo "$GITHUB_REPOSITORY" --body "Weekly BeautifulRust upstream check: `main` currently points to `$UPSTREAM_SHA`. Review changes and synchronize the owned mirror when it has been created. Workflow: $RUN_URL"
+          gh issue comment 482 --repo "$GITHUB_REPOSITORY" --body "Weekly BeautifulRust upstream check: upstream main is at $UPSTREAM_SHA. The owned mirror sync runs independently in robertosantosx2/BeautifulRust; see https://github.com/robertosantosx2/BeautifulRust/actions/workflows/weekly-upstream-sync.yml. Workflow: $RUN_URL"
