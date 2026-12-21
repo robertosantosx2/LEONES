@@ -189,6 +189,48 @@ The RTX 3050 can validate these focused synthetic CUDA paths, but cannot reprodu
 
 Keep these categories separate: representation/codec, attention reads, physical KV page allocation, residency/spill, prefix persistence, checkpoint retention, expert transfer and vision scratch are different optimization axes.
 
+### 4.1 New conversation-lifetime and persistence work
+
+| PR | Topic / current state | Decision relevance |
+|---|---|---|
+| [#10646](https://github.com/Niko1221/Strata/pull/10646) | Draft, non-mergeable, old base `69332f62`. Adds 128-bit client cache generations, generation-scoped prefix matching, and `POST /v1/cache/release` to remove that generation's RAM and SSD parked state. | Partial answer to #7749 (client cannot release a finished parked K/V). It is a conversation-level cache namespace/release mechanism, not a physical page-generation or observer API. Current scope is single-slot native Qwen CUDA/HIP. |
+| [#10706](https://github.com/Niko1221/Strata/pull/10706) | Draft, mergeable, based on current `7c98495a`. Adds persistent layer-split conversation spill at idle/graceful stop, one session file per stage, with a group index published last and per-stage restore limits. | Promising current-main persistence extension. Review group atomicity, crash/restart adoption and per-stage failure handling before merge; not live KV residency. |
+| [#10611](https://github.com/Niko1221/Strata/pull/10611) | Open, non-mergeable, base `69332f62`; layer-split SSD restore predecessor. | Stale-base predecessor; compare with #10706 rather than stacking blindly. |
+| [#10297](https://github.com/Niko1221/Strata/pull/10297) | Open, non-mergeable, base `69332f62`; 68-file session-file streaming and abort-to-watermark restore. | Large persistence refactor; must be reconciled with current conversation spill and session-file v3 before reuse. |
+| [#9143](https://github.com/Niko1221/Strata/pull/9143) | Open, non-mergeable, base `69332f62`; session-file v3 incremental append. | Persistence format work, not the live page allocator. |
+| [#10580](https://github.com/Niko1221/Strata/pull/10580) | Open, non-draft, mergeable, base `69332f62`; NCX/NemoChonk conversation-cache disk tier. | Separate NCX engine path; do not assume main Strata conversation-cache code or ABI is shared. |
+| [#9550](https://github.com/Niko1221/Strata/pull/9550) | Draft, non-mergeable; read SSD entry by evicting parked RAM entries first and preserve it on RAM refusal. | Useful readback admission policy; reconcile with current SSD tier rather than duplicate. |
+| [#6034](https://github.com/Niko1221/Strata/pull/6034) / [#5835](https://github.com/Niko1221/Strata/pull/5835) | Earlier disk-tier branches, both non-mergeable on old bases. | Historical predecessors; current-main spill and #10706 are the more relevant lines. |
+| [#3517](https://github.com/Niko1221/Strata/pull/3517) | Draft, non-mergeable, old base; retention pin follows the system-prompt root. | Prefix retention policy, not physical KV allocation. |
+| [#10025](https://github.com/Niko1221/Strata/pull/10025) | Draft, mergeable on current main; reads short follow-up turns in place with single-GPU batch MTP. | Serving/prefix-read optimization; can reduce reread/copy work but does not change KV storage format. |
+
+### 4.2 New KV representation, streaming and transfer work
+
+| PR | Topic / current state | Interpretation |
+|---|---|---|
+| [#8960](https://github.com/Niko1221/Strata/pull/8960) | Open, mergeable on current main; native NVFP4-G16 KV cache (`--kv nvfp4`). | Independent cache representation candidate. Compare codec, attention, quality and total resident bytes against KVarN and standard FP8/INT8 before ranking. |
+| [#7397](https://github.com/Niko1221/Strata/pull/7397) | Open, mergeable on current main; Q36 FP8 decode attention reads each KV head once per query-head group. | Attention memory-traffic optimization, not an allocator or residency feature. |
+| [#8986](https://github.com/Niko1221/Strata/pull/8986) | Draft, non-mergeable, old base; bounds KV-stream resolve overflow and evicts window graphs across variants. | Directly relevant to streaming correctness, but needs rebase and current-main review. |
+| [#10594](https://github.com/Niko1221/Strata/pull/10594) | Open, mergeable, but explicitly an NCX path; checks elastic KV growth per region in `ensure_kv_for()`. | Do not treat this as a fix for the main `STRATA_SLOT_KV_ELASTIC` path. |
+| [#10636](https://github.com/Niko1221/Strata/pull/10636) | Open, mergeable; rotating pinned slots for Q4 CUDA expert swaps. | Expert-transfer/DMA optimization, not KV page residency. |
+| [#10680](https://github.com/Niko1221/Strata/pull/10680) | Open, mergeable on current main; borrows elastic hot-pool VRAM for GPU vision scratch. | Activation/vision scratch borrowing, not KV cache. Keep its memory budget separate from KV and expert cache. |
+
+### 4.3 Operational issues that constrain cache claims
+
+These open reports are not proof that every backend is broken, but they identify concrete lifecycle and admission gates:
+
+- [#10669](https://github.com/Niko1221/Strata/issues/10669): decode-time `STRATA_SLOT_KV_ELASTIC` growth failure exits the engine instead of failing only the request. The report shows a single long client can exhaust the dedicated WDDM allocation budget even after expert-cache borrowing and parked-KV release.
+- [#10279](https://github.com/Niko1221/Strata/issues/10279): failed batch slot admission can return HTTP 200 with a one-token reply. Admission failure must be surfaced as a retryable request error, never a successful truncated answer.
+- [#7749](https://github.com/Niko1221/Strata/issues/7749): clients cannot release a finished one-shot conversation's parked K/V. #10646 partially addresses this through explicit client generations, but is still draft and narrow in scope.
+- [#9710](https://github.com/Niko1221/Strata/issues/9710): API request to clear all cached conversations/checkpoints/idle slots without reloading the model. #10646 is per-generation release, not a global flush.
+- [#10409](https://github.com/Niko1221/Strata/issues/10409): changing image content can cap multimodal prefix reuse at the tool block, forcing a full history reread. This is a cache-key/prefix-identity issue, not a physical KV allocator issue.
+- [#9782](https://github.com/Niko1221/Strata/issues/9782): Intel/SYCL conversation restore from SSD can fail and stop the engine.
+- [#9048](https://github.com/Niko1221/Strata/issues/9048): repeated HIP gfx906 GPU page-not-present faults around conversation-cache/slot boundaries.
+- [#10027](https://github.com/Niko1221/Strata/issues/10027): R9700/gfx1201 page fault under `--kv-resident` plus an opt-in WMMA selector; workaround disables that selector.
+- [#3351](https://github.com/Niko1221/Strata/issues/3351): older proposal for a single host-pinned KV pool across all lanes. It is not identical to the current GPU-side shared paged QSA pool in #9141.
+
+These findings strengthen the acceptance requirements: distinguish request admission from decode-time growth; make failed allocation request-scoped and retryable; allow explicit release of completed conversations; preserve cache keys across multimodal content changes; and prove restore and page-lifetime behavior separately on CUDA, HIP and SYCL. A successful allocator test alone does not establish these server and lifecycle properties.
+
 ## 5. Observer and integration implications
 
 The upstream shared pool now has internal reference counts, page tables, owner bindings, aggregate counters and lifecycle fences. This is more mature than the previous source snapshot, but it does not expose a stable observer interface suitable for an external coordinator.
