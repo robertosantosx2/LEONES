@@ -40,12 +40,15 @@ PRs fusionados en main:
 - [#8 Writer contract](https://github.com/robertosantosx2/fwem-rs/pull/8): WeightProj y contrato HiddenStateProvider.
 - [#9 FWP](https://github.com/robertosantosx2/fwem-rs/pull/9): dos capas de atención completa, SwiGLU, output head y pipeline de escritura end-to-end con fixtures.
 
-PRs adicionales abiertos en el corte:
+PRs adicionales fusionados después del primer corte:
 
 - [#10 Reader initialization](https://github.com/robertosantosx2/fwem-rs/pull/10): inicialización zero-gate e identidad WQ/WP.
 - [#11 TensorFold/Strata integration docs](https://github.com/robertosantosx2/fwem-rs/pull/11): informes de encaje y protocolo de evaluación.
+- [#12 Writer configuration](https://github.com/robertosantosx2/fwem-rs/pull/12): defaults de arquitectura validados y README actualizado.
 
-La CI de los PRs fusionados cubre fmt, clippy, tests, documentación y build release. Son pruebas CPU de dimensiones pequeñas; no son una reproducción del rendimiento del paper.
+Los PR #2–#4 originales se cerraron como ramas preliminares supersedidas; el trabajo correspondiente se reconstruyó sobre main y quedó integrado mediante #5–#7. El punto de control actual de fwem-rs es [main @ 69a893a](https://github.com/robertosantosx2/fwem-rs/commit/69a893a153a2677784356187d29467ac036aac60).
+
+La CI completó con éxito fmt, clippy, tests, documentación y build release para los hitos iniciales (#1, #5–#9). Tras fusionar #10 y #12, los jobs de Actions y la validación del nuevo HEAD de main permanecen en cola; no se declara todavía ese último ciclo como PASS. Son pruebas CPU de dimensiones pequeñas; no son una reproducción del rendimiento del paper.
 
 ## 4. Arquitectura del workspace
 
