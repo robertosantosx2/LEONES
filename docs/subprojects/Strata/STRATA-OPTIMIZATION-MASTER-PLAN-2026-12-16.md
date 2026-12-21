@@ -31,7 +31,7 @@ Six independent issue threads are the execution lanes:
 
 | Lane | LEONES issue | Scope | Initial status |
 |---|---|---|---|
-| A | [#412 KVarN runtime integration](https://github.com/robertosantosx2/LEONES/issues/412) | K4V2 production integration into Strata QSA | BLOCKED on current-main audit and storage/lifecycle proof |
+| A | [#412 KVarN runtime integration](https://github.com/robertosantosx2/LEONES/issues/412) | K4V2 production integration into Strata QSA | SOURCE AUDIT REFRESHED; upstream #10071 candidate under review; production integration blocked on quality/lifecycle/rebase gates |
 | B | [#413 Adaptive DMA](https://github.com/robertosantosx2/LEONES/issues/413) | Fork PR #9–#12 lifecycle, admission, build gates and GGUF mmap | IMPLEMENTATION STACK OPEN |
 | C | [#414 WYN + Oracle](https://github.com/robertosantosx2/LEONES/issues/414) | Independent routing math and verifier observability | UPSTREAM REVIEW OPEN |
 | D | [#415 ColdStore + managed trunk](https://github.com/robertosantosx2/LEONES/issues/415) | Native-vs-adapter offsets, bounded GGUF streaming, managed trunk | DESIGN/IMPLEMENTATION REVIEW |
@@ -210,3 +210,16 @@ A blocked or externally pending gate must remain visibly BLOCKED/PENDING; never 
 The current upstream main is `498e83443241ed51e7054ce5c89dcd90406aa10f` (2026-12-20 18:25:35Z), 71 commits and 139 files ahead of the previous v0.2.35 comparison anchor. The owned upstream PRs are now 666–3,694 commits behind/diverged, depending on branch. Their historical evidence remains useful but does not establish current-main compatibility. See [STRATA-MAINLINE-RECONCILIATION-2026-12-20.md](STRATA-MAINLINE-RECONCILIATION-2026-12-20.md) for exact heads, comparisons, lane-specific decisions and execution sequence.
 
 Operational decision: do not create new overlapping upstream PRs from stale branches. Port/reconcile each lane from the exact current-main SHA; keep #9539 canonical for Adaptive DMA and compare #9675 only for unique functionality; keep WYN and Oracle separate; refresh ColdStore and KVarN/QSA source audits. No current-main build or hardware validation is claimed by this status update.
+
+
+## 13. Current KV mainline and KVarN candidate — 2026-12-21
+
+Upstream `Niko1221/Strata/main` is now `7c98495a367b22cd968bb46f0a474058dbaf377b`. The current source includes the shared paged QSA KV pool/COW path (integrated through merged PR #9141), shared QSA indexer pooling, checkpoint COW/budgets, conversation persistence/spill, KV auto-residency planning and KV stream telemetry. These are separate ownership/policy layers; do not conflate page allocation, checkpoint payload sharing, SSD persistence, residency spill and attention format.
+
+The upstream [KVarN implementation PR #10071](https://github.com/Niko1221/Strata/pull/10071) is a major new candidate. It implements 2–8-bit independent K/V widths, 128-token groups mapped over 32 four-token QSA pages, CUDA streaming, concurrent slots, GPU splits and snapshot support. Its author reports 16/16 mandatory CUDA tests and 7/7 topology checks, but the whole repository check failed and full-context/cold/mixed-width retrieval coverage is incomplete. Warm four-slot results show KVarN4 (4/4) meeting the declared target on both workloads; all four measured asymmetric pairs miss p95 inter-token latency at 768 output tokens. K/V 4/2 has no warm timing result in that table and its 64K quality result is materially worse than 4/4 (mean KLD 0.043513, top-token agreement 91.504% at tail 0; tail 1024 improves to 0.026530 / 93.346%).
+
+**Lane-A decision:** do not duplicate the upstream KVarN runtime implementation. Keep the existing K4V2 CPU golden/CUDA parity/lifecycle contracts as research evidence, compare them against #10071, and pursue only a demonstrably missing delta. K4V2 remains an opt-in research candidate, not a quality-neutral default. Production integration remains blocked on current model geometry, accepted-prefix/publication/restore lifecycle, quality, latency, total-memory and current-main rebase gates.
+
+The fork's current checkpoint PR #35 remains based on the older integration line. A new reference branch `integration/upstream-main-20261221-latest` points to `7c98495a`; local rebase/port and exact-head validation are still required. See [the 2026-12-21 KV mainline review](../../../research/experiments/strata-kv-mainline-review-20261221/README.md) for source paths, exact PR states, tables and limitations.
+
+- 2026-12-21: Refreshed upstream KV source and PR audit; added the #10071 candidate and quality/performance limits; updated Lane A to avoid duplicate runtime implementation.
