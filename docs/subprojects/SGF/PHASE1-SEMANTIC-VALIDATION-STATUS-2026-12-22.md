@@ -10,6 +10,7 @@
 - [PR #169 — deterministic corpus and schemas](https://github.com/robertosantosx2/sgf-rs/pull/169): merged.
 - [PR #173 — native lexical and SGF vector-field adapters](https://github.com/robertosantosx2/sgf-rs/pull/173): merged.
 - [PR #175 — evaluation harness and embedding artifact generator](https://github.com/robertosantosx2/sgf-rs/pull/175): merged.
+- [PR #179 — full Phase 1 semantic evaluation workflow](https://github.com/robertosantosx2/sgf-rs/pull/179): merged.
 - [PR #177 — metric applicability and status report](https://github.com/robertosantosx2/sgf-rs/pull/177): merged.
 
 The common implementation point is SGF-RS main at the checkpoint above. The full CI run on the Phase 1 implementation revision passed formatting, Python corpus/harness tests, both native evaluator smoke campaigns, Clippy, workspace tests, rustdoc, and release build:
@@ -49,3 +50,10 @@ The current CI vector smoke uses two synthetic orthogonal vectors and a field ca
 
 
 The metric-applicability correction in PR #177 was covered by the successful CI run for its code-equivalent predecessor PR #176 (run 50927453840); PR #177's additional delta was documentation and model-provenance recording.
+
+
+## 7. Full held-out campaign is ready to dispatch
+
+The manual [Phase 1 Semantic Evaluation workflow](https://github.com/robertosantosx2/sgf-rs/actions/workflows/phase1-semantic-evaluation.yml) is now integrated. It generates the 200-session corpus, creates embeddings with the pinned multilingual-e5-small revision, runs held-out lexical baselines, sweeps field capacities 1/4/8/16/24/32 against exact-vector retrieval, and uploads a 30-day reproducibility artifact.
+
+The workflow has been prepared and its YAML syntax parsed successfully, but it has **not yet been dispatched**. The first full semantic held-out result therefore remains pending.
