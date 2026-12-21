@@ -12,7 +12,7 @@
 - [PR #175 — evaluation harness and embedding artifact generator](https://github.com/robertosantosx2/sgf-rs/pull/175): merged.
 - [PR #176 — metric applicability and status report](https://github.com/robertosantosx2/sgf-rs/pull/176): open, pending exact-head CI.
 
-The common implementation point is SGF-RS main at the checkpoint above. The full CI run on the merged implementation revision passed formatting, Python corpus/harness tests, both native evaluator smoke campaigns, Clippy, workspace tests, rustdoc, and release build:
+The common implementation point is SGF-RS main at the checkpoint above. The full CI run on that merged revision passed formatting, Python corpus/harness tests, both native evaluator smoke campaigns, Clippy, workspace tests, rustdoc, and release build:
 https://github.com/robertosantosx2/sgf-rs/actions/runs/50927247397
 
 ## What exists

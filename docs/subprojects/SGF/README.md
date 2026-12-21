@@ -260,3 +260,19 @@ La revisión detallada está en [ALGORITHM-REVIEW.md](ALGORITHM-REVIEW.md). Ampl
 ## 11. Repositorio independiente SGF-RS
 
 El workspace Rust y la documentación de implementación se mantienen en [github.com/robertosantosx2/sgf-rs](https://github.com/robertosantosx2/sgf-rs), licenciado bajo GNU AGPL v3.0. Este subproyecto de LEONES conserva el análisis, los criterios de evidencia y el seguimiento de integración; el código no se mantiene duplicado aquí. La migración no implica que la implementación haya superado validación MSI, hardware, modelo o integración TensorFold.
+
+
+## 12. SGF-RS engine opportunities and execution plan
+
+The consolidated report explains current SGF-RS capabilities, the potential roles in llm.asm, Strata, TensorFold and other inference engines, and the boundary between semantic memory and exact engine-owned KV:
+
+- [Informe técnico en español — SGF-RS, oportunidades y fases pendientes](INFORME-SGF-RS-OPORTUNIDADES-MOTORES-2026-12-22.md).
+- [English report — SGF-RS capabilities, engine opportunities and remaining work](INFORME-SGF-RS-ENGINE-OPPORTUNITIES-2026-12-22-EN.md).
+- [Immediate execution plan — Phases 1 and 2](PLAN-FASES-1-2-EJECUCION-INMEDIATA-2026-12-22.md).
+
+The plan prioritizes semantic retrieval validation and a deterministic joint-memory simulator before runtime adapters. These documents are research plans and architecture analysis, not evidence that the proposed experiments or integrations have been executed.
+
+
+## Phase 1 execution checkpoint
+
+The Phase 1 corpus, native adapters, and evaluation harness are now integrated in SGF-RS. The cross-project evidence boundary and remaining semantic evaluation gates are recorded in [Phase 1 Semantic Validation Status](PHASE1-SEMANTIC-VALIDATION-STATUS-2026-12-22.md). The infrastructure smoke tests pass, but pinned-model semantic evaluation and adversarial held-out testing remain pending.
