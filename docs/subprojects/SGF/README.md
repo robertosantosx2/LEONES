@@ -276,3 +276,6 @@ The plan prioritizes semantic retrieval validation and a deterministic joint-mem
 ## Phase 1 execution checkpoint
 
 The Phase 1 corpus, native adapters, and evaluation harness are now integrated in SGF-RS. The cross-project evidence boundary and remaining semantic evaluation gates are recorded in [Phase 1 Semantic Validation Status](PHASE1-SEMANTIC-VALIDATION-STATUS-2026-12-22.md). The infrastructure smoke tests pass, but pinned-model semantic evaluation and adversarial held-out testing remain pending.
+
+
+The full held-out Phase 1 campaign can now be started from [SGF-RS GitHub Actions](https://github.com/robertosantosx2/sgf-rs/actions/workflows/phase1-semantic-evaluation.yml). It uses the pinned multilingual-e5-small encoder and uploads the corpus, embeddings, manifests, per-query results, and field-capacity sweep as an artifact. It is prepared but not yet dispatched.
