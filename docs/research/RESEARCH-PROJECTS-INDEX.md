@@ -89,3 +89,13 @@ Actualizar el catálogo cuando aparezca, cambie de ubicación, se archive o se f
 ## Navegación
 
 [README principal](../../README.md) · [Mapa de subproyectos](../subprojects/README.md) · [Índice de documentación](../README.md) · [Research](../../research/) · [Proyectos de código](../../projects/)
+
+## Línea Looped — recurrencia y eficiencia de inferencia
+
+La investigación de modelos con profundidad recurrente y optimización de tareas se mantiene en documentos versionados, preservando v1/v2 y añadiendo el análisis RefractLoop v3:
+- [Looped optimización v1](../looped-optimizacion-es.md)
+- [Looped optimización v2](../looped-optimizacion-es-v2.md)
+- [Looped + RefractLoop v3: análisis, parejas arquitectónicas y plan experimental](../looped-optimizacion-es-v3-refractloop.md)
+- [Cortheon + LoopCD: investigación de complementariedad](../cortheon_loopcd_research_en.md)
+
+Estado: investigación documental integrada; write-once/read-only KV, F/I/M/J, combinaciones y criterios de eficiencia pendientes de validación experimental LEONES. No atribuir a LEONES los resultados publicados por RefractLoop.
