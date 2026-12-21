@@ -310,3 +310,14 @@ Large raw outputs should be uploaded as versioned GitHub artifacts/releases or a
 9. Decision record: proceed, revise, or stop before engine integration.
 
 **Final rule:** a green test suite validates code behaviour within its tests; it does not establish semantic effectiveness. A simulator can compare policy hypotheses; it does not establish physical GPU performance. Only a controlled engine run can establish actual memory, latency, and throughput effects.
+
+
+## 9. Execution checkpoint — 2026-12-22
+
+Phase 1 infrastructure has been implemented and merged into [SGF-RS main](https://github.com/robertosantosx2/sgf-rs/commit/207839a58c5ab44cd198bfc5c483229c22f9d999) through [PR #169](https://github.com/robertosantosx2/sgf-rs/pull/169), [PR #173](https://github.com/robertosantosx2/sgf-rs/pull/173), and [PR #175](https://github.com/robertosantosx2/sgf-rs/pull/175).
+
+The integrated work includes deterministic corpus generation, schemas, full-context/sliding-window/lexical baselines, native lexical and SGF vector-field adapters, external embedding artifact generation, exact-vector comparison, and CI smoke tests.
+
+This is an infrastructure milestone, not completion of semantic validation. The CI vector smoke uses synthetic vectors with no centroid merges; the lexical smoke uses lexical-overlap synthetic queries. Real pinned-model embeddings, adversarial corpus expansion, held-out evaluation, slot-capacity sweeps, and calibrated abstention remain required.
+
+See [Phase 1 Semantic Validation Status](PHASE1-SEMANTIC-VALIDATION-STATUS-2026-12-22.md) for the exact evidence and stop/go boundary.
