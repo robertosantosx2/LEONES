@@ -271,3 +271,8 @@ The consolidated report explains current SGF-RS capabilities, the potential role
 - [Immediate execution plan — Phases 1 and 2](PLAN-FASES-1-2-EJECUCION-INMEDIATA-2026-12-22.md).
 
 The plan prioritizes semantic retrieval validation and a deterministic joint-memory simulator before runtime adapters. These documents are research plans and architecture analysis, not evidence that the proposed experiments or integrations have been executed.
+
+
+## Phase 1 execution checkpoint
+
+The Phase 1 corpus, native adapters, and evaluation harness are now integrated in SGF-RS. The cross-project evidence boundary and remaining semantic evaluation gates are recorded in [Phase 1 Semantic Validation Status](PHASE1-SEMANTIC-VALIDATION-STATUS-2026-12-22.md). The infrastructure smoke tests pass, but pinned-model semantic evaluation and adversarial held-out testing remain pending.
