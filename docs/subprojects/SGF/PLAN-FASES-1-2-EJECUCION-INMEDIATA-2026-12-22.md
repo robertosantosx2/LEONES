@@ -321,3 +321,10 @@ The integrated work includes deterministic corpus generation, schemas, full-cont
 This is an infrastructure milestone, not completion of semantic validation. The CI vector smoke uses synthetic vectors with no centroid merges; the lexical smoke uses lexical-overlap synthetic queries. Real pinned-model embeddings, adversarial corpus expansion, held-out evaluation, slot-capacity sweeps, and calibrated abstention remain required.
 
 See [Phase 1 Semantic Validation Status](PHASE1-SEMANTIC-VALIDATION-STATUS-2026-12-22.md) for the exact evidence and stop/go boundary.
+
+
+## 10. Full Phase 1 campaign — ready to dispatch
+
+The [Phase 1 Semantic Evaluation workflow](https://github.com/robertosantosx2/sgf-rs/actions/workflows/phase1-semantic-evaluation.yml) is integrated in SGF-RS. Its defaults generate 200 synthetic sessions, use the pinned multilingual-e5-small revision, run held-out lexical baselines, and compare the SGF vector field with exact dot-product retrieval at capacities 1, 4, 8, 16, 24 and 32. It uploads reproducible artifacts.
+
+This workflow has not yet been run. The next execution action is to open the linked GitHub Actions page and select **Run workflow**. The resulting artifact must be reviewed before accepting Phase 1.
