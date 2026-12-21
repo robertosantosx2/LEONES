@@ -3,16 +3,16 @@
 **Date:** 2026-12-22  
 **Status:** Infrastructure integrated; real semantic evaluation is still pending pinned model embeddings and adversarial held-out data.  
 **Implementation repository:** https://github.com/robertosantosx2/sgf-rs  
-**Current main checkpoint:** https://github.com/robertosantosx2/sgf-rs/commit/207839a58c5ab44cd198bfc5c483229c22f9d999
+**Current main checkpoint:** https://github.com/robertosantosx2/sgf-rs/commit/c9b6181275429c626dde474cbe5565ef0dc2538f
 
 ## Integrated workstreams
 
 - [PR #169 — deterministic corpus and schemas](https://github.com/robertosantosx2/sgf-rs/pull/169): merged.
 - [PR #173 — native lexical and SGF vector-field adapters](https://github.com/robertosantosx2/sgf-rs/pull/173): merged.
 - [PR #175 — evaluation harness and embedding artifact generator](https://github.com/robertosantosx2/sgf-rs/pull/175): merged.
-- [PR #176 — metric applicability and status report](https://github.com/robertosantosx2/sgf-rs/pull/176): open, pending exact-head CI.
+- [PR #177 — metric applicability and status report](https://github.com/robertosantosx2/sgf-rs/pull/177): merged.
 
-The common implementation point is SGF-RS main at the checkpoint above. The full CI run on that merged revision passed formatting, Python corpus/harness tests, both native evaluator smoke campaigns, Clippy, workspace tests, rustdoc, and release build:
+The common implementation point is SGF-RS main at the checkpoint above. The full CI run on the Phase 1 implementation revision passed formatting, Python corpus/harness tests, both native evaluator smoke campaigns, Clippy, workspace tests, rustdoc, and release build:
 https://github.com/robertosantosx2/sgf-rs/actions/runs/50927247397
 
 ## What exists
@@ -46,3 +46,6 @@ The current CI vector smoke uses two synthetic orthogonal vectors and a field ca
 7. Publish raw per-query results, aggregate metrics, model/data hashes, repeated cost measurements, and failure analysis.
 
 **Decision:** proceed with the semantic embedding and adversarial-data campaign. Do not start live inference-engine integration or claim performance gains until this gate passes.
+
+
+The metric-applicability correction in PR #177 was covered by the successful CI run for its code-equivalent predecessor PR #176 (run 50927453840); PR #177's additional delta was documentation and model-provenance recording.
