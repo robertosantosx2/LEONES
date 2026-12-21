@@ -9,6 +9,7 @@
 
 ## Expedientes
 
+- [Strata KV mainline and KVarN upstream review (2026-12-21)](../../research/experiments/strata-kv-mainline-review-20261221/README.md) — current upstream shared paged KV/checkpoint/spill architecture and upstream KVarN #10071 evidence; source review only, no LEONES runtime or performance run.
 - [KVarN → llm.asm mainstream trace (2026-12-18)](KV-KVARN-LLM-ASM-MAINSTREAM-TRACE-2026-12-18.md) — auditoría de paged-KV, scheduler ABI y límites de representación/persistencia; no propone duplicar el scheduler ni afirma integración KVarN en llm.asm.
 
 - [Watch Your Norms — auditoría, diseño de integración y plan de validación (2026-12-12)](WATCH-YOUR-NORMS-AUDIT-AND-IMPLEMENTATION-PLAN-2026-12-12.md) — investigación y matriz de aceptación para calibración MoE Top-K `token_alpha`. La implementación canónica está en [upstream PR #9680](https://github.com/Niko1221/Strata/pull/9680): CUDA SM86, 6/6 tests focalizados y smokes MTP K=4/K=8 validados; faltan calidad, rendimiento controlado, CUDA Graph sostenido y sanitizers.
@@ -52,6 +53,7 @@ LEONES tracks the exact Strata implementation commit as a Git submodule at `subp
 The gitlink is updated to the implementation branch HEAD recorded above. Q4Lite remains a separate integration target; this first code pass targets the GGUF/native route used by the MSI baseline.
 
 
-## Current upstream checkpoint (2026-12-20)
+## Current upstream checkpoint (2026-12-21)
 
-- [STRATA-MAINLINE-RECONCILIATION-2026-12-20.md](STRATA-MAINLINE-RECONCILIATION-2026-12-20.md) — current upstream `main` SHA, PR divergence, lane decisions and execution order. This supersedes the 2026-12-16 status snapshots; historical evidence remains unchanged.
+- [Strata KV mainline and KVarN upstream review (2026-12-21)](../../research/experiments/strata-kv-mainline-review-20261221/README.md) — upstream `main` at `7c98495a`, shared KV pool, checkpoint/spill changes, KVarN #10071 quality/performance evidence and lane-A decision.
+- [STRATA-MAINLINE-RECONCILIATION-2026-12-20.md](STRATA-MAINLINE-RECONCILIATION-2026-12-20.md) — prior reconciliation snapshot at `498e834`; retain as historical evidence, not the current upstream baseline.
