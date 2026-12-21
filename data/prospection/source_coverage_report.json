@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T10:12:13.938631+00:00",
+  "generated_at": "2026-12-21T11:55:38.519152+00:00",
   "registered_sources": 24,
   "sources": [
     {
@@ -52,9 +52,9 @@
       "url": "https://savannah.gnu.org/",
       "kind": "forge",
       "priority": "high",
-      "status": "reachable",
-      "http_status": 200,
-      "final_url": "https://savannah.gnu.org/",
+      "status": "error",
+      "error_type": "URLError",
+      "message": "<urlopen error [Errno 101] Network is unreachable>",
       "authentication_configured": false
     },
     {
@@ -263,7 +263,7 @@
       "priority": "high",
       "status": "reachable",
       "http_status": 200,
-      "final_url": "https://huggingface.co/papers/date/2026-12-18",
+      "final_url": "https://huggingface.co/papers",
       "authentication_configured": false
     }
   ],
