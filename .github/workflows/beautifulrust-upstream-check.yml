@@ -1,0 +1,32 @@
+name: BeautifulRust upstream weekly check
+
+on:
+  schedule:
+    - cron: "15 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read upstream main HEAD
+        id: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="$(git ls-remote https://github.com/morganlinton/BeautifulRust.git refs/heads/main | awk '{print $1}')"
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Record weekly upstream status in LEONES
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_SHA: ${{ steps.upstream.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh issue comment 482 --repo "$GITHUB_REPOSITORY" --body "Weekly BeautifulRust upstream check: `main` currently points to `$UPSTREAM_SHA`. Review changes and synchronize the owned mirror when it has been created. Workflow: $RUN_URL"
