@@ -220,6 +220,6 @@ The upstream [KVarN implementation PR #10071](https://github.com/Niko1221/Strata
 
 **Lane-A decision:** do not duplicate the upstream KVarN runtime implementation. Keep the existing K4V2 CPU golden/CUDA parity/lifecycle contracts as research evidence, compare them against #10071, and pursue only a demonstrably missing delta. K4V2 remains an opt-in research candidate, not a quality-neutral default. Production integration remains blocked on current model geometry, accepted-prefix/publication/restore lifecycle, quality, latency, total-memory and current-main rebase gates.
 
-The fork's current checkpoint PR #35 remains based on the older integration line. A new reference branch `integration/upstream-main-20261221-latest` points to `7c98495a`; local rebase/port and exact-head validation are still required. See [the 2026-12-21 KV mainline review](../../research/experiments/strata-kv-mainline-review-20261221/README.md) for source paths, exact PR states, tables and limitations.
+The fork's current checkpoint PR #35 remains based on the older integration line. A new reference branch `integration/upstream-main-20261221-latest` points to `7c98495a`; local rebase/port and exact-head validation are still required. See [the 2026-12-21 KV mainline review](../../../research/experiments/strata-kv-mainline-review-20261221/README.md) for source paths, exact PR states, tables and limitations.
 
 - 2026-12-21: Refreshed upstream KV source and PR audit; added the #10071 candidate and quality/performance limits; updated Lane A to avoid duplicate runtime implementation.
