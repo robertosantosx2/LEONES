@@ -37,7 +37,7 @@ The current CI vector smoke uses two synthetic orthogonal vectors and a field ca
 
 ## Next evidence gate
 
-1. Pin an embedding model by immutable revision and record the full preprocessing/runtime configuration.
+1. Use the selected initial baseline `intfloat/multilingual-e5-small` at immutable revision `614241f622f53c4eeff9890bdc4f31cfecc418b3` (384 dimensions; `passage: ` and `query: ` prefixes), and record the full preprocessing/runtime configuration. Model card: https://huggingface.co/intfloat/multilingual-e5-small.
 2. Generate record and query embeddings for the complete corpus.
 3. Expand the corpus with paraphrase, negation, near-duplicate entity, multi-hop, repeated, contradictory, and superseded/current fact cases.
 4. Run development tuning and a frozen session-level held-out evaluation.
