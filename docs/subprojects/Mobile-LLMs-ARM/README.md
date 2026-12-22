@@ -121,3 +121,7 @@ Se incorpora una campaña separada para el Samsung Galaxy S6 Edge+ comunicado co
 - [Plan Android, Linux ARM64 y LLM](devices/SAMSUNG-GALAXY-S6-EDGE-PLUS-PLAN.md)
 
 **Estado:** G0 completado: LineageOS 21 / Android 14, ABI `arm64-v8a`, kernel 3.10.108, 8 CPU online, ~3,6 GiB RAM física y Termux/SSH operativos; smoke tests C++/OpenBLAS, Rust y Go correctos. No se ha ejecutado llama.cpp ni inferencia LLM. Exynos 7420, CPU Cortex-A57/A53, Mali-T760 MP8 y 4 GB son especificaciones de plataforma. El port Linux 6.6 localizado es para SM-G9280 y no demuestra compatibilidad con SM-G928F. G1 (runtime CPU e inferencia compacta) sigue pendiente. No se autoriza ninguna nueva modificación destructiva.
+
+## Investigación comparativa adicional — 2026-12-22
+
+- [Auditoría comparativa de runtimes Android: PocketLLM, AiPaca, llama.kt, mLLM y TensorFold Android](integrations/ANDROID-LOCAL-LLM-RUNTIMES-2026-12-22.md). Metadatos de repositorios verificados; compatibilidad a nivel de código y pruebas en dispositivos pendientes. Complementa la revisión nativa del 2026-11-26.
