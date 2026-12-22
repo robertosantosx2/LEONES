@@ -1,20 +1,10 @@
 {
   "schema_version": 1,
   "project": "Mobile-Home-Servers",
-  "generated_at": "2026-12-21T11:57:26+00:00",
+  "generated_at": "2026-12-22T11:44:14+00:00",
   "publication_is_not_approval": true,
   "automatic_recommendation": false,
   "items": [
-    {
-      "name": "OddGentleman/tab-hub",
-      "url": "https://github.com/OddGentleman/tab-hub",
-      "category": "github",
-      "description": "Turns a retired Android Tab into a home wall panel and server: an always-on dashboard (clock, weather, calendars, NBU rates, BLUETTI power and outage schedule, air-raid alerts), a Telegram bot, Navidrome music, and Syncthing backups over Tailscale. Python standard library only, running in Termux.",
-      "stars": 0,
-      "updated_at": "2026-12-20T08:41:49Z",
-      "status": "discovered",
-      "query": "android home server termux"
-    },
     {
       "name": "MedRAM-RAM/Aurel",
       "url": "https://github.com/MedRAM-RAM/Aurel",
@@ -22,6 +12,26 @@
       "description": "Your Android phone as a complete home media server: Jellyfin, Radarr, Sonarr, Prowlarr, Transmission and a Stremio/Nuvio addon, set up and synced from one app.",
       "stars": 7,
       "updated_at": "2026-12-19T00:10:59Z",
+      "status": "discovered",
+      "query": "android home server termux"
+    },
+    {
+      "name": "alfatih2025/altech-mini-server",
+      "url": "https://github.com/alfatih2025/altech-mini-server",
+      "category": "github",
+      "description": "home server menggunakan hp medium spek, cloudflare, termux ",
+      "stars": 0,
+      "updated_at": "2026-12-21T14:57:38Z",
+      "status": "discovered",
+      "query": "termux home server"
+    },
+    {
+      "name": "OddGentleman/tab-hub",
+      "url": "https://github.com/OddGentleman/tab-hub",
+      "category": "github",
+      "description": "Turns a retired Android Tab into a home wall panel and server: an always-on dashboard (clock, weather, calendars, NBU rates, BLUETTI power and outage schedule, air-raid alerts), a Telegram bot, Navidrome music, and Syncthing backups over Tailscale. Python standard library only, running in Termux.",
+      "stars": 0,
+      "updated_at": "2026-12-20T08:41:49Z",
       "status": "discovered",
       "query": "android home server termux"
     },
@@ -100,18 +110,28 @@
       "url": "https://github.com/mayukh4/linux-android",
       "category": "github",
       "description": "Turn an old Android phone into a GPU-accelerated Linux desktop (XFCE4 / KDE Plasma / LXQt / MATE) or a Home Assistant smart home server — using Termux. No root, no PC, no cloud.",
-      "stars": 4137,
-      "updated_at": "2026-12-20T13:55:11Z",
+      "stars": 4138,
+      "updated_at": "2026-12-22T11:38:54Z",
       "status": "discovered",
       "query": "android home server termux"
     },
     {
-      "name": "Vyzorix/vyzorix-server",
-      "url": "https://github.com/Vyzorix/vyzorix-server",
+      "name": "arifrenggy/RailHost",
+      "url": "https://github.com/arifrenggy/RailHost",
       "category": "github",
-      "description": "Server, API and web console for an estate of Android phones you own. Turn an old phone into a personal Linux server you can reach from anywhere. Built for one to 100 or even more when you self host on your machine and this gives you a termina, FL-s on console where you can access from remote or even when your device and you are on the same LAN",
-      "stars": 2,
-      "updated_at": "2026-12-13T12:06:55Z",
+      "description": "A Linux server on your Android phone: Ubuntu via PRoot, projects, deployments, variables, metrics, console, packages and code editor. No root, no cloud account, free and open source.",
+      "stars": 0,
+      "updated_at": "2026-12-21T20:06:01Z",
+      "status": "discovered",
+      "query": "android linux server proot"
+    },
+    {
+      "name": "Vyzorix/vyzorix",
+      "url": "https://github.com/Vyzorix/vyzorix",
+      "category": "github",
+      "description": "The Vyzorix ecosystem: turn an old Android phone into a personal Linux server you can reach from anywhere. Server, CLI, manifest spec, ARM64 builder and Android agent.",
+      "stars": 0,
+      "updated_at": "2026-12-05T19:40:09Z",
       "status": "discovered",
       "query": "android linux server proot"
     },
@@ -132,16 +152,6 @@
       "description": "easyIDE: a free, open-source IDE and code editor for Android tablets and phones, with a real Ubuntu Linux terminal, git and language servers. On-device, offline, no root.",
       "stars": 13,
       "updated_at": "2026-12-18T08:39:19Z",
-      "status": "discovered",
-      "query": "android linux server proot"
-    },
-    {
-      "name": "Vyzorix/vyzorix",
-      "url": "https://github.com/Vyzorix/vyzorix",
-      "category": "github",
-      "description": "The Vyzorix ecosystem: turn an old Android phone into a personal Linux server you can reach from anywhere. Server, CLI, manifest spec, ARM64 builder and Android agent.",
-      "stars": 0,
-      "updated_at": "2026-12-05T19:40:09Z",
       "status": "discovered",
       "query": "android linux server proot"
     },
