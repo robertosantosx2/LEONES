@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Mobile-Home-Servers",
-  "generated_at": "2026-12-22T11:44:14+00:00",
+  "generated_at": "2026-12-23T11:36:17+00:00",
   "publication_is_not_approval": true,
   "automatic_recommendation": false,
   "items": [
@@ -14,6 +14,16 @@
       "updated_at": "2026-12-19T00:10:59Z",
       "status": "discovered",
       "query": "android home server termux"
+    },
+    {
+      "name": "myselfshravan/droidvm",
+      "url": "https://github.com/myselfshravan/droidvm",
+      "category": "github",
+      "description": "DroidVM transforms old Android phones into lightweight home servers using Termux. It provides an automated setup for SSH, Python, tmux, Ubuntu (proot-distro), and optional Cloudflare Tunnel or Tailscale access. Ideal for learning Linux, hosting small APIs, or experimenting with home infrastructure using hardware you already own.",
+      "stars": 1,
+      "updated_at": "2026-12-22T22:02:09Z",
+      "status": "discovered",
+      "query": "android linux server proot"
     },
     {
       "name": "alfatih2025/altech-mini-server",
@@ -106,14 +116,14 @@
       "query": "android home server termux"
     },
     {
-      "name": "mayukh4/linux-android",
-      "url": "https://github.com/mayukh4/linux-android",
+      "name": "rithubaran1995-eng/PocketDroid",
+      "url": "https://github.com/rithubaran1995-eng/PocketDroid",
       "category": "github",
-      "description": "Turn an old Android phone into a GPU-accelerated Linux desktop (XFCE4 / KDE Plasma / LXQt / MATE) or a Home Assistant smart home server — using Termux. No root, no PC, no cloud.",
-      "stars": 4138,
-      "updated_at": "2026-12-22T11:38:54Z",
+      "description": "Self-hosted Alpine Linux & n8n server on Android (no root, proot)",
+      "stars": 0,
+      "updated_at": "2026-12-23T06:21:25Z",
       "status": "discovered",
-      "query": "android home server termux"
+      "query": "android linux server proot"
     },
     {
       "name": "arifrenggy/RailHost",
@@ -192,26 +202,6 @@
       "description": "TermuxCodeSpace is a Bash tool that creates multiple isolated Ubuntu environments on Android using Termux and proot. It lets you run separate code-server instances for different projects, keeping dependencies and packages isolated so your main system stays clean.",
       "stars": 2,
       "updated_at": "2026-11-02T03:10:11Z",
-      "status": "discovered",
-      "query": "android linux server proot"
-    },
-    {
-      "name": "SEUNGJU-PARK-KR/itab-x40l-plus-streamdeck",
-      "url": "https://github.com/SEUNGJU-PARK-KR/itab-x40l-plus-streamdeck",
-      "category": "github",
-      "description": "ITAB X40L Plus tablet as AgentDeck stream deck + Linux server appliance (Android 11 / Termux / Alpine proot)",
-      "stars": 0,
-      "updated_at": "2026-11-26T07:12:13Z",
-      "status": "discovered",
-      "query": "android linux server proot"
-    },
-    {
-      "name": "noura-nis/linux_Server_Android",
-      "url": "https://github.com/noura-nis/linux_Server_Android",
-      "category": "github",
-      "description": "Modul Kuliah Layanan Virtual: Implementasi Virtual Linux Desktop Berbasis Web (PRoot + ttyd) di Android ARM64 dan Integrasi Agen AI Antigravity untuk Pemeliharaan Kode Sumber Otonom",
-      "stars": 0,
-      "updated_at": "2026-11-23T11:26:45Z",
       "status": "discovered",
       "query": "android linux server proot"
     },
