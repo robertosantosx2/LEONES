@@ -116,6 +116,10 @@ Las cuatro capas de conocimiento permanecen separadas: **fuente → evidencia �
 - [`integrations/E2E.md`](integrations/E2E.md) — validación E2E.
 - [`integrations/IN-DEVICE-INSTALLATION-MATRIX.md`](integrations/IN-DEVICE-INSTALLATION-MATRIX.md) — matriz de instalación por dispositivo.
 
+### Gobernanza y operación de agentes
+
+- [`REGLAS-DE-ACTUACION-DE-AGENTES.md`](REGLAS-DE-ACTUACION-DE-AGENTES.md) — norma operativa transversal para agentes: autonomía responsable, investigación, ejecución, validación, trazabilidad, continuidad y comunicación.
+
 ### CI/CD, automatización y operación
 
 - [`CI-CD-AUTOMATIZACION.md`](CI-CD-AUTOMATIZACION.md) — automatización.
