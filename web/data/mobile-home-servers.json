@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Mobile-Home-Servers",
-  "generated_at": "2026-12-23T11:36:17+00:00",
+  "generated_at": "2026-12-24T11:38:50+00:00",
   "publication_is_not_approval": true,
   "automatic_recommendation": false,
   "items": [
@@ -12,6 +12,36 @@
       "description": "Your Android phone as a complete home media server: Jellyfin, Radarr, Sonarr, Prowlarr, Transmission and a Stremio/Nuvio addon, set up and synced from one app.",
       "stars": 7,
       "updated_at": "2026-12-19T00:10:59Z",
+      "status": "discovered",
+      "query": "android home server termux"
+    },
+    {
+      "name": "Frann-Rossi/phone-homelab",
+      "url": "https://github.com/Frann-Rossi/phone-homelab",
+      "category": "github",
+      "description": "Old Android phone as a mini server (Termux), PhoneBox desk panel and Telegram bots to control a Windows PC, with a coding agent sandboxed in a limited account",
+      "stars": 0,
+      "updated_at": "2026-12-08T22:56:50Z",
+      "status": "discovered",
+      "query": "android home server termux"
+    },
+    {
+      "name": "rodvieirasilva/setup-motog8power",
+      "url": "https://github.com/rodvieirasilva/setup-motog8power",
+      "category": "github",
+      "description": "Rooted Moto G8 Power as a home lab server: fixed adb port, Termux/SSH status, scripts and docs",
+      "stars": 0,
+      "updated_at": "2026-12-14T20:32:19Z",
+      "status": "discovered",
+      "query": "android home server termux"
+    },
+    {
+      "name": "parvlabs/mobile-hosted-server",
+      "url": "https://github.com/parvlabs/mobile-hosted-server",
+      "category": "github",
+      "description": "Ultra low-power personal home server & private cloud for Android (Termux) and PC. Features real-time hardware telemetry, built-in battery UPS monitoring, web file manager with folder uploads, and server controls.",
+      "stars": 1,
+      "updated_at": "2026-11-12T18:29:21Z",
       "status": "discovered",
       "query": "android home server termux"
     },
@@ -46,16 +76,6 @@
       "query": "android home server termux"
     },
     {
-      "name": "rodvieirasilva/setup-motog8power",
-      "url": "https://github.com/rodvieirasilva/setup-motog8power",
-      "category": "github",
-      "description": "Rooted Moto G8 Power as a home lab server: fixed adb port, Termux/SSH status, scripts and docs",
-      "stars": 0,
-      "updated_at": "2026-12-14T20:32:19Z",
-      "status": "discovered",
-      "query": "android home server termux"
-    },
-    {
       "name": "ash-kernel/tvbox-homelab",
       "url": "https://github.com/ash-kernel/tvbox-homelab",
       "category": "github",
@@ -86,32 +106,12 @@
       "query": "android home server termux"
     },
     {
-      "name": "Frann-Rossi/phone-homelab",
-      "url": "https://github.com/Frann-Rossi/phone-homelab",
-      "category": "github",
-      "description": "Old Android phone as a mini server (Termux), PhoneBox desk panel and Telegram bots to control a Windows PC, with a coding agent sandboxed in a limited account",
-      "stars": 0,
-      "updated_at": "2026-12-08T22:56:50Z",
-      "status": "discovered",
-      "query": "android home server termux"
-    },
-    {
       "name": "Rzfan03/pokettonode",
       "url": "https://github.com/Rzfan03/pokettonode",
       "category": "github",
       "description": "Old Android phone as a home server: monitor stats, manage packages, and use a browser terminal (Termux · Python stdlib)",
       "stars": 1,
       "updated_at": "2026-12-10T11:18:30Z",
-      "status": "discovered",
-      "query": "android home server termux"
-    },
-    {
-      "name": "JEdward25/CarbAlium-Home-Server",
-      "url": "https://github.com/JEdward25/CarbAlium-Home-Server",
-      "category": "github",
-      "description": "Servidor pessoal caseiro, persistente em Android (Termux + CopyParty + SyncthingFork + TailScale)",
-      "stars": 1,
-      "updated_at": "2026-11-24T00:09:14Z",
       "status": "discovered",
       "query": "android home server termux"
     },

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T11:34:30.293534+00:00",
+  "generated_at": "2026-12-24T11:37:13.333093+00:00",
   "registered_sources": 24,
   "sources": [
     {
@@ -30,9 +30,9 @@
       "url": "https://framagit.org/",
       "kind": "forge",
       "priority": "high",
-      "status": "error",
-      "error_type": "TimeoutError",
-      "message": "The read operation timed out",
+      "status": "reachable",
+      "http_status": 200,
+      "final_url": "https://framagit.org/public/projects",
       "authentication_configured": false
     },
     {
@@ -52,9 +52,9 @@
       "url": "https://savannah.gnu.org/",
       "kind": "forge",
       "priority": "high",
-      "status": "error",
-      "error_type": "URLError",
-      "message": "<urlopen error [Errno 101] Network is unreachable>",
+      "status": "reachable",
+      "http_status": 200,
+      "final_url": "https://savannah.gnu.org/",
       "authentication_configured": false
     },
     {
@@ -206,8 +206,8 @@
       "url": "https://git.zx2c4.com/cgit/",
       "kind": "git-web",
       "priority": "medium",
-      "status": "http_error",
-      "http_status": 502,
+      "status": "reachable",
+      "http_status": 200,
       "final_url": "https://git.zx2c4.com/cgit/",
       "authentication_configured": false
     },
