@@ -1,10 +1,40 @@
 {
   "schema_version": 1,
   "project": "Mobile-Home-Servers",
-  "generated_at": "2026-12-24T11:38:50+00:00",
+  "generated_at": "2026-12-25T11:37:11+00:00",
   "publication_is_not_approval": true,
   "automatic_recommendation": false,
   "items": [
+    {
+      "name": "Partha-dev01/pocket-homeserver",
+      "url": "https://github.com/Partha-dev01/pocket-homeserver",
+      "category": "github",
+      "description": "Own your data run a real always-on server on a spare Android phone. pocket-homeserver turns an old Android phone (Termux + a proot-Debian userland) into a private, self-hosted server.",
+      "stars": 6,
+      "updated_at": "2026-12-24T21:16:29Z",
+      "status": "discovered",
+      "query": "android home server termux"
+    },
+    {
+      "name": "rodvieirasilva/setup-motog8power",
+      "url": "https://github.com/rodvieirasilva/setup-motog8power",
+      "category": "github",
+      "description": "Rooted Moto G8 Power as a home lab server: fixed adb port, Termux/SSH status, scripts and docs",
+      "stars": 0,
+      "updated_at": "2026-12-14T20:32:19Z",
+      "status": "discovered",
+      "query": "android home server termux"
+    },
+    {
+      "name": "alfatih2025/altech-mini-server",
+      "url": "https://github.com/alfatih2025/altech-mini-server",
+      "category": "github",
+      "description": "home server menggunakan hp medium spek, cloudflare, termux ",
+      "stars": 0,
+      "updated_at": "2026-12-21T14:57:38Z",
+      "status": "discovered",
+      "query": "termux home server"
+    },
     {
       "name": "MedRAM-RAM/Aurel",
       "url": "https://github.com/MedRAM-RAM/Aurel",
@@ -22,16 +52,6 @@
       "description": "Old Android phone as a mini server (Termux), PhoneBox desk panel and Telegram bots to control a Windows PC, with a coding agent sandboxed in a limited account",
       "stars": 0,
       "updated_at": "2026-12-08T22:56:50Z",
-      "status": "discovered",
-      "query": "android home server termux"
-    },
-    {
-      "name": "rodvieirasilva/setup-motog8power",
-      "url": "https://github.com/rodvieirasilva/setup-motog8power",
-      "category": "github",
-      "description": "Rooted Moto G8 Power as a home lab server: fixed adb port, Termux/SSH status, scripts and docs",
-      "stars": 0,
-      "updated_at": "2026-12-14T20:32:19Z",
       "status": "discovered",
       "query": "android home server termux"
     },
@@ -54,16 +74,6 @@
       "updated_at": "2026-12-22T22:02:09Z",
       "status": "discovered",
       "query": "android linux server proot"
-    },
-    {
-      "name": "alfatih2025/altech-mini-server",
-      "url": "https://github.com/alfatih2025/altech-mini-server",
-      "category": "github",
-      "description": "home server menggunakan hp medium spek, cloudflare, termux ",
-      "stars": 0,
-      "updated_at": "2026-12-21T14:57:38Z",
-      "status": "discovered",
-      "query": "termux home server"
     },
     {
       "name": "OddGentleman/tab-hub",
@@ -102,16 +112,6 @@
       "description": "Turn an Android phone into a lightweight Home Server on Termux (Web Dashboard, Files & Terminal)",
       "stars": 1,
       "updated_at": "2026-12-15T08:19:51Z",
-      "status": "discovered",
-      "query": "android home server termux"
-    },
-    {
-      "name": "Rzfan03/pokettonode",
-      "url": "https://github.com/Rzfan03/pokettonode",
-      "category": "github",
-      "description": "Old Android phone as a home server: monitor stats, manage packages, and use a browser terminal (Termux · Python stdlib)",
-      "stars": 1,
-      "updated_at": "2026-12-10T11:18:30Z",
       "status": "discovered",
       "query": "android home server termux"
     },
@@ -160,8 +160,8 @@
       "url": "https://github.com/ravibh5522/easyIDE",
       "category": "github",
       "description": "easyIDE: a free, open-source IDE and code editor for Android tablets and phones, with a real Ubuntu Linux terminal, git and language servers. On-device, offline, no root.",
-      "stars": 13,
-      "updated_at": "2026-12-18T08:39:19Z",
+      "stars": 14,
+      "updated_at": "2026-12-25T10:05:08Z",
       "status": "discovered",
       "query": "android linux server proot"
     },

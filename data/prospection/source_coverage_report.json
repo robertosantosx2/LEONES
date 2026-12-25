@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T11:37:13.333093+00:00",
+  "generated_at": "2026-12-25T11:36:27.628118+00:00",
   "registered_sources": 24,
   "sources": [
     {
@@ -206,8 +206,8 @@
       "url": "https://git.zx2c4.com/cgit/",
       "kind": "git-web",
       "priority": "medium",
-      "status": "reachable",
-      "http_status": 200,
+      "status": "http_error",
+      "http_status": 502,
       "final_url": "https://git.zx2c4.com/cgit/",
       "authentication_configured": false
     },
