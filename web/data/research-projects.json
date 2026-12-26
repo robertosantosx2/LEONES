@@ -1,11 +1,11 @@
 {
   "title": "LEONES · Observatorio de Investigación",
-  "generated_at": "2026-12-18T08:13:00+00:00",
+  "generated_at": "2026-12-26T13:24:07+00:00",
   "source": "docs/research/RESEARCH-PROJECTS-INDEX.md",
   "scan": "Recorrido recursivo del árbol Git (git ls-files).",
   "repository": {
-    "tracked_files": 1826,
-    "research_readmes": 22
+    "tracked_files": 2307,
+    "research_readmes": 49
   },
   "items": [
     {
@@ -81,6 +81,15 @@
       "status": "Prototipo; validación del runtime objetivo y empaquetado nativo pendientes."
     },
     {
+      "name": "Unkernel + Box Inference Bridge",
+      "category": "Plataforma, arquitectura e integración",
+      "path": "research/unkernel-box/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/unkernel-box/README.md",
+      "description": "Auditoría de KernelHandle, host commands y vsock; diseño de Box como guest con broker de inferencia host-side desacoplado del proveedor.",
+      "potential": "Alto: entorno aislado para agentes y herramientas con inferencia delegada sin introducir el motor dentro de kwemu.",
+      "status": "Auditoría de interfaces REVIEWED; prototipo lógico con tests simulados registrados; VM real, llama.cpp y hardening pendientes."
+    },
+    {
       "name": "NEPENTHES",
       "category": "Plataforma, arquitectura e integración",
       "path": "docs/subprojects/NEPENTHES/README.md",
@@ -144,6 +153,33 @@
       "status": "Integración diseñada; persistencia LEONES explícita pendiente."
     },
     {
+      "name": "Mobile-LLMs-ARM",
+      "category": "Plataforma, arquitectura e integración",
+      "path": "docs/subprojects/Mobile-LLMs-ARM/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/Mobile-LLMs-ARM/README.md",
+      "description": "Investigación de LLMs e IA local en Android, Linux móvil y sistemas ARM; incluye campañas por dispositivo, runtimes, CPU/GPU/NPU, eficiencia y benchmarks.",
+      "potential": "Muy alto: edge móvil y nodos ARM heterogéneos; conecta Atlas, NEPENTHES, Router y REDIL.",
+      "status": "Investigación incorporada. Xiaomi Mi 9T Pro conserva el rol de referencia; Samsung A30s añadido como candidato secundario con G0 pendiente y sin validación física."
+    },
+    {
+      "name": "Inference Optimization",
+      "category": "Investigación de modelos, motores y técnicas",
+      "path": "docs/subprojects/inference-optimization/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/inference-optimization/README.md",
+      "description": "Corpus curado de técnicas de inferencia: kernels, cuantización, caché, speculative decoding, scheduling, serving y medición; cada técnica enlaza implementaciones y fuentes.",
+      "potential": "Muy alto: mapa de técnicas candidatas para contrastar con llm.asm, NEPENTHES y runtimes locales.",
+      "status": "Submódulo fijado a 2a7b6faac1f2; investigación documental; resultados externos reported, sin adopción ni validación física LEONES."
+    },
+    {
+      "name": "SGF — Semantic Gravity Fields",
+      "category": "Investigación de modelos, motores y técnicas",
+      "path": "docs/subprojects/SGF/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/SGF/README.md",
+      "description": "Memoria de contexto semántica acotada, recuperación selectiva y posible capa de coordinación por encima de KV nativa; informes de oportunidades para llm.asm, Strata, TensorFold y otros motores.",
+      "potential": "Muy alto, sujeto a validación semántica, simulación y reproducción.",
+      "status": "Prototipo y validación técnica del workspace; fases 1–2 de evaluación semántica y simulador planificadas, aún no ejecutadas; runtime adapters pendientes."
+    },
+    {
       "name": "LocalAI + Parakeet.cpp (ASR)",
       "category": "Investigación de modelos, motores y técnicas",
       "path": "research/localai-parakeet-integration.md",
@@ -189,6 +225,15 @@
       "status": "Investigación técnica subordinada a TensorFold."
     },
     {
+      "name": "TOKS — tokenización exacta de alto rendimiento",
+      "category": "Investigación de modelos, motores y técnicas",
+      "path": "research/toks-tokenizer-high-performance-2026-11-26.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/toks-tokenizer-high-performance-2026-11-26.md",
+      "description": "Biblioteca C con SIMD/AVX2 y NEON para tokenización compatible con Hugging Face; candidata a subsistema transversal de tokenización.",
+      "potential": "Alto: reducir coste de preparación de prompts, ingestión y lotes; potencial ABI C para llm.asm.",
+      "status": "Investigación prospectiva archivada; validación de paridad y rendimiento en MSI pendiente."
+    },
+    {
       "name": "Open-dCoder / difusión de texto",
       "category": "Investigación de modelos, motores y técnicas",
       "path": "docs/subprojects/Open-dCoder/README.md",
@@ -223,6 +268,15 @@
       "description": "Agentes que escriben/refinan pesos y features en código con evaluación fija; iWSP añade interpretabilidad.",
       "potential": "Medio-alto, exploratorio: modelos pequeños interpretables y auto-investigación; no reemplaza el entrenamiento frontier.",
       "status": "External-unvalidated; sin réplica LEONES."
+    },
+    {
+      "name": "Microcontroller-LLMs",
+      "category": "Investigación de modelos, motores y técnicas",
+      "path": "research/microcontroller-llms-2026-11.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/microcontroller-llms-2026-11.md",
+      "description": "Investigación documental de LLMs en microcontroladores (ESP32/S3, Flash/PLE, MoE, cuantización extrema, kernels, tool calling y clusters), separando claims externos de evidencia LEONES.",
+      "potential": "Alto: referencia para inferencia offline y streaming de pesos bajo presupuestos de RAM/Flash.",
+      "status": "Prospección documental 2026-12-07; cero validación física LEONES."
     },
     {
       "name": "FreeToken / eficiencia MoE",
@@ -304,15 +358,6 @@
       "description": "ODS como despliegue/stack y Magnitude como agente/runtime; LEONES conserva identidad, selección, benchmark y evidencia.",
       "potential": "Alto: combinar capacidades sin mezclar responsabilidades.",
       "status": "Diseño y auditoría documentados; comprobar estado operativo en checkpoints."
-    },
-    {
-      "name": "Mobile-LLMs-ARM",
-      "category": "Plataforma, arquitectura e integración",
-      "path": "docs/subprojects/Mobile-LLMs-ARM/README.md",
-      "url": "https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/Mobile-LLMs-ARM/README.md",
-      "description": "Investigación de LLMs e IA local en Android, Linux móvil y sistemas ARM; runtimes, CPU/GPU/NPU, eficiencia y campañas reproducibles por dispositivo.",
-      "potential": "Muy alto: edge móvil y nodos ARM heterogéneos; conecta Atlas, NEPENTHES, Router y REDIL.",
-      "status": "Investigación incorporada. Xiaomi Mi 9T Pro conserva el rol de referencia; Samsung Galaxy A30s añadido como candidato secundario con inventario G0 pendiente y sin validación física."
     }
   ],
   "unclassified_readmes": [
@@ -333,8 +378,100 @@
       "url": "https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/LLuvIA-IA-distribuida/README.md"
     },
     {
+      "path": "docs/subprojects/Mobile-Home-Servers/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/Mobile-Home-Servers/README.md"
+    },
+    {
       "path": "docs/subprojects/README.md",
       "url": "https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/README.md"
+    },
+    {
+      "path": "docs/subprojects/Strata/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/Strata/README.md"
+    },
+    {
+      "path": "docs/subprojects/nvdriver/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/docs/subprojects/nvdriver/README.md"
+    },
+    {
+      "path": "projects/llm.asm-qwen4B/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/projects/llm.asm-qwen4B/README.md"
+    },
+    {
+      "path": "projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/README.md"
+    },
+    {
+      "path": "projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/avx-vnni-q8/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/projects/llm.asm-qwen4B/artifacts/msi-2026-11-29/avx-vnni-q8/README.md"
+    },
+    {
+      "path": "projects/llm.asm-qwen4B/artifacts/msi-2026-12-12-kvm-qwen3-4b/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/projects/llm.asm-qwen4B/artifacts/msi-2026-12-12-kvm-qwen3-4b/README.md"
+    },
+    {
+      "path": "projects/mobile-vulkan-smoke/a30s/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/projects/mobile-vulkan-smoke/a30s/README.md"
+    },
+    {
+      "path": "projects/mobile-vulkan-smoke/a30s/benchmark-README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/projects/mobile-vulkan-smoke/a30s/benchmark-README.md"
+    },
+    {
+      "path": "research/experiments/betelgeuse-strata-transfer-20261212/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/betelgeuse-strata-transfer-20261212/README.md"
+    },
+    {
+      "path": "research/experiments/compilador-vs-kernel/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/compilador-vs-kernel/README.md"
+    },
+    {
+      "path": "research/experiments/coordinated-kv-residency-adaptive-prefix-eviction-20261216/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/coordinated-kv-residency-adaptive-prefix-eviction-20261216/README.md"
+    },
+    {
+      "path": "research/experiments/fwem-rs-reference-20261221/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/fwem-rs-reference-20261221/README.md"
+    },
+    {
+      "path": "research/experiments/kv-residency-simulator-20261216/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/kv-residency-simulator-20261216/README.md"
+    },
+    {
+      "path": "research/experiments/llm-asm-batched-prefill-uefi-msi-20261213/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/llm-asm-batched-prefill-uefi-msi-20261213/README.md"
+    },
+    {
+      "path": "research/experiments/photon-ecosystem-comparative-audit-20261208/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/photon-ecosystem-comparative-audit-20261208/README.md"
+    },
+    {
+      "path": "research/experiments/q8-avx2-vnni-microbenchmark-20261203/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/q8-avx2-vnni-microbenchmark-20261203/README.md"
+    },
+    {
+      "path": "research/experiments/q8-avx2-vnni-microbenchmark-20261203/source/benchmark/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/q8-avx2-vnni-microbenchmark-20261203/source/benchmark/README.md"
+    },
+    {
+      "path": "research/experiments/qwen3-8b-avx-vnni-20261203/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/qwen3-8b-avx-vnni-20261203/README.md"
+    },
+    {
+      "path": "research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/README.md"
+    },
+    {
+      "path": "research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/raw-msi-artifacts/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/qwen3-batched-prefill-avx-vnni-integration-20261203/raw-msi-artifacts/README.md"
+    },
+    {
+      "path": "research/experiments/qwen4-35b-a3b-quantization-study-20261222/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/qwen4-35b-a3b-quantization-study-20261222/README.md"
+    },
+    {
+      "path": "research/experiments/strata-kvarn-k4v2-20261214/reference/README.md",
+      "url": "https://github.com/robertosantosx2/LEONES/blob/main/research/experiments/strata-kvarn-k4v2-20261214/reference/README.md"
     },
     {
       "path": "research/moe/tandem.cpp/bench/README.md",
