@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T11:36:39.796410+00:00",
+  "generated_at": "2026-12-26T11:01:49.771657+00:00",
   "sources_total": 25,
   "registered_sources": 24,
   "discovered_instance_batch": 2,
@@ -8,7 +8,7 @@
   "raw_results_by_source": {
     "cgit": 0,
     "codeberg": 0,
-    "discovered-forges": 0,
+    "discovered-forges": 30,
     "disroot-forge": 0,
     "forgejo": 0,
     "forgejo-network": 0,
@@ -32,7 +32,7 @@
     "sourcehut": 0,
     "srht": 0
   },
-  "unique_discoveries": 136,
+  "unique_discoveries": 166,
   "failures": [],
   "workers": 8,
   "per_worker_timeout_seconds": 90,

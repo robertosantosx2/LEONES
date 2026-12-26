@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "project": "Mobile-Home-Servers",
-  "generated_at": "2026-12-25T11:37:11+00:00",
+  "generated_at": "2026-12-26T11:02:28+00:00",
   "publication_is_not_approval": true,
   "automatic_recommendation": false,
   "items": [
     {
-      "name": "Partha-dev01/pocket-homeserver",
-      "url": "https://github.com/Partha-dev01/pocket-homeserver",
+      "name": "Jxck007/igris-cinema",
+      "url": "https://github.com/Jxck007/igris-cinema",
       "category": "github",
-      "description": "Own your data run a real always-on server on a spare Android phone. pocket-homeserver turns an old Android phone (Termux + a proot-Debian userland) into a private, self-hosted server.",
-      "stars": 6,
-      "updated_at": "2026-12-24T21:16:29Z",
+      "description": "Single-device reliability study of an Android home server with Termux, runit and Tailscale. Includes recovery measurements and limitations.",
+      "stars": 0,
+      "updated_at": "2026-12-25T16:10:43Z",
       "status": "discovered",
       "query": "android home server termux"
     },
@@ -22,6 +22,16 @@
       "description": "Rooted Moto G8 Power as a home lab server: fixed adb port, Termux/SSH status, scripts and docs",
       "stars": 0,
       "updated_at": "2026-12-14T20:32:19Z",
+      "status": "discovered",
+      "query": "android home server termux"
+    },
+    {
+      "name": "Partha-dev01/pocket-homeserver",
+      "url": "https://github.com/Partha-dev01/pocket-homeserver",
+      "category": "github",
+      "description": "Own your data run a real always-on server on a spare Android phone. pocket-homeserver turns an old Android phone (Termux + a proot-Debian userland) into a private, self-hosted server.",
+      "stars": 6,
+      "updated_at": "2026-12-24T21:16:29Z",
       "status": "discovered",
       "query": "android home server termux"
     },
@@ -106,16 +116,6 @@
       "query": "android home server termux"
     },
     {
-      "name": "Gokilmakadir/Android2Server",
-      "url": "https://github.com/Gokilmakadir/Android2Server",
-      "category": "github",
-      "description": "Turn an Android phone into a lightweight Home Server on Termux (Web Dashboard, Files & Terminal)",
-      "stars": 1,
-      "updated_at": "2026-12-15T08:19:51Z",
-      "status": "discovered",
-      "query": "android home server termux"
-    },
-    {
       "name": "rithubaran1995-eng/PocketDroid",
       "url": "https://github.com/rithubaran1995-eng/PocketDroid",
       "category": "github",
@@ -160,8 +160,8 @@
       "url": "https://github.com/ravibh5522/easyIDE",
       "category": "github",
       "description": "easyIDE: a free, open-source IDE and code editor for Android tablets and phones, with a real Ubuntu Linux terminal, git and language servers. On-device, offline, no root.",
-      "stars": 14,
-      "updated_at": "2026-12-25T10:05:08Z",
+      "stars": 15,
+      "updated_at": "2026-12-25T22:52:13Z",
       "status": "discovered",
       "query": "android linux server proot"
     },
@@ -180,8 +180,8 @@
       "url": "https://github.com/Bittu-the-coder/old-phone-vps",
       "category": "github",
       "description": "Turn a spare Android phone into an always-on Linux home server using Termux — no root required. HTTPS via Caddy, Ubuntu via proot-distro, real SSH brute-force protection, and a one-command way to publish your own apps.",
-      "stars": 5,
-      "updated_at": "2026-12-07T00:08:35Z",
+      "stars": 6,
+      "updated_at": "2026-12-26T09:04:21Z",
       "status": "discovered",
       "query": "android linux server proot"
     },

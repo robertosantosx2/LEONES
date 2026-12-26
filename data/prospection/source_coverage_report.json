@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T11:36:27.628118+00:00",
+  "generated_at": "2026-12-26T11:01:39.766503+00:00",
   "registered_sources": 24,
   "sources": [
     {
@@ -206,9 +206,9 @@
       "url": "https://git.zx2c4.com/cgit/",
       "kind": "git-web",
       "priority": "medium",
-      "status": "http_error",
-      "http_status": 502,
-      "final_url": "https://git.zx2c4.com/cgit/",
+      "status": "error",
+      "error_type": "TimeoutError",
+      "message": "The read operation timed out",
       "authentication_configured": false
     },
     {
@@ -263,7 +263,7 @@
       "priority": "high",
       "status": "reachable",
       "http_status": 200,
-      "final_url": "https://huggingface.co/papers",
+      "final_url": "https://huggingface.co/papers/date/2026-12-25",
       "authentication_configured": false
     }
   ],
